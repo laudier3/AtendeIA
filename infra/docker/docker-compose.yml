@@ -1,0 +1,148 @@
+# AtendeIA — stack completa local: web, worker, migrate, postgres, redis, nginx.
+#
+# `name` explícito é OBRIGATÓRIO: sem ele o projeto herdaria o nome do
+# diretório ("docker"), que colide com o projeto nutriguard desta máquina
+# (arquivo dele também vive num diretório chamado docker/).
+name: atendeia
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: atendeia
+      POSTGRES_PASSWORD: atendeia
+      POSTGRES_DB: atendeia
+    ports:
+      # 5432/5433/5434 já são usados por outros containers desta máquina.
+      # Parametrizável: POSTGRES_HOST_PORT=5436 docker compose up -d
+      - '${POSTGRES_HOST_PORT:-5435}:5432'
+    volumes:
+      # Postgres 18 moveu o PGDATA para /var/lib/postgresql —
+      # o volume monta neste caminho, não em /var/lib/postgresql/data.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U atendeia -d atendeia']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      # 6379/6380/6381 já são usados por outros containers desta máquina.
+      # Parametrizável: REDIS_HOST_PORT=6383 docker compose up -d
+      - '${REDIS_HOST_PORT:-6382}:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot: aplica migrations + seed e sai. Não reinicia.
+  migrate:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: migrator
+    env_file:
+      - ../../.env
+    environment:
+      # Dentro da rede do compose o host é o nome do serviço.
+      DATABASE_URL: postgresql://atendeia:atendeia@postgres:5432/atendeia?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: runner
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      # O server.js do standalone liga em process.env.HOSTNAME; o Docker
+      # define HOSTNAME como o ID do container (irresolvível/fora do
+      # loopback) — fixar em 0.0.0.0 faz o Next escutar em todas as interfaces.
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: postgresql://atendeia:atendeia@postgres:5432/atendeia?schema=public
+      REDIS_URL: redis://redis:6379
+      APP_URL: http://localhost
+      NEXT_PUBLIC_APP_URL: http://localhost
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [
+          'CMD-SHELL',
+          # 127.0.0.1 (não localhost): o server liga só em IPv4; o busybox
+          # wget tentaria ::1 primeiro e falharia sem fallback.
+          'wget -qO- http://127.0.0.1:3000/api/ready | grep -q ''"status":"ok"'' || exit 1',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    expose:
+      - '3000'
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: runner
+    restart: unless-stopped
+    command: ['node', 'apps/web/.worker/index.js']
+    env_file:
+      - ../../.env
+    environment:
+      DATABASE_URL: postgresql://atendeia:atendeia@postgres:5432/atendeia?schema=public
+      REDIS_URL: redis://redis:6379
+      APP_URL: http://localhost
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # Saudável = worker:last-ping renovado há menos de 60s (ping a cada 15s).
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "const{Redis}=require(''ioredis'');const r=new Redis(process.env.REDIS_URL,{maxRetriesPerRequest:1,connectTimeout:2000});r.get(''worker:last-ping'').then(v=>{const age=Date.now()-Date.parse(v);process.exit(Number.isFinite(age)&&age<60000?0:1)}).catch(()=>process.exit(1))"',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 45s
+
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      # 127.0.0.1: o nginx.conf liga só em IPv4; o busybox wget tentaria
+      # ::1 primeiro (localhost) e falharia sem fallback.
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/nginx-health | grep -q ok || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:

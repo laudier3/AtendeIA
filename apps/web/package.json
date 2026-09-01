@@ -1,0 +1,39 @@
+{
+  "name": "@atendeia/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "worker:dev": "tsx src/worker/index.ts",
+    "worker:build": "esbuild src/worker/index.ts --bundle --platform=node --format=cjs --target=node22 --outfile=.worker/index.js --external:pg --external:@prisma/client --external:@prisma/adapter-pg"
+  },
+  "dependencies": {
+    "@atendeia/config": "*",
+    "@atendeia/ui": "*",
+    "@atendeia/validation": "*",
+    "bullmq": "^5.81.0",
+    "ioredis": "^5.11.1",
+    "lucide-react": "^1.38.0",
+    "next": "16.3.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.27.7",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.4",
+    "shadcn": "^4.19.1",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.13",
+    "typescript": "^6"
+  }
+}

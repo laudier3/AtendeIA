@@ -1,0 +1,58 @@
+{
+  "name": "atendeia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AtendeIA — Atendimento automatizado por IA no WhatsApp para clínicas e pequenas empresas",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "npm@11.12.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "start": "npm run start --workspace @atendeia/web",
+    "lint": "turbo run lint && eslint tests",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:security": "vitest run --project security",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "worker:dev": "npm run worker:dev --workspace @atendeia/web",
+    "worker:build": "npm run worker:build --workspace @atendeia/web",
+    "db:migrate": "npm run db:migrate --workspace @atendeia/database",
+    "db:seed": "npm run db:seed --workspace @atendeia/database",
+    "db:studio": "npm run db:studio --workspace @atendeia/database",
+    "docker:up": "docker compose -f infra/docker/docker-compose.yml up -d --build",
+    "docker:down": "docker compose -f infra/docker/docker-compose.yml down",
+    "format": "prettier --write .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,css,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.4.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.3.4",
+    "eslint-config-prettier": "^10.1.8",
+    "husky": "^9.1.7",
+    "ioredis": "^5.11.1",
+    "lint-staged": "^16.4.0",
+    "pg": "^8.23.0",
+    "prettier": "^3.9.6",
+    "turbo": "^2.10.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.69.0",
+    "vitest": "^4.1.11"
+  }
+}

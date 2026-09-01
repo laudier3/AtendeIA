@@ -1,0 +1,15 @@
+# Build do Docker — nunca enviar para a imagem
+node_modules
+**/node_modules
+.next
+**/.next
+.worker
+.turbo
+.git
+.env
+.env.*
+!.env.example
+coverage
+playwright-report
+test-results
+*.tsbuildinfo

@@ -1,0 +1,29 @@
+# Dependências
+node_modules/
+.turbo/
+
+# Builds
+.next/
+out/
+dist/
+.worker/
+*.tsbuildinfo
+
+# Ambiente — nunca commitar secrets
+.env
+.env.local
+.env.*.local
+
+# Testes
+coverage/
+playwright-report/
+test-results/
+
+# Logs e sistema
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Prisma
+packages/database/generated/

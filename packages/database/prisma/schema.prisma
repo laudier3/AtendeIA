@@ -1,0 +1,108 @@
+// AtendeIA — schema Prisma (Fase 1)
+// A URL de conexão vive em prisma.config.ts (Prisma 7 não aceita `url` aqui).
+
+generator client {
+  provider = "prisma-client"
+  // Prisma 7 exige `output` explícito. O cliente gerado vira código-fonte
+  // versionado no pacote, importado por src/client.ts.
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MANAGER
+  AGENT
+  VIEWER
+}
+
+/// Empresa (tenant). Todo dado de negócio referencia um tenant.
+model Tenant {
+  id        String       @id @default(uuid()) @db.Uuid
+  slug      String       @unique
+  name      String
+  planId    String       @db.Uuid
+  plan      Plan         @relation(fields: [planId], references: [id])
+  users     UserTenant[]
+  auditLogs AuditLog[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([planId])
+}
+
+/// Planos de assinatura. Preços e limites vivem no banco — nunca no frontend.
+model Plan {
+  id         String   @id @default(uuid()) @db.Uuid
+  code       String   @unique
+  name       String
+  priceCents Int
+  currency   String   @default("BRL")
+  limits     Json
+  tenants    Tenant[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+/// Usuário global (pode pertencer a vários tenants).
+model User {
+  id              String       @id @default(uuid()) @db.Uuid
+  email           String       @unique
+  name            String
+  passwordHash    String?
+  emailVerifiedAt DateTime?
+  tenants         UserTenant[]
+  sessions        Session[]
+  auditLogs       AuditLog[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+/// Associação usuário↔tenant com papel (RBAC).
+model UserTenant {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @db.Uuid
+  tenantId String   @db.Uuid
+  role     UserRole @default(AGENT)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now())
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+}
+
+/// Sessão de usuário. O banco guarda apenas o SHA-256 do token;
+/// o token puro (32 bytes aleatórios) vive no cookie httpOnly.
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Auditoria mínima de eventos sensíveis (spec §31): registro, login, logout.
+/// Nunca armazenar senha, token ou segredo aqui.
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  action    String
+  userId    String?  @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tenantId  String?  @db.Uuid
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([tenantId])
+  @@index([action])
+}

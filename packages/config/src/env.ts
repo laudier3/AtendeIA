@@ -1,0 +1,65 @@
+import { config as loadDotenv } from 'dotenv';
+import fs from 'node:fs';
+import path from 'node:path';
+import { z } from 'zod';
+
+/**
+ * O CLI do Prisma 7 não carrega `.env` automaticamente e `npm -w <pkg>` roda
+ * com cwd = diretório do package. Esta função sobe a árvore a partir do cwd
+ * até encontrar o `.env` (que vive na raiz do monorepo) e carrega o primeiro.
+ */
+export function loadEnvFile(cwd: string = process.cwd()): void {
+  let dir = path.resolve(cwd);
+  for (let i = 0; i < 4; i++) {
+    const candidate = path.join(dir, '.env');
+    if (fs.existsSync(candidate)) {
+      loadDotenv({ path: candidate });
+      return;
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+}
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  APP_URL: z.string().url('APP_URL deve ser uma URL válida'),
+  NEXT_PUBLIC_APP_URL: z.string().url().optional(),
+  DATABASE_URL: z.string('DATABASE_URL é obrigatória'),
+  REDIS_URL: z.string('REDIS_URL é obrigatória'),
+  // Integrações das fases futuras: opcionais até a fase que as implementa,
+  // que então as move para obrigatórias.
+  AUTH_SECRET: z.string().optional(),
+  OPENAI_API_KEY: z.string().optional(),
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
+  WHATSAPP_ACCESS_TOKEN: z.string().optional(),
+  WHATSAPP_VERIFY_TOKEN: z.string().optional(),
+  WHATSAPP_APP_SECRET: z.string().optional(),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+/**
+ * Valida as variáveis de ambiente no boot da aplicação.
+ * Se uma variável obrigatória estiver faltando, lança com a lista clara
+ * dos problemas — a aplicação deve falhar no startup, nunca rodar às cegas.
+ */
+export function parseEnv(raw: NodeJS.ProcessEnv = process.env): Env {
+  const result = envSchema.safeParse(raw);
+  if (!result.success) {
+    const issues = result.error.issues
+      .map((issue) => `  - ${issue.path.join('.') || '(raiz)'}: ${issue.message}`)
+      .join('\n');
+    throw new Error(`Variáveis de ambiente inválidas:\n${issues}`);
+  }
+  return result.data;
+}
+
+/** Carrega o `.env` mais próximo e valida o ambiente resultante. */
+export function getEnv(): Env {
+  loadEnvFile();
+  return parseEnv();
+}

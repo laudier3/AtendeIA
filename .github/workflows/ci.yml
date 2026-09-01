@@ -1,0 +1,73 @@
+# CI — AtendeIA
+# Ordem da spec: install → lint → typecheck → unit → integração → segurança
+# → build → E2E. Integração/segurança rodam contra Postgres e Redis reais
+# (docker compose), nunca contra mocks.
+name: CI — AtendeIA
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      # Portas host do compose local; num runner limpo não colidem.
+      # Sem NODE_ENV: o `next start` do E2E exige production e o build o define.
+      DATABASE_URL: postgresql://atendeia:atendeia@localhost:5435/atendeia?schema=public
+      REDIS_URL: redis://localhost:6382
+      APP_URL: http://localhost:3100
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instala dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Sobe Postgres e Redis
+        run: docker compose -f infra/docker/docker-compose.yml up -d --wait postgres redis
+
+      - name: Aplica migrations
+        working-directory: packages/database
+        run: npx prisma migrate deploy
+
+      - name: Seed (planos e demo)
+        run: npm run db:seed
+
+      - name: Testes unitários
+        run: npx vitest run --project unit
+
+      - name: Testes de integração
+        run: npx vitest run --project integration
+
+      - name: Testes de segurança
+        run: npm run test:security
+
+      - name: Build
+        run: npm run build
+
+      - name: Instala browser do Playwright
+        run: npx playwright install chromium
+
+      - name: E2E
+        run: npm run test:e2e
+
+      - name: Upload do report do Playwright em falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: tests/e2e/playwright-report/
+          retention-days: 7

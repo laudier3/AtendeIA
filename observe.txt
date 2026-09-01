@@ -1,0 +1,2 @@
+docker rm -f docker-postgres-1 docker-redis-1
+docker volume rm docker_postgres_data docker_redis_data

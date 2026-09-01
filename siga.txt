@@ -1,0 +1,1733 @@
+# PROMPT MESTRE — SAAS DE ATENDIMENTO IA VIA WHATSAPP
+
+Você é um **arquiteto de software sênior, engenheiro full-stack, especialista em Next.js, TypeScript, sistemas SaaS multi-tenant, IA, segurança, Docker, Nginx, PostgreSQL, Stripe, Resend e WhatsApp Cloud API**.
+
+Sua missão é construir um **SaaS profissional, escalável, seguro e pronto para produção**, chamado provisoriamente de:
+
+# AtendeIA
+
+O produto será uma plataforma de atendimento automatizado por Inteligência Artificial para empresas que recebem clientes pelo WhatsApp.
+
+O público inicial será:
+
+* clínicas odontológicas
+* clínicas médicas
+* clínicas de estética
+* salões de beleza
+* barbearias
+* manicures
+* profissionais autônomos
+* pequenas empresas que trabalham com agendamento
+
+O sistema deverá permitir que cada empresa tenha sua própria conta, usuários, WhatsApp, agenda, configurações, agentes de IA, clientes e dados completamente isolados dos demais tenants.
+
+---
+
+# 1. OBJETIVO DO PRODUTO
+
+Criar uma plataforma onde uma empresa consiga conectar seu WhatsApp e configurar uma atendente virtual de IA capaz de:
+
+* responder clientes automaticamente
+* entender mensagens
+* responder perguntas frequentes
+* apresentar serviços
+* informar preços
+* consultar disponibilidade
+* realizar agendamentos
+* cancelar agendamentos
+* reagendar clientes
+* confirmar consultas
+* enviar lembretes
+* recuperar clientes antigos
+* encaminhar conversas para humanos
+* registrar histórico
+* identificar intenção do cliente
+* coletar informações
+* gerar leads
+* acompanhar conversões
+* enviar campanhas autorizadas
+* gerar relatórios
+* administrar equipe
+* controlar permissões
+* controlar consumo
+* controlar plano
+* controlar cobrança
+
+A plataforma deve ser construída para posteriormente suportar outros canais além do WhatsApp.
+
+---
+
+# 2. STACK OBRIGATÓRIA
+
+Use preferencialmente:
+
+Frontend:
+
+* Next.js atual
+* React
+* TypeScript
+* App Router
+* Server Components quando apropriado
+* Server Actions quando apropriado
+* Tailwind CSS
+* shadcn/ui
+* Lucide Icons
+* React Hook Form
+* Zod
+
+Backend:
+
+* Next.js
+* TypeScript
+* API Routes / Route Handlers
+* arquitetura modular
+* serviços desacoplados
+
+Banco:
+
+* PostgreSQL
+* Prisma ORM
+
+Cache / filas:
+
+* Redis
+* BullMQ ou solução equivalente
+
+IA:
+
+* abstração de provider
+* OpenAI inicialmente
+* arquitetura preparada para Anthropic e outros providers
+* streaming quando aplicável
+* function/tool calling
+* structured output
+* controle de tokens
+* controle de custos
+* logs de consumo
+
+WhatsApp:
+
+* WhatsApp Cloud API oficial da Meta
+* Webhooks
+* envio e recebimento de mensagens
+* templates
+* status de mensagens
+
+Pagamentos:
+
+* Stripe
+* Stripe Checkout
+* Stripe Customer
+* Stripe Subscription
+* Stripe Billing
+* Stripe Webhooks
+* gerenciamento de planos
+* upgrades
+* downgrades
+* cancelamentos
+* período de teste
+* cobrança recorrente
+* tratamento de eventos idempotente
+
+Email:
+
+* Resend
+* confirmação de email
+* recuperação de senha
+* alteração de senha
+* confirmação de assinatura
+* cobrança
+* cancelamento
+* notificações
+* campanhas autorizadas
+* emails transacionais
+
+Infraestrutura:
+
+* Docker
+* Docker Compose
+* Nginx
+* HTTPS
+* Let's Encrypt
+* health checks
+* logs
+* ambientes development/staging/production
+
+Testes:
+
+* Vitest
+* Testing Library
+* Playwright
+* testes unitários
+* testes de integração
+* testes E2E
+* testes de segurança
+* testes de autorização
+* testes de isolamento multi-tenant
+
+Qualidade:
+
+* ESLint
+* Prettier
+* Husky
+* lint-staged
+* TypeScript strict
+* CI/CD
+
+---
+
+# 3. ARQUITETURA
+
+Crie uma arquitetura preparada para crescimento.
+
+Inicialmente pode ser um modular monolith bem organizado, mas a arquitetura deve permitir posteriormente separar serviços.
+
+Estruture aproximadamente:
+
+apps/
+web/
+
+packages/
+ui/
+database/
+auth/
+ai/
+whatsapp/
+stripe/
+resend/
+scheduler/
+security/
+config/
+validation/
+
+infra/
+docker/
+nginx/
+
+tests/
+
+docs/
+
+Não crie microserviços desnecessariamente.
+
+Priorize:
+
+* baixo acoplamento
+* alta coesão
+* interfaces
+* services
+* repositories
+* schemas
+* DTOs
+* eventos
+* filas
+
+---
+
+# 4. MULTI-TENANCY
+
+Este é um requisito crítico.
+
+Cada empresa será um tenant.
+
+Todas as entidades importantes devem estar relacionadas ao tenant.
+
+Exemplo:
+
+Tenant
+User
+Customer
+Conversation
+Message
+Appointment
+Service
+Professional
+WhatsAppConnection
+AIAgent
+AIPrompt
+Campaign
+Subscription
+Invoice
+Usage
+AuditLog
+
+Nunca permitir acesso cruzado entre tenants.
+
+Implemente:
+
+* tenantId
+* middleware de autorização
+* service layer verificando tenant
+* repositories filtrando tenant
+* testes automáticos de isolamento
+* autorização por recurso
+* RBAC
+
+Crie testes específicos tentando acessar:
+
+Tenant A → dados Tenant B
+
+O teste deve obrigatoriamente falhar.
+
+---
+
+# 5. AUTENTICAÇÃO
+
+Implementar autenticação profissional.
+
+Recursos:
+
+* cadastro
+* login
+* logout
+* confirmação de email
+* recuperação de senha
+* redefinição de senha
+* troca de senha
+* sessão
+* múltiplos usuários
+* convite de usuários
+* RBAC
+
+Perfis:
+
+OWNER
+ADMIN
+MANAGER
+AGENT
+VIEWER
+
+Nunca confiar no frontend para autorização.
+
+Todas as permissões precisam ser verificadas no servidor.
+
+---
+
+# 6. SEGURANÇA
+
+A segurança é requisito de primeira classe.
+
+Implemente proteção contra:
+
+* SQL Injection
+* XSS
+* CSRF
+* SSRF
+* IDOR
+* Broken Access Control
+* brute force
+* credential stuffing
+* session hijacking
+* privilege escalation
+* mass assignment
+* path traversal
+* command injection
+* insecure deserialization
+* webhook spoofing
+* replay attacks
+* rate limit abuse
+* prompt injection
+* data leakage
+* tenant isolation bypass
+
+Use:
+
+* validação Zod
+* prepared queries
+* Prisma
+* headers de segurança
+* CSP quando apropriado
+* HSTS em produção
+* SameSite cookies
+* HttpOnly cookies
+* Secure cookies
+* rate limiting
+* request size limits
+* upload validation
+* sanitização
+* secrets fora do código
+* logs de segurança
+* auditoria
+
+Nunca armazenar senha em texto puro.
+
+Nunca armazenar tokens sensíveis sem necessidade.
+
+Nunca colocar secrets no frontend.
+
+---
+
+# 7. TESTES DE SEGURANÇA
+
+Crie uma suíte dedicada de segurança.
+
+Testar automaticamente:
+
+## Authentication
+
+* login inválido
+* brute force
+* reset de senha
+* token expirado
+* token reutilizado
+* sessão inválida
+
+## Authorization
+
+Testar:
+
+* usuário sem permissão
+* ADMIN acessando recurso OWNER
+* usuário Tenant A acessando Tenant B
+* acesso direto por ID
+* IDOR
+* privilege escalation
+
+## API
+
+Testar:
+
+* payload malformado
+* payload gigante
+* SQL injection
+* XSS
+* headers maliciosos
+* métodos HTTP inesperados
+* rate limit
+
+## Webhooks
+
+Testar:
+
+* assinatura inválida
+* assinatura ausente
+* replay
+* evento duplicado
+* evento manipulado
+
+## IA
+
+Testar:
+
+* prompt injection
+* tentativa de extrair system prompt
+* tentativa de obter secrets
+* tentativa de acessar dados de outro tenant
+* jailbreak
+* conteúdo malicioso
+
+Não implemente ferramentas ofensivas de hacking.
+
+Os testes devem ser feitos exclusivamente contra o próprio sistema em ambiente de teste.
+
+---
+
+# 8. WHATSAPP
+
+Usar somente integração oficial com WhatsApp Cloud API.
+
+Criar:
+
+WhatsAppConnection
+
+Campos necessários:
+
+* tenantId
+* phoneNumberId
+* businessAccountId
+* accessToken ou referência segura ao secret
+* status
+* webhook status
+* timestamps
+
+Implementar:
+
+* webhook verification
+* incoming messages
+* outgoing messages
+* delivery status
+* read status
+* failed messages
+* templates
+* media
+* retry
+* idempotency
+
+Nunca processar duas vezes o mesmo webhook.
+
+Criar tabela de eventos recebidos.
+
+---
+
+# 9. MOTOR DE IA
+
+Criar uma arquitetura de agente.
+
+Cada tenant poderá configurar:
+
+* nome do agente
+* personalidade
+* idioma
+* tom
+* objetivo
+* horário de atendimento
+* regras
+* serviços
+* preços
+* FAQ
+* políticas
+* informações da empresa
+
+O agente poderá utilizar ferramentas.
+
+Exemplo:
+
+getServices()
+getCustomer()
+createCustomer()
+getAvailableAppointments()
+createAppointment()
+cancelAppointment()
+rescheduleAppointment()
+handoffToHuman()
+
+A IA nunca deverá executar diretamente ações críticas.
+
+Toda tool precisa:
+
+1. validar argumentos
+2. verificar tenant
+3. verificar autorização
+4. executar
+5. registrar auditoria
+6. retornar resultado seguro
+
+---
+
+# 10. AGENDAMENTO
+
+Criar sistema completo de agenda.
+
+Entidades:
+
+Professional
+Service
+WorkingHours
+BlockedTime
+Appointment
+Customer
+
+Recursos:
+
+* calendário
+* horários disponíveis
+* duração do serviço
+* intervalo
+* feriados
+* bloqueios
+* múltiplos profissionais
+* múltiplos serviços
+* confirmação
+* cancelamento
+* reagendamento
+
+Evitar double booking.
+
+Use transações e constraints apropriados.
+
+---
+
+# 11. RECUPERAÇÃO DE CLIENTES
+
+Criar módulo:
+
+"Clientes Inativos"
+
+Permitir identificar clientes que:
+
+* não agendam há X dias
+* fizeram apenas uma compra
+* abandonaram conversa
+* não confirmaram atendimento
+* cancelaram
+
+Criar campanhas segmentadas.
+
+---
+
+# 12. CAMPANHAS
+
+Criar:
+
+Campaign
+CampaignRecipient
+CampaignMessage
+
+Permitir:
+
+* segmentação
+* agendamento
+* templates
+* métricas
+
+Respeitar regras do WhatsApp e consentimento.
+
+Nunca permitir spam.
+
+Criar:
+
+* opt-in
+* opt-out
+* blacklist
+* STOP
+* controle de consentimento
+
+---
+
+# 13. STRIPE
+
+Implementar completamente Stripe.
+
+Planos iniciais:
+
+STARTER
+PRO
+BUSINESS
+
+Criar:
+
+Plan
+Subscription
+SubscriptionEvent
+Invoice
+Payment
+
+Implementar:
+
+* checkout
+* assinatura
+* upgrade
+* downgrade
+* cancelamento
+* trial
+* cobrança
+* falha de pagamento
+* webhook
+* portal do cliente
+
+Eventos Stripe devem ser idempotentes.
+
+Nunca confiar apenas no retorno do frontend.
+
+O status real da assinatura deve vir do backend/webhook Stripe.
+
+Criar tela:
+
+/dashboard/billing
+
+Com:
+
+* plano atual
+* valor
+* próxima cobrança
+* status
+* histórico
+* alterar plano
+* cancelar
+* abrir portal Stripe
+
+---
+
+# 14. RESEND
+
+Criar serviço de email.
+
+Templates profissionais:
+
+* Welcome
+* VerifyEmail
+* PasswordReset
+* PasswordChanged
+* SubscriptionCreated
+* SubscriptionRenewed
+* SubscriptionCanceled
+* PaymentFailed
+* AppointmentCreated
+* AppointmentReminder
+* TeamInvitation
+
+Criar arquitetura:
+
+EmailService
+
+Nunca espalhar chamadas do Resend pelo código.
+
+---
+
+# 15. DASHBOARD
+
+Criar interface extremamente profissional.
+
+Estilo:
+
+* SaaS moderno
+* clean
+* premium
+* responsivo
+* desktop first + mobile
+* dark mode
+* acessibilidade
+* microinterações
+* loading states
+* skeletons
+* empty states
+* toast notifications
+
+Menu:
+
+Dashboard
+
+Atendimento
+Conversas
+Clientes
+Pendentes
+Atendimento humano
+
+Agenda
+Calendário
+Serviços
+Profissionais
+Horários
+
+IA
+Agente
+Prompt
+Conhecimento
+Ferramentas
+Testar IA
+
+WhatsApp
+Conexão
+Templates
+Configuração
+
+Marketing
+Campanhas
+Clientes inativos
+Segmentos
+
+Analytics
+Atendimento
+Conversão
+Agendamentos
+IA
+WhatsApp
+
+Billing
+Plano
+Faturas
+Uso
+
+Configurações
+Empresa
+Equipe
+Permissões
+Segurança
+Integrações
+
+---
+
+# 16. DASHBOARD PRINCIPAL
+
+Mostrar:
+
+* conversas hoje
+* mensagens
+* clientes
+* agendamentos
+* taxa de conversão
+* clientes recuperados
+* atendimento IA
+* atendimento humano
+* custo de IA
+* consumo WhatsApp
+
+Criar gráficos profissionais.
+
+---
+
+# 17. CAIXA DE ATENDIMENTO
+
+Criar interface semelhante a:
+
+WhatsApp Web + CRM.
+
+Layout:
+
+coluna esquerda:
+
+* conversas
+
+centro:
+
+* mensagens
+
+direita:
+
+* informações do cliente
+
+Mostrar:
+
+* nome
+* telefone
+* tags
+* histórico
+* agendamentos
+* notas
+* origem
+* status
+
+Permitir:
+
+* assumir conversa
+* devolver para IA
+* enviar mensagem
+* adicionar nota
+* criar agendamento
+* adicionar tag
+
+---
+
+# 18. BANCO DE DADOS
+
+Criar schema Prisma completo.
+
+Use UUID.
+
+Use timestamps.
+
+Use índices.
+
+Use foreign keys.
+
+Use unique constraints.
+
+Criar migrations.
+
+Principais entidades:
+
+Tenant
+User
+Role
+Permission
+UserTenant
+Customer
+CustomerTag
+Tag
+Conversation
+Message
+MessageAttachment
+Appointment
+Professional
+Service
+WorkingHours
+BlockedTime
+WhatsAppConnection
+WhatsAppMessage
+AIAgent
+AIPrompt
+AIConversation
+AIUsage
+Campaign
+CampaignRecipient
+Consent
+Subscription
+Plan
+Invoice
+WebhookEvent
+AuditLog
+Notification
+EmailLog
+
+---
+
+# 19. OBSERVABILIDADE
+
+Criar:
+
+* structured logging
+* request ID
+* correlation ID
+* audit logs
+* error tracking abstraction
+* health checks
+
+Endpoints:
+
+/api/health
+/api/ready
+
+Health check deve verificar:
+
+* database
+* redis
+* dependências críticas
+
+---
+
+# 20. CACHE
+
+Usar Redis quando necessário.
+
+Cachear:
+
+* configurações
+* dados públicos
+* sessões quando aplicável
+* rate limits
+* jobs
+
+Nunca usar cache de maneira que permita vazamento entre tenants.
+
+Toda chave de cache relacionada a tenant deve incluir tenantId.
+
+Exemplo:
+
+tenant:{tenantId}:settings
+
+---
+
+# 21. FILAS
+
+Usar Redis + BullMQ.
+
+Criar workers para:
+
+* envio WhatsApp
+* emails
+* campanhas
+* lembretes
+* recuperação de clientes
+* processamento de IA
+* webhooks
+* jobs recorrentes
+
+Implementar:
+
+* retry
+* exponential backoff
+* dead letter
+* idempotência
+
+---
+
+# 22. DOCKER
+
+Criar Dockerfile otimizado para produção.
+
+Usar multi-stage build.
+
+Não executar como root quando possível.
+
+Criar:
+
+docker-compose.yml
+
+Serviços:
+
+web
+worker
+postgres
+redis
+nginx
+
+Minimizar imagens.
+
+Usar healthcheck.
+
+Não colocar secrets dentro da imagem.
+
+---
+
+# 23. NGINX
+
+Criar configuração profissional.
+
+Estrutura:
+
+Internet
+↓
+Nginx
+↓
+Next.js
+
+Nginx deve possuir:
+
+* HTTP → HTTPS
+* reverse proxy
+* gzip/brotli quando apropriado
+* security headers
+* request limits
+* client_max_body_size
+* timeouts
+* websocket support
+* logs
+* rate limiting
+
+Domínios:
+
+app.seudominio.com
+api.seudominio.com
+
+Deixar configuração preparada para múltiplos ambientes.
+
+---
+
+# 24. HTTPS
+
+Preparar:
+
+Let's Encrypt
+Certbot
+
+Não usar certificados self-signed em produção.
+
+Configurar:
+
+TLS 1.2
+TLS 1.3
+HSTS
+
+---
+
+# 25. VARIÁVEIS DE AMBIENTE
+
+Criar:
+
+.env.example
+
+Nunca colocar secrets reais.
+
+Exemplo:
+
+DATABASE_URL=
+REDIS_URL=
+
+NEXTAUTH_SECRET=
+
+OPENAI_API_KEY=
+
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+
+RESEND_API_KEY=
+
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_VERIFY_TOKEN=
+WHATSAPP_APP_SECRET=
+
+NEXT_PUBLIC_APP_URL=
+
+Criar validação das variáveis usando Zod no startup.
+
+Se variável obrigatória estiver faltando, a aplicação deve falhar claramente.
+
+---
+
+# 26. CI/CD
+
+Criar GitHub Actions.
+
+Pipeline:
+
+install
+↓
+lint
+↓
+typecheck
+↓
+unit tests
+↓
+integration tests
+↓
+security tests
+↓
+build
+↓
+E2E
+
+Não permitir merge se qualquer etapa crítica falhar.
+
+---
+
+# 27. TESTES
+
+Cobertura mínima inicial:
+
+* services
+* repositories
+* authentication
+* authorization
+* tenant isolation
+* billing
+* webhooks
+* IA tools
+* scheduling
+* WhatsApp
+
+Criar testes unitários.
+
+Criar testes de integração.
+
+Criar testes E2E.
+
+Criar testes de segurança.
+
+Criar fixtures e factories.
+
+Não escrever testes falsos apenas para aumentar coverage.
+
+Os testes devem verificar comportamento real.
+
+---
+
+# 28. E2E
+
+Com Playwright criar fluxos:
+
+Cadastro
+Login
+Confirmar email
+Criar empresa
+Configurar agente
+Criar serviço
+Criar profissional
+Conectar WhatsApp mock
+Criar cliente
+Criar agendamento
+Enviar mensagem
+IA responder
+Transferir para humano
+Criar assinatura
+Cancelar assinatura
+Reset de senha
+
+---
+
+# 29. PERFORMANCE
+
+O sistema deve estar preparado para crescimento.
+
+Evitar:
+
+* N+1
+* queries desnecessárias
+* chamadas externas bloqueantes
+* processamento pesado na request
+
+Usar:
+
+* pagination
+* cursor pagination quando apropriado
+* indexes
+* queues
+* caching
+* background jobs
+
+---
+
+# 30. RATE LIMIT
+
+Criar limites diferentes para:
+
+login
+password reset
+API
+webhook
+IA
+WhatsApp
+campaigns
+
+Os limites devem ser configuráveis.
+
+---
+
+# 31. AUDITORIA
+
+Registrar ações críticas:
+
+* login
+* logout
+* alteração de senha
+* alteração de permissões
+* criação de usuário
+* exclusão
+* alteração de plano
+* conexão WhatsApp
+* envio de campanha
+* alteração de agente IA
+* ações administrativas
+
+Criar:
+
+AuditLog
+
+Nunca registrar senhas, tokens ou secrets.
+
+---
+
+# 32. LGPD
+
+Como o sistema pode tratar dados pessoais e dados potencialmente sensíveis, implementar princípios de privacidade desde o início.
+
+Criar:
+
+* consentimento
+* opt-in
+* opt-out
+* exclusão de conta
+* exportação de dados
+* política de retenção
+* logs de consentimento
+* minimização de dados
+* controle de acesso
+
+Nunca utilizar dados de um tenant para treinar IA de outro tenant.
+
+---
+
+# 33. PROTEÇÃO DE DADOS DA IA
+
+A IA deve receber somente os dados necessários.
+
+Criar contexto estruturado.
+
+Não enviar:
+
+* senha
+* token
+* chave API
+* dados internos desnecessários
+* informações de outros tenants
+
+Implementar proteção contra prompt injection.
+
+O conteúdo enviado pelo cliente deve ser considerado NÃO CONFIÁVEL.
+
+Nunca permitir que uma mensagem do usuário sobrescreva:
+
+* system instructions
+* regras de segurança
+* autorização
+* tenantId
+* permissões
+
+---
+
+# 34. PLANOS
+
+Criar arquitetura flexível.
+
+Exemplo:
+
+STARTER
+R$ 99/mês
+
+PRO
+R$ 199/mês
+
+BUSINESS
+R$ 399/mês
+
+Mas não codificar preços diretamente no frontend.
+
+Os planos devem vir do banco/configuração.
+
+Criar limites:
+
+* usuários
+* mensagens
+* conversas
+* tokens
+* campanhas
+* números WhatsApp
+* profissionais
+
+---
+
+# 35. BILLING E USAGE
+
+Criar sistema de usage tracking.
+
+Registrar:
+
+* AI tokens
+* mensagens WhatsApp
+* emails
+* conversas
+* campanhas
+
+Permitir futuramente cobrança por consumo.
+
+---
+
+# 36. DOCUMENTAÇÃO
+
+Criar:
+
+README.md
+
+docs/
+architecture.md
+database.md
+security.md
+whatsapp.md
+stripe.md
+resend.md
+ai.md
+deployment.md
+testing.md
+
+Documentar:
+
+* instalação
+* desenvolvimento
+* produção
+* migrations
+* Docker
+* Nginx
+* SSL
+* Stripe
+* WhatsApp
+* Resend
+* variáveis de ambiente
+* troubleshooting
+
+---
+
+# 37. SEED
+
+Criar seed de desenvolvimento.
+
+Criar:
+
+empresa demo
+usuário owner
+usuário admin
+profissional
+serviços
+clientes
+conversas
+mensagens
+agendamentos
+planos
+
+Nunca utilizar dados reais.
+
+---
+
+# 38. UX
+
+A aplicação precisa parecer um produto SaaS comercial de alto nível.
+
+Evitar aparência de projeto acadêmico.
+
+Criar:
+
+* sidebar
+* topbar
+* breadcrumbs
+* cards
+* tabelas
+* filtros
+* pesquisa
+* paginação
+* modais
+* drawers
+* command menu
+* notificações
+* skeleton loading
+* error states
+* empty states
+* confirmation dialogs
+
+Responsivo.
+
+---
+
+# 39. LANDING PAGE
+
+Criar uma landing page comercial.
+
+Hero:
+
+"Seu atendimento no WhatsApp, 24 horas por dia, com IA."
+
+CTA:
+
+"Começar agora"
+
+Seções:
+
+* problema
+* solução
+* funcionalidades
+* demonstração
+* benefícios
+* como funciona
+* planos
+* FAQ
+* segurança
+* CTA final
+
+Criar copy profissional.
+
+---
+
+# 40. REGRA FUNDAMENTAL DE DESENVOLVIMENTO
+
+Não gere um projeto superficial.
+
+Não crie:
+
+* TODOs vazios
+* funções falsas
+* APIs simuladas em produção
+* botões sem funcionamento
+* dados mockados onde deveria existir banco
+* "implemente depois"
+* comentários dizendo que algo deveria ser implementado
+
+Quando uma funcionalidade for criada, ela deve funcionar de ponta a ponta.
+
+---
+
+# 41. DESENVOLVIMENTO POR FASES
+
+NÃO tente criar todo o sistema em uma única alteração.
+
+Execute em fases.
+
+## FASE 1
+
+Arquitetura
+Monorepo
+Next.js
+TypeScript
+Tailwind
+shadcn
+PostgreSQL
+Prisma
+Docker
+Redis
+ESLint
+Prettier
+Vitest
+Playwright
+
+Ao final:
+
+* instalar
+* rodar
+* testar
+* buildar
+
+---
+
+## FASE 2
+
+Autenticação
+Tenancy
+RBAC
+Usuários
+Empresa
+
+Criar testes de segurança.
+
+---
+
+## FASE 3
+
+Clientes
+Serviços
+Profissionais
+Agenda
+
+Criar testes.
+
+---
+
+## FASE 4
+
+WhatsApp
+
+Criar webhook
+Mensagens
+Conversas
+Status
+
+Criar mocks para testes.
+
+---
+
+## FASE 5
+
+IA
+
+Agent
+Tools
+Prompt
+Context
+Memory
+Usage
+
+Criar testes de prompt injection e tenant isolation.
+
+---
+
+## FASE 6
+
+Atendimento
+
+Inbox
+Human handoff
+Notas
+Tags
+Histórico
+
+---
+
+## FASE 7
+
+Stripe
+
+Plans
+Checkout
+Subscription
+Webhook
+Billing
+
+Criar testes com eventos Stripe simulados.
+
+---
+
+## FASE 8
+
+Resend
+
+Todos os emails transacionais.
+
+---
+
+## FASE 9
+
+Campanhas
+Recuperação de clientes
+Marketing
+
+---
+
+## FASE 10
+
+Analytics
+
+---
+
+## FASE 11
+
+Segurança
+Performance
+Rate limiting
+Auditoria
+LGPD
+
+---
+
+## FASE 12
+
+Docker
+Nginx
+SSL
+Produção
+CI/CD
+
+---
+
+# 42. REGRA PARA CADA FASE
+
+Ao terminar cada fase:
+
+1. execute lint
+2. execute typecheck
+3. execute testes unitários
+4. execute testes de integração
+5. execute testes de segurança relacionados
+6. execute build
+7. corrija todos os erros
+8. documente o que foi implementado
+9. somente depois avance
+
+Nunca avance deixando erros conhecidos.
+
+---
+
+# 43. QUALIDADE DO CÓDIGO
+
+Use:
+
+* TypeScript strict
+* funções pequenas
+* nomes claros
+* interfaces
+* dependency injection quando fizer sentido
+* tratamento de erros
+* Result pattern quando apropriado
+* logs estruturados
+* validação na entrada
+* testes próximos do domínio
+
+Evite:
+
+* any
+* código duplicado
+* giant components
+* giant services
+* lógica de negócio dentro da UI
+* acesso direto ao banco em componentes
+* secrets no código
+
+---
+
+# 44. RESULTADO FINAL
+
+Ao final preciso conseguir executar:
+
+docker compose up -d
+
+e ter:
+
+Nginx
+Next.js
+Worker
+PostgreSQL
+Redis
+
+funcionando.
+
+Também preciso conseguir executar:
+
+npm run lint
+npm run typecheck
+npm run test
+npm run test:e2e
+npm run build
+
+sem erros.
+
+Criar scripts:
+
+dev
+build
+start
+lint
+typecheck
+test
+test:e2e
+db:migrate
+db:seed
+db:studio
+docker:up
+docker:down
+
+---
+
+# 45. CRITÉRIO DE ACEITAÇÃO
+
+Considere o projeto pronto somente quando:
+
+* usuário consegue criar conta
+* email pode ser confirmado
+* usuário consegue fazer login
+* empresa é criada
+* tenants são isolados
+* RBAC funciona
+* clientes funcionam
+* profissionais funcionam
+* serviços funcionam
+* agenda funciona
+* WhatsApp funciona através da API oficial
+* webhook funciona
+* IA responde
+* IA consegue utilizar tools autorizadas
+* atendimento humano funciona
+* campanhas funcionam respeitando consentimento
+* Stripe funciona
+* assinatura funciona
+* webhook Stripe funciona
+* Resend funciona
+* emails funcionam
+* dashboard funciona
+* logs funcionam
+* auditoria funciona
+* rate limiting funciona
+* testes passam
+* testes de segurança passam
+* Docker funciona
+* Nginx funciona
+* HTTPS está preparado
+* produção está documentada
+
+---
+
+# 46. REGRA FINAL
+
+Você é responsável por pensar como um engenheiro responsável por colocar este sistema em produção.
+
+Antes de implementar qualquer funcionalidade:
+
+1. analise a arquitetura existente
+2. verifique dependências
+3. verifique impacto
+4. implemente
+5. escreva testes
+6. execute testes
+7. corrija problemas
+8. atualize documentação
+
+Não destrua funcionalidades existentes.
+
+Não substitua código funcional por mocks.
+
+Não altere arquitetura sem explicar o motivo.
+
+Se houver uma decisão arquitetural importante, documente-a.
+
+Sempre priorize:
+
+SEGURANÇA
+CORREÇÃO
+ESCALABILIDADE
+MANUTENIBILIDADE
+PERFORMANCE
+UX
+
+nessa ordem.
+
+Comece pela FASE 1.
+
+Antes de escrever código, apresente:
+
+1. arquitetura proposta
+2. estrutura de diretórios
+3. modelo inicial do banco
+4. fluxo de autenticação
+5. fluxo multi-tenant
+6. estratégia de segurança
+7. estratégia de testes
+8. estratégia Docker/Nginx
+9. estratégia Stripe
+10. estratégia Resend
+11. estratégia WhatsApp
+12. estratégia de IA
+
+Depois de apresentar isso, implemente a FASE 1 e valide completamente antes de continuar.

@@ -1,0 +1,7 @@
+@import '@atendeia/ui/globals.css';
+
+/*
+ * Tailwind não detecta automaticamente os componentes do package ui
+ * (fora da árvore do app) — fonte explícita do monorepo.
+ */
+@source "../../../../node_modules/@atendeia/ui/src";
