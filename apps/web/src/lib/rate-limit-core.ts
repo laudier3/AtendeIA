@@ -33,12 +33,10 @@ export function authRateLimitKeys(scope: RateLimitScope, email: string, ip: stri
 
 /**
  * Lança AuthRateLimitError se algum contador já estourou o limite.
- * Erros de transporte devem ser tratados pelo chamador (falha fechada).
+ * Erros de TRANSPORTE são tratados pelo chamador (rate-limit.ts), que
+ * degrada para o store em memória mantendo a proteção.
  */
-export async function checkRateLimit(
-  store: RateLimitStore,
-  keys: string[],
-): Promise<void> {
+export async function checkRateLimit(store: RateLimitStore, keys: string[]): Promise<void> {
   const values = await store.mget(...keys);
   const counts = values.map((value) => (value === null ? 0 : Number(value)));
   if (counts.some((count) => count >= AUTH_MAX_FAILURES)) {
@@ -47,10 +45,7 @@ export async function checkRateLimit(
 }
 
 /** Incrementa todos os contadores com TTL (janela fixa). */
-export async function recordRateLimitFailure(
-  store: RateLimitStore,
-  keys: string[],
-): Promise<void> {
+export async function recordRateLimitFailure(store: RateLimitStore, keys: string[]): Promise<void> {
   for (const key of keys) {
     await store.incr(key);
     await store.expire(key, AUTH_WINDOW_SECONDS);

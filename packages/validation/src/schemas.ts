@@ -64,3 +64,70 @@ export const loginSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+
+/** Atualização do nome da empresa no painel (Fase 4). */
+export const updateTenantNameSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'O nome precisa de pelo menos 2 caracteres')
+    .max(120, 'O nome pode ter no máximo 120 caracteres'),
+});
+
+export type UpdateTenantNameInput = z.infer<typeof updateTenantNameSchema>;
+
+/** Assinatura de plano: apenas o código — o preço NUNCA vem do client. */
+export const subscribePlanSchema = z.object({
+  planCode: z.string().trim().min(1, 'Informe o plano').max(40, 'Plano inválido'),
+});
+
+export type SubscribePlanInput = z.infer<typeof subscribePlanSchema>;
+
+/** Conexão com a WhatsApp Cloud API: ids numéricos da Meta + secrets. */
+export const whatsAppConnectionSchema = z.object({
+  phoneNumberId: z
+    .string()
+    .trim()
+    .regex(/^\d{8,64}$/, 'ID do número inválido — use apenas dígitos'),
+  businessAccountId: z
+    .string()
+    .trim()
+    .regex(/^\d{8,64}$/, 'ID da conta comercial inválido — use apenas dígitos'),
+  accessToken: z
+    .string()
+    .trim()
+    .min(20, 'Token de acesso muito curto')
+    .max(1024, 'Token de acesso muito longo'),
+  verifyToken: z
+    .string()
+    .trim()
+    .min(8, 'O token de verificação precisa de pelo menos 8 caracteres')
+    .max(128, 'O token de verificação pode ter no máximo 128 caracteres'),
+});
+
+export type WhatsAppConnectionInput = z.infer<typeof whatsAppConnectionSchema>;
+
+/** Mensagens do chat de IA do painel (limites na borda — spec §33). */
+export const chatRequestSchema = z
+  .object({
+    messages: z
+      .array(
+        z.object({
+          role: z.enum(['user', 'assistant']),
+          content: z
+            .string()
+            .trim()
+            .min(1, 'Mensagem vazia')
+            .max(4000, 'Mensagem muito longa (máx. 4000 caracteres)'),
+        }),
+      )
+      .min(1, 'Informe ao menos uma mensagem')
+      .max(40, 'Histórico muito longo (máx. 40 mensagens)'),
+    conversationId: uuidSchema.optional(),
+  })
+  .refine((data) => data.messages[data.messages.length - 1]?.role === 'user', {
+    message: 'A última mensagem deve ser do usuário',
+    path: ['messages'],
+  });
+
+export type ChatRequestInput = z.infer<typeof chatRequestSchema>;

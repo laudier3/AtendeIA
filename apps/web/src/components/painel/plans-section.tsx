@@ -1,0 +1,175 @@
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@atendeia/ui';
+import { CheckCircle2, CircleDashed, Sparkles } from 'lucide-react';
+
+import { canManageTenant } from '@/lib/analytics';
+import type { SessionUser } from '@/lib/auth';
+import { formatPrice } from '@/lib/format';
+import { getBillingOverview } from '@/lib/subscription';
+import { LIMIT_LABELS } from './labels';
+import { SubscribePlanForm } from './subscribe-plan-form';
+
+/**
+ * Seção "Planos" do painel (Fase 3): planos REAIS do banco (spec §34 —
+ * preço nunca no frontend), status real da assinatura (spec §13 — vem
+ * do webhook da Stripe, não do client) e CTA de assinar apenas quando
+ * o tenant não tem assinatura ativa. Papéis sem permissão veem o botão
+ * desabilitado com aviso — a action revalida tudo no servidor.
+ */
+
+type CheckoutBanner = 'ok' | 'cancelado' | null;
+
+function formatDate(date: Date | null): string {
+  if (!date) return '';
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date);
+}
+
+function SubscriptionStatusBadge({
+  overview,
+}: {
+  overview: NonNullable<Awaited<ReturnType<typeof getBillingOverview>>>;
+}) {
+  if (overview.subscription?.status === 'ACTIVE') {
+    const until = formatDate(overview.subscription.currentPeriodEnd);
+    return (
+      <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
+        <CheckCircle2 data-icon="inline-start" className="size-3" aria-hidden="true" />
+        {until ? `Assinatura ativa até ${until}` : 'Assinatura ativa'}
+      </Badge>
+    );
+  }
+  if (overview.subscription?.status === 'PAST_DUE') {
+    return (
+      <Badge variant="secondary">
+        <CircleDashed data-icon="inline-start" className="size-3" aria-hidden="true" />
+        Pagamento pendente — acesso mantido
+      </Badge>
+    );
+  }
+  return (
+    <Badge variant="secondary">
+      <CircleDashed data-icon="inline-start" className="size-3" aria-hidden="true" />
+      Sem assinatura ativa
+    </Badge>
+  );
+}
+
+export function CheckoutBanner({ status }: { status: CheckoutBanner }) {
+  if (!status) return null;
+  return (
+    <div
+      className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground"
+      role="status"
+    >
+      {status === 'ok' ? (
+        <>
+          <strong className="font-semibold">Checkout concluído!</strong> A Stripe confirma sua
+          assinatura em instantes — o status acima atualiza sozinho.
+        </>
+      ) : (
+        <>
+          <strong className="font-semibold">Checkout cancelado.</strong> Sua assinatura não foi
+          alterada — você pode assinar quando quiser.
+        </>
+      )}
+    </div>
+  );
+}
+
+export async function PlansSection({
+  user,
+  checkoutStatus,
+}: {
+  user: SessionUser;
+  checkoutStatus: CheckoutBanner;
+}) {
+  const overview = await getBillingOverview(user.tenant.id);
+  if (!overview) return null;
+
+  const canSubscribe = canManageTenant(user.tenant.role);
+  const hasActive = overview.hasActiveSubscription;
+
+  return (
+    <section id="planos" aria-label="Planos" className="scroll-mt-20 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Planos</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Escolha o plano da {user.tenant.name} e ative o WhatsApp e a IA de atendimento.
+          </p>
+        </div>
+        <SubscriptionStatusBadge overview={overview} />
+      </div>
+
+      <CheckoutBanner status={checkoutStatus} />
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {overview.plans.map((plan) => {
+          const isCurrent = hasActive && overview.subscription?.plan.code === plan.code;
+          const showSubscribe = !hasActive;
+          const limits = Object.entries(plan.limits)
+            .filter(([key]) => LIMIT_LABELS[key] !== undefined)
+            .map(([key, value]) => ({ label: LIMIT_LABELS[key], value }));
+
+          return (
+            <Card
+              key={plan.code}
+              className={
+                isCurrent
+                  ? 'border-primary/40 bg-card/60 shadow-[0_0_40px_-18px_var(--color-primary)]'
+                  : 'border-border/60 bg-card/60'
+              }
+            >
+              <CardHeader>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-lg">{plan.name}</CardTitle>
+                  {isCurrent ? (
+                    <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
+                      <Sparkles data-icon="inline-start" className="size-3" aria-hidden="true" />
+                      Plano atual
+                    </Badge>
+                  ) : null}
+                </div>
+                <CardDescription className="flex items-baseline gap-1">
+                  <span className="text-2xl font-bold tracking-tight text-foreground">
+                    {formatPrice(plan.priceCents)}
+                  </span>
+                  <span className="text-sm text-muted-foreground">/mês</span>
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  {limits.map(({ label, value }) => (
+                    <li key={label} className="flex items-center justify-between gap-4">
+                      {label}
+                      <strong className="font-semibold text-foreground">
+                        {value.toLocaleString('pt-BR')}
+                      </strong>
+                    </li>
+                  ))}
+                </ul>
+
+                {showSubscribe ? (
+                  canSubscribe ? (
+                    <SubscribePlanForm planCode={plan.code} planName={plan.name} />
+                  ) : (
+                    <p className="pt-1 text-xs text-muted-foreground">
+                      Apenas Dono, Admin e Gerente podem assinar planos.
+                    </p>
+                  )
+                ) : isCurrent ? null : (
+                  <p className="pt-1 text-xs text-muted-foreground">
+                    Para trocar de plano, fale com nosso suporte pelo WhatsApp comercial.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

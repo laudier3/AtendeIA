@@ -1,0 +1,51 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+
+import { PlansModal } from '@/components/painel/plans-modal';
+import { PainelShell } from '@/components/painel/shell';
+import { canManageTenant, getUnreadConversations, requireTenantSession } from '@/lib/analytics';
+import { isPlansModalDismissed } from '@/lib/plan-modal';
+import { getPlans, hasActiveSubscription } from '@/lib/subscription';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: { default: 'Painel — AtendeIA', template: '%s — AtendeIA' },
+};
+
+/**
+ * Layout do painel (Fase 4): sessão validada no SERVIDOR a cada request
+ * (o proxy só dá o redirect otimista). Todas as rotas abaixo de /painel
+ * herdam este gate + a casca (sidebar/header) com dados reais de não
+ * lidas do tenant do usuário logado — nunca de outro tenant.
+ *
+ * Fase 3: o modal de planos é montado aqui quando o tenant NÃO tem plano
+ * assinado e o usuário ainda não dispensou nesta sessão — decisão sempre
+ * no servidor (gate real de assinatura, spec §13).
+ */
+export default async function PainelLayout({ children }: { children: ReactNode }) {
+  const user = await requireTenantSession();
+  const unread = await getUnreadConversations(user.tenant.id, 10);
+
+  const [hasSubscription, dismissed] = await Promise.all([
+    hasActiveSubscription(user.tenant.id),
+    isPlansModalDismissed(),
+  ]);
+  const showPlansModal = !hasSubscription && !dismissed;
+  const plans = showPlansModal ? await getPlans() : [];
+
+  return (
+    <>
+      <PainelShell user={user} unread={unread}>
+        {children}
+      </PainelShell>
+      {showPlansModal && plans.length > 0 && (
+        <PlansModal
+          plans={plans}
+          canSubscribe={canManageTenant(user.tenant.role)}
+          tenantName={user.tenant.name}
+        />
+      )}
+    </>
+  );
+}

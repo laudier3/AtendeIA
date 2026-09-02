@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { hashPassword, prisma, verifyPassword } from '@atendeia/database';
 import { loginSchema, registerSchema } from '@atendeia/validation';
 import { createSession, destroySession, getClientIp, getCurrentUser } from '@/lib/auth';
+import { clearPlansModalDismissed } from '@/lib/plan-modal';
 import {
   AuthRateLimitError,
   checkAuthRateLimit,
@@ -90,9 +91,7 @@ export async function registerAction(
   }
 
   // Plano sempre resolvido no banco (nunca confiar no código da URL).
-  const plan = planCode
-    ? await prisma.plan.findUnique({ where: { code: planCode } })
-    : null;
+  const plan = planCode ? await prisma.plan.findUnique({ where: { code: planCode } }) : null;
   const chosenPlan = plan ?? (await prisma.plan.findUnique({ where: { code: 'STARTER' } }));
   if (!chosenPlan) {
     return {
@@ -119,8 +118,10 @@ export async function registerAction(
 
     await resetAuthFailures('register', email, ip);
     await createSession(userId);
-  } catch {
-    // Inclui corrida de e-mail único (P2002) — mensagem única para o usuário.
+  } catch (error) {
+    // Inclui corrida de e-mail único (P2002) — mensagem única para o
+    // usuário, mas o erro REAL fica no log do servidor (nunca silencioso).
+    console.error('[auth] falha ao registrar usuário:', error);
     return { message: 'Não foi possível criar sua conta. Tente novamente em instantes.' };
   }
 
@@ -174,6 +175,8 @@ export async function logoutAction(): Promise<void> {
     });
   }
   await destroySession();
+  // Próximo login volta a lembrar dos planos (modal por login).
+  await clearPlansModalDismissed();
 
   redirect('/');
 }

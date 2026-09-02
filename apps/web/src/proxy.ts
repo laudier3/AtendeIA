@@ -8,10 +8,14 @@ import { SESSION_COOKIE } from './lib/session-cookie';
  * Cabeçalhos de segurança aplicados em toda resposta.
  *
  * CSP com 'unsafe-inline' porque o React Server Components injeta scripts
- * inline — nonces entram como hardening na Fase 11. Apenas assets do
- * Next ficam fora do matcher; /api/health e /api/ready RECEBEM os
- * headers (o E2E os verifica).
+ * inline — nonces entram como hardening na Fase 11. Em DESENVOLVIMENTO o
+ * React precisa de eval() para callstacks de debug (o next dev quebra sem
+ * 'unsafe-eval'); o build de produção NUNCA carrega esse valor. Apenas
+ * assets do Next ficam fora do matcher; /api/health e /api/ready RECEBEM
+ * os headers (o E2E os verifica).
  */
+const DEV_ONLY_EVAL = process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : '';
+
 export const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -20,7 +24,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'X-DNS-Prefetch-Control': 'off',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    `script-src 'self' 'unsafe-inline'${DEV_ONLY_EVAL}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
@@ -59,10 +63,7 @@ export function getAuthRedirect(pathname: string, hasSessionCookie: boolean): st
 }
 
 export function proxy(request: NextRequest) {
-  const redirectTo = getAuthRedirect(
-    request.nextUrl.pathname,
-    request.cookies.has(SESSION_COOKIE),
-  );
+  const redirectTo = getAuthRedirect(request.nextUrl.pathname, request.cookies.has(SESSION_COOKIE));
 
   if (redirectTo) {
     const url = request.nextUrl.clone();

@@ -33,6 +33,15 @@ SaaS multi-tenant de atendimento por IA no WhatsApp para clínicas, consultório
 | Segurança Fase 1: `SECURITY_HEADERS` extraídos no proxy | `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, CSP estrita. `'unsafe-inline'` no script-src por causa dos scripts inline do RSC — nonces entram na Fase 11. Extraídos como função pura para o teste de segurança ser real |
 | Auth custom na Fase 2 (não Auth.js) | Decisão do usuário: sessões em banco + cookie httpOnly + Argon2id, revogação imediata |
 | Playwright contra `next start` (não dev) | Testa o artefato real; `webServer` com `reuseExistingServer: !CI`. E2E cobre landing com planos do banco + health/ready + headers de segurança |
+| Assinatura única por tenant: `Subscription.tenantId @unique`, toda escrita via `upsert` | Prisma não tem partial unique index; o `@unique` resolve estruturalmente "uma assinatura por tenant". Status vem do webhook da Stripe (spec §13), nunca de totais no frontend |
+| "Plano assinado" = `ACTIVE` \| `PAST_DUE` | PAST_DUE é dunning — cortar acesso antes de cancelar de fato seria pior. Os gates (WhatsApp, IA) consultam essa regra no servidor, nunca confiam no frontend |
+| Demo com `Subscription` ACTIVE sem IDs da Stripe | O seed inteiro é fictício; inventar `stripeSubscriptionId` apontaria para objetos inexistentes na Stripe. O gate consulta só o status |
+| AccessToken do WhatsApp em AES-256-GCM (chave derivada de `AUTH_SECRET` via sha256), verifyToken só como SHA-256 | Token nunca em plaintext (spec §31) e nunca retorna ao frontend; verificação da Meta por hash — o original não é recuperável nem precisa ser |
+| `WebhookEvent` sem payload + `@@unique([source, externalId])` | LGPD: minimização — nunca persistir conteúdo de webhook. Idempotência de reenvios (Stripe/Meta) por uniqueness; evento gravado só depois de processar |
+| Webhook do WhatsApp por conexão (`/api/webhooks/whatsapp/[connectionId]`); GET hub.challenge marca verificado | É a mesma URL que a Meta usa para verificar a conexão; POST valida `X-Hub-Signature-256` timing-safe sobre o corpo bruto. O processamento das mensagens fica na Fase 4 (dito honestamente na UI) |
+| Checkout da Stripe via Server Action com `redirect()` fora de try/catch; Product+Price criados no 1º checkout de cada plano | Idiomático Next 16; criação idempotente (`updateMany` com `stripePriceId: null`) e persistida — nenhuma chamada de API durante build/render |
+| Modal de planos: decisão no servidor + cookie httpOnly `atendeia_plan_modal_dismissed` | Requisito do usuário: lembrar de assinar a cada login. O dismiss morre no logout (cookie limpo na action) — o modal sempre reaparece no próximo login de tenant sem assinatura |
+| Chat IA sem streaming, POST `/api/painel/ai/chat`, provider OpenAI-compatible por plain fetch | Mesma técnica do projeto de referência: AbortController+timeout, erros mapeados, fallback rule-based honesto com flag `degraded` quando o LLM falha — nunca resposta fake (§40). Rate limit próprio `ai-chat:{userId}` (§30) |
 
 ## Fluxo de uma requisição
 
@@ -41,6 +50,10 @@ nginx :80 → web :3000 (Next standalone, não-root)
   ├─ instrumentation (boot): loadEnvFile + parseEnv — falha clara se env faltar
   ├─ proxy.ts: headers de segurança em toda resposta (só _next/static e favicon fora)
   ├─ / (landing): Server Component force-dynamic, planos via Prisma (banco real)
+  ├─ /painel: visão geral + seção Planos (status REAL da assinatura); modal de planos por tenant sem assinatura; /painel/ia e integração WhatsApp gated no servidor
+  ├─ /api/stripe/webhook: POST com corpo bruto, assinatura HMAC verificada, eventos idempotentes → Subscription/Tenant
+  ├─ /api/webhooks/whatsapp/[connectionId]: GET hub.challenge (verificação da Meta) + POST com X-Hub-Signature-256 timing-safe
+  ├─ /api/painel/ai/chat: POST/GET gated por assinatura + rate limit; persiste conversa e responde sem streaming (fallback honesto se o LLM falhar)
   ├─ /api/health: liveness (sem dependências)
   └─ /api/ready: SELECT 1 no Postgres + PING no Redis → 200/503
 worker (BullMQ): job recorrente health-ping → Redis `worker:last-ping`
@@ -51,9 +64,9 @@ worker (BullMQ): job recorrente health-ping → Redis `worker:last-ping`
 - **Unit**: regras puras — validações Zod, headers de segurança, parseEnv fail-fast.
 - **Integration** (Postgres/Redis reais): isolamento de tenant, cascade, pipeline BullMQ.
 - **Security**: headers defensivos + isolamento cross-tenant (o teste roda também aqui, como gate dedicado).
-- **E2E** (Playwright, chromium): landing pt-BR com dados do seed, health, ready, headers de segurança entregues pelo proxy.
+- **E2E** (Playwright, chromium): landing pt-BR com dados do seed, health, ready, headers de segurança; auth/dashboard com dados REAIS do banco; plans (modal a cada login, gate WhatsApp/IA, criação de conexão + verificação real do webhook, chat com resposta do provider ou fallback honesto — nunca navega a checkout.stripe.com, checkout testado em vitest com SDK mockado).
 - **CI** (GitHub Actions): lint → typecheck → unit → integração → segurança → build → E2E, com Postgres/Redis do compose, migrations e seed antes da integração.
 
 ## Escopo diferido (fases seguintes)
 
-F2 auth/tenancy/RBAC + testes de segurança (IDOR, escalation, rate limit) · F3 clientes/serviços/profissionais/agenda · F4 WhatsApp Cloud API · F5 IA com tools auditadas · F6 inbox/handoff · F7 Stripe · F8 Resend · F9 campanhas · F10 analytics · F11 hardening (nonces CSP, auditoria, LGPD completa) · F12 produção (TLS, orquestração, observabilidade).
+F3 clientes/serviços/profissionais/agenda · F4 processamento das mensagens do WhatsApp Cloud API (conexão + verificação do webhook já feitas) · F5 tools auditadas da IA (chat gated por assinatura já existe) · F6 inbox/handoff · F7 portal do cliente (cancelamento, troca de plano — checkout e webhook da Stripe já feitos) · F8 Resend · F9 campanhas · F10 analytics · F11 hardening (nonces CSP, auditoria, LGPD completa) · F12 produção (TLS, orquestração, observabilidade).

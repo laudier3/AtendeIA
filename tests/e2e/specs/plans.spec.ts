@@ -1,0 +1,270 @@
+import path from 'node:path';
+import { config as loadEnvFile } from 'dotenv';
+import { Redis } from 'ioredis';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * E2E de monetização (Fase 3): planos REAIS do banco no painel, modal de
+ * planos a cada login de tenant sem assinatura (com dismiss por cookie),
+ * integração WhatsApp gated por assinatura (criação + verificação real do
+ * webhook da Meta + exclusão) e chat de IA gated (bloqueado sem plano,
+ * responde no demo — a resposta vem do provider real OU do fallback
+ * honesto, nunca de mock).
+ *
+ * REGRA: o botão "Assinar" NUNCA é clicado — levaria ao checkout real da
+ * Stripe (checkout.stripe.com), testado em vitest com SDK mockado.
+ */
+
+loadEnvFile({ path: path.resolve(__dirname, '../../../.env') });
+
+const runId = Date.now().toString(36);
+const DEMO_EMAIL = 'owner@demo.atendeia.local';
+const DEMO_PASSWORD = 'Demo1234';
+const VERIFY_TOKEN = `token-e2e-${runId}`;
+
+async function loginDemo(page: Page): Promise<void> {
+  await page.goto('/entrar');
+  await page.getByLabel('E-mail').fill(DEMO_EMAIL);
+  await page.getByLabel('Senha').fill(DEMO_PASSWORD);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL('**/painel');
+}
+
+/** Registra um tenant NOVO (nasce sem assinatura → modal no 1º login). */
+async function registerNewTenant(page: Page, email: string): Promise<void> {
+  await page.goto('/registrar');
+  await page.getByLabel('Seu nome').fill('Ana Nova');
+  await page.getByLabel('Nome da empresa').fill(`Nova Clínica ${runId}`);
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill('Senha123');
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await page.waitForURL('**/painel');
+}
+
+/**
+ * Limpa conexões WhatsApp de execuções anteriores PELA UI (o plano Starter
+ * tem limite de 1 número — sobras esconderiam o formulário).
+ */
+async function deleteExistingConnections(page: Page): Promise<void> {
+  // Espera a seção do WhatsApp terminar de renderizar (streaming do RSC)
+  // antes de contar os botões — sem isso o count pode ler 0 cedo demais.
+  // Regex ancorada: o parágrafo "Limite de 1 número(s)..." também contém
+  // o trecho e quebraria o strict mode.
+  await expect(page.getByText(/^\d de 1 número\(s\)$/)).toBeVisible();
+  const deleteButtons = page.getByRole('button', { name: /Excluir conexão do número/ });
+  while ((await deleteButtons.count()) > 0) {
+    const before = await deleteButtons.count();
+    await deleteButtons.first().click();
+    await expect(deleteButtons).toHaveCount(before - 1);
+  }
+}
+
+test.beforeAll(async () => {
+  // Zera rate limits de dev para execuções repetidas da suíte (registro
+  // e chat) não se auto-bloquearem — mesmo padrão de auth.spec.ts.
+  const url = process.env.REDIS_URL;
+  if (url) {
+    const redis = new Redis(url, { maxRetriesPerRequest: 1 });
+    const keys = await redis.keys('ratelimit:*');
+    if (keys.length > 0) await redis.del(...keys);
+    await redis.quit();
+  }
+});
+
+test('demo com assinatura ativa: seção de planos real, sem modal, banner de checkout', async ({
+  page,
+}) => {
+  await loginDemo(page);
+
+  // Seção de planos com os 3 planos REAIS do banco (spec §34).
+  await expect(page.getByRole('heading', { name: 'Planos' })).toBeVisible();
+  await expect(page.getByText('Starter', { exact: true })).toBeVisible();
+  await expect(page.getByText('Pro', { exact: true })).toBeVisible();
+  await expect(page.getByText('Business', { exact: true })).toBeVisible();
+  await expect(page.getByText(/R\$\s*99,00/)).toBeVisible();
+  await expect(page.getByText(/R\$\s*399,00/)).toBeVisible();
+
+  // Status REAL da assinatura vem do banco (demo é ACTIVE no seed).
+  await expect(page.getByText('Plano atual')).toBeVisible();
+  await expect(page.getByText(/Assinatura ativa/)).toBeVisible();
+
+  // Com assinatura ativa o modal NÃO aparece.
+  await expect(page.getByText('Ative um plano para continuar')).toHaveCount(0);
+
+  // Botões de assinar não são exibidos para quem já assina (sem botão morto).
+  await expect(page.getByRole('button', { name: /^Assinar/ })).toHaveCount(0);
+
+  // Banner de retorno do checkout (redirect de sucesso da Stripe).
+  await page.goto('/painel?checkout=ok');
+  await expect(page.getByText('Checkout concluído!')).toBeVisible();
+});
+
+test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de assinar', async ({
+  page,
+}) => {
+  const email = `ana-${runId}@teste.atendeia.local`;
+  await registerNewTenant(page, email);
+
+  // Modal de planos aparece no 1º login com os planos reais.
+  // (Escopo `dialog`: a seção de planos atrás do modal tem os mesmos
+  // botões de assinar — strict mode quebraria sem o escopo.)
+  const modal = page.getByRole('dialog');
+  await expect(modal.getByText('Ative um plano para continuar')).toBeVisible();
+  await expect(modal.getByRole('button', { name: 'Assinar Starter' })).toBeVisible();
+  await expect(modal.getByRole('button', { name: 'Assinar Pro' })).toBeVisible();
+  await expect(modal.getByRole('button', { name: 'Assinar Business' })).toBeVisible();
+
+  // "Agora não" dispensa (cookie) e o modal some.
+  await page.getByRole('button', { name: 'Agora não' }).click();
+  await expect(page.getByText('Ative um plano para continuar')).toHaveCount(0);
+
+  // Reload: continua dispensado nesta sessão.
+  await page.reload();
+  await expect(page.getByText('Ative um plano para continuar')).toHaveCount(0);
+
+  // Seção de planos mostra estado honesto e botões de assinar reais.
+  await expect(page.getByText('Sem assinatura ativa')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Assinar Starter' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Assinar Pro' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Assinar Business' })).toBeVisible();
+  // Nunca clicados: levariam ao checkout.stripe.com real.
+
+  // Logout limpa o dismiss → novo login mostra o modal de novo.
+  await page.getByRole('button', { name: 'Menu do usuário' }).click();
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await page.waitForURL('/');
+  await page.goto('/entrar');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill('Senha123');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL('**/painel');
+  await expect(page.getByText('Ative um plano para continuar')).toBeVisible();
+});
+
+test('tenant sem assinatura: WhatsApp e IA bloqueados com caminho para os planos', async ({
+  page,
+}) => {
+  const email = `bia-${runId}@teste.atendeia.local`;
+  await registerNewTenant(page, email);
+
+  // Fecha o modal para navegar.
+  await page.getByRole('button', { name: 'Agora não' }).click();
+
+  // Integrações: card do WhatsApp bloqueado, SEM formulário.
+  await page.getByRole('link', { name: 'Integrações' }).click();
+  await page.waitForURL('**/painel/integracoes');
+  await expect(page.getByText('WhatsApp Business API', { exact: true })).toBeVisible();
+  await expect(page.getByText('Disponível nos planos assinados')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Salvar conexão' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Ver planos' }).click();
+  await page.waitForURL('**/painel#planos');
+
+  // IA: estado bloqueado honesto com CTA para a seção de planos.
+  await page.getByRole('link', { name: 'IA', exact: true }).click();
+  await page.waitForURL('**/painel/ia');
+  await expect(page.getByText('Disponível nos planos assinados')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver planos' })).toBeVisible();
+  // Sem o composer: o chat não funciona sem assinatura (gate no servidor).
+  await expect(page.getByLabel('Mensagem para a IA')).toHaveCount(0);
+});
+
+test('demo: cria conexão WhatsApp, verifica webhook da Meta e exclui', async ({ page }) => {
+  await loginDemo(page);
+
+  await page.getByRole('link', { name: 'Integrações' }).click();
+  await page.waitForURL('**/painel/integracoes');
+
+  // Limpa sobras de execuções anteriores e espera o estado inicial.
+  await deleteExistingConnections(page);
+
+  // Formulário disponível (assinatura ativa) com contador do limite real.
+  await expect(page.getByText('0 de 1 número(s)')).toBeVisible();
+  await page.getByLabel('ID do número (phone_number_id)').fill('5511999990000');
+  await page.getByLabel('ID da conta de negócios (WABA ID)').fill('5511999991111');
+  await page.getByLabel('Token de acesso (Meta)').fill(`EAA-token-falso-${runId}`);
+  await page.getByLabel('Token de verificação (você escolhe)').fill(VERIFY_TOKEN);
+  await page.getByRole('button', { name: 'Salvar conexão' }).click();
+
+  // Conexão criada no banco: badge "Verificação pendente" + URL do webhook.
+  // (O formulário remonta ao criar para limpar os tokens do DOM — a
+  // confirmação visível é o estado real da lista, não uma mensagem.)
+  await expect(page.getByText('Verificação pendente')).toBeVisible();
+  const webhookUrl = await page
+    .locator('code', { hasText: '/api/webhooks/whatsapp/' })
+    .textContent();
+  expect(webhookUrl).toMatch(/\/api\/webhooks\/whatsapp\/[0-9a-f-]{36}$/);
+
+  // Verificação REAL da Meta (GET hub.challenge), como o painel da Meta faria.
+  const verification = await page.request.get(
+    `${webhookUrl}?hub.mode=subscribe&hub.verify_token=${VERIFY_TOKEN}&hub.challenge=desafio-${runId}`,
+  );
+  expect(verification.status()).toBe(200);
+  expect(await verification.text()).toBe(`desafio-${runId}`);
+
+  // Token errado → 403 (nunca verifica com credencial errada).
+  const wrongToken = await page.request.get(
+    `${webhookUrl}?hub.mode=subscribe&hub.verify_token=token-errado&hub.challenge=x`,
+  );
+  expect(wrongToken.status()).toBe(403);
+
+  // Recarregar mostra o estado real: Conectada (verificada no banco).
+  // Escopo no card do WhatsApp: o card do Stripe também mostra "Conectada"
+  // quando STRIPE_SECRET_KEY existe (estado real do env, spec §40).
+  await page.reload();
+  const whatsappSection = page.getByRole('region', { name: 'WhatsApp Business API' });
+  await expect(whatsappSection.getByText('Conectada', { exact: true })).toBeVisible();
+  await expect(whatsappSection.getByText('Webhook verificado.')).toBeVisible();
+
+  // Limite 1 atingido: formulário some (honesto, sem nova conexão possível).
+  await expect(page.getByRole('button', { name: 'Salvar conexão' })).toHaveCount(0);
+  await expect(page.getByText(/Limite de 1 número\(s\) do seu plano atingido/)).toBeVisible();
+
+  // Exclui a conexão: volta ao estado vazio (contador 0 de 1).
+  await page.getByRole('button', { name: /Excluir conexão do número/ }).click();
+  await expect(page.getByText('0 de 1 número(s)')).toBeVisible();
+  await expect(page.locator('code', { hasText: '/api/webhooks/whatsapp/' })).toHaveCount(0);
+});
+
+test('demo: chat de IA responde (provider real ou fallback honesto) e persiste conversa', async ({
+  page,
+}) => {
+  await loginDemo(page);
+
+  await page.getByRole('link', { name: 'IA', exact: true }).click();
+  await page.waitForURL('**/painel/ia');
+
+  // Composer disponível (assinatura ativa).
+  const input = page.getByLabel('Mensagem para a IA');
+  await expect(input).toBeVisible();
+
+  // Nova conversa para o teste ser independente do histórico (conversas
+  // REAIS acumulam no banco entre execuções).
+  await page.getByRole('button', { name: 'Nova conversa' }).click();
+
+  // Envia e espera a resposta: com OPENAI_API_KEY o provider responde de
+  // verdade; sem chave, o fallback rule-based honesto responde (degraded)
+  // — em ambos os casos UMA resposta chega e nada é mockado. Mensagem
+  // única por execução (título da conversa nova).
+  const message = `Quero agendar uma consulta ${runId}.`;
+  await input.fill(message);
+  await page.getByRole('button', { name: 'Enviar mensagem' }).click();
+
+  // Balão do usuário aparece imediatamente (escopo na região do chat).
+  const chatRegion = page.getByRole('region', { name: 'Conversa com a IA' });
+  await expect(chatRegion.getByText(message)).toBeVisible();
+
+  // Conversa persistida: aparece na lista lateral com o título real.
+  // O item novo só entra na lista quando o POST termina — o round-trip
+  // completo (mensagem + resposta + persistência) já aconteceu. (Sem
+  // OPENAI_API_KEY o fallback chega na hora; com chave, até o timeout do
+  // provider de 15s.)
+  const conversationList = page.locator('nav[aria-label="Conversas anteriores"]');
+  await expect(conversationList.getByText(message)).toBeVisible({ timeout: 25_000 });
+
+  // Round-trip completo: exatamente uma bolha do usuário e uma resposta na
+  // região (toHaveCount aguarda o estado estabilizar através do re-carrega-
+  // mento do histórico pós-criação da conversa). Nada fica sem resposta,
+  // nem em contingência.
+  await expect(chatRegion.locator('.rounded-br-md')).toHaveCount(1);
+  await expect(chatRegion.locator('.rounded-bl-md')).toHaveCount(1);
+});

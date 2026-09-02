@@ -1,0 +1,57 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Lock, Sparkles } from 'lucide-react';
+
+import { buttonVariants } from '@atendeia/ui';
+import { AiChat } from '@/components/painel/ai-chat';
+import { listChatConversations } from '@/lib/ai/chat';
+import { requireTenantSession } from '@/lib/analytics';
+import { hasActiveSubscription } from '@/lib/subscription';
+
+export const metadata: Metadata = { title: 'IA de atendimento' };
+
+/**
+ * Chat de IA do painel (Fase 3) — disponível só para planos ASSINADOS
+ * (gate real no servidor, tanto aqui quanto na rota do chat). Sem
+ * assinatura, o estado bloqueado é honesto e aponta para a seção de
+ * planos; o botão nunca aparece quando não pode funcionar (spec §40).
+ */
+export default async function IAPage() {
+  const user = await requireTenantSession();
+  const hasSubscription = await hasActiveSubscription(user.tenant.id);
+
+  return (
+    <div className="space-y-5">
+      <section aria-label="Título">
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">IA de atendimento</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Converse com a IA que atende os clientes da {user.tenant.name} e prepare respostas.
+        </p>
+      </section>
+
+      {hasSubscription ? (
+        <AiChat initialConversations={await listChatConversations(user.tenant.id, user.id)} />
+      ) : (
+        <section
+          aria-label="Recurso bloqueado"
+          className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/60 bg-card/60 px-6 py-16 text-center"
+        >
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+            <Lock className="size-6" aria-hidden="true" />
+          </span>
+          <h3 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <Sparkles className="size-5 text-primary" aria-hidden="true" />
+            Disponível nos planos assinados
+          </h3>
+          <p className="max-w-md text-sm text-muted-foreground">
+            O chat com IA faz parte dos planos pagos do AtendeIA. Assine um plano para conversar com
+            a IA da {user.tenant.name} e preparar o atendimento.
+          </p>
+          <Link href="/painel#planos" className={buttonVariants({ size: 'lg' })}>
+            Ver planos
+          </Link>
+        </section>
+      )}
+    </div>
+  );
+}

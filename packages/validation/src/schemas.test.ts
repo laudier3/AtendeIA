@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chatRequestSchema,
   emailSchema,
   loginSchema,
   paginationSchema,
   phoneSchema,
   registerSchema,
   searchQuerySchema,
+  subscribePlanSchema,
   uuidSchema,
+  whatsAppConnectionSchema,
 } from './schemas';
 
 describe('uuidSchema', () => {
@@ -126,5 +129,112 @@ describe('loginSchema', () => {
   it('rejeita email inválido ou senha vazia', () => {
     expect(() => loginSchema.parse({ email: 'x', password: 'Senha123' })).toThrow();
     expect(() => loginSchema.parse({ email: 'maria@exemplo.com', password: '' })).toThrow();
+  });
+});
+
+describe('subscribePlanSchema', () => {
+  it('aceita planCode válido', () => {
+    expect(subscribePlanSchema.parse({ planCode: 'PRO' })).toEqual({ planCode: 'PRO' });
+  });
+
+  it('rejeita planCode vazio, longo demais ou que não é string', () => {
+    for (const planCode of ['', 'a'.repeat(41), 42]) {
+      expect(() => subscribePlanSchema.parse({ planCode })).toThrow();
+    }
+  });
+});
+
+describe('whatsAppConnectionSchema', () => {
+  const valid = {
+    phoneNumberId: '55119876543210',
+    businessAccountId: '12345678901234',
+    accessToken: 'EAAG...'.padEnd(40, 'x'),
+    verifyToken: 'token-seguro-123',
+  };
+
+  it('aceita conexão válida', () => {
+    const parsed = whatsAppConnectionSchema.parse(valid);
+    expect(parsed.phoneNumberId).toBe(valid.phoneNumberId);
+  });
+
+  it('rejeita IDs que não são só dígitos (8–64)', () => {
+    for (const phoneNumberId of ['1234567', 'abc12345', '55 11 98765', `${'1'.repeat(65)}`, '']) {
+      expect(() => whatsAppConnectionSchema.parse({ ...valid, phoneNumberId })).toThrow();
+    }
+    for (const businessAccountId of ['1234567', 'abc12345678', '']) {
+      expect(() => whatsAppConnectionSchema.parse({ ...valid, businessAccountId })).toThrow();
+    }
+  });
+
+  it('rejeita accessToken curto demais', () => {
+    expect(() =>
+      whatsAppConnectionSchema.parse({ ...valid, accessToken: 'a'.repeat(19) }),
+    ).toThrow();
+  });
+
+  it('rejeita verifyToken curto demais', () => {
+    expect(() =>
+      whatsAppConnectionSchema.parse({ ...valid, verifyToken: 'a'.repeat(7) }),
+    ).toThrow();
+  });
+});
+
+describe('chatRequestSchema', () => {
+  const valid = {
+    messages: [
+      { role: 'assistant', content: 'Olá! Como posso ajudar?' },
+      { role: 'user', content: 'Quero agendar uma consulta.' },
+    ],
+  };
+
+  it('aceita histórico válido (última mensagem do usuário)', () => {
+    const parsed = chatRequestSchema.parse(valid);
+    expect(parsed.messages).toHaveLength(2);
+  });
+
+  it('aceita conversationId opcional quando é UUID', () => {
+    expect(
+      chatRequestSchema.parse({ ...valid, conversationId: '550e8400-e29b-41d4-a716-446655440000' })
+        .conversationId,
+    ).toBe('550e8400-e29b-41d4-a716-446655440000');
+  });
+
+  it('rejeita conversa sem mensagens ou com papel inválido', () => {
+    expect(() => chatRequestSchema.parse({ messages: [] })).toThrow();
+    expect(() =>
+      chatRequestSchema.parse({ messages: [{ role: 'system', content: 'x' }] }),
+    ).toThrow();
+  });
+
+  it('rejeita quando a última mensagem não é do usuário', () => {
+    expect(() =>
+      chatRequestSchema.parse({
+        messages: [
+          { role: 'user', content: 'oi' },
+          { role: 'assistant', content: 'olá!' },
+        ],
+      }),
+    ).toThrow();
+  });
+
+  it('rejeita conteúdo vazio ou acima de 4000 caracteres', () => {
+    expect(() =>
+      chatRequestSchema.parse({ messages: [{ role: 'user', content: '   ' }] }),
+    ).toThrow();
+    expect(() =>
+      chatRequestSchema.parse({ messages: [{ role: 'user', content: 'a'.repeat(4001) }] }),
+    ).toThrow();
+  });
+
+  it('rejeita histórico acima de 40 mensagens', () => {
+    const messages = Array.from({ length: 41 }, (_, i) => ({
+      role: i % 2 === 0 ? 'user' : 'assistant',
+      content: `mensagem ${i}`,
+    }));
+    expect(() => chatRequestSchema.parse({ messages })).toThrow();
+  });
+
+  it('rejeita conversationId que não é UUID', () => {
+    expect(() => chatRequestSchema.parse({ ...valid, conversationId: 'abc' })).toThrow();
   });
 });

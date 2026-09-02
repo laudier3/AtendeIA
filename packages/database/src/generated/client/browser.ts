@@ -49,3 +49,65 @@ export type Session = Prisma.SessionModel
  * Nunca armazenar senha, token ou segredo aqui.
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model Contact
+ * Contato capturado no WhatsApp (Fase 4). Lead vira CLIENT ao converter.
+ */
+export type Contact = Prisma.ContactModel
+/**
+ * Model Conversation
+ * Conversa entre um contato e a IA. lastMessagePreview é desnormalizado
+ * (atualizado no write path) para listas e busca sem join com mensagens.
+ */
+export type Conversation = Prisma.ConversationModel
+/**
+ * Model Message
+ * Mensagem individual de uma conversa (Fase 4 — painel).
+ */
+export type Message = Prisma.MessageModel
+/**
+ * Model Payment
+ * Venda/pagamento (Fase 4 — painel). Receita = PAID − REFUNDED.
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model Subscription
+ * Assinatura do tenant (Stripe). `tenantId @unique` garante estruturalmente
+ * no máximo UMA linha por tenant (Prisma não tem partial unique index) —
+ * toda escrita passa por upsert no service layer, nunca create direto.
+ */
+export type Subscription = Prisma.SubscriptionModel
+/**
+ * Model WhatsAppConnection
+ * Conexão com a WhatsApp Cloud API (Fase 4). O access token é guardado
+ * encriptado (AES-256-GCM, chave derivada de AUTH_SECRET) e o verify token
+ * apenas como SHA-256 — nunca em texto puro e nunca devolvido ao client.
+ */
+export type WhatsAppConnection = Prisma.WhatsAppConnectionModel
+/**
+ * Model WebhookEvent
+ * Evento de webhook recebido — só identidade para idempotência
+ * (nunca processar 2× o mesmo evento; LGPD: sem payload armazenado).
+ */
+export type WebhookEvent = Prisma.WebhookEventModel
+/**
+ * Model AIAgent
+ * Agente de IA do tenant (spec §9): identidade, personalidade e objetivo
+ * usados no prompt do chat e, na Fase 4, no atendimento do WhatsApp.
+ */
+export type AIAgent = Prisma.AIAgentModel
+/**
+ * Model AiChatConversation
+ * Conversa do chat com a IA no painel (por usuário, dentro do tenant).
+ */
+export type AiChatConversation = Prisma.AiChatConversationModel
+/**
+ * Model AiChatMessage
+ * Mensagem individual do chat com a IA no painel.
+ */
+export type AiChatMessage = Prisma.AiChatMessageModel
+/**
+ * Model AIUsage
+ * Consumo de tokens da IA por tenant (spec §35 — usage tracking).
+ */
+export type AIUsage = Prisma.AIUsageModel

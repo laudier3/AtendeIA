@@ -38,6 +38,11 @@ const envSchema = z.object({
   WHATSAPP_ACCESS_TOKEN: z.string().optional(),
   WHATSAPP_VERIFY_TOKEN: z.string().optional(),
   WHATSAPP_APP_SECRET: z.string().optional(),
+  // Chat de IA (Fase 3): provider OpenAI-compatible e modelo default.
+  // Opcionais: sem chave o chat degrada para o fallback honesto.
+  AI_PROVIDER: z.enum(['openai', 'deepseek']).optional(),
+  AI_MODEL: z.string().optional(),
+  DEEPSEEK_API_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

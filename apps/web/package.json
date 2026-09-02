@@ -15,13 +15,15 @@
     "@atendeia/config": "*",
     "@atendeia/ui": "*",
     "@atendeia/validation": "*",
+    "@base-ui/react": "^1.7.0",
     "bullmq": "^5.81.0",
     "ioredis": "^5.11.1",
     "lucide-react": "^1.38.0",
     "next": "16.3.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "stripe": "^22.6.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

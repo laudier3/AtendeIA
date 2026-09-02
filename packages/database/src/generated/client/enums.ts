@@ -18,3 +18,69 @@ export const UserRole = {
 } as const
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
+
+
+export const ContactType = {
+  LEAD: 'LEAD',
+  CLIENT: 'CLIENT'
+} as const
+
+export type ContactType = (typeof ContactType)[keyof typeof ContactType]
+
+
+export const ConversationStatus = {
+  OPEN: 'OPEN',
+  UNREAD: 'UNREAD',
+  RESOLVED: 'RESOLVED'
+} as const
+
+export type ConversationStatus = (typeof ConversationStatus)[keyof typeof ConversationStatus]
+
+
+export const MessageDirection = {
+  INBOUND: 'INBOUND',
+  OUTBOUND: 'OUTBOUND'
+} as const
+
+export type MessageDirection = (typeof MessageDirection)[keyof typeof MessageDirection]
+
+
+export const PaymentStatus = {
+  PAID: 'PAID',
+  REFUNDED: 'REFUNDED'
+} as const
+
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
+
+
+export const SubscriptionStatus = {
+  ACTIVE: 'ACTIVE',
+  PAST_DUE: 'PAST_DUE',
+  CANCELED: 'CANCELED'
+} as const
+
+export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
+
+
+export const WhatsAppConnectionStatus = {
+  PENDING_VERIFICATION: 'PENDING_VERIFICATION',
+  ACTIVE: 'ACTIVE'
+} as const
+
+export type WhatsAppConnectionStatus = (typeof WhatsAppConnectionStatus)[keyof typeof WhatsAppConnectionStatus]
+
+
+export const WebhookSource = {
+  STRIPE: 'STRIPE',
+  WHATSAPP: 'WHATSAPP'
+} as const
+
+export type WebhookSource = (typeof WebhookSource)[keyof typeof WebhookSource]
+
+
+export const AiChatRole = {
+  USER: 'USER',
+  ASSISTANT: 'ASSISTANT'
+} as const
+
+export type AiChatRole = (typeof AiChatRole)[keyof typeof AiChatRole]
