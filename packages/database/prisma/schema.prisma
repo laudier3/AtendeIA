@@ -1,4 +1,4 @@
-// AtendeIA — schema Prisma (Fase 1)
+// smartatende — schema Prisma (Fase 1)
 // A URL de conexão vive em prisma.config.ts (Prisma 7 não aceita `url` aqui).
 
 generator client {
@@ -20,6 +20,54 @@ enum UserRole {
   VIEWER
 }
 
+/// Papel GLOBAL do usuário (fora de tenant). Só SUPER_ADMIN acessa /admin —
+/// papéis de tenant (OWNER/ADMIN/…) NUNCA dão acesso administrativo.
+enum GlobalRole {
+  SUPER_ADMIN
+}
+
+/// Status de um afiliado no programa de indicações.
+enum AffiliateStatus {
+  ACTIVE
+  DISABLED // bloqueado pelo admin — link para de converter
+}
+
+/// Estágio de uma indicação.
+enum ReferralStatus {
+  ATTRIBUTED // visitante clicou no link (cookie plantado), sem cadastro
+  SIGNED_UP // indicado criou conta e foi associado ao afiliado
+  CONVERTED // assinou plano elegível e a comissão foi criada
+  EXPIRED // janela de atribuição venceu sem cadastro (transição lazy)
+}
+
+/// Ciclo de vida da comissão. PENDING nasce no evento de ativação; AVAILABLE
+/// quando o pagamento é confirmado; PAID quando o saque é pago; CANCELED por
+/// decisão administrativa; REVERSED quando o pagamento do cliente é
+/// estornado/cancelado — comissão nunca é apagada.
+enum CommissionStatus {
+  PENDING
+  AVAILABLE
+  PAID
+  CANCELED
+  REVERSED
+}
+
+/// Status de um saque (payout) do afiliado.
+enum PayoutStatus {
+  REQUESTED // afiliado solicitou — comissões reservadas
+  PAID // admin pagou via PIX externo e confirmou no sistema
+  CANCELED // negado/cancelado — comissões devolvidas ao saldo
+}
+
+/// Tipo da chave PIX do afiliado.
+enum PixKeyType {
+  CPF
+  CNPJ
+  EMAIL
+  PHONE
+  RANDOM
+}
+
 /// Estágio do contato no funil (Fase 4 — painel).
 enum ContactType {
   LEAD // capturado, ainda não converteu
@@ -31,6 +79,15 @@ enum ConversationStatus {
   OPEN // Em andamento
   UNREAD // Não lido (mensagem nova do cliente)
   RESOLVED // Resolvido
+  AWAITING_HUMAN // IA pausada — aguardando atendente humano (Fase 6)
+}
+
+/// Tipo de item de conhecimento do agente (spec §9 — dados de negócio
+/// consumidos pelas tools da IA, nunca embutidos no prompt estático).
+enum AgentKnowledgeKind {
+  POLICY // política da empresa (troca, garantia, pagamento…)
+  RULE // regra de atendimento (prazo, condições…)
+  INFO // informação institucional (endereço, redes, sobre…)
 }
 
 /// Direção da mensagem.
@@ -72,11 +129,62 @@ enum AiChatRole {
   ASSISTANT
 }
 
+/// Tipo de documento fiscal do usuário (perfil). Sempre acompanha o
+/// número em `User.document` (dígitos apenas) — nunca armazenar máscara.
+enum DocumentType {
+  CPF
+  CNPJ
+}
+
+/// Template de e-mail (spec §14 — Fase 8). Os templates de agendamento e
+/// convite de equipe chegam junto das Fases 3 e de convites.
+enum EmailTemplate {
+  WELCOME
+  VERIFY_EMAIL
+  PASSWORD_RESET
+  PASSWORD_CHANGED
+  SUBSCRIPTION_CREATED
+  SUBSCRIPTION_RENEWED
+  SUBSCRIPTION_CANCELED
+  PAYMENT_FAILED
+  MARKETING
+}
+
+/// Status de um envio de e-mail.
+enum EmailStatus {
+  PENDING // enfileirado, aguardando o worker
+  SENT // provider aceitou (providerMessageId gravado)
+  FAILED // retries esgotados (dead letter)
+  NOT_CONFIGURED // mailer sem RESEND_API_KEY/RESEND_FROM — envio registrado, não tentado
+  OPTED_OUT // destinatário de marketing descadastrado
+}
+
+/// Estágio de uma campanha de marketing. DRAFT fica reservado para
+/// agendamento (Fase 9) — nesta fase toda campanha nasce SENT.
+enum CampaignStatus {
+  DRAFT
+  SENT
+}
+
+/// Estado por destinatário da campanha (progresso real do envio).
+enum CampaignRecipientStatus {
+  PENDING
+  SENT
+  FAILED
+  OPTED_OUT
+}
+
 /// Empresa (tenant). Todo dado de negócio referencia um tenant.
 model Tenant {
   id            String         @id @default(uuid()) @db.Uuid
   slug          String         @unique
   name          String
+  /// Número do WhatsApp da empresa (E.164, ex.: +5511999998888) que irá
+  /// responder e receber as conversas. Opcional — a Fase 4 consome.
+  whatsappNumber String?
+  /// Horário de atendimento (ex.: "Seg a Sex 8h–18h, Sáb 8h–12h") — texto
+  /// livre da empresa, consumido pela tool get_working_hours da IA.
+  workingHours  String?
   planId        String         @db.Uuid
   plan          Plan           @relation(fields: [planId], references: [id])
   users         UserTenant[]
@@ -87,8 +195,17 @@ model Tenant {
   subscription  Subscription?
   whatsappConnections WhatsAppConnection[]
   aiAgents      AIAgent[]
+  agentCommands AgentCommand[]
+  services      Service[]
+  faqItems      FaqItem[]
+  agentKnowledgeItems AgentKnowledgeItem[]
   aiChatConversations AiChatConversation[]
   aiUsages      AIUsage[]
+  emailLogs     EmailLog[]
+  campaigns     Campaign[]
+  marketingOptOuts MarketingOptOut[]
+  emailUsages   EmailUsage[]
+  referrals     Referral[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -103,6 +220,8 @@ model Plan {
   priceCents Int
   currency   String   @default("BRL")
   limits     Json
+  /// Inativo = fora do catálogo (não aparece no checkout/registro; admin).
+  active     Boolean  @default(true)
   /// ID do Price recorrente correspondente na Stripe — criado sob demanda
   /// no primeiro checkout e persistido aqui (spec §34: preço no servidor).
   stripePriceId String? @unique
@@ -119,11 +238,49 @@ model User {
   name            String
   passwordHash    String?
   emailVerifiedAt DateTime?
+  /// Identificador do Google (sub do OpenID Connect) — identificador
+  /// interno do vínculo OAuth. NUNCA confiar apenas no e-mail: o sub é
+  /// estável por conta Google e globalmente único (@unique evita o
+  /// mesmo Google vinculado a dois usuários). Criado no login/cadastro
+  /// com Google ou na vinculação manual pelo usuário logado.
+  googleId        String?      @unique
+  /// Caminho público relativo do avatar (ex.: /uploads/avatars/x.png),
+  /// servido de public/ — o arquivo vive fora do banco.
+  avatarUrl       String?
+  /// Telefone brasileiro SÓ com dígitos (10–11), sem máscara.
+  phone           String?
+  /// Documento fiscal (CPF | CNPJ) + número SÓ com dígitos, sem máscara.
+  documentType    DocumentType?
+  document        String?
+  /// Endereço fiscal: CEP só dígitos (8), UF com 2 letras maiúsculas.
+  zipCode         String?
+  address         String?
+  addressNumber   String?
+  complement      String?
+  neighborhood    String?
+  city            String?
+  state           String?
+  country         String?
   tenants         UserTenant[]
   sessions        Session[]
   auditLogs       AuditLog[]
   aiChatConversations AiChatConversation[]
   aiUsages        AIUsage[]
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens PasswordResetToken[]
+  emailLogs       EmailLog[]
+  campaigns       Campaign[]
+  deletedMessages Message[]
+  /// Papel global (admin do SaaS). Null = usuário comum; papéis de tenant
+  /// nunca conferem acesso a /admin.
+  globalRole      GlobalRole?
+  /// Bloqueio administrativo: bloqueado = sem login e sessões inválidas
+  /// (checado em getCurrentUser — revogação efetiva imediata).
+  blockedAt       DateTime?
+  affiliate       Affiliate?
+  /// Indicação que trouxe este usuário (se algum link o atribuiu no cadastro).
+  referredBy      Referral?          @relation("ReferralReferredUser")
+  processedPayouts AffiliatePayout[] @relation("PayoutProcessedBy")
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 }
@@ -166,6 +323,9 @@ model AuditLog {
   tenantId  String?  @db.Uuid
   tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   ip        String?
+  /// Payload mínimo e estruturado (ex.: { recipientCount }). Nunca PII,
+  /// senha, token ou segredo (spec §31).
+  metadata  Json?
   createdAt DateTime @default(now())
 
   @@index([userId])
@@ -181,6 +341,11 @@ model Contact {
   name          String
   phone         String?
   type          ContactType    @default(LEAD)
+  /// Memória determinística do cliente (Fase 6): extraída por regex das
+  /// mensagens, nunca por LLM. Shape estável { name?, sizes[], interests[],
+  /// dislikes[], priceMin?, priceMax?, updatedAt } — ler SEMPRE com parser
+  /// defensivo (conteúdo originado do usuário, não confiável).
+  preferences   Json?
   conversations Conversation[]
   payments      Payment[]
   createdAt     DateTime       @default(now())
@@ -219,9 +384,22 @@ model Message {
   conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   direction      MessageDirection
   body           String
+  /// Id da mensagem na Meta (idempotência de linha no webhook — replay/corrida
+  /// não duplicam; OUTBOUND guarda o id retornado pelo Graph). Null nas
+  /// fixtures de teste/campanhas.
+  externalId     String?          @unique
+  /// Edição/apagamento pelo painel (soft delete): a mensagem NUNCA é
+  /// reescrita no WhatsApp — a Cloud API não edita/remove mensagem já
+  /// enviada. `externalId` fica intacto; a IA filtra `deletedAt` do
+  /// contexto e o painel mostra o indicador "editada"/"Mensagem apagada".
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  deletedById    String?          @db.Uuid
+  deletedBy      User?            @relation(fields: [deletedById], references: [id], onDelete: SetNull)
   createdAt      DateTime         @default(now())
 
   @@index([conversationId, createdAt])
+  @@index([deletedAt])
 }
 
 /// Venda/pagamento (Fase 4 — painel). Receita = PAID − REFUNDED.
@@ -259,6 +437,7 @@ model Subscription {
   currentPeriodEnd     DateTime?
   cancelAtPeriodEnd    Boolean            @default(false)
   canceledAt           DateTime?
+  commissions          AffiliateCommission[]
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
@@ -268,20 +447,34 @@ model Subscription {
 /// Conexão com a WhatsApp Cloud API (Fase 4). O access token é guardado
 /// encriptado (AES-256-GCM, chave derivada de AUTH_SECRET) e o verify token
 /// apenas como SHA-256 — nunca em texto puro e nunca devolvido ao client.
+/// `phoneNumberId @unique` GLOBAL (Fase 9): o webhook compartilhado do app
+/// roteia eventos por phone_number_id — um número só pode pertencer a UMA
+/// conexão/UMA empresa (espelha a realidade da Meta: 1 número = 1 WABA).
 model WhatsAppConnection {
   id                   String                   @id @default(uuid()) @db.Uuid
   tenantId             String                   @db.Uuid
   tenant               Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  phoneNumberId        String
+  phoneNumberId        String                   @unique
   businessAccountId    String
   accessTokenEncrypted String
   verifyTokenHash      String
+  /// Verificação continua pelo hash; o encriptado só existe para EXIBIR o
+  /// token no painel (a Meta exige colar na configuração manual do webhook).
+  verifyTokenEncrypted String?
+  /// Nome/telefone amigáveis do número (descobertos no Graph) — o card do
+  /// painel mostra "A Loja (+55 11 …)" em vez dos ids numéricos crus.
+  displayName          String?
+  phone                String?
+  /// Expiração do access token long-lived (~60 dias para tokens de usuário;
+  /// null = desconhecida ou token que não expira, ex.: system user). Vem do
+  /// `expires_at` do debug_token. Expirado → a IA para de responder (skip no
+  /// reply-core) e o painel pede reconexão — nunca falha silenciosa.
+  tokenExpiresAt       DateTime?
   status               WhatsAppConnectionStatus @default(PENDING_VERIFICATION)
   webhookVerifiedAt    DateTime?
   createdAt            DateTime                 @default(now())
   updatedAt            DateTime                 @updatedAt
 
-  @@unique([tenantId, phoneNumberId])
   @@index([tenantId])
 }
 
@@ -314,6 +507,79 @@ model AIAgent {
   updatedAt   DateTime @updatedAt
 
   @@index([tenantId])
+}
+
+/// Comando do chat de WhatsApp do tenant (Fase 6). Mensagens em formato de
+/// comando passam por camada determinística ANTES da IA; o nome é
+/// normalizado (minúsculas, sem acentos, sem espaços). Built-ins do código
+/// (menu/comandos/ajuda) valem quando não há linha do tenant com o mesmo
+/// nome — a linha customizada sobrepõe o built-in.
+model AgentCommand {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name        String // normalizado: lowercase, NFD strip acentos, sem espaços
+  description String? // mostrada no menu (quando ausente, comando fica oculto do menu)
+  response    String // texto fixo enviado ao cliente
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+/// Serviço/produto do tenant (Fase 6 — base futura da agenda). Consultado
+/// pela tool get_services da IA em tempo real (anti-alucinação: nunca no
+/// prompt estático).
+model Service {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  priceCents     Int? // preço em centavos; null = "sob consulta"
+  durationMinutes Int? // duração típica; null = não informada
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tenantId, active])
+}
+
+/// Pergunta frequente do tenant — consultada pela tool get_faq.
+model FaqItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  question  String
+  answer    String
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, active])
+}
+
+/// Item de conhecimento do agente (política/regra/info da empresa) —
+/// consultado pela tool get_business_info. Espelha o KnowledgeBaseItem do
+/// projeto de referência.
+model AgentKnowledgeItem {
+  id        String            @id @default(uuid()) @db.Uuid
+  tenantId  String            @db.Uuid
+  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  kind      AgentKnowledgeKind
+  title     String
+  content   String
+  active    Boolean           @default(true)
+  sortOrder Int               @default(0)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([tenantId, kind, active])
 }
 
 /// Conversa do chat com a IA no painel (por usuário, dentro do tenant).
@@ -360,4 +626,283 @@ model AIUsage {
   createdAt        DateTime @default(now())
 
   @@index([tenantId, createdAt])
+}
+
+/// Log de e-mail (spec §18/§31). LGPD: NUNCA guardar conteúdo HTML, links
+/// ou tokens — só identidade do envio e resultado (minimização). O corpo
+/// renderizado viaja apenas no payload efêmero da fila (Redis).
+model EmailLog {
+  id                String        @id @default(uuid()) @db.Uuid
+  tenantId          String?       @db.Uuid
+  tenant            Tenant?       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId            String?       @db.Uuid
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  template          EmailTemplate
+  to                String
+  subject           String?
+  status            EmailStatus   @default(PENDING)
+  error             String? // mensagem sanitizada (sem secrets/payload)
+  attemptCount      Int           @default(0)
+  providerMessageId String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([status])
+  @@index([template, createdAt])
+}
+
+/// Token de confirmação de e-mail (spec §5): 24h, single-use, hash-only.
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Token de recuperação de senha (spec §5/§7): 60min, single-use, hash-only.
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Campanha de marketing (Fase 8 — versão simples real; segmentação e
+/// agendamento ficam na Fase 9). Destinatários digitados manualmente com
+/// consentimento explícito por destinatário (LGPD §12).
+model Campaign {
+  id         String              @id @default(uuid()) @db.Uuid
+  tenantId   String              @db.Uuid
+  tenant     Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subject    String
+  content    String // texto puro; o template escapa HTML ao renderizar
+  status     CampaignStatus      @default(SENT)
+  sentAt     DateTime?
+  sentBy     String?             @db.Uuid
+  sender     User?               @relation(fields: [sentBy], references: [id], onDelete: SetNull)
+  recipients CampaignRecipient[]
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([tenantId, createdAt])
+}
+
+/// Destinatário de campanha. Consentimento por destinatário (LGPD §12):
+/// a digitação manual + checkbox do dono preenchem consentedAt em cada linha.
+model CampaignRecipient {
+  id              String                  @id @default(uuid()) @db.Uuid
+  campaignId      String                  @db.Uuid
+  campaign        Campaign                @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  email           String
+  consentedAt     DateTime?
+  optOutTokenHash String                  @unique // sha256 do token do link de descadastro
+  status          CampaignRecipientStatus @default(PENDING)
+  error           String?
+  createdAt       DateTime                @default(now())
+
+  @@index([campaignId, status])
+}
+
+/// Descadastro persistente por tenant (spec §12): o mesmo e-mail pode
+/// receber campanha de OUTRO tenant — consentimento é por controlador
+/// (tenant), nunca global (evita vazamento cross-tenant de opt-out).
+model MarketingOptOut {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  emailHash  String // sha256 do e-mail em minúsculas
+  optedOutAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@unique([tenantId, emailHash])
+  @@index([tenantId])
+}
+
+/// Consumo de e-mails por tenant/mês (spec §35) — fonte de cobrança futura.
+/// Contador próprio (não soma de EmailLog): sobrevive a poda de logs.
+model EmailUsage {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  yearMonth String // "YYYY-MM"
+  sentCount Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, yearMonth])
+}
+
+/// ── Programa de afiliados (admin + indicações) ──────────────────────────
+
+/// Afiliado: um usuário global que indica o SaaS. `code` é o identificador
+/// público do link (?ref=…): nanoid (não adivinhável), permanente — nunca o
+/// id sequencial. A chave PIX fica ENCRIPTADA (AES-256-GCM, chave derivada
+/// de AUTH_SECRET — mesmo padrão de WhatsAppConnection.accessTokenEncrypted)
+/// e nunca retorna completa ao frontend depois de salva (só máscara).
+model Affiliate {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @unique @db.Uuid
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code            String          @unique
+  status          AffiliateStatus @default(ACTIVE)
+  pixKeyEncrypted String?
+  pixKeyType      PixKeyType?
+  /// Máscara da chave atual (ex.: jo***@email.com) — exibição sem decriptar.
+  pixKeyMasked    String?
+  pixKeyChangedAt DateTime?
+  clicks          AffiliateClick[]
+  referrals       Referral[]
+  commissions     AffiliateCommission[]
+  payouts         AffiliatePayout[]
+  pixKeyHistory   AffiliatePixKeyHistory[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([status])
+}
+
+/// Histórico de troca da chave PIX (§19): só tipo + máscara — a chave nunca
+/// é repetida aqui (minimização LGPD).
+model AffiliatePixKeyHistory {
+  id           String     @id @default(uuid()) @db.Uuid
+  affiliateId  String     @db.Uuid
+  affiliate    Affiliate  @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  pixKeyType   PixKeyType
+  pixKeyMasked String
+  changedAt    DateTime   @default(now())
+
+  @@index([affiliateId, changedAt])
+}
+
+/// Clique no link de afiliado. `visitorHash` = sha256 do id de visitante do
+/// cookie de atribuição — contagem sem identidade (sem IP/UA, LGPD).
+model AffiliateClick {
+  id          String    @id @default(uuid()) @db.Uuid
+  affiliateId String    @db.Uuid
+  affiliate   Affiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  visitorHash String
+  createdAt   DateTime  @default(now())
+
+  @@index([affiliateId, createdAt])
+  @@index([visitorHash])
+}
+
+/// Indicação: nasce no primeiro clique de um visitante (ATTRIBUTED) e é
+/// reivindicada no cadastro (SIGNED_UP) via cookie assinado — o afiliado
+/// NUNCA vem de campo do frontend. `referredUserId @unique` garante
+/// estruturalmente que um usuário pertence a no máximo UMA indicação
+/// (anti-troca de afiliado por manipulação de requisição). `visitorHash
+/// @unique`: um visitante = uma linha (último clique vence enquanto
+/// ATTRIBUTED; depois de reivindicada, imutável).
+model Referral {
+  id             String         @id @default(uuid()) @db.Uuid
+  affiliateId    String         @db.Uuid
+  affiliate      Affiliate      @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  visitorHash    String         @unique
+  referredUserId String?        @unique @db.Uuid
+  referredUser   User?          @relation("ReferralReferredUser", fields: [referredUserId], references: [id], onDelete: SetNull)
+  /// Tenant criado no cadastro do indicado — vínculo para a comissão.
+  tenantId       String?        @db.Uuid
+  tenant         Tenant?        @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  status         ReferralStatus @default(ATTRIBUTED)
+  attributedAt   DateTime       @default(now())
+  signedUpAt     DateTime?
+  convertedAt    DateTime?
+  createdAt      DateTime       @default(now())
+  commissions    AffiliateCommission[]
+
+  @@index([affiliateId, status])
+  @@index([affiliateId, createdAt])
+  @@index([status])
+}
+
+/// Comissão de indicação. `referralId @unique` = no máximo UMA comissão por
+/// indicação convertida (anti-duplicidade estrutural — replay/corrida do
+/// webhook nunca criam uma segunda); `sourceEventId @unique` cobre o replay
+/// do evento mesmo antes de converter. Nunca apagada: reversão muda status.
+model AffiliateCommission {
+  id             String           @id @default(uuid()) @db.Uuid
+  affiliateId    String           @db.Uuid
+  affiliate      Affiliate        @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  referralId     String           @unique @db.Uuid
+  referral       Referral         @relation(fields: [referralId], references: [id], onDelete: Cascade)
+  /// Assinatura do tenant indicado que tornou a conversão elegível.
+  subscriptionId String?          @db.Uuid
+  subscription   Subscription?    @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  /// externalId do evento Stripe que criou a comissão (anti-replay).
+  sourceEventId  String?          @unique
+  amountCents    Int
+  currency       String           @default("BRL")
+  status         CommissionStatus @default(PENDING)
+  approvedAt     DateTime?
+  paidAt         DateTime?
+  reversedAt     DateTime?
+  canceledAt     DateTime?
+  /// Saque que reservou/pagou esta comissão (null = no saldo disponível).
+  payoutId       String?          @db.Uuid
+  payout         AffiliatePayout? @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([affiliateId, status])
+  @@index([payoutId])
+  @@index([status, createdAt])
+  @@index([subscriptionId])
+}
+
+/// Saque (payout): agrega N comissões. A chave PIX fica em snapshot
+/// (tipo + máscara) no momento do pedido. `amountCents` é calculado no
+/// BACKEND (soma das comissões reservadas) — nunca vem do frontend.
+model AffiliatePayout {
+  id                String               @id @default(uuid()) @db.Uuid
+  affiliateId       String               @db.Uuid
+  affiliate         Affiliate            @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  amountCents       Int
+  currency          String               @default("BRL")
+  status            PayoutStatus         @default(REQUESTED)
+  pixKeyType        PixKeyType
+  pixKeyMasked      String
+  requestedAt       DateTime             @default(now())
+  processedAt       DateTime?
+  processedById     String?              @db.Uuid
+  processedBy       User?                @relation("PayoutProcessedBy", fields: [processedById], references: [id], onDelete: SetNull)
+  /// Comprovante/identificador da operação PIX manual do admin (opcional).
+  externalReference String?
+  notes             String?
+  commissions       AffiliateCommission[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@index([affiliateId, status])
+  @@index([status, requestedAt])
+}
+
+/// Configurações do programa de afiliados (singleton, id fixo 1 — criado
+/// pelo seed/ensure). Regras de negócio NUNCA hardcoded nas APIs: leem
+/// daqui. Valores em centavos, como todo dinheiro do projeto.
+model AffiliateSettings {
+  id                    Int      @id @default(1)
+  programEnabled        Boolean  @default(true)
+  /// R$ 50,00 por conversão elegível (spec: constante única, nunca espalhada).
+  commissionAmountCents Int      @default(5000)
+  /// Janela de atribuição do cookie (dias).
+  attributionWindowDays Int      @default(30)
+  /// Saldo mínimo para solicitar saque (R$ 50,00).
+  minimumPayoutCents    Int      @default(5000)
+  /// Códigos de plano elegíveis para gerar comissão.
+  eligiblePlanCodes     String[] @default(["STARTER", "PRO", "BUSINESS"])
+  updatedAt             DateTime @updatedAt
 }

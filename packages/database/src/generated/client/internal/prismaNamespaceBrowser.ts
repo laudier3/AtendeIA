@@ -65,9 +65,27 @@ export const ModelName = {
   WhatsAppConnection: 'WhatsAppConnection',
   WebhookEvent: 'WebhookEvent',
   AIAgent: 'AIAgent',
+  AgentCommand: 'AgentCommand',
+  Service: 'Service',
+  FaqItem: 'FaqItem',
+  AgentKnowledgeItem: 'AgentKnowledgeItem',
   AiChatConversation: 'AiChatConversation',
   AiChatMessage: 'AiChatMessage',
-  AIUsage: 'AIUsage'
+  AIUsage: 'AIUsage',
+  EmailLog: 'EmailLog',
+  EmailVerificationToken: 'EmailVerificationToken',
+  PasswordResetToken: 'PasswordResetToken',
+  Campaign: 'Campaign',
+  CampaignRecipient: 'CampaignRecipient',
+  MarketingOptOut: 'MarketingOptOut',
+  EmailUsage: 'EmailUsage',
+  Affiliate: 'Affiliate',
+  AffiliatePixKeyHistory: 'AffiliatePixKeyHistory',
+  AffiliateClick: 'AffiliateClick',
+  Referral: 'Referral',
+  AffiliateCommission: 'AffiliateCommission',
+  AffiliatePayout: 'AffiliatePayout',
+  AffiliateSettings: 'AffiliateSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -90,6 +108,8 @@ export const TenantScalarFieldEnum = {
   id: 'id',
   slug: 'slug',
   name: 'name',
+  whatsappNumber: 'whatsappNumber',
+  workingHours: 'workingHours',
   planId: 'planId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -105,6 +125,7 @@ export const PlanScalarFieldEnum = {
   priceCents: 'priceCents',
   currency: 'currency',
   limits: 'limits',
+  active: 'active',
   stripePriceId: 'stripePriceId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -119,6 +140,21 @@ export const UserScalarFieldEnum = {
   name: 'name',
   passwordHash: 'passwordHash',
   emailVerifiedAt: 'emailVerifiedAt',
+  googleId: 'googleId',
+  avatarUrl: 'avatarUrl',
+  phone: 'phone',
+  documentType: 'documentType',
+  document: 'document',
+  zipCode: 'zipCode',
+  address: 'address',
+  addressNumber: 'addressNumber',
+  complement: 'complement',
+  neighborhood: 'neighborhood',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  globalRole: 'globalRole',
+  blockedAt: 'blockedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -154,6 +190,7 @@ export const AuditLogScalarFieldEnum = {
   userId: 'userId',
   tenantId: 'tenantId',
   ip: 'ip',
+  metadata: 'metadata',
   createdAt: 'createdAt'
 } as const
 
@@ -166,6 +203,7 @@ export const ContactScalarFieldEnum = {
   name: 'name',
   phone: 'phone',
   type: 'type',
+  preferences: 'preferences',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -193,6 +231,10 @@ export const MessageScalarFieldEnum = {
   conversationId: 'conversationId',
   direction: 'direction',
   body: 'body',
+  externalId: 'externalId',
+  editedAt: 'editedAt',
+  deletedAt: 'deletedAt',
+  deletedById: 'deletedById',
   createdAt: 'createdAt'
 } as const
 
@@ -239,6 +281,10 @@ export const WhatsAppConnectionScalarFieldEnum = {
   businessAccountId: 'businessAccountId',
   accessTokenEncrypted: 'accessTokenEncrypted',
   verifyTokenHash: 'verifyTokenHash',
+  verifyTokenEncrypted: 'verifyTokenEncrypted',
+  displayName: 'displayName',
+  phone: 'phone',
+  tokenExpiresAt: 'tokenExpiresAt',
   status: 'status',
   webhookVerifiedAt: 'webhookVerifiedAt',
   createdAt: 'createdAt',
@@ -274,6 +320,66 @@ export const AIAgentScalarFieldEnum = {
 } as const
 
 export type AIAgentScalarFieldEnum = (typeof AIAgentScalarFieldEnum)[keyof typeof AIAgentScalarFieldEnum]
+
+
+export const AgentCommandScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  name: 'name',
+  description: 'description',
+  response: 'response',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgentCommandScalarFieldEnum = (typeof AgentCommandScalarFieldEnum)[keyof typeof AgentCommandScalarFieldEnum]
+
+
+export const ServiceScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  name: 'name',
+  description: 'description',
+  priceCents: 'priceCents',
+  durationMinutes: 'durationMinutes',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ServiceScalarFieldEnum = (typeof ServiceScalarFieldEnum)[keyof typeof ServiceScalarFieldEnum]
+
+
+export const FaqItemScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  question: 'question',
+  answer: 'answer',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FaqItemScalarFieldEnum = (typeof FaqItemScalarFieldEnum)[keyof typeof FaqItemScalarFieldEnum]
+
+
+export const AgentKnowledgeItemScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  kind: 'kind',
+  title: 'title',
+  content: 'content',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgentKnowledgeItemScalarFieldEnum = (typeof AgentKnowledgeItemScalarFieldEnum)[keyof typeof AgentKnowledgeItemScalarFieldEnum]
 
 
 export const AiChatConversationScalarFieldEnum = {
@@ -315,6 +421,207 @@ export const AIUsageScalarFieldEnum = {
 export type AIUsageScalarFieldEnum = (typeof AIUsageScalarFieldEnum)[keyof typeof AIUsageScalarFieldEnum]
 
 
+export const EmailLogScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  userId: 'userId',
+  template: 'template',
+  to: 'to',
+  subject: 'subject',
+  status: 'status',
+  error: 'error',
+  attemptCount: 'attemptCount',
+  providerMessageId: 'providerMessageId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmailLogScalarFieldEnum = (typeof EmailLogScalarFieldEnum)[keyof typeof EmailLogScalarFieldEnum]
+
+
+export const EmailVerificationTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailVerificationTokenScalarFieldEnum = (typeof EmailVerificationTokenScalarFieldEnum)[keyof typeof EmailVerificationTokenScalarFieldEnum]
+
+
+export const PasswordResetTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const CampaignScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  subject: 'subject',
+  content: 'content',
+  status: 'status',
+  sentAt: 'sentAt',
+  sentBy: 'sentBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampaignScalarFieldEnum = (typeof CampaignScalarFieldEnum)[keyof typeof CampaignScalarFieldEnum]
+
+
+export const CampaignRecipientScalarFieldEnum = {
+  id: 'id',
+  campaignId: 'campaignId',
+  email: 'email',
+  consentedAt: 'consentedAt',
+  optOutTokenHash: 'optOutTokenHash',
+  status: 'status',
+  error: 'error',
+  createdAt: 'createdAt'
+} as const
+
+export type CampaignRecipientScalarFieldEnum = (typeof CampaignRecipientScalarFieldEnum)[keyof typeof CampaignRecipientScalarFieldEnum]
+
+
+export const MarketingOptOutScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  emailHash: 'emailHash',
+  optedOutAt: 'optedOutAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MarketingOptOutScalarFieldEnum = (typeof MarketingOptOutScalarFieldEnum)[keyof typeof MarketingOptOutScalarFieldEnum]
+
+
+export const EmailUsageScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  yearMonth: 'yearMonth',
+  sentCount: 'sentCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmailUsageScalarFieldEnum = (typeof EmailUsageScalarFieldEnum)[keyof typeof EmailUsageScalarFieldEnum]
+
+
+export const AffiliateScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  code: 'code',
+  status: 'status',
+  pixKeyEncrypted: 'pixKeyEncrypted',
+  pixKeyType: 'pixKeyType',
+  pixKeyMasked: 'pixKeyMasked',
+  pixKeyChangedAt: 'pixKeyChangedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AffiliateScalarFieldEnum = (typeof AffiliateScalarFieldEnum)[keyof typeof AffiliateScalarFieldEnum]
+
+
+export const AffiliatePixKeyHistoryScalarFieldEnum = {
+  id: 'id',
+  affiliateId: 'affiliateId',
+  pixKeyType: 'pixKeyType',
+  pixKeyMasked: 'pixKeyMasked',
+  changedAt: 'changedAt'
+} as const
+
+export type AffiliatePixKeyHistoryScalarFieldEnum = (typeof AffiliatePixKeyHistoryScalarFieldEnum)[keyof typeof AffiliatePixKeyHistoryScalarFieldEnum]
+
+
+export const AffiliateClickScalarFieldEnum = {
+  id: 'id',
+  affiliateId: 'affiliateId',
+  visitorHash: 'visitorHash',
+  createdAt: 'createdAt'
+} as const
+
+export type AffiliateClickScalarFieldEnum = (typeof AffiliateClickScalarFieldEnum)[keyof typeof AffiliateClickScalarFieldEnum]
+
+
+export const ReferralScalarFieldEnum = {
+  id: 'id',
+  affiliateId: 'affiliateId',
+  visitorHash: 'visitorHash',
+  referredUserId: 'referredUserId',
+  tenantId: 'tenantId',
+  status: 'status',
+  attributedAt: 'attributedAt',
+  signedUpAt: 'signedUpAt',
+  convertedAt: 'convertedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ReferralScalarFieldEnum = (typeof ReferralScalarFieldEnum)[keyof typeof ReferralScalarFieldEnum]
+
+
+export const AffiliateCommissionScalarFieldEnum = {
+  id: 'id',
+  affiliateId: 'affiliateId',
+  referralId: 'referralId',
+  subscriptionId: 'subscriptionId',
+  sourceEventId: 'sourceEventId',
+  amountCents: 'amountCents',
+  currency: 'currency',
+  status: 'status',
+  approvedAt: 'approvedAt',
+  paidAt: 'paidAt',
+  reversedAt: 'reversedAt',
+  canceledAt: 'canceledAt',
+  payoutId: 'payoutId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AffiliateCommissionScalarFieldEnum = (typeof AffiliateCommissionScalarFieldEnum)[keyof typeof AffiliateCommissionScalarFieldEnum]
+
+
+export const AffiliatePayoutScalarFieldEnum = {
+  id: 'id',
+  affiliateId: 'affiliateId',
+  amountCents: 'amountCents',
+  currency: 'currency',
+  status: 'status',
+  pixKeyType: 'pixKeyType',
+  pixKeyMasked: 'pixKeyMasked',
+  requestedAt: 'requestedAt',
+  processedAt: 'processedAt',
+  processedById: 'processedById',
+  externalReference: 'externalReference',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AffiliatePayoutScalarFieldEnum = (typeof AffiliatePayoutScalarFieldEnum)[keyof typeof AffiliatePayoutScalarFieldEnum]
+
+
+export const AffiliateSettingsScalarFieldEnum = {
+  id: 'id',
+  programEnabled: 'programEnabled',
+  commissionAmountCents: 'commissionAmountCents',
+  attributionWindowDays: 'attributionWindowDays',
+  minimumPayoutCents: 'minimumPayoutCents',
+  eligiblePlanCodes: 'eligiblePlanCodes',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AffiliateSettingsScalarFieldEnum = (typeof AffiliateSettingsScalarFieldEnum)[keyof typeof AffiliateSettingsScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -330,12 +637,28 @@ export const JsonNullValueInput = {
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 export const JsonNullValueFilter = {
@@ -345,12 +668,4 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

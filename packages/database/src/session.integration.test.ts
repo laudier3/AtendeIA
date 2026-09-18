@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from './client';
 
 const runId = randomUUID().slice(0, 8);
-const userEmail = `session-${runId}@teste.atendeia.local`;
+const userEmail = `session-${runId}@teste.smartatende.local`;
 
 let userId = '';
 
@@ -67,7 +67,7 @@ describe('sessões (banco real)', () => {
 
   it('apagar o usuário cascateia as sessões dele', async () => {
     const temp = await prisma.user.create({
-      data: { email: `session-cascade-${runId}@teste.atendeia.local`, name: 'Cascade' },
+      data: { email: `session-cascade-${runId}@teste.smartatende.local`, name: 'Cascade' },
     });
     await prisma.session.create({
       data: {

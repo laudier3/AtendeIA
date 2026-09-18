@@ -1,8 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { prisma } from '@atendeia/database';
-import { updateTenantNameSchema } from '@atendeia/validation';
+import { prisma } from '@smartatende/database';
+import { updateTenantNameSchema, updateTenantWhatsAppNumberSchema } from '@smartatende/validation';
 
 import { getCurrentUser } from '@/lib/auth';
 import { canManageTenant } from '@/lib/analytics';
@@ -14,7 +14,7 @@ import { canManageTenant } from '@/lib/analytics';
  */
 
 export type TenantSettingsState = {
-  errors?: { name?: string[] };
+  errors?: { name?: string[]; whatsappNumber?: string[] };
   message?: string;
 };
 
@@ -52,4 +52,46 @@ export async function updateTenantNameAction(
   revalidatePath('/painel');
   revalidatePath('/painel/configuracoes');
   return { message: 'Nome da empresa atualizado com sucesso.' };
+}
+
+/**
+ * Atualiza o número do WhatsApp da empresa (OWNER/ADMIN/MANAGER) com
+ * auditoria. Vazio limpa o campo (número não é obrigatório).
+ */
+export async function updateTenantWhatsAppNumberAction(
+  _prevState: TenantSettingsState,
+  formData: FormData,
+): Promise<TenantSettingsState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Seu perfil não tem permissão para alterar configurações.' };
+  }
+
+  const parsed = updateTenantWhatsAppNumberSchema.safeParse({
+    whatsappNumber: formData.get('whatsappNumber'),
+  });
+  if (!parsed.success) {
+    return { errors: parsed.error.flatten().fieldErrors };
+  }
+
+  try {
+    await prisma.tenant.update({
+      where: { id: user.tenant.id },
+      data: {
+        whatsappNumber: parsed.data.whatsappNumber === '' ? null : parsed.data.whatsappNumber,
+      },
+    });
+    await prisma.auditLog.create({
+      data: { action: 'tenant.update_whatsapp_number', userId: user.id, tenantId: user.tenant.id },
+    });
+  } catch (error) {
+    console.error('[painel] falha ao atualizar número do WhatsApp:', error);
+    return { message: GENERIC_SAVE_ERROR };
+  }
+
+  revalidatePath('/painel');
+  revalidatePath('/painel/configuracoes');
+  revalidatePath('/painel/conversas');
+  return { message: 'Número do WhatsApp atualizado com sucesso.' };
 }

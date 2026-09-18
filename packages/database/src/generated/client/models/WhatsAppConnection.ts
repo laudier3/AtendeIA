@@ -17,6 +17,9 @@ import type * as Prisma from "../internal/prismaNamespace"
  * Conexão com a WhatsApp Cloud API (Fase 4). O access token é guardado
  * encriptado (AES-256-GCM, chave derivada de AUTH_SECRET) e o verify token
  * apenas como SHA-256 — nunca em texto puro e nunca devolvido ao client.
+ * `phoneNumberId @unique` GLOBAL (Fase 9): o webhook compartilhado do app
+ * roteia eventos por phone_number_id — um número só pode pertencer a UMA
+ * conexão/UMA empresa (espelha a realidade da Meta: 1 número = 1 WABA).
  */
 export type WhatsAppConnectionModel = runtime.Types.Result.DefaultSelection<Prisma.$WhatsAppConnectionPayload>
 
@@ -33,6 +36,10 @@ export type WhatsAppConnectionMinAggregateOutputType = {
   businessAccountId: string | null
   accessTokenEncrypted: string | null
   verifyTokenHash: string | null
+  verifyTokenEncrypted: string | null
+  displayName: string | null
+  phone: string | null
+  tokenExpiresAt: Date | null
   status: $Enums.WhatsAppConnectionStatus | null
   webhookVerifiedAt: Date | null
   createdAt: Date | null
@@ -46,6 +53,10 @@ export type WhatsAppConnectionMaxAggregateOutputType = {
   businessAccountId: string | null
   accessTokenEncrypted: string | null
   verifyTokenHash: string | null
+  verifyTokenEncrypted: string | null
+  displayName: string | null
+  phone: string | null
+  tokenExpiresAt: Date | null
   status: $Enums.WhatsAppConnectionStatus | null
   webhookVerifiedAt: Date | null
   createdAt: Date | null
@@ -59,6 +70,10 @@ export type WhatsAppConnectionCountAggregateOutputType = {
   businessAccountId: number
   accessTokenEncrypted: number
   verifyTokenHash: number
+  verifyTokenEncrypted: number
+  displayName: number
+  phone: number
+  tokenExpiresAt: number
   status: number
   webhookVerifiedAt: number
   createdAt: number
@@ -74,6 +89,10 @@ export type WhatsAppConnectionMinAggregateInputType = {
   businessAccountId?: true
   accessTokenEncrypted?: true
   verifyTokenHash?: true
+  verifyTokenEncrypted?: true
+  displayName?: true
+  phone?: true
+  tokenExpiresAt?: true
   status?: true
   webhookVerifiedAt?: true
   createdAt?: true
@@ -87,6 +106,10 @@ export type WhatsAppConnectionMaxAggregateInputType = {
   businessAccountId?: true
   accessTokenEncrypted?: true
   verifyTokenHash?: true
+  verifyTokenEncrypted?: true
+  displayName?: true
+  phone?: true
+  tokenExpiresAt?: true
   status?: true
   webhookVerifiedAt?: true
   createdAt?: true
@@ -100,6 +123,10 @@ export type WhatsAppConnectionCountAggregateInputType = {
   businessAccountId?: true
   accessTokenEncrypted?: true
   verifyTokenHash?: true
+  verifyTokenEncrypted?: true
+  displayName?: true
+  phone?: true
+  tokenExpiresAt?: true
   status?: true
   webhookVerifiedAt?: true
   createdAt?: true
@@ -186,6 +213,10 @@ export type WhatsAppConnectionGroupByOutputType = {
   businessAccountId: string
   accessTokenEncrypted: string
   verifyTokenHash: string
+  verifyTokenEncrypted: string | null
+  displayName: string | null
+  phone: string | null
+  tokenExpiresAt: Date | null
   status: $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt: Date | null
   createdAt: Date
@@ -220,6 +251,10 @@ export type WhatsAppConnectionWhereInput = {
   businessAccountId?: Prisma.StringFilter<"WhatsAppConnection"> | string
   accessTokenEncrypted?: Prisma.StringFilter<"WhatsAppConnection"> | string
   verifyTokenHash?: Prisma.StringFilter<"WhatsAppConnection"> | string
+  verifyTokenEncrypted?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  displayName?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  phone?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  tokenExpiresAt?: Prisma.DateTimeNullableFilter<"WhatsAppConnection"> | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFilter<"WhatsAppConnection"> | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.DateTimeNullableFilter<"WhatsAppConnection"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
@@ -234,6 +269,10 @@ export type WhatsAppConnectionOrderByWithRelationInput = {
   businessAccountId?: Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrder
   verifyTokenHash?: Prisma.SortOrder
+  verifyTokenEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   webhookVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -243,21 +282,24 @@ export type WhatsAppConnectionOrderByWithRelationInput = {
 
 export type WhatsAppConnectionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  tenantId_phoneNumberId?: Prisma.WhatsAppConnectionTenantIdPhoneNumberIdCompoundUniqueInput
+  phoneNumberId?: string
   AND?: Prisma.WhatsAppConnectionWhereInput | Prisma.WhatsAppConnectionWhereInput[]
   OR?: Prisma.WhatsAppConnectionWhereInput[]
   NOT?: Prisma.WhatsAppConnectionWhereInput | Prisma.WhatsAppConnectionWhereInput[]
   tenantId?: Prisma.UuidFilter<"WhatsAppConnection"> | string
-  phoneNumberId?: Prisma.StringFilter<"WhatsAppConnection"> | string
   businessAccountId?: Prisma.StringFilter<"WhatsAppConnection"> | string
   accessTokenEncrypted?: Prisma.StringFilter<"WhatsAppConnection"> | string
   verifyTokenHash?: Prisma.StringFilter<"WhatsAppConnection"> | string
+  verifyTokenEncrypted?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  displayName?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  phone?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  tokenExpiresAt?: Prisma.DateTimeNullableFilter<"WhatsAppConnection"> | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFilter<"WhatsAppConnection"> | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.DateTimeNullableFilter<"WhatsAppConnection"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
-}, "id" | "tenantId_phoneNumberId">
+}, "id" | "phoneNumberId">
 
 export type WhatsAppConnectionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -266,6 +308,10 @@ export type WhatsAppConnectionOrderByWithAggregationInput = {
   businessAccountId?: Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrder
   verifyTokenHash?: Prisma.SortOrder
+  verifyTokenEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   webhookVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -285,6 +331,10 @@ export type WhatsAppConnectionScalarWhereWithAggregatesInput = {
   businessAccountId?: Prisma.StringWithAggregatesFilter<"WhatsAppConnection"> | string
   accessTokenEncrypted?: Prisma.StringWithAggregatesFilter<"WhatsAppConnection"> | string
   verifyTokenHash?: Prisma.StringWithAggregatesFilter<"WhatsAppConnection"> | string
+  verifyTokenEncrypted?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppConnection"> | string | null
+  displayName?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppConnection"> | string | null
+  phone?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppConnection"> | string | null
+  tokenExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WhatsAppConnection"> | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusWithAggregatesFilter<"WhatsAppConnection"> | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WhatsAppConnection"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WhatsAppConnection"> | Date | string
@@ -297,6 +347,10 @@ export type WhatsAppConnectionCreateInput = {
   businessAccountId: string
   accessTokenEncrypted: string
   verifyTokenHash: string
+  verifyTokenEncrypted?: string | null
+  displayName?: string | null
+  phone?: string | null
+  tokenExpiresAt?: Date | string | null
   status?: $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
@@ -311,6 +365,10 @@ export type WhatsAppConnectionUncheckedCreateInput = {
   businessAccountId: string
   accessTokenEncrypted: string
   verifyTokenHash: string
+  verifyTokenEncrypted?: string | null
+  displayName?: string | null
+  phone?: string | null
+  tokenExpiresAt?: Date | string | null
   status?: $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
@@ -323,6 +381,10 @@ export type WhatsAppConnectionUpdateInput = {
   businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -337,6 +399,10 @@ export type WhatsAppConnectionUncheckedUpdateInput = {
   businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -350,6 +416,10 @@ export type WhatsAppConnectionCreateManyInput = {
   businessAccountId: string
   accessTokenEncrypted: string
   verifyTokenHash: string
+  verifyTokenEncrypted?: string | null
+  displayName?: string | null
+  phone?: string | null
+  tokenExpiresAt?: Date | string | null
   status?: $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
@@ -362,6 +432,10 @@ export type WhatsAppConnectionUpdateManyMutationInput = {
   businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -375,6 +449,10 @@ export type WhatsAppConnectionUncheckedUpdateManyInput = {
   businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -391,11 +469,6 @@ export type WhatsAppConnectionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type WhatsAppConnectionTenantIdPhoneNumberIdCompoundUniqueInput = {
-  tenantId: string
-  phoneNumberId: string
-}
-
 export type WhatsAppConnectionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
@@ -403,6 +476,10 @@ export type WhatsAppConnectionCountOrderByAggregateInput = {
   businessAccountId?: Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrder
   verifyTokenHash?: Prisma.SortOrder
+  verifyTokenEncrypted?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  tokenExpiresAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   webhookVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -416,6 +493,10 @@ export type WhatsAppConnectionMaxOrderByAggregateInput = {
   businessAccountId?: Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrder
   verifyTokenHash?: Prisma.SortOrder
+  verifyTokenEncrypted?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  tokenExpiresAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   webhookVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -429,6 +510,10 @@ export type WhatsAppConnectionMinOrderByAggregateInput = {
   businessAccountId?: Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrder
   verifyTokenHash?: Prisma.SortOrder
+  verifyTokenEncrypted?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  tokenExpiresAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   webhookVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -487,6 +572,10 @@ export type WhatsAppConnectionCreateWithoutTenantInput = {
   businessAccountId: string
   accessTokenEncrypted: string
   verifyTokenHash: string
+  verifyTokenEncrypted?: string | null
+  displayName?: string | null
+  phone?: string | null
+  tokenExpiresAt?: Date | string | null
   status?: $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
@@ -499,6 +588,10 @@ export type WhatsAppConnectionUncheckedCreateWithoutTenantInput = {
   businessAccountId: string
   accessTokenEncrypted: string
   verifyTokenHash: string
+  verifyTokenEncrypted?: string | null
+  displayName?: string | null
+  phone?: string | null
+  tokenExpiresAt?: Date | string | null
   status?: $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
@@ -541,6 +634,10 @@ export type WhatsAppConnectionScalarWhereInput = {
   businessAccountId?: Prisma.StringFilter<"WhatsAppConnection"> | string
   accessTokenEncrypted?: Prisma.StringFilter<"WhatsAppConnection"> | string
   verifyTokenHash?: Prisma.StringFilter<"WhatsAppConnection"> | string
+  verifyTokenEncrypted?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  displayName?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  phone?: Prisma.StringNullableFilter<"WhatsAppConnection"> | string | null
+  tokenExpiresAt?: Prisma.DateTimeNullableFilter<"WhatsAppConnection"> | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFilter<"WhatsAppConnection"> | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.DateTimeNullableFilter<"WhatsAppConnection"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
@@ -553,6 +650,10 @@ export type WhatsAppConnectionCreateManyTenantInput = {
   businessAccountId: string
   accessTokenEncrypted: string
   verifyTokenHash: string
+  verifyTokenEncrypted?: string | null
+  displayName?: string | null
+  phone?: string | null
+  tokenExpiresAt?: Date | string | null
   status?: $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
@@ -565,6 +666,10 @@ export type WhatsAppConnectionUpdateWithoutTenantInput = {
   businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -577,6 +682,10 @@ export type WhatsAppConnectionUncheckedUpdateWithoutTenantInput = {
   businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -589,6 +698,10 @@ export type WhatsAppConnectionUncheckedUpdateManyWithoutTenantInput = {
   businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -604,6 +717,10 @@ export type WhatsAppConnectionSelect<ExtArgs extends runtime.Types.Extensions.In
   businessAccountId?: boolean
   accessTokenEncrypted?: boolean
   verifyTokenHash?: boolean
+  verifyTokenEncrypted?: boolean
+  displayName?: boolean
+  phone?: boolean
+  tokenExpiresAt?: boolean
   status?: boolean
   webhookVerifiedAt?: boolean
   createdAt?: boolean
@@ -618,6 +735,10 @@ export type WhatsAppConnectionSelectCreateManyAndReturn<ExtArgs extends runtime.
   businessAccountId?: boolean
   accessTokenEncrypted?: boolean
   verifyTokenHash?: boolean
+  verifyTokenEncrypted?: boolean
+  displayName?: boolean
+  phone?: boolean
+  tokenExpiresAt?: boolean
   status?: boolean
   webhookVerifiedAt?: boolean
   createdAt?: boolean
@@ -632,6 +753,10 @@ export type WhatsAppConnectionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   businessAccountId?: boolean
   accessTokenEncrypted?: boolean
   verifyTokenHash?: boolean
+  verifyTokenEncrypted?: boolean
+  displayName?: boolean
+  phone?: boolean
+  tokenExpiresAt?: boolean
   status?: boolean
   webhookVerifiedAt?: boolean
   createdAt?: boolean
@@ -646,13 +771,17 @@ export type WhatsAppConnectionSelectScalar = {
   businessAccountId?: boolean
   accessTokenEncrypted?: boolean
   verifyTokenHash?: boolean
+  verifyTokenEncrypted?: boolean
+  displayName?: boolean
+  phone?: boolean
+  tokenExpiresAt?: boolean
   status?: boolean
   webhookVerifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WhatsAppConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "phoneNumberId" | "businessAccountId" | "accessTokenEncrypted" | "verifyTokenHash" | "status" | "webhookVerifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["whatsAppConnection"]>
+export type WhatsAppConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "phoneNumberId" | "businessAccountId" | "accessTokenEncrypted" | "verifyTokenHash" | "verifyTokenEncrypted" | "displayName" | "phone" | "tokenExpiresAt" | "status" | "webhookVerifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["whatsAppConnection"]>
 export type WhatsAppConnectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }
@@ -675,6 +804,24 @@ export type $WhatsAppConnectionPayload<ExtArgs extends runtime.Types.Extensions.
     businessAccountId: string
     accessTokenEncrypted: string
     verifyTokenHash: string
+    /**
+     * Verificação continua pelo hash; o encriptado só existe para EXIBIR o
+     * token no painel (a Meta exige colar na configuração manual do webhook).
+     */
+    verifyTokenEncrypted: string | null
+    /**
+     * Nome/telefone amigáveis do número (descobertos no Graph) — o card do
+     * painel mostra "A Loja (+55 11 …)" em vez dos ids numéricos crus.
+     */
+    displayName: string | null
+    phone: string | null
+    /**
+     * Expiração do access token long-lived (~60 dias para tokens de usuário;
+     * null = desconhecida ou token que não expira, ex.: system user). Vem do
+     * `expires_at` do debug_token. Expirado → a IA para de responder (skip no
+     * reply-core) e o painel pede reconexão — nunca falha silenciosa.
+     */
+    tokenExpiresAt: Date | null
     status: $Enums.WhatsAppConnectionStatus
     webhookVerifiedAt: Date | null
     createdAt: Date
@@ -1109,6 +1256,10 @@ export interface WhatsAppConnectionFieldRefs {
   readonly businessAccountId: Prisma.FieldRef<"WhatsAppConnection", 'String'>
   readonly accessTokenEncrypted: Prisma.FieldRef<"WhatsAppConnection", 'String'>
   readonly verifyTokenHash: Prisma.FieldRef<"WhatsAppConnection", 'String'>
+  readonly verifyTokenEncrypted: Prisma.FieldRef<"WhatsAppConnection", 'String'>
+  readonly displayName: Prisma.FieldRef<"WhatsAppConnection", 'String'>
+  readonly phone: Prisma.FieldRef<"WhatsAppConnection", 'String'>
+  readonly tokenExpiresAt: Prisma.FieldRef<"WhatsAppConnection", 'DateTime'>
   readonly status: Prisma.FieldRef<"WhatsAppConnection", 'WhatsAppConnectionStatus'>
   readonly webhookVerifiedAt: Prisma.FieldRef<"WhatsAppConnection", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"WhatsAppConnection", 'DateTime'>

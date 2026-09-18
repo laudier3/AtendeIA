@@ -20,6 +20,7 @@ export const CONVERSATION_STATUS_LABELS = {
   OPEN: 'Em andamento',
   UNREAD: 'Não lido',
   RESOLVED: 'Resolvido',
+  AWAITING_HUMAN: 'Aguardando humano',
 } as const;
 
 export type ConversationStatusKey = keyof typeof CONVERSATION_STATUS_LABELS;

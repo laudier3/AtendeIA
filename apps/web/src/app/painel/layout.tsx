@@ -10,7 +10,7 @@ import { getPlans, hasActiveSubscription } from '@/lib/subscription';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: { default: 'Painel — AtendeIA', template: '%s — AtendeIA' },
+  title: { default: 'Painel — smartatende', template: '%s — smartatende' },
 };
 
 /**

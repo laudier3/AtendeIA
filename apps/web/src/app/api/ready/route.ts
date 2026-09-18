@@ -1,4 +1,4 @@
-import { loadEnvFile, parseEnv } from '@atendeia/config';
+import { loadEnvFile, parseEnv } from '@smartatende/config';
 import { Redis } from 'ioredis';
 import { NextResponse } from 'next/server';
 
@@ -19,11 +19,11 @@ export async function GET(): Promise<Response> {
   let redisOk = false;
 
   try {
-    const { prisma } = await import('@atendeia/database');
+    const { prisma } = await import('@smartatende/database');
     await prisma.$queryRaw`SELECT 1`;
     databaseOk = true;
   } catch (err) {
-    console.error('[atendeia] ready: falha no banco:', err);
+    console.error('[smartatende] ready: falha no banco:', err);
   }
 
   const redis = new Redis(env.REDIS_URL, {
@@ -38,7 +38,7 @@ export async function GET(): Promise<Response> {
     await redis.ping();
     redisOk = true;
   } catch (err) {
-    console.error('[atendeia] ready: falha no redis:', err);
+    console.error('[smartatende] ready: falha no redis:', err);
   } finally {
     redis.disconnect();
   }

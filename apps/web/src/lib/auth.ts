@@ -3,7 +3,7 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './session-cookie';
 
 export { SESSION_COOKIE, SESSION_TTL_SECONDS };
@@ -20,6 +20,13 @@ export type SessionUser = {
   id: string;
   name: string;
   email: string;
+  /** Foto do perfil (`/uploads/avatars/…`) — o ícone do usuário a usa. */
+  avatarUrl: string | null;
+  /**
+   * Papel GLOBAL do usuário (fora do tenant). `SUPER_ADMIN` habilita a
+   * área /admin — nunca confiar só no frontend; as APIs revalidam.
+   */
+  globalRole: 'SUPER_ADMIN' | null;
   tenant: {
     id: string;
     slug: string;
@@ -108,6 +115,14 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   }
 
   const user = session.user;
+
+  // Usuário bloqueado pelo admin: sessão morre na hora (spec §5 — bloqueio
+  // é imediato em qualquer página, sem esperar o cookie expirar).
+  if (user.blockedAt) {
+    await prisma.session.deleteMany({ where: { tokenHash: session.tokenHash } });
+    return null;
+  }
+
   const membership = user.tenants[0];
   if (!membership) return null;
 
@@ -115,6 +130,8 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     id: user.id,
     name: user.name,
     email: user.email,
+    avatarUrl: user.avatarUrl,
+    globalRole: user.globalRole as 'SUPER_ADMIN' | null,
     tenant: {
       id: membership.tenant.id,
       slug: membership.tenant.slug,

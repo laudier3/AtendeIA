@@ -18,9 +18,12 @@ import { expect, test, type Page } from '@playwright/test';
 loadEnvFile({ path: path.resolve(__dirname, '../../../.env') });
 
 const runId = Date.now().toString(36);
-const DEMO_EMAIL = 'owner@demo.atendeia.local';
+const DEMO_EMAIL = 'owner@demo.smartatende.local';
 const DEMO_PASSWORD = 'Demo1234';
 const VERIFY_TOKEN = `token-e2e-${runId}`;
+// Fase 8 (spec §5): com mailer o registro não abre sessão — o gate de
+// confirmação de e-mail entra no caminho (ver registerNewTenant).
+const MAILER_CONFIGURED = Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM?.trim());
 
 async function loginDemo(page: Page): Promise<void> {
   await page.goto('/entrar');
@@ -28,6 +31,16 @@ async function loginDemo(page: Page): Promise<void> {
   await page.getByLabel('Senha').fill(DEMO_PASSWORD);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/painel');
+}
+
+/**
+ * Fixture do gate de confirmação: marca o e-mail como verificado direto
+ * no banco (mesmo efeito do clique no link — não há mailer real no CI).
+ */
+async function markEmailVerified(email: string): Promise<void> {
+  const { prisma } = await import('@smartatende/database');
+  await prisma.user.update({ where: { email }, data: { emailVerifiedAt: new Date() } });
+  await prisma.$disconnect();
 }
 
 /** Registra um tenant NOVO (nasce sem assinatura → modal no 1º login). */
@@ -38,6 +51,16 @@ async function registerNewTenant(page: Page, email: string): Promise<void> {
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill('Senha123');
   await page.getByRole('button', { name: 'Criar conta' }).click();
+
+  if (MAILER_CONFIGURED) {
+    await page.waitForURL('**/verificar-email');
+    await markEmailVerified(email);
+    await page.goto('/entrar');
+    await page.getByLabel('E-mail').fill(email);
+    await page.getByLabel('Senha').fill('Senha123');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+  }
+
   await page.waitForURL('**/painel');
 }
 
@@ -59,6 +82,27 @@ async function deleteExistingConnections(page: Page): Promise<void> {
   }
 }
 
+/**
+ * Limpa o chat de IA do usuário demo (fixtures dos próprios testes). O
+ * seed não cria nenhuma conversa de IA; execuções anteriores acumulam
+ * linhas reais no banco — limpar mantém o chat determinístico e o banco
+ * sem lixo antes E depois da suíte (só aparecem conversas reais do usuário).
+ */
+async function clearDemoAiChat(): Promise<void> {
+  const { prisma } = await import('@smartatende/database');
+  const demo = await prisma.tenant.findUnique({ where: { slug: 'demo' } });
+  const demoUser = await prisma.user.findUnique({ where: { email: DEMO_EMAIL } });
+  if (demo && demoUser) {
+    await prisma.aiChatMessage.deleteMany({
+      where: { conversation: { tenantId: demo.id, userId: demoUser.id } },
+    });
+    await prisma.aiChatConversation.deleteMany({
+      where: { tenantId: demo.id, userId: demoUser.id },
+    });
+  }
+  await prisma.$disconnect();
+}
+
 test.beforeAll(async () => {
   // Zera rate limits de dev para execuções repetidas da suíte (registro
   // e chat) não se auto-bloquearem — mesmo padrão de auth.spec.ts.
@@ -69,6 +113,8 @@ test.beforeAll(async () => {
     if (keys.length > 0) await redis.del(...keys);
     await redis.quit();
   }
+
+  await clearDemoAiChat();
 });
 
 test('demo com assinatura ativa: seção de planos real, sem modal, banner de checkout', async ({
@@ -102,7 +148,7 @@ test('demo com assinatura ativa: seção de planos real, sem modal, banner de ch
 test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de assinar', async ({
   page,
 }) => {
-  const email = `ana-${runId}@teste.atendeia.local`;
+  const email = `ana-${runId}@teste.smartatende.local`;
   await registerNewTenant(page, email);
 
   // Modal de planos aparece no 1º login com os planos reais.
@@ -144,7 +190,7 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
 test('tenant sem assinatura: WhatsApp e IA bloqueados com caminho para os planos', async ({
   page,
 }) => {
-  const email = `bia-${runId}@teste.atendeia.local`;
+  const email = `bia-${runId}@teste.smartatende.local`;
   await registerNewTenant(page, email);
 
   // Fecha o modal para navegar.
@@ -213,7 +259,11 @@ test('demo: cria conexão WhatsApp, verifica webhook da Meta e exclui', async ({
   await page.reload();
   const whatsappSection = page.getByRole('region', { name: 'WhatsApp Business API' });
   await expect(whatsappSection.getByText('Conectada', { exact: true })).toBeVisible();
-  await expect(whatsappSection.getByText('Webhook verificado.')).toBeVisible();
+  await expect(
+    whatsappSection.getByText(
+      'Webhook verificado. A IA responde automaticamente às mensagens recebidas neste número.',
+    ),
+  ).toBeVisible();
 
   // Limite 1 atingido: formulário some (honesto, sem nova conexão possível).
   await expect(page.getByRole('button', { name: 'Salvar conexão' })).toHaveCount(0);
@@ -230,41 +280,47 @@ test('demo: chat de IA responde (provider real ou fallback honesto) e persiste c
 }) => {
   await loginDemo(page);
 
-  await page.getByRole('link', { name: 'IA', exact: true }).click();
-  await page.waitForURL('**/painel/ia');
+  try {
+    await page.getByRole('link', { name: 'IA', exact: true }).click();
+    await page.waitForURL('**/painel/ia');
 
-  // Composer disponível (assinatura ativa).
-  const input = page.getByLabel('Mensagem para a IA');
-  await expect(input).toBeVisible();
+    // Composer disponível (assinatura ativa).
+    const input = page.getByLabel('Mensagem para a IA');
+    await expect(input).toBeVisible();
 
-  // Nova conversa para o teste ser independente do histórico (conversas
-  // REAIS acumulam no banco entre execuções).
-  await page.getByRole('button', { name: 'Nova conversa' }).click();
+    // Nova conversa para o teste ser independente do histórico (conversas
+    // REAIS acumulam no banco entre execuções).
+    await page.getByRole('button', { name: 'Nova conversa' }).click();
 
-  // Envia e espera a resposta: com OPENAI_API_KEY o provider responde de
-  // verdade; sem chave, o fallback rule-based honesto responde (degraded)
-  // — em ambos os casos UMA resposta chega e nada é mockado. Mensagem
-  // única por execução (título da conversa nova).
-  const message = `Quero agendar uma consulta ${runId}.`;
-  await input.fill(message);
-  await page.getByRole('button', { name: 'Enviar mensagem' }).click();
+    // Envia e espera a resposta: com DEEPSEEK_API_KEY o provider responde de
+    // verdade; sem chave, o fallback rule-based honesto responde (degraded)
+    // — em ambos os casos UMA resposta chega e nada é mockado. Mensagem
+    // única por execução (título da conversa nova).
+    const message = `Quero agendar uma consulta ${runId}.`;
+    await input.fill(message);
+    await page.getByRole('button', { name: 'Enviar mensagem' }).click();
 
-  // Balão do usuário aparece imediatamente (escopo na região do chat).
-  const chatRegion = page.getByRole('region', { name: 'Conversa com a IA' });
-  await expect(chatRegion.getByText(message)).toBeVisible();
+    // Balão do usuário aparece imediatamente (escopo na região do chat).
+    const chatRegion = page.getByRole('region', { name: 'Conversa com a IA' });
+    await expect(chatRegion.getByText(message)).toBeVisible();
 
-  // Conversa persistida: aparece na lista lateral com o título real.
-  // O item novo só entra na lista quando o POST termina — o round-trip
-  // completo (mensagem + resposta + persistência) já aconteceu. (Sem
-  // OPENAI_API_KEY o fallback chega na hora; com chave, até o timeout do
-  // provider de 15s.)
-  const conversationList = page.locator('nav[aria-label="Conversas anteriores"]');
-  await expect(conversationList.getByText(message)).toBeVisible({ timeout: 25_000 });
+    // Conversa persistida: aparece na lista lateral com o título real.
+    // O item novo só entra na lista quando o POST termina — o round-trip
+    // completo (mensagem + resposta + persistência) já aconteceu. (Sem
+    // DEEPSEEK_API_KEY o fallback chega na hora; com chave, até o timeout do
+    // provider de 15s.)
+    const conversationList = page.locator('nav[aria-label="Conversas anteriores"]');
+    await expect(conversationList.getByText(message)).toBeVisible({ timeout: 25_000 });
 
-  // Round-trip completo: exatamente uma bolha do usuário e uma resposta na
-  // região (toHaveCount aguarda o estado estabilizar através do re-carrega-
-  // mento do histórico pós-criação da conversa). Nada fica sem resposta,
-  // nem em contingência.
-  await expect(chatRegion.locator('.rounded-br-md')).toHaveCount(1);
-  await expect(chatRegion.locator('.rounded-bl-md')).toHaveCount(1);
+    // Round-trip completo: exatamente uma bolha do usuário e uma resposta na
+    // região (toHaveCount aguarda o estado estabilizar através do re-carrega-
+    // mento do histórico pós-criação da conversa). Nada fica sem resposta,
+    // nem em contingência.
+    await expect(chatRegion.locator('.rounded-br-md')).toHaveCount(1);
+    await expect(chatRegion.locator('.rounded-bl-md')).toHaveCount(1);
+  } finally {
+    // Fixture do próprio teste: apaga a conversa criada (o e2e não deixa
+    // lixo no chat de IA — a página exibe só conversas reais do usuário).
+    await clearDemoAiChat();
+  }
 });

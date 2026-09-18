@@ -19,10 +19,10 @@ const nextConfig: NextConfig = {
   ],
   // Packages internos em TypeScript (npm links) precisam ser transpilados.
   transpilePackages: [
-    '@atendeia/config',
-    '@atendeia/validation',
-    '@atendeia/database',
-    '@atendeia/ui',
+    '@smartatende/config',
+    '@smartatende/validation',
+    '@smartatende/database',
+    '@smartatende/ui',
   ],
 };
 

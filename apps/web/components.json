@@ -14,8 +14,8 @@
   "rtl": false,
   "aliases": {
     "components": "@/components",
-    "utils": "@atendeia/ui/lib/utils",
-    "ui": "@atendeia/ui/components/ui",
+    "utils": "@smartatende/ui/lib/utils",
+    "ui": "@smartatende/ui/components/ui",
     "lib": "@/lib",
     "hooks": "@/hooks"
   },

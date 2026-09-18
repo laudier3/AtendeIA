@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Lock, Sparkles } from 'lucide-react';
 
-import { buttonVariants } from '@atendeia/ui';
+import { buttonVariants } from '@smartatende/ui';
 import { AiChat } from '@/components/painel/ai-chat';
 import { listChatConversations } from '@/lib/ai/chat';
 import { requireTenantSession } from '@/lib/analytics';
@@ -44,8 +44,8 @@ export default async function IAPage() {
             Disponível nos planos assinados
           </h3>
           <p className="max-w-md text-sm text-muted-foreground">
-            O chat com IA faz parte dos planos pagos do AtendeIA. Assine um plano para conversar com
-            a IA da {user.tenant.name} e preparar o atendimento.
+            O chat com IA faz parte dos planos pagos do smartatende. Assine um plano para conversar
+            com a IA da {user.tenant.name} e preparar o atendimento.
           </p>
           <Link href="/painel#planos" className={buttonVariants({ size: 'lg' })}>
             Ver planos

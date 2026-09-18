@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Button } from '@atendeia/ui';
+import { Button } from '@smartatende/ui';
 import { Trash2 } from 'lucide-react';
 
 import {

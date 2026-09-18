@@ -17,8 +17,8 @@ import { prisma } from './client';
 const runId = randomUUID().slice(0, 8);
 const tenantASlug = `iso-a-${runId}`;
 const tenantBSlug = `iso-b-${runId}`;
-const userAEmail = `iso-user-a-${runId}@teste.atendeia.local`;
-const userBEmail = `iso-user-b-${runId}@teste.atendeia.local`;
+const userAEmail = `iso-user-a-${runId}@teste.smartatende.local`;
+const userBEmail = `iso-user-b-${runId}@teste.smartatende.local`;
 
 let tenantAId = '';
 let tenantBId = '';

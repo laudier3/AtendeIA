@@ -1,0 +1,178 @@
+/**
+ * Unit do cliente Graph API (Fase 4): fetch SEMPRE mockado — nenhum teste
+ * encosta em graph.facebook.com. Cobre o contrato de segurança do módulo:
+ * o token real NUNCA aparece na mensagem de erro (a Meta ecoa o token em
+ * 401 e o worker loga o erro sanitizado), sucesso devolve o messageId e
+ * falhas mapeiam status honestos.
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  debugAccessToken,
+  sendWhatsAppTextMessage,
+  WhatsAppGraphApiError,
+  WHATSAPP_GRAPH_VERSION,
+} from './graph';
+
+const TOKEN = 'EAAG-token-secreto-teste';
+const INPUT = {
+  accessToken: TOKEN,
+  phoneNumberId: '5511999990000',
+  to: '5511900000000',
+  body: 'Olá!',
+};
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('sendWhatsAppTextMessage', () => {
+  it('401 da Meta ecoando o token → erro sanitizado sem o token real', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      expect(String(input)).toBe(
+        `https://graph.facebook.com/${WHATSAPP_GRAPH_VERSION}/5511999990000/messages`,
+      );
+      return jsonResponse({ error: { message: `Malformed access token ${TOKEN}` } }, 401);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const promise = sendWhatsAppTextMessage(INPUT);
+    await expect(promise).rejects.toMatchObject({ status: 401 });
+    try {
+      await promise;
+    } catch (error) {
+      expect(error).toBeInstanceOf(WhatsAppGraphApiError);
+      expect((error as Error).message).not.toContain(TOKEN);
+      expect((error as Error).message).toContain('[token]');
+    }
+  });
+
+  it('sucesso devolve o id da mensagem da Meta', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ messages: [{ id: 'wamid_ok_1' }] })),
+    );
+
+    await expect(sendWhatsAppTextMessage(INPUT)).resolves.toEqual({ messageId: 'wamid_ok_1' });
+  });
+
+  it('500 com mensagem genérica da Meta → status preservado, detalhe curto', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ error: { message: 'Serviço indisponível' } }, 500)),
+    );
+
+    await expect(sendWhatsAppTextMessage(INPUT)).rejects.toMatchObject({
+      status: 500,
+      message: 'Erro do servidor da Meta. (Serviço indisponível)',
+    });
+  });
+
+  it('resposta 200 sem messages → 502 honesto', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({})),
+    );
+
+    await expect(sendWhatsAppTextMessage(INPUT)).rejects.toMatchObject({
+      status: 502,
+      message: 'Resposta do Graph sem id de mensagem.',
+    });
+  });
+
+  it('falha de rede → status 0, sem vazar o token', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('fetch failed'))),
+    );
+
+    await expect(sendWhatsAppTextMessage(INPUT)).rejects.toMatchObject({
+      status: 0,
+      message: 'Falha de rede ao enviar mensagem no Graph.',
+    });
+  });
+});
+
+describe('debugAccessToken (Fase 9 — expiração do token)', () => {
+  const INPUT_TOKEN = 'EAAG-token-input-teste';
+  const INSPECT_TOKEN = '123456789|secret-app';
+
+  it('expires_at em segundos → devolve ms (token long-lived do OAuth)', async () => {
+    const expiresSeconds = Math.floor(Date.now() / 1000) + 5_184_000; // ~60 dias
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      const url = String(input);
+      expect(url).toBe(
+        `https://graph.facebook.com/${WHATSAPP_GRAPH_VERSION}/debug_token?input_token=${encodeURIComponent(INPUT_TOKEN)}`,
+      );
+      return jsonResponse({ data: { expires_at: expiresSeconds } });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(debugAccessToken(INPUT_TOKEN, INSPECT_TOKEN)).resolves.toEqual({
+      expiresAt: expiresSeconds * 1000,
+    });
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
+      headers: { Authorization: `Bearer ${INSPECT_TOKEN}` },
+    });
+  });
+
+  it('expires_at 0 (system user: nunca expira) → null', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ data: { expires_at: 0 } })),
+    );
+
+    await expect(debugAccessToken(INPUT_TOKEN, INSPECT_TOKEN)).resolves.toEqual({
+      expiresAt: null,
+    });
+  });
+
+  it('data sem expires_at → null (nunca inventamos data)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ data: { app_id: '123' } })),
+    );
+
+    await expect(debugAccessToken(INPUT_TOKEN, INSPECT_TOKEN)).resolves.toEqual({
+      expiresAt: null,
+    });
+  });
+
+  it('erro 400 ecoando o input_token → mensagem sanitizada sem o token real', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({ error: { message: `Invalid OAuth access token ${INPUT_TOKEN}` } }, 400),
+      ),
+    );
+
+    const promise = debugAccessToken(INPUT_TOKEN, INSPECT_TOKEN);
+    await expect(promise).rejects.toMatchObject({ status: 400 });
+    try {
+      await promise;
+    } catch (error) {
+      expect(error).toBeInstanceOf(WhatsAppGraphApiError);
+      expect((error as Error).message).not.toContain(INPUT_TOKEN);
+      expect((error as Error).message).toContain('[token]');
+    }
+  });
+
+  it('falha de rede → status 0', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('fetch failed'))),
+    );
+
+    await expect(debugAccessToken(INPUT_TOKEN, INSPECT_TOKEN)).rejects.toMatchObject({
+      status: 0,
+      message: 'Falha de rede ao consultar o token na Meta.',
+    });
+  });
+});

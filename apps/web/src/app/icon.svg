@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Ícone do AtendeIA: quadrado verde neon + balão de mensagem navy,
+  <!-- Ícone do smartatende: quadrado verde neon + balão de mensagem navy,
        o mesmo símbolo do header/landing (MessageCircle do lucide). -->
   <rect width="64" height="64" rx="16" fill="#25D366"/>
   <g transform="translate(14 14) scale(1.5)" fill="none"

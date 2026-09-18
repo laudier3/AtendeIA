@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { Button } from '@atendeia/ui';
+import { Button } from '@smartatende/ui';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 
 import { getCurrentUser } from '@/lib/auth';
-import { initialsOf } from '@/components/painel/labels';
+import { UserAvatar } from '@/components/painel/user-avatar';
 
 const NAV = [
   { href: '#recursos', label: 'Recursos' },
@@ -23,13 +23,11 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/5 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="AtendeIA — início">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="smartatende — início">
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/30">
             <MessageCircle className="size-5" aria-hidden="true" />
           </span>
-          <span className="text-lg font-semibold tracking-tight">
-            Atende<span className="text-primary">IA</span>
-          </span>
+          <span className="text-lg font-semibold tracking-tight">smartatende</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
           {NAV.map((item) => (
@@ -50,7 +48,7 @@ export async function Header() {
               title={`Painel de ${user.name}`}
               className="flex size-9 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary ring-1 ring-primary/30 transition-colors hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              {initialsOf(user.name)}
+              <UserAvatar avatarUrl={user.avatarUrl} name={user.name} />
             </Link>
           ) : (
             <Link

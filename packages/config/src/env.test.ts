@@ -34,3 +34,31 @@ describe('parseEnv', () => {
     );
   });
 });
+
+describe('parseEnv — Resend (Fase 8)', () => {
+  it('aceita RESEND_API_KEY e RESEND_FROM juntos', () => {
+    const env = parseEnv({
+      ...baseEnv,
+      RESEND_API_KEY: 're_teste',
+      RESEND_FROM: 'smartatende <no-reply@exemplo.com>',
+    });
+    expect(env.RESEND_API_KEY).toBe('re_teste');
+    expect(env.RESEND_FROM).toBe('smartatende <no-reply@exemplo.com>');
+  });
+
+  it('aceita o ambiente sem Resend (degradação honesta)', () => {
+    const env = parseEnv(baseEnv);
+    expect(env.RESEND_API_KEY).toBeUndefined();
+    expect(env.RESEND_FROM).toBeUndefined();
+  });
+
+  it('rejeita RESEND_FROM muito curto com mensagem clara', () => {
+    expect(() => parseEnv({ ...baseEnv, RESEND_FROM: 'ab' })).toThrow(/RESEND_FROM/);
+  });
+
+  it('trata RESEND_FROM vazio como ausente (placeholder no .env)', () => {
+    const env = parseEnv({ ...baseEnv, RESEND_API_KEY: 're_teste', RESEND_FROM: '  ' });
+    expect(env.RESEND_FROM).toBeUndefined();
+    expect(env.RESEND_API_KEY).toBe('re_teste');
+  });
+});

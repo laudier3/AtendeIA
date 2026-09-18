@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Button } from '@atendeia/ui';
+import { Button } from '@smartatende/ui';
 
 import { subscribeAction, type BillingState } from '@/app/actions/billing';
 import { FormMessage } from '@/components/auth/fields';

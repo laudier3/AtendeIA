@@ -1,36 +1,104 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Badge, buttonVariants } from '@atendeia/ui';
-import { CheckCircle2, CircleDashed, Lock } from 'lucide-react';
+import { Badge, buttonVariants } from '@smartatende/ui';
+import { CheckCircle2, CircleDashed, Lock, LogIn } from 'lucide-react';
 
+import { CopyButton } from '@/components/painel/copy-button';
 import { DeleteConnectionButton } from '@/components/painel/delete-connection-button';
 import { WhatsAppConnectionForm } from '@/components/painel/whatsapp-connection-form';
 import { getIntegrationsStatus, requireTenantSession } from '@/lib/analytics';
-import { getWhatsAppConnections } from '@/lib/whatsapp/connection';
 import { hasActiveSubscription } from '@/lib/subscription';
+import { getWhatsAppConnections, tokenExpiryState } from '@/lib/whatsapp/connection';
+import { decryptSecret } from '@/lib/whatsapp/crypto';
+import { formatBrPhone } from '@/lib/whatsapp/discovery';
+import { metaAppCredentials } from '@/lib/whatsapp/meta-app';
 
 export const metadata: Metadata = { title: 'Integrações' };
 
 /**
- * Integrações (Fases 3–4). O WhatsApp agora é REAL e por tenant: conexões
- * do banco, criadas só com plano assinado (gate + limite revalidados no
- * servidor), com URL de webhook própria e verificação da Meta. Tokens
- * nunca aparecem aqui. OpenAI/Stripe/Resend seguem env-based (estado real
- * do servidor, spec §40: nunca fingir sucesso).
+ * Banners do fluxo OAuth "Entrar com Facebook" (Fase 9): o callback
+ * redireciona com ?oauth=/?motivo= — textos FIXOS por código, nunca echo
+ * de erro da Meta. Valores desconhecidos não renderizam nada.
  */
-export default async function IntegracoesPage() {
+type OAuthBanner = { tone: 'success' | 'info' | 'error'; text: string };
+
+const OAUTH_ERRO_TEXTS: Record<string, string> = {
+  estado: 'Não foi possível validar a solicitação. Tente novamente.',
+  codigo: 'A autorização com o Facebook expirou. Clique em Conectar novamente.',
+  rede: 'Não foi possível falar com o Facebook agora. Tente em instantes.',
+  token: 'Não foi possível obter um token durável do Facebook. Tente novamente.',
+  plano: 'Assine um plano para conectar o WhatsApp.',
+  limite: 'Limite de números do seu plano atingido.',
+  duplicado: 'Este número já está conectado neste painel.',
+  limite_tentativas: 'Muitas tentativas. Aguarde alguns minutos.',
+  permissao: 'Seu perfil não tem permissão para conectar integrações.',
+  config: 'O app da Meta não está configurado para login. Contate o suporte.',
+  interno: 'Algo deu errado ao conectar. Tente novamente em instantes.',
+};
+
+function oauthBanner(oauth: string | undefined, motivo: string | undefined): OAuthBanner | null {
+  if (!oauth) return null;
+  if (oauth === 'ok') {
+    return { tone: 'success', text: 'WhatsApp conectado com sucesso via Facebook.' };
+  }
+  if (oauth === 'denied') {
+    return { tone: 'info', text: 'Autorização cancelada no Facebook. Nada foi alterado.' };
+  }
+  if (oauth === 'nenhum_numero') {
+    return {
+      tone: 'info',
+      text: 'Nenhum número do WhatsApp encontrado nesta conta. Use a configuração manual.',
+    };
+  }
+  if (oauth === 'expirado') {
+    return {
+      tone: 'info',
+      text: 'A escolha do número expirou. Clique em Conectar com Facebook novamente.',
+    };
+  }
+  if (oauth === 'erro') {
+    return {
+      tone: 'error',
+      text: (motivo ? OAUTH_ERRO_TEXTS[motivo] : undefined) ?? OAUTH_ERRO_TEXTS['interno'] ?? '',
+    };
+  }
+  return null;
+}
+
+/**
+ * Integrações (Fases 3–4 + 7 + 9). O WhatsApp é REAL e por tenant: conexões
+ * do banco, criadas só com plano assinado (gate + limite revalidados no
+ * servidor), com URL de webhook própria e verificação da Meta. Fase 7:
+ * conexão em 1 clique (só o token), verify token GERADO no servidor e —
+ * com o app da Meta no env — webhook configurado automaticamente. Fase 9:
+ * "Entrar com Facebook" (OAuth) — o cliente autoriza a conta da Meta DELE
+ * e o número conecta sozinho. O token de ACESSO nunca aparece aqui; o de
+ * verificação fica visível de propósito (a Meta exige colar na configuração
+ * manual). DeepSeek/Stripe/Resend seguem env-based (estado real do
+ * servidor, spec §40: nunca fingir sucesso).
+ */
+export default async function IntegracoesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ oauth?: string; motivo?: string }>;
+}) {
   const user = await requireTenantSession();
   const integrations = getIntegrationsStatus().filter(
     (integration) => integration.key !== 'whatsapp',
   );
   const connections = await getWhatsAppConnections(user.tenant.id);
   const hasSubscription = await hasActiveSubscription(user.tenant.id);
+  const { oauth, motivo } = await searchParams;
+  const banner = oauthBanner(oauth, motivo);
 
   const whatsappLimit = user.tenant.plan.limits['whatsappNumbers'] ?? 1;
   const used = connections.length;
   const reachedLimit = used >= whatsappLimit;
 
   const baseUrl = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? '';
+  const autoWebhookAvailable = metaAppCredentials() !== null;
+  const authSecret = process.env.AUTH_SECRET;
+  const facebookAvailable = autoWebhookAvailable && Boolean(authSecret);
 
   return (
     <div className="space-y-5">
@@ -40,6 +108,21 @@ export default async function IntegracoesPage() {
           Estado das conexões da {user.tenant.name} com serviços externos.
         </p>
       </section>
+
+      {banner ? (
+        <p
+          role="alert"
+          className={
+            banner.tone === 'error'
+              ? 'rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive'
+              : banner.tone === 'success'
+                ? 'rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary'
+                : 'rounded-lg border border-border/60 bg-background/40 px-3 py-2 text-sm text-muted-foreground'
+          }
+        >
+          {banner.text}
+        </p>
+      ) : null}
 
       {/* WhatsApp Business API — conexões reais por tenant */}
       <section aria-label="WhatsApp Business API">
@@ -82,7 +165,33 @@ export default async function IntegracoesPage() {
           ) : (
             <>
               {!reachedLimit && (
-                <WhatsAppConnectionForm key={used} limit={whatsappLimit} used={used} />
+                <>
+                  {facebookAvailable && (
+                    <div className="flex flex-col items-start gap-3 rounded-xl border border-border/60 bg-background/40 px-4 py-5">
+                      <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <LogIn className="size-4 text-muted-foreground" aria-hidden="true" />
+                        Conectar com Facebook
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Entre com a sua conta da Meta e conecte o número do WhatsApp em poucos
+                        cliques — sem copiar tokens.
+                      </p>
+                      <Link
+                        href="/api/whatsapp/oauth/start"
+                        className={buttonVariants({ size: 'sm' })}
+                      >
+                        <LogIn data-icon="inline-start" className="size-3" aria-hidden="true" />
+                        Conectar com Facebook
+                      </Link>
+                    </div>
+                  )}
+                  <WhatsAppConnectionForm
+                    key={used}
+                    limit={whatsappLimit}
+                    used={used}
+                    autoWebhookAvailable={autoWebhookAvailable}
+                  />
+                </>
               )}
               {reachedLimit && (
                 <p className="rounded-xl border border-border/60 bg-background/40 px-4 py-3 text-sm text-muted-foreground">
@@ -94,60 +203,122 @@ export default async function IntegracoesPage() {
               {connections.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="text-sm font-semibold tracking-tight">Conexões</h4>
-                  {connections.map((connection) => (
-                    <div
-                      key={connection.id}
-                      className="rounded-xl border border-border/60 bg-background/40 p-4"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-sm font-medium">
-                          Número {connection.phoneNumberId}
-                          <span className="ml-2 text-xs font-normal text-muted-foreground">
-                            WABA {connection.businessAccountId}
-                          </span>
-                        </p>
-                        <div className="flex items-center gap-2">
-                          {connection.status === 'ACTIVE' ? (
-                            <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
-                              <CheckCircle2
-                                data-icon="inline-start"
-                                className="size-3"
-                                aria-hidden="true"
-                              />
-                              Conectada
-                            </Badge>
-                          ) : (
-                            <Badge variant="secondary">
-                              <CircleDashed
-                                data-icon="inline-start"
-                                className="size-3"
-                                aria-hidden="true"
-                              />
-                              Verificação pendente
-                            </Badge>
-                          )}
-                          <DeleteConnectionButton
-                            connectionId={connection.id}
-                            phoneNumberId={connection.phoneNumberId}
-                          />
-                        </div>
-                      </div>
+                  {connections.map((connection) => {
+                    // Token de verificação decriptado SÓ para exibir/copiar —
+                    // é o valor que a Meta exige na configuração manual do
+                    // webhook. Linhas antigas (pré-Fase 7) não têm: nada a
+                    // mostrar. O token de ACESSO nunca chega até aqui.
+                    const verifyToken = connection.verifyTokenEncrypted
+                      ? decryptSecret(
+                          connection.verifyTokenEncrypted,
+                          process.env.AUTH_SECRET ?? '',
+                        )
+                      : null;
+                    const phoneLabel = connection.phone
+                      ? formatBrPhone(connection.phone)
+                      : /^55\d{10,11}$/.test(connection.phoneNumberId)
+                        ? formatBrPhone(connection.phoneNumberId)
+                        : null;
+                    // Expiração do token (debug_token, Fase 9): o aviso
+                    // ANTES do estouro evita a IA parar de responder do
+                    // nada — reconectar é simples (remover + conectar).
+                    // Date.now() fica no helper (fora do render — pureza).
+                    const expiry = tokenExpiryState(connection.tokenExpiresAt);
 
-                      <div className="mt-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
-                        <p className="text-xs font-medium text-foreground">
-                          URL do webhook (configure no painel da Meta)
+                    return (
+                      <div
+                        key={connection.id}
+                        className="rounded-xl border border-border/60 bg-background/40 p-4"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="text-sm font-medium">
+                            {connection.displayName ?? 'Número'}{' '}
+                            {phoneLabel ?? connection.phoneNumberId}
+                            <span className="ml-2 text-xs font-normal text-muted-foreground">
+                              WABA {connection.businessAccountId}
+                            </span>
+                          </p>
+                          <div className="flex items-center gap-2">
+                            {connection.status === 'ACTIVE' ? (
+                              <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
+                                <CheckCircle2
+                                  data-icon="inline-start"
+                                  className="size-3"
+                                  aria-hidden="true"
+                                />
+                                Conectada
+                              </Badge>
+                            ) : (
+                              <Badge variant="secondary">
+                                <CircleDashed
+                                  data-icon="inline-start"
+                                  className="size-3"
+                                  aria-hidden="true"
+                                />
+                                Verificação pendente
+                              </Badge>
+                            )}
+                            <DeleteConnectionButton
+                              connectionId={connection.id}
+                              phoneNumberId={connection.phoneNumberId}
+                            />
+                          </div>
+                        </div>
+
+                        {expiry === 'expired' ? (
+                          <p
+                            role="alert"
+                            className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                          >
+                            O token desta conexão expirou e a IA parou de responder neste número.
+                            Remova a conexão e conecte o WhatsApp novamente.
+                          </p>
+                        ) : expiry === 'expiring-soon' ? (
+                          <p
+                            role="status"
+                            className="mt-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2 text-sm text-muted-foreground"
+                          >
+                            A autorização deste número expira em breve — remova a conexão e conecte
+                            novamente para renovar o acesso.
+                          </p>
+                        ) : null}
+
+                        <div className="mt-3 space-y-2.5 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-medium text-foreground">
+                                URL do webhook (configure no painel da Meta)
+                              </p>
+                              <CopyButton
+                                value={`${baseUrl}/api/webhooks/whatsapp/${connection.id}`}
+                              />
+                            </div>
+                            <code className="mt-1.5 block break-all text-xs text-muted-foreground">
+                              {baseUrl}/api/webhooks/whatsapp/{connection.id}
+                            </code>
+                          </div>
+                          {verifyToken ? (
+                            <div>
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="text-xs font-medium text-foreground">
+                                  Token de verificação
+                                </p>
+                                <CopyButton value={verifyToken} label="Copiar token" />
+                              </div>
+                              <code className="mt-1.5 block break-all text-xs text-muted-foreground">
+                                {verifyToken}
+                              </code>
+                            </div>
+                          ) : null}
+                        </div>
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          {connection.status === 'ACTIVE'
+                            ? 'Webhook verificado. A IA responde automaticamente às mensagens recebidas neste número.'
+                            : 'No painel da Meta, informe esta URL e o token de verificação acima, e envie um teste de verificação para ativar a conexão.'}
                         </p>
-                        <code className="mt-1.5 block break-all text-xs text-muted-foreground">
-                          {baseUrl}/api/webhooks/whatsapp/{connection.id}
-                        </code>
                       </div>
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        {connection.status === 'ACTIVE'
-                          ? 'Webhook verificado. O processamento das mensagens chega na Fase 4 do projeto.'
-                          : 'No painel da Meta, informe esta URL e o token de verificação escolhido acima, e envie um teste de verificação para ativar a conexão.'}
-                      </p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </>

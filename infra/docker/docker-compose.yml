@@ -1,28 +1,28 @@
-# AtendeIA — stack completa local: web, worker, migrate, postgres, redis, nginx.
+# smartatende — stack completa local: web, worker, migrate, postgres, redis, nginx.
 #
 # `name` explícito é OBRIGATÓRIO: sem ele o projeto herdaria o nome do
 # diretório ("docker"), que colide com o projeto nutriguard desta máquina
 # (arquivo dele também vive num diretório chamado docker/).
-name: atendeia
+name: smartatende
 
 services:
   postgres:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: atendeia
-      POSTGRES_PASSWORD: atendeia
-      POSTGRES_DB: atendeia
+      POSTGRES_USER: smartatende
+      POSTGRES_PASSWORD: smartatende
+      POSTGRES_DB: smartatende
     ports:
-      # 5432/5433/5434 já são usados por outros containers desta máquina.
-      # Parametrizável: POSTGRES_HOST_PORT=5436 docker compose up -d
-      - '${POSTGRES_HOST_PORT:-5435}:5432'
+      # 5432–5435 já são usados por outros containers desta máquina.
+      # Parametrizável: POSTGRES_HOST_PORT=<porta> docker compose up -d
+      - '${POSTGRES_HOST_PORT:-5436}:5432'
     volumes:
       # Postgres 18 moveu o PGDATA para /var/lib/postgresql —
       # o volume monta neste caminho, não em /var/lib/postgresql/data.
       - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U atendeia -d atendeia']
+      test: ['CMD-SHELL', 'pg_isready -U smartatende -d smartatende']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -32,9 +32,9 @@ services:
     restart: unless-stopped
     command: ['redis-server', '--appendonly', 'yes']
     ports:
-      # 6379/6380/6381 já são usados por outros containers desta máquina.
-      # Parametrizável: REDIS_HOST_PORT=6383 docker compose up -d
-      - '${REDIS_HOST_PORT:-6382}:6379'
+      # 6379–6382 já são usados por outros containers desta máquina.
+      # Parametrizável: REDIS_HOST_PORT=<porta> docker compose up -d
+      - '${REDIS_HOST_PORT:-6383}:6379'
     volumes:
       - redis_data:/data
     healthcheck:
@@ -53,7 +53,7 @@ services:
       - ../../.env
     environment:
       # Dentro da rede do compose o host é o nome do serviço.
-      DATABASE_URL: postgresql://atendeia:atendeia@postgres:5432/atendeia?schema=public
+      DATABASE_URL: postgresql://smartatende:smartatende@postgres:5432/smartatende?schema=public
     depends_on:
       postgres:
         condition: service_healthy
@@ -72,7 +72,7 @@ services:
       # define HOSTNAME como o ID do container (irresolvível/fora do
       # loopback) — fixar em 0.0.0.0 faz o Next escutar em todas as interfaces.
       HOSTNAME: 0.0.0.0
-      DATABASE_URL: postgresql://atendeia:atendeia@postgres:5432/atendeia?schema=public
+      DATABASE_URL: postgresql://smartatende:smartatende@postgres:5432/smartatende?schema=public
       REDIS_URL: redis://redis:6379
       APP_URL: http://localhost
       NEXT_PUBLIC_APP_URL: http://localhost
@@ -103,11 +103,11 @@ services:
       dockerfile: infra/docker/Dockerfile
       target: runner
     restart: unless-stopped
-    command: ['node', 'apps/web/.worker/index.js']
+    command: ['node', 'apps/web/.worker/index.mjs']
     env_file:
       - ../../.env
     environment:
-      DATABASE_URL: postgresql://atendeia:atendeia@postgres:5432/atendeia?schema=public
+      DATABASE_URL: postgresql://smartatende:smartatende@postgres:5432/smartatende?schema=public
       REDIS_URL: redis://redis:6379
       APP_URL: http://localhost
     depends_on:

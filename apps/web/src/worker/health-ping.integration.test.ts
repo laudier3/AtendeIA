@@ -7,10 +7,10 @@
  * estiver rodando junto, ele pode consumir o job (comportamento real de
  * fila concorrente) e o teste continua válido.
  */
-import { QUEUES, WORKER_HEALTH_KEY } from '@atendeia/config';
+import { QUEUES, WORKER_HEALTH_KEY } from '@smartatende/config';
 import { Queue, Worker } from 'bullmq';
 import { afterAll, describe, expect, it } from 'vitest';
-import { loadEnvFile, parseEnv } from '@atendeia/config';
+import { loadEnvFile, parseEnv } from '@smartatende/config';
 import { createRedisConnection } from '../lib/redis';
 import { createHealthPingProcessor } from './health-ping';
 

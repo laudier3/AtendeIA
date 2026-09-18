@@ -1,4 +1,4 @@
 {
-  "extends": "@atendeia/config/tsconfig/base.json",
+  "extends": "@smartatende/config/tsconfig/base.json",
   "include": ["src", "prisma"]
 }

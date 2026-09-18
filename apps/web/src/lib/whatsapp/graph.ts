@@ -1,0 +1,263 @@
+// ─── Cliente da WhatsApp Cloud API (Graph) — Fase 4 ──────────────
+// fetch puro (sem SDK oficial da Meta no projeto): o envio de texto é um
+// POST simples e o timeout/AbortController fica explícito. NUNCA logar o
+// accessToken nem o corpo da mensagem (LGPD) — erros carregam só status
+// + mensagem sanitizada da própria Meta.
+
+/**
+ * Versão do Graph usada nos envios. A Meta depreca versões em ~2 anos —
+ * ao atualizar, testar o fluxo completo (envio + resposta de erro).
+ * Sobrescrevível por env se a Meta exigir atualização emergencial.
+ */
+export const WHATSAPP_GRAPH_VERSION = 'v23.0';
+
+export type SendWhatsAppTextInput = {
+  accessToken: string;
+  phoneNumberId: string;
+  /** wa_id do destinatário (número com código do país, sem +). */
+  to: string;
+  body: string;
+  timeoutMs?: number;
+};
+
+/** Erro do envio no Graph — status sanitizado, nunca token/corpo. */
+export class WhatsAppGraphApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, detail: string) {
+    super(detail);
+    this.name = 'WhatsAppGraphApiError';
+    this.status = status;
+  }
+}
+
+/** Descrição por status conhecido; demais caem no genérico. */
+function describeGraphStatus(status: number, metaDetail: string | null): string {
+  const base =
+    status === 401
+      ? 'Token do WhatsApp inválido ou expirado.'
+      : status === 429
+        ? 'Limite de envios do WhatsApp atingido.'
+        : status >= 500
+          ? 'Erro do servidor da Meta.'
+          : 'Falha no envio do WhatsApp.';
+  return metaDetail ? `${base} (${metaDetail})` : base;
+}
+
+/**
+ * Mensagem curta do erro da Meta (nunca o corpo inteiro). A Meta ecoa o
+ * token em erros 401 ("Malformed access token EAAG…") — o token real NUNCA
+ * pode chegar aos logs do worker, então ele é substituído antes.
+ */
+async function readMetaErrorDetail(
+  response: Response,
+  accessToken: string,
+): Promise<string | null> {
+  try {
+    const payload: unknown = await response.json();
+    const error = (payload as { error?: unknown }).error;
+    const message = (error as { message?: unknown })?.message;
+    if (typeof message !== 'string' || message.length === 0) return null;
+    const sanitized = message
+      .replaceAll(accessToken, '[token]')
+      .replace(/EA[A-Za-z0-9]{6,}/g, '[token]');
+    return sanitized.slice(0, 200);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * GET genérico no Graph (descoberta/validação — Fase 7). Mesmo contrato
+ * de segurança do envio: timeout explícito, detalhe de erro sanitizado
+ * (token nunca em mensagem) e JSON devolvido como `unknown` para parsing
+ * defensivo do caller. Lança WhatsAppGraphApiError em qualquer falha.
+ */
+export async function graphGet(
+  path: string,
+  accessToken: string,
+  timeoutMs = 10_000,
+): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(`https://graph.facebook.com/${path}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const metaDetail = await readMetaErrorDetail(response, accessToken);
+      const base =
+        response.status === 401
+          ? 'Token do WhatsApp inválido ou expirado.'
+          : response.status === 404
+            ? 'Recurso não encontrado para este token.'
+            : 'Falha ao consultar a API da Meta.';
+      throw new WhatsAppGraphApiError(
+        response.status,
+        metaDetail ? `${base} (${metaDetail})` : base,
+      );
+    }
+
+    return response.json();
+  } catch (error) {
+    if (error instanceof WhatsAppGraphApiError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new WhatsAppGraphApiError(408, 'Tempo limite ao consultar a API da Meta.');
+    }
+    throw new WhatsAppGraphApiError(0, 'Falha de rede ao consultar a API da Meta.');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export type WhatsAppPhoneNumberInfo = {
+  /** Nome verificado do número na Meta (ex.: "A Loja") — null se ausente. */
+  displayName: string | null;
+  /** Telefone com código do país, sem + (ex.: "5511999990000"). */
+  displayPhoneNumber: string | null;
+};
+
+/**
+ * Valida o token contra UM phone_number_id e devolve o nome/telefone
+ * amigáveis (para o card do painel). Falha 401/404 é do token/escopo —
+ * o caller mapeia para mensagem amigável antes de salvar a conexão.
+ */
+export async function getPhoneNumberInfo(
+  accessToken: string,
+  phoneNumberId: string,
+): Promise<WhatsAppPhoneNumberInfo> {
+  const payload = await graphGet(
+    `${WHATSAPP_GRAPH_VERSION}/${phoneNumberId}?fields=display_phone_number,verified_name`,
+    accessToken,
+  );
+  const displayName = (payload as { verified_name?: unknown }).verified_name;
+  const displayPhoneNumber = (payload as { display_phone_number?: unknown }).display_phone_number;
+  return {
+    displayName: typeof displayName === 'string' ? displayName : null,
+    displayPhoneNumber: typeof displayPhoneNumber === 'string' ? displayPhoneNumber : null,
+  };
+}
+
+export type WhatsAppTokenDebugInfo = {
+  /** Unix ms da expiração do token — null se não expira (ex.: system
+   * user) ou se a Meta não informou (nunca inventamos data). */
+  expiresAt: number | null;
+};
+
+/**
+ * Inspeciona um access token via /debug_token (requer o app token
+ * id|secret como Bearer) e devolve a expiração real informada pela Meta.
+ * Fase 9: o token long-lived do OAuth expira em ~60 dias — a conexão
+ * grava `expires_at` (0 = nunca expira) para o worker pausar a IA e o
+ * painel pedir reconexão ANTES de quebrar silenciosamente. Contrato do
+ * graphGet: timeout explícito, erro sanitizado (o input_token pode ser
+ * ecoado pela Meta), fetch sempre mockável nos testes.
+ */
+export async function debugAccessToken(
+  inputToken: string,
+  inspectToken: string,
+  timeoutMs = 10_000,
+): Promise<WhatsAppTokenDebugInfo> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(
+      `https://graph.facebook.com/${WHATSAPP_GRAPH_VERSION}/debug_token?input_token=${encodeURIComponent(inputToken)}`,
+      { headers: { Authorization: `Bearer ${inspectToken}` }, signal: controller.signal },
+    );
+
+    if (!response.ok) {
+      const detail = await readMetaErrorDetail(response, inspectToken);
+      throw new WhatsAppGraphApiError(
+        response.status,
+        detail
+          ? `Falha ao consultar o token na Meta. (${detail.replaceAll(inputToken, '[token]')})`
+          : 'Falha ao consultar o token na Meta.',
+      );
+    }
+
+    const payload = (await response.json()) as { data?: unknown };
+    const expiresAt = (payload.data as { expires_at?: unknown } | null | undefined)?.expires_at;
+    return {
+      expiresAt: typeof expiresAt === 'number' && expiresAt > 0 ? expiresAt * 1000 : null,
+    };
+  } catch (error) {
+    if (error instanceof WhatsAppGraphApiError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new WhatsAppGraphApiError(408, 'Tempo limite ao consultar o token na Meta.');
+    }
+    throw new WhatsAppGraphApiError(0, 'Falha de rede ao consultar o token na Meta.');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Id da mensagem criada (wamid.*) na resposta de sucesso do Graph. */
+function extractGraphMessageId(payload: unknown): string {
+  const messages = (payload as { messages?: unknown }).messages;
+  if (!Array.isArray(messages) || messages.length === 0) {
+    throw new WhatsAppGraphApiError(502, 'Resposta do Graph sem id de mensagem.');
+  }
+  const id = (messages[0] as { id?: unknown }).id;
+  if (typeof id !== 'string' || id.length === 0) {
+    throw new WhatsAppGraphApiError(502, 'Resposta do Graph sem id de mensagem.');
+  }
+  return id;
+}
+
+/**
+ * Envia uma mensagem de texto e devolve o id da mensagem na Meta (usado
+ * como `Message.externalId` do OUTBOUND — idempotência contra duplo envio).
+ * Lança WhatsAppGraphApiError em qualquer falha (o worker decide retry).
+ */
+export async function sendWhatsAppTextMessage(
+  input: SendWhatsAppTextInput,
+): Promise<{ messageId: string }> {
+  const timeoutMs = input.timeoutMs ?? 10_000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(
+      `https://graph.facebook.com/${WHATSAPP_GRAPH_VERSION}/${input.phoneNumberId}/messages`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${input.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: input.to,
+          type: 'text',
+          text: { body: input.body },
+        }),
+        signal: controller.signal,
+      },
+    );
+
+    if (!response.ok) {
+      throw new WhatsAppGraphApiError(
+        response.status,
+        describeGraphStatus(
+          response.status,
+          await readMetaErrorDetail(response, input.accessToken),
+        ),
+      );
+    }
+
+    return { messageId: extractGraphMessageId(await response.json()) };
+  } catch (error) {
+    if (error instanceof WhatsAppGraphApiError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new WhatsAppGraphApiError(408, 'Tempo limite ao enviar mensagem no Graph.');
+    }
+    throw new WhatsAppGraphApiError(0, 'Falha de rede ao enviar mensagem no Graph.');
+  } finally {
+    clearTimeout(timer);
+  }
+}

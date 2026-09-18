@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 
-import { cn } from '@atendeia/ui';
+import { cn } from '@smartatende/ui';
 import type { SessionUser } from '@/lib/auth';
 import type { UnreadNotification } from '@/lib/analytics';
 import { PainelHeader } from './header';
 import { SidebarContent } from './sidebar';
 
-const SIDEBAR_STORAGE_KEY = 'atendeia.sidebar';
+const SIDEBAR_STORAGE_KEY = 'smartatende.sidebar';
 
 /** Drawer mobile da navegação (overlay + painel, Escape/overlay fecham). */
 function MobileDrawer({

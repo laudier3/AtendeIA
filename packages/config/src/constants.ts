@@ -5,6 +5,9 @@
  */
 export const QUEUES = {
   healthPing: 'health-ping',
+  emails: 'emails',
+  emailsDlq: 'emails-dlq',
+  whatsappReplies: 'whatsapp-replies',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

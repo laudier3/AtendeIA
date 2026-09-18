@@ -7,7 +7,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
  * (coleta de configuração de rota) sem exigir banco no build.
  *
  * Quem usa o client em runtime (instrumentation do app, seed, worker,
- * testes) deve carregar o `.env` antes — ver `loadEnvFile` em @atendeia/config.
+ * testes) deve carregar o `.env` antes — ver `loadEnvFile` em @smartatende/config.
  */
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 

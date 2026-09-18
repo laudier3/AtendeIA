@@ -1,7 +1,19 @@
 import { NextResponse } from 'next/server';
 
 import { verifyWhatsAppWebhookSignature } from '@/lib/whatsapp/crypto';
-import { connectionExists, markWebhookVerified } from '@/lib/whatsapp/connection';
+import {
+  connectionExists,
+  getWhatsAppWebhookConnection,
+  markWebhookVerified,
+} from '@/lib/whatsapp/connection';
+import {
+  appendMessageAndTouch,
+  getOrCreateOpenConversation,
+  upsertContactByPhone,
+} from '@/lib/whatsapp/conversation-core';
+import { extractInboundMessages, previewFromBody } from '@/lib/whatsapp/inbound-core';
+import { enqueueWhatsAppReply, type WhatsAppReplyJobData } from '@/lib/whatsapp/reply-queue';
+import { processWhatsAppReply } from '@/lib/whatsapp/reply-core';
 import { recordWebhookEvent } from '@/lib/webhook-events';
 
 export const dynamic = 'force-dynamic';
@@ -12,9 +24,12 @@ export const dynamic = 'force-dynamic';
  * do App Secret (POST). Falha-fechada:
  * - GET hub.challenge: token errado → 403; marca a conexão como ACTIVE;
  * - POST: sem WHATSAPP_APP_SECRET → 503; assinatura inválida → 401;
- *   conexão inexistente → 404; mensagens gravadas como eventos
- *   idempotentes SEM payload (LGPD). O processamento das mensagens
- *   (responder com a IA) chega na Fase 4 — aqui só validação + registro.
+ *   JSON inválido → 400; conexão inexistente → 404.
+ * O POST transforma cada mensagem em Contact → Conversation → Message
+ * INBOUND (externalId = id da Meta, P2002 = replay → skip) e enfileira a
+ * resposta da IA (`whatsapp-replies`; Redis fora → fallback síncrono).
+ * Erro de processamento NUNCA derruba o 200 — a Meta reenvia payloads
+ * non-2xx e o erro ficaria invisível no painel; o log conta a história.
  */
 
 export async function GET(
@@ -48,27 +63,14 @@ export async function GET(
   });
 }
 
-/** IDs de mensagem extraídos do corpo (tudo o mais é descartado — LGPD). */
-function extractMessageIds(body: unknown): string[] {
-  if (typeof body !== 'object' || body === null) return [];
-  const root = body as { entry?: unknown };
-  if (!Array.isArray(root.entry)) return [];
-
-  const ids: string[] = [];
-  for (const entry of root.entry) {
-    const changes = (entry as { changes?: unknown }).changes;
-    if (!Array.isArray(changes)) continue;
-    for (const change of changes) {
-      const value = (change as { value?: unknown }).value;
-      const messages = (value as { messages?: unknown })?.messages;
-      if (!Array.isArray(messages)) continue;
-      for (const message of messages) {
-        const id = (message as { id?: unknown }).id;
-        if (typeof id === 'string' && id.length > 0) ids.push(id);
-      }
-    }
-  }
-  return ids;
+/** P2002 = violação de unicidade (externalId da Meta já existe → replay). */
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 'P2002'
+  );
 }
 
 export async function POST(
@@ -92,7 +94,8 @@ export async function POST(
     return NextResponse.json({ error: 'Assinatura do webhook inválida.' }, { status: 401 });
   }
 
-  if (!(await connectionExists(connectionId))) {
+  const connection = await getWhatsAppWebhookConnection(connectionId);
+  if (!connection) {
     return NextResponse.json({ error: 'Conexão não encontrada.' }, { status: 404 });
   }
 
@@ -103,11 +106,67 @@ export async function POST(
     return NextResponse.json({ error: 'Corpo do webhook não é JSON válido.' }, { status: 400 });
   }
 
-  // Idempotência por ID de mensagem: reenvio da Meta não duplica nada.
-  const messageIds = extractMessageIds(body);
-  for (const messageId of messageIds) {
-    await recordWebhookEvent('WHATSAPP', messageId);
+  // Conexão ainda não verificada pela Meta: recebe, não processa nada.
+  if (connection.status !== 'ACTIVE') {
+    return NextResponse.json({ received: true, messages: 0 });
   }
 
-  return NextResponse.json({ received: true, messages: messageIds.length });
+  // Mensagens de TEXTO do phoneNumberId desta conexão (statuses e
+  // payloads de outras conexões são descartados no parsing).
+  const messages = extractInboundMessages(body, connection.phoneNumberId);
+  let processed = 0;
+
+  for (const message of messages) {
+    try {
+      // Contact → Conversation → Message INBOUND (externalId = id da Meta).
+      const contact = await upsertContactByPhone(
+        connection.tenantId,
+        message.from,
+        message.contactName,
+      );
+      const conversation = await getOrCreateOpenConversation(connection.tenantId, contact.id);
+
+      let messageId: string;
+      try {
+        // Preserva AWAITING_HUMAN na escrita: mensagem nova do cliente em
+        // conversa aguardando humano NÃO "desliga" o estado no painel.
+        ({ messageId } = await appendMessageAndTouch({
+          conversationId: conversation.id,
+          direction: 'INBOUND',
+          body: message.body,
+          preview: previewFromBody(message.body),
+          status: conversation.status === 'AWAITING_HUMAN' ? 'AWAITING_HUMAN' : 'UNREAD',
+          externalId: message.messageId,
+        }));
+      } catch (error) {
+        // Replay/corrida da Meta: a linha já existe — nada a fazer.
+        if (isUniqueViolation(error)) continue;
+        throw error;
+      }
+
+      // Registro DEPOIS do processamento (contrato de webhook-events) —
+      // replay já registrado não reprocessa nem reenfileira.
+      if (!(await recordWebhookEvent('WHATSAPP', message.messageId))) continue;
+      processed += 1;
+
+      // Não-texto (imagem/áudio): linha com placeholder, SEM resposta.
+      if (!message.isText) continue;
+
+      const job: WhatsAppReplyJobData = {
+        connectionId,
+        conversationId: conversation.id,
+        inboundMessageId: messageId,
+      };
+      if (!(await enqueueWhatsAppReply(job))) {
+        // Redis fora: resposta síncrona fire-and-forget (padrão EmailService).
+        void processWhatsAppReply({ data: job }).catch((error) => {
+          console.error('[whatsapp] fallback síncrono da resposta falhou:', error);
+        });
+      }
+    } catch (error) {
+      console.error('[whatsapp] falha ao processar mensagem do webhook:', error);
+    }
+  }
+
+  return NextResponse.json({ received: true, messages: processed });
 }

@@ -106,6 +106,9 @@ export type Subscription = Prisma.SubscriptionModel
  * Conexão com a WhatsApp Cloud API (Fase 4). O access token é guardado
  * encriptado (AES-256-GCM, chave derivada de AUTH_SECRET) e o verify token
  * apenas como SHA-256 — nunca em texto puro e nunca devolvido ao client.
+ * `phoneNumberId @unique` GLOBAL (Fase 9): o webhook compartilhado do app
+ * roteia eventos por phone_number_id — um número só pode pertencer a UMA
+ * conexão/UMA empresa (espelha a realidade da Meta: 1 número = 1 WABA).
  */
 export type WhatsAppConnection = Prisma.WhatsAppConnectionModel
 /**
@@ -121,6 +124,34 @@ export type WebhookEvent = Prisma.WebhookEventModel
  */
 export type AIAgent = Prisma.AIAgentModel
 /**
+ * Model AgentCommand
+ * Comando do chat de WhatsApp do tenant (Fase 6). Mensagens em formato de
+ * comando passam por camada determinística ANTES da IA; o nome é
+ * normalizado (minúsculas, sem acentos, sem espaços). Built-ins do código
+ * (menu/comandos/ajuda) valem quando não há linha do tenant com o mesmo
+ * nome — a linha customizada sobrepõe o built-in.
+ */
+export type AgentCommand = Prisma.AgentCommandModel
+/**
+ * Model Service
+ * Serviço/produto do tenant (Fase 6 — base futura da agenda). Consultado
+ * pela tool get_services da IA em tempo real (anti-alucinação: nunca no
+ * prompt estático).
+ */
+export type Service = Prisma.ServiceModel
+/**
+ * Model FaqItem
+ * Pergunta frequente do tenant — consultada pela tool get_faq.
+ */
+export type FaqItem = Prisma.FaqItemModel
+/**
+ * Model AgentKnowledgeItem
+ * Item de conhecimento do agente (política/regra/info da empresa) —
+ * consultado pela tool get_business_info. Espelha o KnowledgeBaseItem do
+ * projeto de referência.
+ */
+export type AgentKnowledgeItem = Prisma.AgentKnowledgeItemModel
+/**
  * Model AiChatConversation
  * Conversa do chat com a IA no painel (por usuário, dentro do tenant).
  */
@@ -135,3 +166,100 @@ export type AiChatMessage = Prisma.AiChatMessageModel
  * Consumo de tokens da IA por tenant (spec §35 — usage tracking).
  */
 export type AIUsage = Prisma.AIUsageModel
+/**
+ * Model EmailLog
+ * Log de e-mail (spec §18/§31). LGPD: NUNCA guardar conteúdo HTML, links
+ * ou tokens — só identidade do envio e resultado (minimização). O corpo
+ * renderizado viaja apenas no payload efêmero da fila (Redis).
+ */
+export type EmailLog = Prisma.EmailLogModel
+/**
+ * Model EmailVerificationToken
+ * Token de confirmação de e-mail (spec §5): 24h, single-use, hash-only.
+ */
+export type EmailVerificationToken = Prisma.EmailVerificationTokenModel
+/**
+ * Model PasswordResetToken
+ * Token de recuperação de senha (spec §5/§7): 60min, single-use, hash-only.
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
+ * Model Campaign
+ * Campanha de marketing (Fase 8 — versão simples real; segmentação e
+ * agendamento ficam na Fase 9). Destinatários digitados manualmente com
+ * consentimento explícito por destinatário (LGPD §12).
+ */
+export type Campaign = Prisma.CampaignModel
+/**
+ * Model CampaignRecipient
+ * Destinatário de campanha. Consentimento por destinatário (LGPD §12):
+ * a digitação manual + checkbox do dono preenchem consentedAt em cada linha.
+ */
+export type CampaignRecipient = Prisma.CampaignRecipientModel
+/**
+ * Model MarketingOptOut
+ * Descadastro persistente por tenant (spec §12): o mesmo e-mail pode
+ * receber campanha de OUTRO tenant — consentimento é por controlador
+ * (tenant), nunca global (evita vazamento cross-tenant de opt-out).
+ */
+export type MarketingOptOut = Prisma.MarketingOptOutModel
+/**
+ * Model EmailUsage
+ * Consumo de e-mails por tenant/mês (spec §35) — fonte de cobrança futura.
+ * Contador próprio (não soma de EmailLog): sobrevive a poda de logs.
+ */
+export type EmailUsage = Prisma.EmailUsageModel
+/**
+ * Model Affiliate
+ * Afiliado: um usuário global que indica o SaaS. `code` é o identificador
+ * público do link (?ref=…): nanoid (não adivinhável), permanente — nunca o
+ * id sequencial. A chave PIX fica ENCRIPTADA (AES-256-GCM, chave derivada
+ * de AUTH_SECRET — mesmo padrão de WhatsAppConnection.accessTokenEncrypted)
+ * e nunca retorna completa ao frontend depois de salva (só máscara).
+ */
+export type Affiliate = Prisma.AffiliateModel
+/**
+ * Model AffiliatePixKeyHistory
+ * Histórico de troca da chave PIX (§19): só tipo + máscara — a chave nunca
+ * é repetida aqui (minimização LGPD).
+ */
+export type AffiliatePixKeyHistory = Prisma.AffiliatePixKeyHistoryModel
+/**
+ * Model AffiliateClick
+ * Clique no link de afiliado. `visitorHash` = sha256 do id de visitante do
+ * cookie de atribuição — contagem sem identidade (sem IP/UA, LGPD).
+ */
+export type AffiliateClick = Prisma.AffiliateClickModel
+/**
+ * Model Referral
+ * Indicação: nasce no primeiro clique de um visitante (ATTRIBUTED) e é
+ * reivindicada no cadastro (SIGNED_UP) via cookie assinado — o afiliado
+ * NUNCA vem de campo do frontend. `referredUserId @unique` garante
+ * estruturalmente que um usuário pertence a no máximo UMA indicação
+ * (anti-troca de afiliado por manipulação de requisição). `visitorHash
+ * @unique`: um visitante = uma linha (último clique vence enquanto
+ * ATTRIBUTED; depois de reivindicada, imutável).
+ */
+export type Referral = Prisma.ReferralModel
+/**
+ * Model AffiliateCommission
+ * Comissão de indicação. `referralId @unique` = no máximo UMA comissão por
+ * indicação convertida (anti-duplicidade estrutural — replay/corrida do
+ * webhook nunca criam uma segunda); `sourceEventId @unique` cobre o replay
+ * do evento mesmo antes de converter. Nunca apagada: reversão muda status.
+ */
+export type AffiliateCommission = Prisma.AffiliateCommissionModel
+/**
+ * Model AffiliatePayout
+ * Saque (payout): agrega N comissões. A chave PIX fica em snapshot
+ * (tipo + máscara) no momento do pedido. `amountCents` é calculado no
+ * BACKEND (soma das comissões reservadas) — nunca vem do frontend.
+ */
+export type AffiliatePayout = Prisma.AffiliatePayoutModel
+/**
+ * Model AffiliateSettings
+ * Configurações do programa de afiliados (singleton, id fixo 1 — criado
+ * pelo seed/ensure). Regras de negócio NUNCA hardcoded nas APIs: leem
+ * daqui. Valores em centavos, como todo dinheiro do projeto.
+ */
+export type AffiliateSettings = Prisma.AffiliateSettingsModel

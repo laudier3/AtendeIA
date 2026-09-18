@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { cn } from '@atendeia/ui';
+import { cn } from '@smartatende/ui';
 import { ConversationRow } from '@/components/painel/conversation-row';
 import { ConversationSearch } from '@/components/painel/conversation-search';
 import {
   VALID_STATUS_FILTERS,
+  getTenantSettings,
   requireTenantSession,
   searchConversations,
   type ConversationStatusFilter,
 } from '@/lib/analytics';
 import { formatCount } from '@/lib/analytics-core';
+import { getWhatsAppConnections } from '@/lib/whatsapp/connection';
 
 export const metadata: Metadata = { title: 'Conversas' };
 
@@ -20,6 +22,7 @@ const STATUS_TABS: Array<{ value: ConversationStatusFilter; label: string }> = [
   { value: 'ALL', label: 'Todas' },
   { value: 'OPEN', label: 'Em andamento' },
   { value: 'UNREAD', label: 'Não lido' },
+  { value: 'AWAITING_HUMAN', label: 'Aguardando humano' },
   { value: 'RESOLVED', label: 'Resolvido' },
 ];
 
@@ -49,10 +52,15 @@ function statusHref(status: ConversationStatusFilter, q: string): string {
 
 export default async function ConversasPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireTenantSession();
+  const settings = await getTenantSettings(user.tenant.id);
   const { q, status } = await parseFilters(searchParams);
   const conversations = await searchConversations(user.tenant.id, q, status, 50);
 
   const hasFilters = q.trim().length > 0 || status !== 'ALL';
+  const whatsAppConnections = await getWhatsAppConnections(user.tenant.id);
+  const hasActiveConnection = whatsAppConnections.some(
+    (connection) => connection.status === 'ACTIVE',
+  );
 
   return (
     <div className="space-y-5">
@@ -63,6 +71,24 @@ export default async function ConversasPage({ searchParams }: { searchParams: Se
           {conversations.length === 1 ? 'conversa encontrada' : 'conversas encontradas'} no seu
           atendimento.
         </p>
+        {settings?.whatsappNumber ? (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Atendimento pelo número:{' '}
+            <span className="font-medium text-foreground">{settings.whatsappNumber}</span>
+          </p>
+        ) : null}
+        {settings?.whatsappNumber && !hasActiveConnection ? (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Conecte o número na{' '}
+            <Link
+              href="/painel/integracoes"
+              className="font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              aba Integrações
+            </Link>{' '}
+            para a IA começar a atender.
+          </p>
+        ) : null}
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <ConversationSearch initialQuery={q} status={status} />

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { cache } from 'react';
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 
 /**
  * Camada de dados da assinatura (Fase 3 de monetização). Toda leitura é
@@ -11,7 +11,10 @@ import { prisma } from '@atendeia/database';
  * `Tenant.planId` permanece como plano exibido; o status real vem daqui.
  */
 
-export const ACTIVE_SUBSCRIPTION_STATUSES: readonly string[] = ['ACTIVE', 'PAST_DUE'];
+// Núcleo sem server-only (worker-safe) — re-exportado aqui para quem
+// importa de `subscription.ts` continuar funcionando sem mudanças.
+import { ACTIVE_SUBSCRIPTION_STATUSES } from './subscription-core';
+export { ACTIVE_SUBSCRIPTION_STATUSES, tenantHasActiveSubscription } from './subscription-core';
 
 /** Lançado quando uma operação exige assinatura ativa e o tenant não tem. */
 export class NoActiveSubscriptionError extends Error {

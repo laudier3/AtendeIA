@@ -1,4 +1,4 @@
-// AtendeIA — ESLint flat config da raiz (packages TS puro, sem Next).
+// smartatende — ESLint flat config da raiz (packages TS puro, sem Next).
 // O app Next tem config própria em apps/web/eslint.config.mjs, que
 // estende ESTA base. `next lint` não existe no Next 16 — ESLint direto.
 import prettier from 'eslint-config-prettier/flat';

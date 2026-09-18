@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Phone, Star, StarOff } from 'lucide-react';
+import { ArrowLeft, Phone, Star, StarOff } from 'lucide-react';
 
-import { Badge, cn } from '@atendeia/ui';
-import { uuidSchema } from '@atendeia/validation';
+import { Badge } from '@smartatende/ui';
+import { uuidSchema } from '@smartatende/validation';
 import {
   CONTACT_TYPE_LABELS,
   CONVERSATION_STATUS_LABELS,
@@ -12,6 +12,7 @@ import {
   type ContactTypeKey,
   type ConversationStatusKey,
 } from '@/components/painel/labels';
+import { MessageBubble } from '@/components/painel/message-bubble';
 import { getConversationDetail, requireTenantSession } from '@/lib/analytics';
 import { formatDateTime } from '@/lib/analytics-core';
 
@@ -21,6 +22,7 @@ const STATUS_BADGE_VARIANT: Record<ConversationStatusKey, 'default' | 'outline' 
   UNREAD: 'default',
   OPEN: 'outline',
   RESOLVED: 'secondary',
+  AWAITING_HUMAN: 'default',
 };
 
 /**
@@ -28,7 +30,9 @@ const STATUS_BADGE_VARIANT: Record<ConversationStatusKey, 'default' | 'outline' 
  * O id é validado como UUID e a query é filtrada por tenantId — uma
  * conversa de outro tenant resulta em 404, nunca em vazamento.
  * O envio de mensagens fica desabilitado até a fase do WhatsApp (F4):
- * estado real, sem botão falso.
+ * estado real, sem botão falso. Mensagens da IA podem ser editadas/
+ * apagadas SÓ no painel (o WhatsApp permanece como está — honesto),
+ * com autorização revalidada na server action.
  */
 export default async function ConversaDetalhePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireTenantSession();
@@ -108,28 +112,7 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
           <p className="py-10 text-center text-sm text-muted-foreground">Sem mensagens ainda.</p>
         ) : (
           conversation.messages.map((message) => (
-            <div
-              key={message.id}
-              className={cn(
-                'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm sm:max-w-[70%]',
-                message.direction === 'INBOUND'
-                  ? 'self-start rounded-bl-md bg-muted text-foreground'
-                  : 'self-end rounded-br-md bg-primary/15 text-foreground ring-1 ring-primary/20',
-              )}
-            >
-              <p className="break-words whitespace-pre-wrap">{message.body}</p>
-              <p
-                className={cn(
-                  'mt-1 flex items-center gap-1 text-[11px] text-muted-foreground',
-                  message.direction === 'OUTBOUND' && 'justify-end',
-                )}
-              >
-                {message.direction === 'OUTBOUND' && (
-                  <CheckCircle2 className="size-3 text-primary" aria-label="Enviada pela IA" />
-                )}
-                {formatDateTime(message.createdAt)}
-              </p>
-            </div>
+            <MessageBubble key={message.id} message={message} />
           ))
         )}
       </section>
@@ -142,7 +125,8 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
         <p className="text-sm font-medium text-foreground">Responder pelo painel</p>
         <p className="mt-1 text-xs text-muted-foreground">
           O envio de mensagens pelo painel será habilitado junto com a integração do WhatsApp.
-          Enquanto isso, sua IA continua respondendo sozinha quando configurada.{' '}
+          Enquanto isso, sua IA continua respondendo sozinha quando configurada. Só a IA responde:
+          sua IA responde automaticamente quando o WhatsApp está conectado.{' '}
           <Link
             href="/painel/integracoes"
             className="text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"

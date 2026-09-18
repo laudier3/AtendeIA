@@ -13,9 +13,13 @@ export default defineConfig({
   use: {
     baseURL: process.env.APP_URL ?? 'http://localhost:3100',
     trace: 'retain-on-failure',
+    // Esta máquina não tem os browsers baixados do Playwright — usa o
+    // Chrome do sistema via `E2E_CHANNEL=chrome npm run test:e2e` (o CI
+    // não define a variável e segue com o browser padrão do Playwright).
+    channel: process.env.E2E_CHANNEL ? (process.env.E2E_CHANNEL as 'chrome') : undefined,
   },
   webServer: {
-    command: 'npm run start --workspace @atendeia/web',
+    command: 'npm run start --workspace @smartatende/web',
     url: 'http://localhost:3100/api/health',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

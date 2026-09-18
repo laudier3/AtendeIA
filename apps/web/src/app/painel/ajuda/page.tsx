@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BarChart3, HelpCircle, MessagesSquare, Plug, Settings, Users } from 'lucide-react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@atendeia/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
 import { requireTenantSession } from '@/lib/analytics';
 
 export const metadata: Metadata = { title: 'Ajuda' };
@@ -89,7 +89,7 @@ export default async function AjudaPage() {
       </section>
 
       <p className="text-xs text-muted-foreground">
-        Precisa de mais ajuda? Escreva para suporte@atendeia.com.br — respondemos em até 1 dia útil.
+        Precisa de mais ajuda? Escreva para suporte@smartatende.com — respondemos em até 1 dia útil.
       </p>
     </div>
   );

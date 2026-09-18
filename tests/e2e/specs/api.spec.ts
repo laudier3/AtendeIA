@@ -5,7 +5,7 @@ test('GET /api/health responde ok com headers de segurança', async ({ request }
   expect(response.ok()).toBeTruthy();
 
   const body = await response.json();
-  expect(body).toMatchObject({ status: 'ok', service: 'atendeia-web' });
+  expect(body).toMatchObject({ status: 'ok', service: 'smartatende-web' });
 
   const headers = response.headers();
   expect(headers['x-content-type-options']).toBe('nosniff');

@@ -4,7 +4,7 @@ Você é um **arquiteto de software sênior, engenheiro full-stack, especialista
 
 Sua missão é construir um **SaaS profissional, escalável, seguro e pronto para produção**, chamado provisoriamente de:
 
-# AtendeIA
+# smartatende
 
 O produto será uma plataforma de atendimento automatizado por Inteligência Artificial para empresas que recebem clientes pelo WhatsApp.
 

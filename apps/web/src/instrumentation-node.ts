@@ -1,4 +1,4 @@
-import { loadEnvFile, parseEnv } from '@atendeia/config';
+import { loadEnvFile, parseEnv } from '@smartatende/config';
 
 /**
  * Validação de ambiente do runtime Node (fail-fast).
@@ -16,9 +16,9 @@ export async function registerNodeInstrumentation(): Promise<void> {
   try {
     loadEnvFile();
     parseEnv();
-    console.log('[atendeia] ambiente validado com sucesso.');
+    console.log('[smartatende] ambiente validado com sucesso.');
   } catch (err) {
-    console.error('[atendeia] ERRO FATAL de ambiente:', err);
+    console.error('[smartatende] ERRO FATAL de ambiente:', err);
     throw err;
   }
 }

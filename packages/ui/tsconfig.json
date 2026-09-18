@@ -1,5 +1,5 @@
 {
-  "extends": "@atendeia/config/tsconfig/react-library.json",
+  "extends": "@smartatende/config/tsconfig/react-library.json",
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"]

@@ -2,14 +2,60 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Building2, Lock, UserRound } from 'lucide-react';
 
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@atendeia/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
+import { Banner } from '@/components/auth/fields';
+import { ProfileForm } from '@/components/painel/profile-form';
 import { TenantNameForm } from '@/components/painel/tenant-name-form';
+import { TenantWhatsAppForm } from '@/components/painel/tenant-whatsapp-form';
 import { LIMIT_LABELS } from '@/components/painel/labels';
 import { canManageTenant, getTenantSettings, requireTenantSession } from '@/lib/analytics';
 import { formatPrice } from '@/lib/format';
+import { googleOAuthCredentials } from '@/lib/auth/google';
+import { getProfileView } from '@/lib/profile-core';
 import { getBillingOverview } from '@/lib/subscription';
 
 export const metadata: Metadata = { title: 'Configurações' };
+
+/**
+ * Desfecho da VINCULAÇÃO com Google (?google=<motivo> no redirect do
+ * callback, mode 'link') — textos FIXOS por código, nunca echo de erro.
+ */
+const GOOGLE_LINK_TEXTS: Record<
+  string,
+  { tone: 'success' | 'destructive' | 'info'; text: string }
+> = {
+  vinculado: {
+    tone: 'success',
+    text: 'Conta Google vinculada! Agora você pode entrar com um clique.',
+  },
+  'ja-vinculado': {
+    tone: 'info',
+    text: 'Esta conta Google já está vinculada a outra conta. Nada foi alterado.',
+  },
+  negado: { tone: 'info', text: 'Autorização com o Google cancelada. Nada foi alterado.' },
+  estado: { tone: 'destructive', text: 'Não foi possível validar a solicitação. Tente novamente.' },
+  codigo: {
+    tone: 'destructive',
+    text: 'A autorização com o Google expirou. Tente vincular novamente.',
+  },
+  rede: {
+    tone: 'destructive',
+    text: 'Não foi possível falar com o Google agora. Tente em instantes.',
+  },
+  config: { tone: 'destructive', text: 'O login com Google não está configurado neste servidor.' },
+  interno: {
+    tone: 'destructive',
+    text: 'Algo deu errado ao vincular o Google. Tente novamente em instantes.',
+  },
+  'email-nao-verificado': {
+    tone: 'destructive',
+    text: 'Sua conta Google não tem um e-mail confirmado.',
+  },
+  limite: {
+    tone: 'destructive',
+    text: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
+  },
+};
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat('pt-BR', {
@@ -20,15 +66,27 @@ function formatDate(date: Date): string {
 }
 
 /**
- * Configurações (Fase 4): perfil do usuário, empresa (nome editável com
- * permissão revalidada no servidor) e plano real do banco. Papéis sem
- * permissão veem o campo travado com aviso — a action também bloqueia.
+ * Configurações (Fase 4): perfil do usuário editável (server actions
+ * com sessão — o id editado é sempre o do usuário logado), empresa
+ * (nome editável com permissão revalidada no servidor) e plano real do
+ * banco. Papéis sem permissão veem o campo travado com aviso — a action
+ * também bloqueia.
  */
-export default async function ConfiguracoesPage() {
+export default async function ConfiguracoesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ google?: string }>;
+}) {
   const user = await requireTenantSession();
   const settings = await getTenantSettings(user.tenant.id);
   const overview = await getBillingOverview(user.tenant.id);
+  const profile = await getProfileView(user.id);
   const canEdit = canManageTenant(user.tenant.role);
+
+  const params = await searchParams;
+  const googleBanner = params.google ? GOOGLE_LINK_TEXTS[params.google] : undefined;
+  // Vínculo Google só com as DUAS credenciais (mesma regra do login).
+  const googleAvailable = googleOAuthCredentials() !== null;
 
   const limits = Object.entries(user.tenant.plan.limits)
     .filter(([key]) => LIMIT_LABELS[key] !== undefined)
@@ -43,32 +101,33 @@ export default async function ConfiguracoesPage() {
         </p>
       </section>
 
+      {googleBanner ? <Banner tone={googleBanner.tone}>{googleBanner.text}</Banner> : null}
+
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card id="perfil" className="border-border/60 bg-card/60">
+        <Card id="perfil" className="border-border/60 bg-card/60 lg:col-span-2">
           <CardHeader>
             <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
               <UserRound className="size-5" aria-hidden="true" />
             </span>
             <CardTitle className="text-lg">Meu perfil</CardTitle>
-            <CardDescription>Dados da sua conta de acesso ao painel.</CardDescription>
+            <CardDescription>
+              Seus dados pessoais e sua foto de perfil. Só você (com sua sessão) pode alterá-los.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p className="flex items-center justify-between gap-4 border-b border-border/50 pb-2">
-              <span className="text-muted-foreground">Nome</span>
-              <span className="font-medium">{user.name}</span>
-            </p>
-            <p className="flex items-center justify-between gap-4 border-b border-border/50 pb-2">
-              <span className="text-muted-foreground">E-mail</span>
-              <span className="font-medium">{user.email}</span>
-            </p>
-            <p className="flex items-center justify-between gap-4">
-              <span className="text-muted-foreground">Papel na empresa</span>
-              <Badge>{user.tenant.role}</Badge>
-            </p>
+          <CardContent>
+            {profile ? (
+              <ProfileForm
+                profile={profile}
+                role={user.tenant.role}
+                googleAvailable={googleAvailable}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">Dados do perfil indisponíveis.</p>
+            )}
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 bg-card/60">
+        <Card className="border-border/60 bg-card/60 lg:col-span-2">
           <CardHeader>
             <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
               <Building2 className="size-5" aria-hidden="true" />
@@ -80,7 +139,12 @@ export default async function ConfiguracoesPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {settings ? (
-              <TenantNameForm initialName={settings.name} />
+              <>
+                <TenantNameForm initialName={settings.name} />
+                <div className="border-t border-border/50 pt-4">
+                  <TenantWhatsAppForm initialWhatsAppNumber={settings.whatsappNumber} />
+                </div>
+              </>
             ) : (
               <p className="text-sm text-muted-foreground">Dados da empresa indisponíveis.</p>
             )}
@@ -92,7 +156,7 @@ export default async function ConfiguracoesPage() {
             )}
             {settings && (
               <p className="text-xs text-muted-foreground">
-                Endereço público: {settings.slug}.atendeia.com.br
+                Endereço público: {settings.slug}.smartatende.com
               </p>
             )}
           </CardContent>

@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { cn } from '@atendeia/ui/lib/utils';
+import { cn } from '@smartatende/ui/lib/utils';
 
 function Card({
   className,

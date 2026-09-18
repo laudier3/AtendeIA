@@ -17,7 +17,7 @@ import {
 } from './rate-limit-core';
 
 const runId = randomUUID().slice(0, 8);
-const email = `${runId}@teste.atendeia.local`;
+const email = `${runId}@teste.smartatende.local`;
 const ip = `10.0.0.${(parseInt(randomUUID().slice(0, 2), 16) % 250) + 1}`;
 
 let redis: Redis;
@@ -52,7 +52,7 @@ describe('rate limit de login (Redis real)', () => {
     const emailOnly = authRateLimitKeys('login', email, '10.255.255.254');
     await expect(checkRateLimit(redis, emailOnly)).rejects.toBeInstanceOf(AuthRateLimitError);
 
-    const ipOnly = authRateLimitKeys('login', `outro-${runId}@teste.atendeia.local`, ip);
+    const ipOnly = authRateLimitKeys('login', `outro-${runId}@teste.smartatende.local`, ip);
     await expect(checkRateLimit(redis, ipOnly)).rejects.toBeInstanceOf(AuthRateLimitError);
   });
 

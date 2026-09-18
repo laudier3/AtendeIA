@@ -1,5 +1,5 @@
 {
-  "name": "@atendeia/config",
+  "name": "@smartatende/config",
   "version": "0.1.0",
   "private": true,
   "type": "module",

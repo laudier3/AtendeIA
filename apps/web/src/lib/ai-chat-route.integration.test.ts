@@ -21,7 +21,7 @@ vi.mock('@/lib/ai/provider', () => ({
   resolveAiProvider: () => 'openai',
 }));
 
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 import { POST } from '@/app/api/painel/ai/chat/route';
 
 const runId = randomUUID().slice(0, 8);

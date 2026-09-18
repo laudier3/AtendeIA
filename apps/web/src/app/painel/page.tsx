@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle, cn } from '@atendeia/ui';
+import { Card, CardContent, CardHeader, CardTitle, cn } from '@smartatende/ui';
 import {
   Clock3,
   Gauge,

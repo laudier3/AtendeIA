@@ -2,7 +2,9 @@
 // Interface única de chat + factory com import() lazy — a mesma técnica
 // do projeto de referência (whatsapp/provider.ts): quem consome depende
 // só da interface; a implementação (OpenAI/DeepSeek, ambas OpenAI-
-// compatible) é resolvida por configuração. OpenAI é o provider inicial.
+// compatible) é resolvida por configuração. DeepSeek é o provider padrão
+// do projeto (decisão do usuário); OpenAI fica selecionável via
+// AI_PROVIDER=openai.
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
@@ -56,11 +58,11 @@ export interface AiChatProvider {
 
 export type AiProviderName = 'openai' | 'deepseek';
 
-/** Resolve o provider ativo pela env AI_PROVIDER (default: openai). */
+/** Resolve o provider ativo pela env AI_PROVIDER (default: deepseek). */
 export function resolveAiProvider(): AiProviderName {
   const name = process.env.AI_PROVIDER;
-  if (name === 'deepseek') return 'deepseek';
-  return 'openai';
+  if (name === 'openai') return 'openai';
+  return 'deepseek';
 }
 
 /** Factory com import() lazy — o consumidor nunca carrega o que não usa. */

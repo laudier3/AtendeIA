@@ -6,7 +6,9 @@ import {
   BarChart3,
   ChevronsLeft,
   ChevronsRight,
+  Handshake,
   LayoutDashboard,
+  Megaphone,
   MessageCircle,
   MessagesSquare,
   Plug,
@@ -15,18 +17,28 @@ import {
   Users,
 } from 'lucide-react';
 
-import { cn } from '@atendeia/ui';
+import { cn } from '@smartatende/ui';
 import type { SessionUser } from '@/lib/auth';
-import { initialsOf } from './labels';
+import { UserAvatar } from './user-avatar';
 
 const NAV_ITEMS = [
   { href: '/painel', label: 'Visão geral', icon: LayoutDashboard, exact: true },
   { href: '/painel/conversas', label: 'Conversas', icon: MessagesSquare, exact: false },
   { href: '/painel/leads', label: 'Leads', icon: Users, exact: false },
+  {
+    href: '/painel/campanhas',
+    label: 'Campanhas',
+    icon: Megaphone,
+    exact: false,
+    // Fase 8 (spec §35): só papéis de gestão enviam e-mails de marketing.
+    roles: ['OWNER', 'ADMIN', 'MANAGER'],
+  },
   { href: '/painel/relatorios', label: 'Relatórios', icon: BarChart3, exact: false },
   { href: '/painel/ia', label: 'IA', icon: Sparkles, exact: false },
   { href: '/painel/integracoes', label: 'Integrações', icon: Plug, exact: false },
   { href: '/painel/configuracoes', label: 'Configurações', icon: Settings, exact: false },
+  // Programa de afiliados (spec §22): área própria fora de /painel.
+  { href: '/afiliado', label: 'Afiliados', icon: Handshake, exact: false },
 ] as const;
 
 type SidebarContentProps = {
@@ -69,16 +81,12 @@ export function SidebarContent({
           href="/painel"
           {...(onNavigate ? { onClick: onNavigate } : {})}
           className="flex min-w-0 items-center gap-2.5"
-          aria-label="AtendeIA — ir para a visão geral"
+          aria-label="smartatende — ir para a visão geral"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-md shadow-primary/30">
             <MessageCircle className="size-4" aria-hidden="true" />
           </span>
-          {!collapsed && (
-            <span className="truncate font-semibold tracking-tight">
-              Atende<span className="text-primary">IA</span>
-            </span>
-          )}
+          {!collapsed && <span className="truncate font-semibold tracking-tight">smartatende</span>}
         </Link>
 
         {onToggleCollapse && (
@@ -103,6 +111,10 @@ export function SidebarContent({
 
       <nav aria-label="Menu principal" className="flex-1 space-y-1 overflow-y-auto p-3">
         {NAV_ITEMS.map((item) => {
+          // Item restrito por papel (Campanhas): some para quem não gere.
+          if ('roles' in item && !(item.roles as readonly string[]).includes(user.tenant.role)) {
+            return null;
+          }
           const active = isActive(item.href, item.exact);
           return (
             <Link
@@ -153,7 +165,7 @@ export function SidebarContent({
             aria-hidden="true"
             className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary ring-1 ring-primary/25"
           >
-            {initialsOf(user.name)}
+            <UserAvatar avatarUrl={user.avatarUrl} name={user.name} />
           </span>
           {!collapsed && (
             <span className="min-w-0 flex-1">

@@ -1,0 +1,116 @@
+/**
+ * Unit do parsing do webhook da Meta — payloads de exemplo reais
+ * (Cloud API), sem DB nem rede.
+ */
+import { describe, expect, it } from 'vitest';
+
+import { extractInboundMessages, placeholderBodyForType, previewFromBody } from './inbound-core';
+
+const PHONE_NUMBER_ID = '101010';
+
+function metaPayload(value: Record<string, unknown>): unknown {
+  return {
+    object: 'whatsapp_business_account',
+    entry: [{ id: 'entry-1', changes: [{ field: 'messages', value }] }],
+  };
+}
+
+function textValue(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    messaging_product: 'whatsapp',
+    metadata: { display_phone_number: '5511999999999', phone_number_id: PHONE_NUMBER_ID },
+    contacts: [{ profile: { name: 'Maria Cliente' }, wa_id: '5511987654321' }],
+    messages: [
+      {
+        from: '5511987654321',
+        id: 'wamid.HBgNNT...',
+        timestamp: '1700000000',
+        type: 'text',
+        text: { body: 'Olá, quero um orçamento' },
+      },
+    ],
+    ...overrides,
+  };
+}
+
+describe('extractInboundMessages', () => {
+  it('extrai mensagem de texto do phoneNumberId correto', () => {
+    const messages = extractInboundMessages(metaPayload(textValue()), PHONE_NUMBER_ID);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toEqual({
+      messageId: 'wamid.HBgNNT...',
+      from: '5511987654321',
+      type: 'text',
+      body: 'Olá, quero um orçamento',
+      contactName: 'Maria Cliente',
+      isText: true,
+    });
+  });
+
+  it('descarta mudanças de outro phoneNumberId', () => {
+    const messages = extractInboundMessages(metaPayload(textValue()), 'outro-numero');
+    expect(messages).toEqual([]);
+  });
+
+  it('ignora statuses (entregas/leituras não viram mensagem)', () => {
+    const value = textValue();
+    (value.messages as unknown[]).length = 0;
+    value['statuses'] = [
+      { id: 'wamid.status.1', status: 'delivered' },
+      { id: 'wamid.status.2', status: 'read' },
+    ];
+    expect(extractInboundMessages(metaPayload(value), PHONE_NUMBER_ID)).toEqual([]);
+  });
+
+  it('vira placeholder honesto para tipos não-texto (sem corpo)', () => {
+    const value = textValue();
+    (value.messages as unknown[])[0] = {
+      from: '5511987654321',
+      id: 'wamid.image.1',
+      type: 'image',
+      image: { id: 'img-1' },
+    };
+    const messages = extractInboundMessages(metaPayload(value), PHONE_NUMBER_ID);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.isText).toBe(false);
+    expect(messages[0]?.body).toBe(placeholderBodyForType('image'));
+  });
+
+  it('usa o nome do perfil pelo wa_id e cai para o número quando ausente', () => {
+    const value = textValue();
+    value['contacts'] = [
+      { profile: { name: 'Outra Pessoa' }, wa_id: '5511000000000' },
+      { profile: { name: 'Maria Cliente' }, wa_id: '5511987654321' },
+    ];
+    expect(extractInboundMessages(metaPayload(value), PHONE_NUMBER_ID)[0]?.contactName).toBe(
+      'Maria Cliente',
+    );
+
+    const semContatos = textValue();
+    delete semContatos['contacts'];
+    expect(extractInboundMessages(metaPayload(semContatos), PHONE_NUMBER_ID)[0]?.contactName).toBe(
+      '5511987654321',
+    );
+  });
+
+  it('payload malformado nunca lança — devolve []', () => {
+    expect(extractInboundMessages(null, PHONE_NUMBER_ID)).toEqual([]);
+    expect(extractInboundMessages('texto', PHONE_NUMBER_ID)).toEqual([]);
+    expect(extractInboundMessages({}, PHONE_NUMBER_ID)).toEqual([]);
+    expect(extractInboundMessages({ entry: 'não-array' }, PHONE_NUMBER_ID)).toEqual([]);
+    expect(
+      extractInboundMessages(metaPayload({ messages: [{ id: 42 }] }), PHONE_NUMBER_ID),
+    ).toEqual([]);
+  });
+});
+
+describe('previewFromBody', () => {
+  it('colapsa whitespace e trunca com reticências', () => {
+    expect(previewFromBody('  olá\n\n  mundo   ', 20)).toBe('olá mundo');
+    expect(previewFromBody('a'.repeat(200), 10)).toBe(`${'a'.repeat(9)}…`);
+  });
+
+  it('não trunca corpo menor que o máximo', () => {
+    expect(previewFromBody('olá', 10)).toBe('olá');
+  });
+});

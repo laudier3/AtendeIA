@@ -1,0 +1,23 @@
+import { prisma } from '@smartatende/database';
+
+/**
+ * Núcleo da assinatura SEM `server-only` nem `cache()` — usado pelo
+ * worker de respostas do WhatsApp (o bundle esbuild não pode importar
+ * server-only). No servidor Next, prefira `hasActiveSubscription`
+ * (memoizado) de `subscription.ts`.
+ */
+
+/**
+ * Status de Subscription que contam como "plano assinado". PAST_DUE é
+ * dunning: o Stripe ainda está cobrando, o acesso continua.
+ */
+export const ACTIVE_SUBSCRIPTION_STATUSES: readonly string[] = ['ACTIVE', 'PAST_DUE'];
+
+/** Gate de assinatura ativa com query direta (sem memoização). */
+export async function tenantHasActiveSubscription(tenantId: string): Promise<boolean> {
+  const subscription = await prisma.subscription.findUnique({
+    where: { tenantId },
+    select: { status: true },
+  });
+  return subscription !== null && ACTIVE_SUBSCRIPTION_STATUSES.includes(subscription.status);
+}

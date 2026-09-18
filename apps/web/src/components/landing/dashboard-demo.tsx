@@ -378,7 +378,7 @@ export function DashboardDemo() {
               </span>
               <span className="mx-auto flex items-center gap-1.5 rounded-lg bg-white/5 px-3 py-1 text-[11px] text-muted-foreground">
                 <ShieldCheck className="size-3 text-primary" aria-hidden="true" />
-                app.atendeia.com.br
+                smartatende.com
               </span>
               <span className="w-11" aria-hidden="true" />
             </div>
@@ -390,9 +390,7 @@ export function DashboardDemo() {
                   <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                     <MessageCircle className="size-4" aria-hidden="true" />
                   </span>
-                  <span className="text-sm font-semibold">
-                    Atende<span className="text-primary">IA</span>
-                  </span>
+                  <span className="text-sm font-semibold">smartatende</span>
                 </div>
                 {SIDEBAR_NAV.map((item) => (
                   <span

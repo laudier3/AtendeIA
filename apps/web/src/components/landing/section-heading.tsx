@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@atendeia/ui';
+import { cn } from '@smartatende/ui';
 import { Sparkles } from 'lucide-react';
 
 /** Cabeçalho padrão de seção: pílula + título + descrição opcional. */

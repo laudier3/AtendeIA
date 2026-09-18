@@ -1,8 +1,8 @@
-# CI — AtendeIA
+# CI — smartatende
 # Ordem da spec: install → lint → typecheck → unit → integração → segurança
 # → build → E2E. Integração/segurança rodam contra Postgres e Redis reais
 # (docker compose), nunca contra mocks.
-name: CI — AtendeIA
+name: CI — smartatende
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
     env:
       # Portas host do compose local; num runner limpo não colidem.
       # Sem NODE_ENV: o `next start` do E2E exige production e o build o define.
-      DATABASE_URL: postgresql://atendeia:atendeia@localhost:5435/atendeia?schema=public
+      DATABASE_URL: postgresql://smartatende:smartatende@localhost:5435/smartatende?schema=public
       REDIS_URL: redis://localhost:6382
       APP_URL: http://localhost:3100
 

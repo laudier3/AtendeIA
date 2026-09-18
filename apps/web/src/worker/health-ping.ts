@@ -1,4 +1,4 @@
-import { WORKER_HEALTH_KEY } from '@atendeia/config';
+import { WORKER_HEALTH_KEY } from '@smartatende/config';
 import type { Job } from 'bullmq';
 import type { Redis } from 'ioredis';
 

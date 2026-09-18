@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Badge, cn } from '@atendeia/ui';
+import { Badge, cn } from '@smartatende/ui';
 import {
   CONTACT_TYPE_LABELS,
   CONVERSATION_STATUS_LABELS,
@@ -34,6 +34,7 @@ const LAST_STATUS_BADGE: Record<ConversationStatusKey, 'default' | 'outline' | '
   UNREAD: 'default',
   OPEN: 'outline',
   RESOLVED: 'secondary',
+  AWAITING_HUMAN: 'default',
 };
 
 /**

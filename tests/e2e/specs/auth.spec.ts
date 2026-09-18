@@ -15,12 +15,26 @@ import { expect, test } from '@playwright/test';
 loadEnvFile({ path: path.resolve(__dirname, '../../../.env') });
 
 const runId = Date.now().toString(36);
-const DEMO_EMAIL = 'owner@demo.atendeia.local';
+const DEMO_EMAIL = 'owner@demo.smartatende.local';
 const DEMO_PASSWORD = 'Demo1234';
+// Fase 8 (spec §5): com mailer configurado o cadastro NÃO abre sessão —
+// o link de confirmação vira o gate. Sem mailer, o fluxo antigo segue.
+const MAILER_CONFIGURED = Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM?.trim());
 
 function baseOrigin(): string {
   const baseURL = test.info().project.use.baseURL ?? 'http://localhost:3100';
   return new URL(baseURL).origin;
+}
+
+/**
+ * Fixture do gate de confirmação: sem mailer real para entregar o link no
+ * CI, marca o e-mail como verificado direto no banco (mesmo efeito do
+ * clique no link) para o teste seguir pelo login.
+ */
+async function markEmailVerified(email: string): Promise<void> {
+  const { prisma } = await import('@smartatende/database');
+  await prisma.user.update({ where: { email }, data: { emailVerifiedAt: new Date() } });
+  await prisma.$disconnect();
 }
 
 test.beforeAll(async () => {
@@ -39,22 +53,52 @@ test('painel sem sessão redireciona para /entrar', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Bem-vindo de volta' })).toBeVisible();
 });
 
+// Login com Google: o botão é controlado pelas DUAS credenciais no .env
+// (degradação honesta). Um estado depende de config, o outro da ausência
+// dela — cada teste pula quando o seu estado não vale neste ambiente.
+const GOOGLE_CONFIGURED = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+
+test('botão "Continuar com Google" aparece com o OAuth configurado', async ({ page }) => {
+  test.skip(!GOOGLE_CONFIGURED, 'GOOGLE_CLIENT_ID/SECRET não estão no .env');
+  await page.goto('/entrar');
+  await expect(page.getByRole('link', { name: 'Continuar com Google' })).toBeVisible();
+});
+
+test('botão "Continuar com Google" NÃO aparece sem o OAuth configurado', async ({ page }) => {
+  test.skip(GOOGLE_CONFIGURED, 'GOOGLE_CLIENT_ID/SECRET estão no .env');
+  await page.goto('/entrar');
+  await expect(page.getByRole('link', { name: 'Continuar com Google' })).toHaveCount(0);
+});
+
 test('cookie de sessão inválida não autentica: cai de volta em /entrar', async ({ page }) => {
   await page
     .context()
-    .addCookies([{ name: 'atendeia_session', value: 'token-falsificado', url: baseOrigin() }]);
+    .addCookies([{ name: 'smartatende_session', value: 'token-falsificado', url: baseOrigin() }]);
   await page.goto('/painel');
   await page.waitForURL('**/entrar');
 });
 
 test('registro cria empresa real e cai no painel com dados do banco', async ({ page }) => {
-  const email = `maria-${runId}@teste.atendeia.local`;
+  const email = `maria-${runId}@teste.smartatende.local`;
   await page.goto('/registrar');
   await page.getByLabel('Seu nome').fill('Maria Teste');
   await page.getByLabel('Nome da empresa').fill(`Clínica Teste ${runId}`);
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill('Senha123');
   await page.getByRole('button', { name: 'Criar conta' }).click();
+
+  if (MAILER_CONFIGURED) {
+    // Gate de confirmação: sem sessão, cai na página de verificação.
+    await page.waitForURL('**/verificar-email');
+    await expect(page.getByRole('heading', { name: 'Confirme seu e-mail' })).toBeVisible();
+
+    // Fixture: verifica no banco e entra pelo login (sem mailer real no CI).
+    await markEmailVerified(email);
+    await page.goto('/entrar');
+    await page.getByLabel('E-mail').fill(email);
+    await page.getByLabel('Senha').fill('Senha123');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+  }
 
   await page.waitForURL('**/painel');
 
@@ -78,7 +122,7 @@ test('registro cria empresa real e cai no painel com dados do banco', async ({ p
 
 test('login com senha errada mostra erro e não cria sessão', async ({ page }) => {
   await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill(`errada-${runId}@teste.atendeia.local`);
+  await page.getByLabel('E-mail').fill(`errada-${runId}@teste.smartatende.local`);
   await page.getByLabel('Senha').fill('SenhaErrada1');
   await page.getByRole('button', { name: 'Entrar' }).click();
 
@@ -87,7 +131,7 @@ test('login com senha errada mostra erro e não cria sessão', async ({ page }) 
 
   // Sem sessão: cookie não foi criado.
   const cookies = await page.context().cookies();
-  expect(cookies.some((cookie) => cookie.name === 'atendeia_session')).toBe(false);
+  expect(cookies.some((cookie) => cookie.name === 'smartatende_session')).toBe(false);
 });
 
 test('login do usuário demo (seed) e logout revogam a sessão', async ({ page }) => {

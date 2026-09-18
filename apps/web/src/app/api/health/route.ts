@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export function GET(): Response {
   return NextResponse.json({
     status: 'ok',
-    service: 'atendeia-web',
+    service: 'smartatende-web',
     timestamp: new Date().toISOString(),
   });
 }

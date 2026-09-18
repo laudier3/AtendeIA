@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { chatRequestSchema, uuidSchema } from '@atendeia/validation';
+import { chatRequestSchema, uuidSchema } from '@smartatende/validation';
 
 import { getCurrentUser } from '@/lib/auth';
 import {

@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 
-import { Button } from '@atendeia/ui';
+import { Button } from '@smartatende/ui';
 import { updateTenantNameAction, type TenantSettingsState } from '@/app/actions/painel';
 
 /**

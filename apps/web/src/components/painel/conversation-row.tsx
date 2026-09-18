@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Badge } from '@atendeia/ui';
+import { Badge } from '@smartatende/ui';
 import type { ConversationListItem } from '@/lib/analytics';
 import { formatRelativeTime } from '@/lib/analytics-core';
 import {
@@ -15,6 +15,7 @@ const STATUS_BADGE_VARIANT: Record<ConversationStatusKey, 'default' | 'outline' 
   UNREAD: 'default',
   OPEN: 'outline',
   RESOLVED: 'secondary',
+  AWAITING_HUMAN: 'default',
 };
 
 /**

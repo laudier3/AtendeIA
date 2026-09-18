@@ -27,3 +27,6 @@ test-results/
 
 # Prisma
 packages/database/generated/
+
+# Uploads locais (avatares) — dados de usuário, nunca versionar
+apps/web/public/uploads/

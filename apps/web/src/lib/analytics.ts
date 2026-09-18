@@ -2,7 +2,7 @@ import 'server-only';
 
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 
 import { getCurrentUser, type SessionUser } from '@/lib/auth';
 import { RESPONSE_WINDOW_DAYS, bucketByDay, growthPercent, startOfDay } from '@/lib/analytics-core';
@@ -213,7 +213,7 @@ export type RecentConversation = {
   id: string;
   contactName: string;
   contactType: 'LEAD' | 'CLIENT';
-  status: 'OPEN' | 'UNREAD' | 'RESOLVED';
+  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
   rating: number | null;
   lastMessagePreview: string | null;
   lastMessageAt: Date;
@@ -249,11 +249,12 @@ export type UnreadNotification = {
   contactName: string;
 };
 
-/** Conversas não lidas (feed de notificações do header). */
+/** Conversas que pedem atenção humana (feed de notificações do header):
+ * não lidas + aguardando atendente (Fase 6 — a IA pausa e o sino toca). */
 export const getUnreadConversations = cache(
   async (tenantId: string, limit = 10): Promise<UnreadNotification[]> => {
     const conversations = await prisma.conversation.findMany({
-      where: { tenantId, status: 'UNREAD' },
+      where: { tenantId, status: { in: ['UNREAD', 'AWAITING_HUMAN'] } },
       orderBy: { lastMessageAt: 'desc' },
       take: limit,
       select: {
@@ -270,25 +271,27 @@ export const getUnreadConversations = cache(
   },
 );
 
-/** Total de não lidas (badge do sino). */
+/** Total de conversas que pedem atenção (badge do sino): não lidas +
+ * aguardando humano. */
 export const getUnreadCount = cache(async (tenantId: string): Promise<number> =>
-  prisma.conversation.count({ where: { tenantId, status: 'UNREAD' } }),
+  prisma.conversation.count({ where: { tenantId, status: { in: ['UNREAD', 'AWAITING_HUMAN'] } } }),
 );
 
-export type ConversationStatusFilter = 'ALL' | 'OPEN' | 'UNREAD' | 'RESOLVED';
+export type ConversationStatusFilter = 'ALL' | 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
 
 export const VALID_STATUS_FILTERS: readonly ConversationStatusFilter[] = [
   'ALL',
   'OPEN',
   'UNREAD',
   'RESOLVED',
+  'AWAITING_HUMAN',
 ];
 
 export type ConversationListItem = {
   id: string;
   contactName: string;
   contactType: 'LEAD' | 'CLIENT';
-  status: 'OPEN' | 'UNREAD' | 'RESOLVED';
+  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
   lastMessagePreview: string | null;
   lastMessageAt: Date;
 };
@@ -338,7 +341,7 @@ export type ContactListItem = {
   type: 'LEAD' | 'CLIENT';
   createdAt: Date;
   conversationCount: number;
-  lastStatus: 'OPEN' | 'UNREAD' | 'RESOLVED' | null;
+  lastStatus: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | null;
   lastMessageAt: Date | null;
 };
 
@@ -379,11 +382,18 @@ export const getContacts = cache(
 
 export type ConversationDetail = {
   id: string;
-  status: 'OPEN' | 'UNREAD' | 'RESOLVED';
+  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
   rating: number | null;
   createdAt: Date;
   contact: { name: string; phone: string | null; type: 'LEAD' | 'CLIENT' };
-  messages: Array<{ id: string; direction: 'INBOUND' | 'OUTBOUND'; body: string; createdAt: Date }>;
+  messages: Array<{
+    id: string;
+    direction: 'INBOUND' | 'OUTBOUND';
+    body: string;
+    createdAt: Date;
+    editedAt: Date | null;
+    deletedAt: Date | null;
+  }>;
 };
 
 /** Detalhe de uma conversa — SEMPRE filtrado por tenant (isolamento). */
@@ -399,7 +409,14 @@ export const getConversationDetail = cache(
         contact: { select: { name: true, phone: true, type: true } },
         messages: {
           orderBy: { createdAt: 'asc' },
-          select: { id: true, direction: true, body: true, createdAt: true },
+          select: {
+            id: true,
+            direction: true,
+            body: true,
+            createdAt: true,
+            editedAt: true,
+            deletedAt: true,
+          },
         },
       },
     });
@@ -530,12 +547,12 @@ export const getReportsData = cache(async (tenantId: string): Promise<ReportsDat
 export const getTenantSettings = cache(async (tenantId: string) =>
   prisma.tenant.findUnique({
     where: { id: tenantId },
-    select: { name: true, slug: true, createdAt: true },
+    select: { name: true, slug: true, whatsappNumber: true, createdAt: true },
   }),
 );
 
 export type IntegrationStatus = {
-  key: 'whatsapp' | 'openai' | 'stripe' | 'resend';
+  key: 'whatsapp' | 'deepseek' | 'stripe' | 'resend';
   name: string;
   description: string;
   configured: boolean;
@@ -558,11 +575,11 @@ export function getIntegrationsStatus(): IntegrationStatus[] {
       envNames: ['WHATSAPP_ACCESS_TOKEN', 'WHATSAPP_VERIFY_TOKEN', 'WHATSAPP_APP_SECRET'],
     },
     {
-      key: 'openai',
-      name: 'OpenAI',
+      key: 'deepseek',
+      name: 'DeepSeek',
       description: 'Modelo de linguagem que gera as respostas automáticas da IA de atendimento.',
-      configured: Boolean(env.OPENAI_API_KEY),
-      envNames: ['OPENAI_API_KEY'],
+      configured: Boolean(env.DEEPSEEK_API_KEY),
+      envNames: ['DEEPSEEK_API_KEY'],
     },
     {
       key: 'stripe',
@@ -574,9 +591,10 @@ export function getIntegrationsStatus(): IntegrationStatus[] {
     {
       key: 'resend',
       name: 'Resend (e-mail)',
-      description: 'E-mails transacionais: boas-vindas, recuperação de senha e relatórios.',
-      configured: Boolean(env.RESEND_API_KEY),
-      envNames: ['RESEND_API_KEY'],
+      description:
+        'E-mails transacionais (boas-vindas, recuperação de senha, avisos de pagamento) e campanhas de marketing.',
+      configured: Boolean(env.RESEND_API_KEY && env.RESEND_FROM),
+      envNames: ['RESEND_API_KEY', 'RESEND_FROM'],
     },
   ];
 }

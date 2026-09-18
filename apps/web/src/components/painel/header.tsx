@@ -13,12 +13,17 @@ import {
   UserRound,
 } from 'lucide-react';
 
-import { cn } from '@atendeia/ui';
+import { cn } from '@smartatende/ui';
 import { logoutAction } from '@/app/actions/auth';
+import {
+  bindNotificationSoundGesture,
+  playNotificationChime,
+} from '@/lib/audio/notification-sound';
+import { shouldPlayNotificationSound } from '@/lib/audio/notification-sound-core';
 import type { SessionUser } from '@/lib/auth';
 import type { UnreadNotification } from '@/lib/analytics';
 import { formatRelativeTime } from '@/lib/analytics-core';
-import { initialsOf } from './labels';
+import { UserAvatar } from './user-avatar';
 
 /** Título da página derivado da rota atual. */
 export function titleFor(pathname: string): string {
@@ -26,6 +31,7 @@ export function titleFor(pathname: string): string {
   if (pathname.startsWith('/painel/conversas/')) return 'Conversa';
   if (pathname.startsWith('/painel/conversas')) return 'Conversas';
   if (pathname.startsWith('/painel/leads')) return 'Leads';
+  if (pathname.startsWith('/painel/campanhas')) return 'Campanhas';
   if (pathname.startsWith('/painel/relatorios')) return 'Relatórios';
   if (pathname.startsWith('/painel/integracoes')) return 'Integrações';
   if (pathname.startsWith('/painel/configuracoes')) return 'Configurações';
@@ -34,6 +40,26 @@ export function titleFor(pathname: string): string {
 }
 
 const SEARCH_DEBOUNCE_MS = 400;
+
+/** Intervalo do polling de não lidas do sino (ms). */
+const NOTIFICATION_POLL_MS = 15_000;
+
+/** `UnreadNotification` no fio JSON: a data chega como ISO string. */
+type UnreadNotificationJson = Omit<UnreadNotification, 'lastMessageAt'> & {
+  lastMessageAt: string;
+};
+
+/**
+ * Não lidas pela rota de polling. Devolve 'expired' em 401 (sessão caiu)
+ * e lança em qualquer outro erro — o chamador decide o que fazer.
+ */
+async function fetchUnreadNotifications(): Promise<'expired' | UnreadNotification[]> {
+  const response = await fetch('/api/painel/notifications', { cache: 'no-store' });
+  if (response.status === 401) return 'expired';
+  if (!response.ok) throw new Error(`GET /api/painel/notifications → ${response.status}`);
+  const data = (await response.json()) as { unread: UnreadNotificationJson[] };
+  return data.unread.map((item) => ({ ...item, lastMessageAt: new Date(item.lastMessageAt) }));
+}
 
 /** Itens do menu do usuário: só ícone (o nome fica em aria-label/title). */
 const MENU_ICON_ITEM_CLASS =
@@ -51,12 +77,19 @@ type PainelHeaderProps = {
  * banco) e menu do usuário (perfil/configurações/ajuda/sair — o sair é um
  * form de Server Action, sem JavaScript extra).
  */
-export function PainelHeader({ user, unread, onMenuOpen }: PainelHeaderProps) {
+export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: PainelHeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState('');
   const previousQuery = useRef('');
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Não lidas: o servidor dá o estado inicial (SSR); o polling atualiza ao
+  // vivo. A contagem anterior vive em ref (não em estado) para a comparação
+  // som/anúncio nunca depender do ciclo de render.
+  const [unread, setUnread] = useState<UnreadNotification[]>(initialUnread);
+  const [announcement, setAnnouncement] = useState('');
+  const previousUnreadCount = useRef(initialUnread.length);
 
   const navigateSearch = useCallback(
     (value: string) => {
@@ -86,6 +119,86 @@ export function PainelHeader({ user, unread, onMenuOpen }: PainelHeaderProps) {
     },
     [],
   );
+
+  // Navegação re-renderiza o layout com não lidas frescas do servidor:
+  // re-sincroniza o estado SEM som — som é só para chegada ao vivo via
+  // polling. (A sidebar também só atualiza na navegação — consistente.)
+  // Padrão oficial de "ajustar estado quando props mudam": setState durante
+  // o render (não em efeito — a regra react-hooks/set-state-in-effect veta)
+  // — o React re-renderiza antes do commit.
+  const [previousInitialUnread, setPreviousInitialUnread] = useState(initialUnread);
+  if (previousInitialUnread !== initialUnread) {
+    setPreviousInitialUnread(initialUnread);
+    previousUnreadCount.current = initialUnread.length;
+    setUnread(initialUnread);
+  }
+
+  // Polling leve do feed de não lidas — SEM pausa com a aba oculta
+  // (decisão do usuário: o som avisa mesmo fora do painel; o navegador
+  // pode espaçar o ciclo para ~1 min em abas de fundo). Sessão expirada
+  // (401) para o polling de vez; erro de rede fica para o próximo ciclo.
+  useEffect(() => {
+    let stopped = false;
+    let inFlight = false;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const applyUnread = (next: UnreadNotification[]) => {
+      const prevCount = previousUnreadCount.current;
+      previousUnreadCount.current = next.length;
+      setUnread(next);
+      if (shouldPlayNotificationSound(prevCount, next.length)) {
+        const delta = next.length - prevCount;
+        // O total entra na frase: aumentos seguidos geram texto diferente
+        // (o React descartaria estado igual e o leitor de tela não
+        // re-anunciaria).
+        setAnnouncement(
+          delta === 1
+            ? `Nova conversa não lida (total: ${next.length})`
+            : `${delta} novas conversas não lidas (total: ${next.length})`,
+        );
+        void playNotificationChime();
+      }
+    };
+
+    const stop = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const poll = async () => {
+      if (inFlight) return; // nunca sobrepor ciclos
+      inFlight = true;
+      try {
+        const result = await fetchUnreadNotifications();
+        if (stopped) return;
+        if (result === 'expired') {
+          stopped = true; // sessão expirada: nunca mais pollar
+          stop();
+          return;
+        }
+        applyUnread(result);
+      } catch {
+        // Rede fora ou 5xx: silencioso — o próximo ciclo tenta de novo.
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    void poll();
+    timer = setInterval(() => void poll(), NOTIFICATION_POLL_MS);
+
+    return () => {
+      stopped = true;
+      stop();
+    };
+  }, []);
+
+  // Autoplay: o AudioContext só é criado/retomado após o primeiro gesto.
+  useEffect(() => {
+    bindNotificationSoundGesture();
+  }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Enter') {
@@ -117,6 +230,11 @@ export function PainelHeader({ user, unread, onMenuOpen }: PainelHeaderProps) {
         <h1 className="min-w-0 truncate text-base font-semibold tracking-tight sm:text-lg">
           {titleFor(pathname)}
         </h1>
+
+        {/* Anúncio ao vivo para leitores de tela (mesmo caminho do som). */}
+        <p className="sr-only" aria-live="polite" role="status">
+          {announcement}
+        </p>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <label className="relative">
@@ -210,7 +328,7 @@ export function PainelHeader({ user, unread, onMenuOpen }: PainelHeaderProps) {
                 'hover:bg-primary/25 focus-visible:ring-3 focus-visible:ring-ring/50 data-[popup-open]:bg-primary/25',
               )}
             >
-              {initialsOf(user.name)}
+              <UserAvatar avatarUrl={user.avatarUrl} name={user.name} />
             </MenuPrimitive.Trigger>
             <MenuPrimitive.Portal>
               <MenuPrimitive.Positioner align="end" sideOffset={8}>

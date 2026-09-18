@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 
 /**
  * Idempotência de webhooks (Stripe e WhatsApp): registra o evento SEM

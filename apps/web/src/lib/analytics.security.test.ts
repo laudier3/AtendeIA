@@ -23,7 +23,7 @@ vi.mock('@/lib/auth', () => ({
   getCurrentUser: async () => null,
 }));
 
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 import {
   getContacts,
   getConversationDetail,

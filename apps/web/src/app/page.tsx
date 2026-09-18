@@ -1,4 +1,4 @@
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 import {
   Badge,
   Button,
@@ -7,7 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@atendeia/ui';
+} from '@smartatende/ui';
 import { ArrowRight, Check, LayoutDashboard, MessageCircle, Sparkles } from 'lucide-react';
 import { Header } from '@/components/landing/header';
 import { PhoneMockup } from '@/components/landing/phone-mockup';
@@ -69,7 +69,7 @@ export default async function Home() {
               </h1>
 
               <p className="max-w-lg text-lg text-pretty text-muted-foreground">
-                AtendeIA responde, agenda e qualifica clientes direto no WhatsApp — enquanto sua
+                smartatende responde, agenda e qualifica clientes direto no WhatsApp — enquanto sua
                 equipe cuida do que realmente importa.
               </p>
 
@@ -154,8 +154,7 @@ export default async function Home() {
               ))}
             </div>
             <p className="mt-8 text-center text-sm text-muted-foreground">
-              Crie sua conta grátis e comece hoje — o pagamento da assinatura chega na próxima
-              fase.
+              Crie sua conta grátis e comece hoje — o pagamento da assinatura chega na próxima fase.
             </p>
           </div>
         </section>

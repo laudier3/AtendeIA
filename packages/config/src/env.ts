@@ -35,11 +35,28 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
+  // Remetente verificado no Resend ("smartatende <atendimento@dominio.com>").
+  // Mailer só opera com KEY e FROM juntos (degradação honesta caso falte).
+  // Vazio = ausente: o `.env` pode manter `RESEND_FROM=` como placeholder
+  // sem quebrar o parseEnv até o usuário preencher.
+  RESEND_FROM: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().min(3, 'RESEND_FROM deve conter um remetente válido').optional(),
+  ),
   WHATSAPP_ACCESS_TOKEN: z.string().optional(),
   WHATSAPP_VERIFY_TOKEN: z.string().optional(),
+  // Com APP_ID+APP_SECRET: webhook automático, descoberta estável (debug_token
+  // com app token) e o login "Entrar com Facebook" (OAuth).
+  WHATSAPP_APP_ID: z.string().optional(),
   WHATSAPP_APP_SECRET: z.string().optional(),
-  // Chat de IA (Fase 3): provider OpenAI-compatible e modelo default.
-  // Opcionais: sem chave o chat degrada para o fallback honesto.
+  // Login com Google (OIDC): ID+SECRET do OAuth client (Google Cloud
+  // Console). Com os dois, o botão "Continuar com Google" aparece no
+  // login e a vinculação fica disponível no perfil.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  // Chat de IA (Fase 3): provider OpenAI-compatible (DeepSeek por padrão,
+  // OpenAI via AI_PROVIDER=openai) e modelo default. Opcionais: sem chave
+  // o chat degrada para o fallback honesto.
   AI_PROVIDER: z.enum(['openai', 'deepseek']).optional(),
   AI_MODEL: z.string().optional(),
   DEEPSEEK_API_KEY: z.string().optional(),

@@ -1,0 +1,133 @@
+// ─── Persistência das conversas do WhatsApp (Fase 4) ─────────────
+// Sem server-only/next/*: importado pela rota do webhook E pelo worker
+// de respostas. Toda escrita é escopada por tenantId do servidor —
+// nunca de parâmetro do client (anti-IDOR, spec §12).
+
+import { prisma } from '@smartatende/database';
+
+/**
+ * Contato por telefone — upsert pela chave única (tenantId, phone).
+ * Lead por padrão; nome vazio cai para o próprio wa_id (nunca um
+ * contato anônimo). Contato existente mantém o nome já definido.
+ */
+export async function upsertContactByPhone(
+  tenantId: string,
+  phone: string,
+  name: string,
+): Promise<{ id: string }> {
+  const contact = await prisma.contact.upsert({
+    where: { tenantId_phone: { tenantId, phone } },
+    create: { tenantId, phone, name: name.trim() || phone, type: 'LEAD' },
+    update: {},
+    select: { id: true },
+  });
+  return contact;
+}
+
+/** Status de conversa — espelho do enum Prisma (unions literais locais,
+ * padrão do projeto: o pacote @smartatende/database não exporta tipos). */
+export type ConversationStatusValue = 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
+
+/**
+ * Conversa aberta do contato — reusa a OPEN/UNREAD/AWAITING_HUMAN mais
+ * recente (uma nova mensagem não abre N conversas do mesmo contato nem
+ * perde o estado de "aguardando humano"); senão cria (OPEN). Retorna
+ * também o status para o caller preservar o estado na escrita do INBOUND.
+ */
+export async function getOrCreateOpenConversation(
+  tenantId: string,
+  contactId: string,
+): Promise<{ id: string; status: ConversationStatusValue }> {
+  const existing = await prisma.conversation.findFirst({
+    where: { tenantId, contactId, status: { in: ['OPEN', 'UNREAD', 'AWAITING_HUMAN'] } },
+    orderBy: { lastMessageAt: 'desc' },
+    select: { id: true, status: true },
+  });
+  if (existing) return existing;
+
+  const created = await prisma.conversation.create({
+    data: { tenantId, contactId },
+    select: { id: true, status: true },
+  });
+  return created;
+}
+
+export type AppendMessageInput = {
+  conversationId: string;
+  direction: 'INBOUND' | 'OUTBOUND';
+  body: string;
+  /** Preview desnormalizado (Conversation.lastMessagePreview). */
+  preview: string;
+  status: ConversationStatusValue;
+  /** Id na Meta — idempotência de linha; ausente em OUTBOUND sem retorno. */
+  externalId?: string;
+};
+
+/**
+ * Grava a mensagem e toca a conversa (preview + lastMessageAt + status)
+ * em UMA transação — a lista do painel e o sino do polling leem o
+ * estado desnormalizado sem join. Retorna o id da Message criada (o
+ * job da fila de respostas referencia a linha, não o id da Meta).
+ */
+export async function appendMessageAndTouch(
+  input: AppendMessageInput,
+): Promise<{ messageId: string }> {
+  return prisma.$transaction(async (tx) => {
+    const message = await tx.message.create({
+      data: {
+        conversationId: input.conversationId,
+        direction: input.direction,
+        body: input.body,
+        ...(input.externalId ? { externalId: input.externalId } : {}),
+      },
+      select: { id: true },
+    });
+    await tx.conversation.update({
+      where: { id: input.conversationId },
+      data: {
+        status: input.status,
+        lastMessagePreview: input.preview,
+        lastMessageAt: new Date(),
+      },
+    });
+    return { messageId: message.id };
+  });
+}
+
+export type RecentMessageItem = {
+  direction: 'INBOUND' | 'OUTBOUND';
+  body: string;
+  createdAt: Date;
+};
+
+/**
+ * Últimas mensagens da conversa em ordem cronológica (mais antiga
+ * primeiro) — histórico compacto para o contexto da IA. Mensagens
+ * apagadas pelo painel (soft delete) saem do contexto; mensagens
+ * EDITADAS entram com o corpo novo (o histórico é lido ao vivo).
+ */
+export async function getRecentConversationMessages(
+  conversationId: string,
+  limit = 10,
+): Promise<RecentMessageItem[]> {
+  const messages = await prisma.message.findMany({
+    where: { conversationId, deletedAt: null },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+    select: { direction: true, body: true, createdAt: true },
+  });
+  return messages.reverse();
+}
+
+/**
+ * Já houve resposta automática DEPOIS desta mensagem? Guarda contra
+ * envio duplo no caminho fila + fallback síncrono (a mesma mensagem
+ * pode gerar job E chamada direta quando o Redis está lento/fora).
+ */
+export async function hasOutboundAfter(conversationId: string, after: Date): Promise<boolean> {
+  const outbound = await prisma.message.findFirst({
+    where: { conversationId, direction: 'OUTBOUND', createdAt: { gt: after } },
+    select: { id: true },
+  });
+  return outbound !== null;
+}

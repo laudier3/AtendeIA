@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { isValidCnpj, isValidCpf } from './brazil';
+
 /**
  * Schemas de validação reutilizáveis para as bordas do sistema
  * (route handlers, server actions, webhooks).
@@ -34,7 +36,7 @@ export type Pagination = z.infer<typeof paginationSchema>;
 export const searchQuerySchema = z.string().trim().max(200).optional().default('');
 
 /** Política de senha: mín. 8 chars, com maiúscula, minúscula e número. */
-const passwordRule = z
+export const passwordRule = z
   .string()
   .min(8, 'A senha deve ter pelo menos 8 caracteres')
   .max(128, 'A senha deve ter no máximo 128 caracteres')
@@ -76,6 +78,22 @@ export const updateTenantNameSchema = z.object({
 
 export type UpdateTenantNameInput = z.infer<typeof updateTenantNameSchema>;
 
+/**
+ * Número do WhatsApp da empresa: E.164 (+55DDNNNNNNNNN) OU vazio — vazio
+ * limpa o campo. Regex único garante uma única mensagem de erro
+ * determinística no flatten().fieldErrors.
+ */
+export const optionalPhoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+\d{10,15}$|^$/, 'Telefone deve estar no formato internacional: +55DDNNNNNNNNN');
+
+export const updateTenantWhatsAppNumberSchema = z.object({
+  whatsappNumber: optionalPhoneSchema,
+});
+
+export type UpdateTenantWhatsAppNumberInput = z.infer<typeof updateTenantWhatsAppNumberSchema>;
+
 /** Assinatura de plano: apenas o código — o preço NUNCA vem do client. */
 export const subscribePlanSchema = z.object({
   planCode: z.string().trim().min(1, 'Informe o plano').max(40, 'Plano inválido'),
@@ -83,7 +101,8 @@ export const subscribePlanSchema = z.object({
 
 export type SubscribePlanInput = z.infer<typeof subscribePlanSchema>;
 
-/** Conexão com a WhatsApp Cloud API: ids numéricos da Meta + secrets. */
+/** Conexão com a WhatsApp Cloud API: ids numéricos da Meta + access token.
+ * O token de verificação é GERADO no servidor (Fase 7) — não há mais campo. */
 export const whatsAppConnectionSchema = z.object({
   phoneNumberId: z
     .string()
@@ -98,11 +117,15 @@ export const whatsAppConnectionSchema = z.object({
     .trim()
     .min(20, 'Token de acesso muito curto')
     .max(1024, 'Token de acesso muito longo'),
-  verifyToken: z
+  /** Checkbox "Configurar webhook automaticamente" (presente = 'on'). */
+  autoSubscribe: z.literal('on').optional(),
+  /** Nome/telefone amigáveis descobertos no Graph (modo automático). */
+  displayName: z.string().trim().min(1).max(120).optional(),
+  displayPhone: z
     .string()
     .trim()
-    .min(8, 'O token de verificação precisa de pelo menos 8 caracteres')
-    .max(128, 'O token de verificação pode ter no máximo 128 caracteres'),
+    .regex(/^\d{8,20}$/, 'Telefone do número inválido')
+    .optional(),
 });
 
 export type WhatsAppConnectionInput = z.infer<typeof whatsAppConnectionSchema>;
@@ -131,3 +154,266 @@ export const chatRequestSchema = z
   });
 
 export type ChatRequestInput = z.infer<typeof chatRequestSchema>;
+
+/** Pedido de recuperação de senha: só o e-mail (anti-enumeração na ação). */
+export const requestPasswordResetSchema = z.object({
+  email: emailSchema,
+});
+
+export type RequestPasswordResetInput = z.infer<typeof requestPasswordResetSchema>;
+
+/** Redefinição de senha: token do link + nova senha confirmada. */
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().trim().min(20, 'Link inválido').max(256, 'Link inválido'),
+    password: passwordRule,
+    confirmPassword: z.string().min(1, 'Confirme a nova senha'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'As senhas não conferem',
+    path: ['confirmPassword'],
+  });
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+/** Reenvio do e-mail de confirmação (mesma política anti-enumeração). */
+export const resendVerificationSchema = z.object({
+  email: emailSchema,
+});
+
+export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;
+
+/**
+ * Campanha de marketing (Fase 8): conteúdo + destinatários digitados +
+ * consentimento explícito por destinatário (LGPD §12). O parse dos
+ * destinatários (split por linha/vírgula, limite de 500) fica na action
+ * para devolver erro de campo preciso.
+ */
+export const campaignSchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(2, 'Informe o assunto da campanha')
+    .max(150, 'Assunto muito longo (máx. 150 caracteres)'),
+  content: z
+    .string()
+    .trim()
+    .min(1, 'Escreva o conteúdo da campanha')
+    .max(5000, 'Conteúdo muito longo (máx. 5000 caracteres)'),
+  recipients: z
+    .string()
+    .min(1, 'Informe ao menos um destinatário')
+    .max(50000, 'Lista de destinatários muito longa'),
+  consent: z.literal('on', {
+    message: 'Confirme que você tem consentimento dos destinatários (LGPD)',
+  }),
+});
+
+export type CampaignInput = z.infer<typeof campaignSchema>;
+
+/**
+ * Perfil do usuário (painel → Meu perfil). Telefone/CEP/documento SEMPRE
+ * dígitos (a máscara é responsabilidade do client); UF maiúscula com 2
+ * letras. O par tipo+número do documento é consistente E o número passa
+ * na validação matemática (CPF/CNPJ reais — nunca só contagem).
+ */
+export const updateProfileSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Informe seu nome').max(120, 'Nome muito longo'),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^\d{10,11}$|^$/, 'Telefone inválido — informe DDD + número'),
+    documentType: z.enum(['CPF', 'CNPJ']).or(z.literal('')),
+    document: z
+      .string()
+      .trim()
+      .regex(/^\d{11}$|^\d{14}$|^$/, 'Documento inválido — informe apenas números'),
+    zipCode: z
+      .string()
+      .trim()
+      .regex(/^\d{8}$|^$/, 'CEP inválido — 8 dígitos'),
+    address: z.string().trim().max(120, 'Endereço muito longo'),
+    addressNumber: z.string().trim().max(20, 'Número muito longo'),
+    complement: z.string().trim().max(120, 'Complemento muito longo'),
+    neighborhood: z.string().trim().max(120, 'Bairro muito longo'),
+    city: z.string().trim().max(120, 'Cidade muito longa'),
+    state: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2}$|^$/, 'UF inválida — use 2 letras'),
+    country: z.string().trim().max(60, 'País muito longo'),
+  })
+  .refine((data) => (data.documentType === '' ? data.document === '' : data.document !== ''), {
+    message: 'Informe o documento e o tipo (CPF ou CNPJ) juntos',
+    path: ['document'],
+  })
+  .refine(
+    (data) => {
+      if (data.document === '' || data.documentType === '') return true;
+      return data.documentType === 'CPF' ? isValidCpf(data.document) : isValidCnpj(data.document);
+    },
+    { message: 'Documento inválido — verifique os dígitos', path: ['document'] },
+  );
+
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
+/**
+ * Corpo de mensagem editado pelo painel. O limite acompanha o do texto
+ * do WhatsApp Cloud API (4096 chars) — editar não pode inchar a linha.
+ */
+export const editMessageBodySchema = z
+  .string()
+  .trim()
+  .min(1, 'Informe o texto da mensagem')
+  .max(4096, 'Mensagem muito longa — limite de 4096 caracteres');
+
+/**
+ * Chave PIX do afiliado: tipo conhecido + valor no limite do PSP. A
+ * validação matemática (CPF/CNPJ) fica no lib de afiliados — aqui só a
+ * borda (tipo e tamanho). O cliente nunca manda máscara/estado.
+ */
+export const pixKeySchema = z.object({
+  type: z.enum(['CPF', 'CNPJ', 'EMAIL', 'PHONE', 'RANDOM'], {
+    message: 'Tipo de chave PIX inválido',
+  }),
+  value: z.string().trim().min(1, 'Informe a chave PIX').max(140, 'Chave PIX muito longa'),
+});
+
+export type PixKeyInput = z.infer<typeof pixKeySchema>;
+
+/** Listagens do painel do afiliado: paginação + filtro de status opcional. */
+export const affiliateListQuerySchema = paginationSchema.extend({
+  status: z.string().trim().max(20).optional(),
+});
+
+export type AffiliateListQuery = z.infer<typeof affiliateListQuerySchema>;
+
+/**
+ * Configurações do programa de afiliados editadas pelo admin. Dinheiro em
+ * CENTAVOS (inteiro — nunca float, spec §26) e janela em dias inteiros.
+ */
+export const adminAffiliateSettingsSchema = z.object({
+  programEnabled: z.preprocess(
+    (value) => (value === 'on' ? true : value === undefined ? false : value),
+    z.boolean(),
+  ),
+  commissionAmountCents: z.coerce
+    .number()
+    .int('Comissão deve ser em centavos inteiros')
+    .min(100, 'Comissão mínima: R$ 1,00')
+    .max(10000000, 'Comissão muito alta'),
+  attributionWindowDays: z.coerce
+    .number()
+    .int('Janela de atribuição deve ser em dias inteiros')
+    .min(1, 'Janela mínima: 1 dia')
+    .max(365, 'Janela máxima: 365 dias'),
+  minimumPayoutCents: z.coerce
+    .number()
+    .int('Saque mínimo deve ser em centavos inteiros')
+    .min(100, 'Saque mínimo: R$ 1,00')
+    .max(10000000, 'Saque mínimo muito alto'),
+  eligiblePlanCodes: z
+    .string()
+    .transform((value) =>
+      value
+        .split(',')
+        .map((item) => item.trim().toUpperCase())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().min(1).max(40)).max(20)),
+});
+
+export type AdminAffiliateSettingsInput = z.infer<typeof adminAffiliateSettingsSchema>;
+
+/** Registro do pagamento externo de um saque pelo admin (spec §28). */
+export const adminPayoutProcessSchema = z.object({
+  externalReference: z.string().trim().max(200).optional(),
+  notes: z.string().trim().max(1000).optional(),
+});
+
+export type AdminPayoutProcessInput = z.infer<typeof adminPayoutProcessSchema>;
+
+/** Edição administrativa de usuário: SOMENTE campos permitidos (spec §6). */
+export const adminUserUpdateSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Informe o nome').max(120, 'Nome muito longo').optional(),
+    blocked: z.boolean().optional(),
+  })
+  .refine((data) => data.name !== undefined || data.blocked !== undefined, {
+    message: 'Informe ao menos um campo para atualizar',
+  });
+
+export type AdminUserUpdateInput = z.infer<typeof adminUserUpdateSchema>;
+
+/** Criação de afiliado pelo admin: apenas o userId (spec §31). */
+export const adminAffiliateCreateSchema = z.object({
+  userId: uuidSchema,
+});
+
+export type AdminAffiliateCreateInput = z.infer<typeof adminAffiliateCreateSchema>;
+
+/** Ativação/desativação de afiliado pelo admin. */
+export const adminAffiliateStatusSchema = z.object({
+  status: z.enum(['ACTIVE', 'DISABLED'], { message: 'Status inválido' }),
+});
+
+export type AdminAffiliateStatusInput = z.infer<typeof adminAffiliateStatusSchema>;
+
+/** Transição administrativa de comissão (spec §27): aprovar/cancelar/reverter. */
+export const adminCommissionTransitionSchema = z.object({
+  transition: z.enum(['approved', 'canceled', 'reversed'], {
+    message: 'Transição inválida',
+  }),
+});
+
+export type AdminCommissionTransitionInput = z.infer<typeof adminCommissionTransitionSchema>;
+
+/**
+ * Criação/edição de plano pelo admin. Limites espelham as chaves usadas no
+ * seed (users, whatsappNumbers, professionals, messagesPerMonth,
+ * campaignsPerMonth) — números inteiros; preço em CENTAVOS.
+ */
+export const adminPlanSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(2, 'Informe o código')
+    .max(40)
+    .regex(/^[A-Z0-9_-]+$/, 'Código: letras maiúsculas, números, - e _'),
+  name: z.string().trim().min(2, 'Informe o nome').max(120, 'Nome muito longo'),
+  priceCents: z.coerce
+    .number()
+    .int('Preço em centavos inteiros')
+    .min(0, 'Preço não pode ser negativo')
+    .max(10000000, 'Preço muito alto'),
+  users: z.coerce.number().int().min(0).max(10000).optional(),
+  whatsappNumbers: z.coerce.number().int().min(0).max(10000).optional(),
+  professionals: z.coerce.number().int().min(0).max(100000).optional(),
+  messagesPerMonth: z.coerce.number().int().min(0).max(10000000).optional(),
+  campaignsPerMonth: z.coerce.number().int().min(0).max(100000).optional(),
+  active: z.preprocess(
+    (value) => (value === 'on' ? true : value === undefined ? undefined : value),
+    z.boolean().optional(),
+  ),
+});
+
+export type AdminPlanInput = z.infer<typeof adminPlanSchema>;
+
+/** Limites numéricos do plano montados a partir do schema (só os presentes). */
+export function planLimitsOf(input: {
+  [K in keyof AdminPlanInput]?: AdminPlanInput[K] | undefined;
+}): Record<string, number> {
+  const limits: Record<string, number> = {};
+  for (const key of [
+    'users',
+    'whatsappNumbers',
+    'professionals',
+    'messagesPerMonth',
+    'campaignsPerMonth',
+  ] as const) {
+    if (input[key] !== undefined) limits[key] = input[key];
+  }
+  return limits;
+}

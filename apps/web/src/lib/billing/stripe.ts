@@ -1,8 +1,15 @@
 import 'server-only';
 
 import Stripe from 'stripe';
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 
+import {
+  createCommissionForSubscription,
+  reverseCommissionsForSubscription,
+} from '@/lib/affiliate/affiliate-core';
+import { getBaseUrl } from '@/lib/email/config';
+import { sendEmail } from '@/lib/email/service';
+import type { EmailTemplateKey, TemplateDataMap } from '@/lib/email/templates';
 import { recordWebhookEvent } from '@/lib/webhook-events';
 
 /**
@@ -14,6 +21,9 @@ import { recordWebhookEvent } from '@/lib/webhook-events';
  * - O webhook sincroniza o status REAL da assinatura (spec §13) com
  *   idempotência via WebhookEvent; nunca confia no client.
  * - AuditLog grava só event type (nunca payload/secrets, spec §31).
+ * - Fase 8: e-mails de pagamento para o owner nas transições reais de
+ *   status — sempre após o estado persistir e sem nunca bloquear o
+ *   webhook (void + catch).
  */
 
 /** STRIPE_SECRET_KEY ausente → operação de cobrança bloqueada. */
@@ -137,6 +147,61 @@ export async function createCheckoutSession(input: CreateCheckoutSessionInput): 
   return session.url;
 }
 
+// ─── E-mails de pagamento (Fase 8) ───────────────────────────────
+
+type OwnerRecipient = {
+  to: string;
+  name: string;
+  companyName: string;
+  planName: string;
+  userId: string;
+};
+
+/** Owner do tenant — destinatário dos e-mails de pagamento. */
+async function getTenantOwnerRecipient(tenantId: string): Promise<OwnerRecipient | null> {
+  const membership = await prisma.userTenant.findFirst({
+    where: { tenantId, role: 'OWNER' },
+    include: {
+      user: { select: { id: true, email: true, name: true } },
+      tenant: { select: { name: true, plan: { select: { name: true } } } },
+    },
+  });
+  if (!membership) return null;
+  return {
+    to: membership.user.email,
+    name: membership.user.name,
+    companyName: membership.tenant.name,
+    planName: membership.tenant.plan.name,
+    userId: membership.user.id,
+  };
+}
+
+/**
+ * E-mail de pagamento para o owner do tenant. `sendEmail` nunca lança e
+ * enfileira; o `.catch` do chamador garante que NENHUMA falha (nem da
+ * resolução do owner) derrube o webhook — um e-mail jamais bloqueia o
+ * estado da assinatura (spec §14).
+ */
+async function sendOwnerPaymentEmail<K extends EmailTemplateKey>(params: {
+  tenantId: string;
+  build: (recipient: OwnerRecipient) => { template: K; data: TemplateDataMap[K] };
+}): Promise<void> {
+  const recipient = await getTenantOwnerRecipient(params.tenantId);
+  if (!recipient) {
+    console.warn(
+      `[billing] tenant ${params.tenantId} sem OWNER — e-mail de pagamento não enviado.`,
+    );
+    return;
+  }
+  const built = params.build(recipient);
+  await sendEmail({
+    ...built,
+    to: recipient.to,
+    tenantId: params.tenantId,
+    userId: recipient.userId,
+  });
+}
+
 // ─── Sincronização via webhook ───────────────────────────────────
 
 /** Status Stripe → status interno (PAST_DUE = dunning, mantém acesso). */
@@ -229,6 +294,50 @@ async function applySubscriptionState(input: {
   await prisma.auditLog.create({ data: { action: 'subscription.webhook', tenantId } });
 }
 
+/**
+ * Gancho de comissão de afiliados (spec §32): roda SEMPRE após o estado da
+ * assinatura persistir. A comissão nasce de evento de pagamento VALIDADO
+ * (nunca do frontend) e é idempotente por construção (referralId +
+ * sourceEventId únicos) — replay de evento nunca duplica. Falha aqui NÃO
+ * derruba o webhook (o estado já persistiu; reenvios/replays re-tentam a
+ * comissão) e fica logada no servidor.
+ */
+async function runAffiliateCommissionHooks(input: {
+  tenantId: string;
+  sourceEventId: string;
+  paymentConfirmed: boolean;
+}): Promise<void> {
+  try {
+    const subscription = await prisma.subscription.findUnique({
+      where: { tenantId: input.tenantId },
+      include: { plan: { select: { code: true } } },
+    });
+    if (!subscription) return;
+    await createCommissionForSubscription({
+      subscriptionId: subscription.id,
+      tenantId: input.tenantId,
+      planCode: subscription.plan.code,
+      sourceEventId: input.sourceEventId,
+      paymentConfirmed: input.paymentConfirmed,
+    });
+  } catch (error) {
+    console.error('[affiliate] falha ao processar comissão:', error);
+  }
+}
+
+/** Estorno/cancelamento: reverte comissões ainda não pagas (nunca lança). */
+async function runAffiliateReversal(tenantId: string): Promise<void> {
+  try {
+    const subscription = await prisma.subscription.findUnique({
+      where: { tenantId },
+      select: { id: true },
+    });
+    if (subscription) await reverseCommissionsForSubscription(subscription.id);
+  } catch (error) {
+    console.error('[affiliate] falha ao reverter comissões:', error);
+  }
+}
+
 export type StripeWebhookEvent = {
   id: string;
   type: string;
@@ -270,6 +379,23 @@ export async function syncSubscriptionFromStripeEvent(
         planCode: session.metadata?.planCode ?? sub.metadata?.planCode ?? null,
         stripeCustomerId: typeof session.customer === 'string' ? session.customer : null,
       });
+      // Fase 8: confirmação de assinatura nova (após o estado persistir).
+      void sendOwnerPaymentEmail({
+        tenantId,
+        build: (recipient) => ({
+          template: 'subscriptionCreated',
+          data: { companyName: recipient.companyName, planName: recipient.planName },
+        }),
+      }).catch(() => {});
+      // Comissão nasce PENDING no checkout/trial — só o pagamento
+      // confirmado a torna AVAILABLE (spec §27). Checkout JÁ pago
+      // (payment_status=paid) nasce AVAILABLE direto: evita comissão
+      // PENDING órfã se o invoice.paid chegar antes deste evento.
+      await runAffiliateCommissionHooks({
+        tenantId,
+        sourceEventId: event.id,
+        paymentConfirmed: session.payment_status === 'paid',
+      });
       return { handled: true, replayed: false };
     }
 
@@ -283,6 +409,11 @@ export async function syncSubscriptionFromStripeEvent(
         subscription: sub,
         planCode: sub.metadata?.planCode ?? null,
       });
+      // Assinatura chegou a CANCELADO pelo evento de update → reverte as
+      // comissões ainda não pagas (regra central, spec §32).
+      if (mapStripeStatus(sub.status) === 'CANCELED') {
+        await runAffiliateReversal(tenantId);
+      }
       return { handled: true, replayed: false };
     }
 
@@ -295,6 +426,58 @@ export async function syncSubscriptionFromStripeEvent(
         subscription: sub,
         statusOverride: 'CANCELED',
       });
+      // Cancelamento definitivo reverte comissões ainda não pagas.
+      await runAffiliateReversal(tenantId);
+      // Fase 8: aviso de cancelamento (acesso segue até o fim do período).
+      void sendOwnerPaymentEmail({
+        tenantId,
+        build: (recipient) => ({
+          template: 'subscriptionCanceled',
+          data: { companyName: recipient.companyName, planName: recipient.planName },
+        }),
+      }).catch(() => {});
+      return { handled: true, replayed: false };
+    }
+
+    case 'charge.refunded': {
+      // Estorno: reverte comissões ainda não pagas da assinatura do
+      // cliente (comissões PAGAS permanecem — cobrança retroativa é
+      // contábil, nunca apaga comissão — spec §32).
+      const charge = event.data.object as Stripe.Charge;
+      const customerId = typeof charge.customer === 'string' ? charge.customer : null;
+      if (customerId) {
+        const subscription = await prisma.subscription.findUnique({
+          where: { stripeCustomerId: customerId },
+          select: { tenantId: true },
+        });
+        if (subscription) await runAffiliateReversal(subscription.tenantId);
+      }
+      return { handled: true, replayed: false };
+    }
+
+    case 'charge.dispute.created':
+    case 'charge.dispute.closed': {
+      // Chargeback: reverte comissões ainda não pagas (spec §32). O objeto
+      // Dispute não carrega o customer — busca o charge na API e mapeia por
+      // stripeCustomerId. Falha aqui NUNCA derruba o webhook (replays da
+      // Stripe re-tentam a reversão).
+      const dispute = event.data.object as Stripe.Dispute;
+      const chargeId = typeof dispute.charge === 'string' ? dispute.charge : null;
+      if (!chargeId) return { handled: true, replayed: false };
+      try {
+        const stripe = getStripe();
+        const charge = stripe ? await stripe.charges.retrieve(chargeId) : null;
+        const customerId = typeof charge?.customer === 'string' ? charge.customer : null;
+        if (customerId) {
+          const subscription = await prisma.subscription.findUnique({
+            where: { stripeCustomerId: customerId },
+            select: { tenantId: true },
+          });
+          if (subscription) await runAffiliateReversal(subscription.tenantId);
+        }
+      } catch (error) {
+        console.error('[affiliate] falha ao tratar disputa de cobrança:', error);
+      }
       return { handled: true, replayed: false };
     }
 
@@ -310,7 +493,8 @@ export async function syncSubscriptionFromStripeEvent(
       // Dunning: pagamento falhou → PAST_DUE (mantém acesso); pago → ACTIVE.
       if (subscription) {
         const status = event.type === 'invoice.payment_failed' ? 'PAST_DUE' : 'ACTIVE';
-        if (subscription.status !== status) {
+        const previousStatus = subscription.status;
+        if (previousStatus !== status) {
           await prisma.subscription.update({
             where: { tenantId: subscription.tenantId },
             data: { status },
@@ -318,7 +502,54 @@ export async function syncSubscriptionFromStripeEvent(
           await prisma.auditLog.create({
             data: { action: 'subscription.webhook', tenantId: subscription.tenantId },
           });
+
+          // Fase 8: e-mails de pagamento apenas na TRANSIÇÃO real de status
+          // (a guarda acima também blinda invoice repetida/replay).
+          if (event.type === 'invoice.payment_failed') {
+            void sendOwnerPaymentEmail({
+              tenantId: subscription.tenantId,
+              build: (recipient) => ({
+                template: 'paymentFailed',
+                data: {
+                  companyName: recipient.companyName,
+                  planName: recipient.planName,
+                  manageLink: `${getBaseUrl()}/painel`,
+                },
+              }),
+            }).catch(() => {});
+          } else if (previousStatus === 'PAST_DUE') {
+            // Renovação paga: fatura quitada após dunning.
+            void sendOwnerPaymentEmail({
+              tenantId: subscription.tenantId,
+              build: (recipient) => ({
+                template: 'subscriptionRenewed',
+                data: { companyName: recipient.companyName, planName: recipient.planName },
+              }),
+            }).catch(() => {});
+          } else if (previousStatus === 'CANCELED') {
+            // Pagou sem checkout (ex.: retomada via fatura) — mesma mensagem
+            // de assinatura nova do checkout. ACTIVE → nada (o checkout já
+            // avisou — evita duplicar).
+            void sendOwnerPaymentEmail({
+              tenantId: subscription.tenantId,
+              build: (recipient) => ({
+                template: 'subscriptionCreated',
+                data: { companyName: recipient.companyName, planName: recipient.planName },
+              }),
+            }).catch(() => {});
+          }
         }
+      }
+
+      // Pagamento confirmado: comissão PENDING → AVAILABLE (ou nasce
+      // AVAILABLE se o checkout não passou por aqui — retomada via
+      // fatura). Idempotente por construção; nunca derruba o webhook.
+      if (subscription && event.type === 'invoice.paid') {
+        await runAffiliateCommissionHooks({
+          tenantId: subscription.tenantId,
+          sourceEventId: event.id,
+          paymentConfirmed: true,
+        });
       }
       return { handled: true, replayed: false };
     }

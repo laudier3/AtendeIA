@@ -1,4 +1,4 @@
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@atendeia/ui';
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
 import { CheckCircle2, CircleDashed, Sparkles } from 'lucide-react';
 
 import { canManageTenant } from '@/lib/analytics';

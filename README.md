@@ -1,4 +1,4 @@
-# AtendeIA
+# smartatende
 
 Atendimento automatizado por IA no WhatsApp para clínicas, consultórios, salões e negócios que vivem de agenda. SaaS multi-tenant com isolamento de dados por empresa, LGPD desde o início e trilha de auditoria.
 
@@ -46,7 +46,7 @@ npm run db:studio             # Prisma Studio
 | `npm run test:e2e`  | Playwright contra `next start` (landing, health, ready, headers) |
 | `npm run worker:dev` / `worker:build` | Worker BullMQ (health-ping)                       |
 | `npm run db:migrate` / `db:seed` / `db:studio` | Prisma (porta host 5435)             |
-| `npm run docker:up` / `docker:down` | Stack completa (projeto compose `atendeia`)        |
+| `npm run docker:up` / `docker:down` | Stack completa (projeto compose `smartatende`)        |
 | `npm run format`    | Prettier em tudo                                               |
 
 ## Estrutura
@@ -57,7 +57,7 @@ packages/config/     tsconfigs base + validação de env (Zod, fail-fast) + load
 packages/validation/ schemas Zod reutilizáveis
 packages/database/   Prisma 7 + adapter-pg + migrations + seed + client singleton lazy
 packages/ui/         shadcn/ui (Tailwind v4, @base-ui/react)
-infra/docker/        Dockerfile multi-stage + compose (nome `atendeia`) + nginx
+infra/docker/        Dockerfile multi-stage + compose (nome `smartatende`) + nginx
 tests/               global-setup (exige Postgres/Redis de pé) + E2E Playwright
 docs/                architecture.md (log de decisões)
 .github/workflows/   CI: lint → typecheck → unit → integração → segurança → build → E2E
@@ -86,5 +86,5 @@ docs/                architecture.md (log de decisões)
 10. Analytics
 11. Hardening: rate limits, auditoria, LGPD, nonces na CSP
 12. Deploy de produção (TLS, orquestração, observabilidade)
-# AtendeIA
-# AtendeIA
+# smartatende
+# smartatende

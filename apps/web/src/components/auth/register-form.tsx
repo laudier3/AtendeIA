@@ -1,10 +1,11 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Badge, Button } from '@atendeia/ui';
+import { Badge, Button } from '@smartatende/ui';
 import { Rocket } from 'lucide-react';
 import { registerAction, type AuthFormState } from '@/app/actions/auth';
 import { FormMessage, TextField } from './fields';
+import { PasswordField } from './password-field';
 
 /**
  * Formulário de registro. `planCode` vem da URL (?plano=CODE) resolvido
@@ -18,10 +19,7 @@ export function RegisterForm({
   planName?: string | undefined;
 }) {
   const actionWithPlan = registerAction.bind(null, planCode);
-  const [state, action, isPending] = useActionState<AuthFormState, FormData>(
-    actionWithPlan,
-    {},
-  );
+  const [state, action, isPending] = useActionState<AuthFormState, FormData>(actionWithPlan, {});
 
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
@@ -57,10 +55,9 @@ export function RegisterForm({
         autoComplete="email"
         errors={state.errors?.email}
       />
-      <TextField
+      <PasswordField
         id="register-password"
         label="Senha"
-        type="password"
         name="password"
         placeholder="Mínimo de 8 caracteres"
         autoComplete="new-password"
@@ -69,12 +66,7 @@ export function RegisterForm({
 
       <FormMessage message={state.message} />
 
-      <Button
-        type="submit"
-        size="lg"
-        disabled={isPending}
-        className="mt-2 h-11 w-full"
-      >
+      <Button type="submit" size="lg" disabled={isPending} className="mt-2 h-11 w-full">
         <Rocket data-icon="inline-start" aria-hidden="true" />
         {isPending ? 'Criando conta…' : 'Criar conta'}
       </Button>

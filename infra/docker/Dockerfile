@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# AtendeIA — imagem única para web e worker (compose muda só o CMD).
+# smartatende — imagem única para web e worker (compose muda só o CMD).
 # Build context = raiz do monorepo (ver build.context no compose).
 
 # ---------- deps: dependências de todos os workspaces ----------
@@ -20,8 +20,8 @@ FROM deps AS build
 WORKDIR /repo
 ARG NEXT_PUBLIC_APP_URL=http://localhost
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
-RUN npm run build --workspace @atendeia/web
-RUN npm run worker:build --workspace @atendeia/web
+RUN npm run build --workspace @smartatende/web
+RUN npm run worker:build --workspace @smartatende/web
 
 # ---------- runner: imagem final, sem root ----------
 FROM node:24-alpine AS runner

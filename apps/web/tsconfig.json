@@ -1,5 +1,5 @@
 {
-  "extends": "@atendeia/config/tsconfig/nextjs.json",
+  "extends": "@smartatende/config/tsconfig/nextjs.json",
   "compilerOptions": {
     "plugins": [
       {

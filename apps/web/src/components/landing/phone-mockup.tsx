@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { BatteryFull, CalendarCheck, Check, MessageCircle, Signal, Wifi, Zap } from 'lucide-react';
-import { cn } from '@atendeia/ui';
+import { cn } from '@smartatende/ui';
 import {
   ChatBubble,
   ChatHeader,

@@ -1,11 +1,17 @@
 'use server';
 
-import { randomBytes } from 'node:crypto';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { hashPassword, prisma, verifyPassword } from '@atendeia/database';
-import { loginSchema, registerSchema } from '@atendeia/validation';
+import { hashPassword, prisma, verifyPassword } from '@smartatende/database';
+import { loginSchema, registerSchema } from '@smartatende/validation';
+import { attributeReferralOnSignup } from '@/lib/affiliate/affiliate-core';
+import { REFERRAL_COOKIE } from '@/lib/affiliate/referral-cookie';
 import { createSession, destroySession, getClientIp, getCurrentUser } from '@/lib/auth';
+import { getBaseUrl, isMailerConfigured } from '@/lib/email/config';
+import { isLoginBlocked, sendVerificationEmail } from '@/lib/email/flows';
+import { sendEmail } from '@/lib/email/service';
 import { clearPlansModalDismissed } from '@/lib/plan-modal';
+import { createTenantWithUniqueSlug } from '@/lib/tenants';
 import {
   AuthRateLimitError,
   checkAuthRateLimit,
@@ -14,7 +20,10 @@ import {
 } from '@/lib/rate-limit';
 
 /**
- * Server Actions de autenticação (Fase 2): registro, login e logout.
+ * Server Actions de autenticação (Fase 2 + Fase 8): registro, login e
+ * logout. A Fase 8 acrescenta o gate de confirmação de e-mail (spec §5)
+ * com degradação honesta: sem mailer configurado o fluxo antigo segue
+ * intacto; com mailer, o cadastro não abre sessão até o clique no link.
  *
  * Zod valida na borda; o rate limit do Redis protege contra brute force;
  * a sessão é criada no banco e o cookie é httpOnly (spec §5/§6/§30).
@@ -29,40 +38,11 @@ export type AuthFormState = {
     companyName?: string[];
   };
   message?: string;
+  /** Login bloqueado pelo gate de confirmação de e-mail. */
+  requiresEmailVerification?: boolean;
 };
 
 const GENERIC_LOGIN_ERROR = 'E-mail ou senha inválidos.';
-
-/** Deriva um slug de URL do nome (sem acentos, minúsculo, hífens). */
-function slugify(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-}
-
-/** Cria uma empresa (tenant) com slug único, anexando sufixo em conflito. */
-async function createTenantWithUniqueSlug(
-  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
-  companyName: string,
-  planId: string,
-): Promise<{ id: string; slug: string }> {
-  const base = slugify(companyName) || `empresa-${randomBytes(3).toString('hex')}`;
-  let slug = base;
-
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const existing = await tx.tenant.findUnique({ where: { slug }, select: { id: true } });
-    if (!existing) {
-      return tx.tenant.create({ data: { slug, name: companyName, planId } });
-    }
-    slug = `${base.slice(0, 54)}-${randomBytes(3).toString('hex')}`;
-  }
-
-  throw new Error('Não foi possível gerar um identificador único para a empresa.');
-}
 
 export async function registerAction(
   planCode: string | undefined,
@@ -104,20 +84,23 @@ export async function registerAction(
     return { errors: { email: ['Este e-mail já está cadastrado. Entre em vez disso.'] } };
   }
 
+  let userId = '';
+  let tenantId = '';
   try {
     const passwordHash = await hashPassword(password);
-    const userId = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({ data: { name, email, passwordHash } });
       const tenant = await createTenantWithUniqueSlug(tx, companyName, chosenPlan.id);
       await tx.userTenant.create({ data: { userId: user.id, tenantId: tenant.id, role: 'OWNER' } });
       await tx.auditLog.create({
         data: { action: 'user.register', userId: user.id, tenantId: tenant.id, ip },
       });
-      return user.id;
+      return { userId: user.id, tenantId: tenant.id };
     });
 
     await resetAuthFailures('register', email, ip);
-    await createSession(userId);
+    userId = result.userId;
+    tenantId = result.tenantId;
   } catch (error) {
     // Inclui corrida de e-mail único (P2002) — mensagem única para o
     // usuário, mas o erro REAL fica no log do servidor (nunca silencioso).
@@ -125,6 +108,44 @@ export async function registerAction(
     return { message: 'Não foi possível criar sua conta. Tente novamente em instantes.' };
   }
 
+  // Atribuição de indicação (spec §13/§15): afiliado vem SÓ do cookie
+  // assinado lido aqui no servidor — nunca de campo do formulário. Falha
+  // de atribuição é silenciosa e nunca bloqueia o cadastro.
+  const authSecret = process.env.AUTH_SECRET;
+  const cookieStore = await cookies();
+  const referralCookie = cookieStore.get(REFERRAL_COOKIE)?.value ?? null;
+  if (authSecret && referralCookie) {
+    await attributeReferralOnSignup({
+      userId,
+      tenantId,
+      cookieValue: referralCookie,
+      authSecret,
+    }).catch((error: unknown) => {
+      console.error('[affiliate] falha na atribuição de indicação:', error);
+    });
+  }
+  // Indicação consumida (ou inválida): o cookie sai do navegador — outro
+  // cadastro no mesmo browser não herda a atribuição por acidente.
+  cookieStore.delete(REFERRAL_COOKIE);
+
+  // Boas-vindas nos DOIS caminhos: com mailer ausente vira NOT_CONFIGURED
+  // no EmailLog (estado honesto); o envio nunca bloqueia o cadastro.
+  void sendEmail({
+    template: 'welcome',
+    data: { name, panelLink: `${getBaseUrl()}/painel` },
+    to: email,
+    tenantId,
+    userId,
+  });
+
+  if (isMailerConfigured()) {
+    // Gate de confirmação (spec §5): SEM sessão — o login só abre após o
+    // clique no link. Reenvio disponível na página de verificação.
+    void sendVerificationEmail({ userId, name, email, tenantId });
+    redirect(`/verificar-email?email=${encodeURIComponent(email)}`);
+  }
+
+  await createSession(userId);
   redirect('/painel');
 }
 
@@ -160,11 +181,28 @@ export async function loginAction(
     return { message: GENERIC_LOGIN_ERROR };
   }
 
+  // Bloqueio pelo admin (spec §5): nem senha correta reabre a conta.
+  if (user.blockedAt) {
+    await prisma.auditLog.create({ data: { action: 'user.login_blocked', userId: user.id, ip } });
+    return { message: 'Esta conta foi bloqueada. Entre em contato com o suporte.' };
+  }
+
+  // Gate de confirmação de e-mail (Fase 8, spec §5): só bloqueia com o
+  // mailer configurado — sem Resend o login segue como antes (degradação
+  // honesta). Senha correta não registra falha; audit/sessão só depois.
+  if (isLoginBlocked(user)) {
+    return {
+      message: 'Confirme seu e-mail antes de entrar. Se não recebeu o link, reenvie abaixo.',
+      requiresEmailVerification: true,
+    };
+  }
+
   await prisma.auditLog.create({ data: { action: 'user.login', userId: user.id, ip } });
   await resetAuthFailures('login', email, ip);
   await createSession(user.id);
 
-  redirect('/painel');
+  // Super admin entra direto na área administrativa.
+  redirect(user.globalRole === 'SUPER_ADMIN' ? '/admin' : '/painel');
 }
 
 export async function logoutAction(): Promise<void> {

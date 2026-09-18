@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@atendeia/ui';
+import { cn } from '@smartatende/ui';
 import { MoreVertical, PhoneCall, Plus, Send, Smile, Video } from 'lucide-react';
 
 /*
@@ -46,7 +46,7 @@ export function ChatHeader({ initials, name }: { initials: string; name: string 
         <p className="truncate text-sm font-semibold text-white">{name}</p>
         <p className="flex items-center gap-1.5 text-[11px] text-emerald-400/90">
           <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-          AtendeIA · online
+          smartatende · online
         </p>
       </div>
       <div className="flex items-center gap-1 text-white/50">

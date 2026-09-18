@@ -40,6 +40,7 @@ export type PlanMinAggregateOutputType = {
   name: string | null
   priceCents: number | null
   currency: string | null
+  active: boolean | null
   stripePriceId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -51,6 +52,7 @@ export type PlanMaxAggregateOutputType = {
   name: string | null
   priceCents: number | null
   currency: string | null
+  active: boolean | null
   stripePriceId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -63,6 +65,7 @@ export type PlanCountAggregateOutputType = {
   priceCents: number
   currency: number
   limits: number
+  active: number
   stripePriceId: number
   createdAt: number
   updatedAt: number
@@ -84,6 +87,7 @@ export type PlanMinAggregateInputType = {
   name?: true
   priceCents?: true
   currency?: true
+  active?: true
   stripePriceId?: true
   createdAt?: true
   updatedAt?: true
@@ -95,6 +99,7 @@ export type PlanMaxAggregateInputType = {
   name?: true
   priceCents?: true
   currency?: true
+  active?: true
   stripePriceId?: true
   createdAt?: true
   updatedAt?: true
@@ -107,6 +112,7 @@ export type PlanCountAggregateInputType = {
   priceCents?: true
   currency?: true
   limits?: true
+  active?: true
   stripePriceId?: true
   createdAt?: true
   updatedAt?: true
@@ -206,6 +212,7 @@ export type PlanGroupByOutputType = {
   priceCents: number
   currency: string
   limits: runtime.JsonValue
+  active: boolean
   stripePriceId: string | null
   createdAt: Date
   updatedAt: Date
@@ -241,6 +248,7 @@ export type PlanWhereInput = {
   priceCents?: Prisma.IntFilter<"Plan"> | number
   currency?: Prisma.StringFilter<"Plan"> | string
   limits?: Prisma.JsonFilter<"Plan">
+  active?: Prisma.BoolFilter<"Plan"> | boolean
   stripePriceId?: Prisma.StringNullableFilter<"Plan"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
@@ -255,6 +263,7 @@ export type PlanOrderByWithRelationInput = {
   priceCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   limits?: Prisma.SortOrder
+  active?: Prisma.SortOrder
   stripePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -273,6 +282,7 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   priceCents?: Prisma.IntFilter<"Plan"> | number
   currency?: Prisma.StringFilter<"Plan"> | string
   limits?: Prisma.JsonFilter<"Plan">
+  active?: Prisma.BoolFilter<"Plan"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   tenants?: Prisma.TenantListRelationFilter
@@ -286,6 +296,7 @@ export type PlanOrderByWithAggregationInput = {
   priceCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   limits?: Prisma.SortOrder
+  active?: Prisma.SortOrder
   stripePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -306,6 +317,7 @@ export type PlanScalarWhereWithAggregatesInput = {
   priceCents?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   currency?: Prisma.StringWithAggregatesFilter<"Plan"> | string
   limits?: Prisma.JsonWithAggregatesFilter<"Plan">
+  active?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   stripePriceId?: Prisma.StringNullableWithAggregatesFilter<"Plan"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Plan"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Plan"> | Date | string
@@ -318,6 +330,7 @@ export type PlanCreateInput = {
   priceCents: number
   currency?: string
   limits: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
   stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -332,6 +345,7 @@ export type PlanUncheckedCreateInput = {
   priceCents: number
   currency?: string
   limits: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
   stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -346,6 +360,7 @@ export type PlanUpdateInput = {
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   limits?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -360,6 +375,7 @@ export type PlanUncheckedUpdateInput = {
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   limits?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -374,6 +390,7 @@ export type PlanCreateManyInput = {
   priceCents: number
   currency?: string
   limits: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
   stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -386,6 +403,7 @@ export type PlanUpdateManyMutationInput = {
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   limits?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,6 +416,7 @@ export type PlanUncheckedUpdateManyInput = {
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   limits?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -415,6 +434,7 @@ export type PlanCountOrderByAggregateInput = {
   priceCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   limits?: Prisma.SortOrder
+  active?: Prisma.SortOrder
   stripePriceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -430,6 +450,7 @@ export type PlanMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  active?: Prisma.SortOrder
   stripePriceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -441,6 +462,7 @@ export type PlanMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  active?: Prisma.SortOrder
   stripePriceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -472,8 +494,8 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type PlanCreateNestedOneWithoutSubscriptionsInput = {
@@ -497,6 +519,7 @@ export type PlanCreateWithoutTenantsInput = {
   priceCents: number
   currency?: string
   limits: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
   stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -510,6 +533,7 @@ export type PlanUncheckedCreateWithoutTenantsInput = {
   priceCents: number
   currency?: string
   limits: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
   stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -539,6 +563,7 @@ export type PlanUpdateWithoutTenantsInput = {
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   limits?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -552,6 +577,7 @@ export type PlanUncheckedUpdateWithoutTenantsInput = {
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   limits?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -565,6 +591,7 @@ export type PlanCreateWithoutSubscriptionsInput = {
   priceCents: number
   currency?: string
   limits: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
   stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -578,6 +605,7 @@ export type PlanUncheckedCreateWithoutSubscriptionsInput = {
   priceCents: number
   currency?: string
   limits: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
   stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -607,6 +635,7 @@ export type PlanUpdateWithoutSubscriptionsInput = {
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   limits?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -620,6 +649,7 @@ export type PlanUncheckedUpdateWithoutSubscriptionsInput = {
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   limits?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -673,6 +703,7 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   priceCents?: boolean
   currency?: boolean
   limits?: boolean
+  active?: boolean
   stripePriceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -688,6 +719,7 @@ export type PlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   priceCents?: boolean
   currency?: boolean
   limits?: boolean
+  active?: boolean
   stripePriceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -700,6 +732,7 @@ export type PlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   priceCents?: boolean
   currency?: boolean
   limits?: boolean
+  active?: boolean
   stripePriceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -712,12 +745,13 @@ export type PlanSelectScalar = {
   priceCents?: boolean
   currency?: boolean
   limits?: boolean
+  active?: boolean
   stripePriceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "priceCents" | "currency" | "limits" | "stripePriceId" | "createdAt" | "updatedAt", ExtArgs["result"]["plan"]>
+export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "priceCents" | "currency" | "limits" | "active" | "stripePriceId" | "createdAt" | "updatedAt", ExtArgs["result"]["plan"]>
 export type PlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenants?: boolean | Prisma.Plan$tenantsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
@@ -739,6 +773,10 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     priceCents: number
     currency: string
     limits: runtime.JsonValue
+    /**
+     * Inativo = fora do catálogo (não aparece no checkout/registro; admin).
+     */
+    active: boolean
     /**
      * ID do Price recorrente correspondente na Stripe — criado sob demanda
      * no primeiro checkout e persistido aqui (spec §34: preço no servidor).
@@ -1177,6 +1215,7 @@ export interface PlanFieldRefs {
   readonly priceCents: Prisma.FieldRef<"Plan", 'Int'>
   readonly currency: Prisma.FieldRef<"Plan", 'String'>
   readonly limits: Prisma.FieldRef<"Plan", 'Json'>
+  readonly active: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly stripePriceId: Prisma.FieldRef<"Plan", 'String'>
   readonly createdAt: Prisma.FieldRef<"Plan", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Plan", 'DateTime'>

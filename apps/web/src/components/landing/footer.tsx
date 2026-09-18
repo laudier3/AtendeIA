@@ -38,13 +38,11 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
           {/* Marca */}
           <div>
-            <Link href="/" className="flex items-center gap-2.5" aria-label="AtendeIA — início">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="smartatende — início">
               <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/30">
                 <MessageCircle className="size-5" aria-hidden="true" />
               </span>
-              <span className="text-lg font-semibold tracking-tight">
-                Atende<span className="text-primary">IA</span>
-              </span>
+              <span className="text-lg font-semibold tracking-tight">smartatende</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
               Atendimento automatizado por IA no WhatsApp para clínicas, consultórios e salões que
@@ -77,7 +75,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-6 text-xs text-muted-foreground">
-          <p>© 2026 AtendeIA — Atendimento IA no WhatsApp.</p>
+          <p>© 2026 smartatende — Atendimento IA no WhatsApp.</p>
           <p>Feito para clínicas, consultórios, salões e pequenas empresas.</p>
         </div>
       </div>

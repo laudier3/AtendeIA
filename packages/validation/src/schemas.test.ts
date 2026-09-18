@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  campaignSchema,
   chatRequestSchema,
   emailSchema,
   loginSchema,
   paginationSchema,
   phoneSchema,
   registerSchema,
+  requestPasswordResetSchema,
+  resendVerificationSchema,
+  resetPasswordSchema,
   searchQuerySchema,
   subscribePlanSchema,
+  updateTenantWhatsAppNumberSchema,
   uuidSchema,
   whatsAppConnectionSchema,
 } from './schemas';
@@ -145,16 +150,29 @@ describe('subscribePlanSchema', () => {
 });
 
 describe('whatsAppConnectionSchema', () => {
+  // Fase 7: verifyToken saiu do formulário (gerado no servidor); o modo
+  // automático acrescenta o checkbox e o nome/telefone descobertos.
   const valid = {
     phoneNumberId: '55119876543210',
     businessAccountId: '12345678901234',
     accessToken: 'EAAG...'.padEnd(40, 'x'),
-    verifyToken: 'token-seguro-123',
   };
 
-  it('aceita conexão válida', () => {
+  it('aceita conexão válida (sem verifyToken — gerado no servidor)', () => {
     const parsed = whatsAppConnectionSchema.parse(valid);
     expect(parsed.phoneNumberId).toBe(valid.phoneNumberId);
+    expect('verifyToken' in parsed).toBe(false);
+  });
+
+  it('aceita os campos do modo automático (autoSubscribe + nome/telefone)', () => {
+    const parsed = whatsAppConnectionSchema.parse({
+      ...valid,
+      autoSubscribe: 'on',
+      displayName: 'A Loja',
+      displayPhone: '55119876543210',
+    });
+    expect(parsed.autoSubscribe).toBe('on');
+    expect(parsed.displayName).toBe('A Loja');
   });
 
   it('rejeita IDs que não são só dígitos (8–64)', () => {
@@ -172,9 +190,9 @@ describe('whatsAppConnectionSchema', () => {
     ).toThrow();
   });
 
-  it('rejeita verifyToken curto demais', () => {
+  it('rejeita displayPhone que não é só dígitos', () => {
     expect(() =>
-      whatsAppConnectionSchema.parse({ ...valid, verifyToken: 'a'.repeat(7) }),
+      whatsAppConnectionSchema.parse({ ...valid, displayPhone: '+55 11 98765' }),
     ).toThrow();
   });
 });
@@ -236,5 +254,117 @@ describe('chatRequestSchema', () => {
 
   it('rejeita conversationId que não é UUID', () => {
     expect(() => chatRequestSchema.parse({ ...valid, conversationId: 'abc' })).toThrow();
+  });
+});
+
+describe('requestPasswordResetSchema', () => {
+  it('aceita e normaliza um email válido', () => {
+    expect(requestPasswordResetSchema.parse({ email: '  Maria@Exemplo.COM ' })).toEqual({
+      email: 'maria@exemplo.com',
+    });
+  });
+
+  it('rejeita email inválido', () => {
+    expect(() => requestPasswordResetSchema.parse({ email: 'nao-e-email' })).toThrow();
+  });
+});
+
+describe('resetPasswordSchema', () => {
+  const valid = {
+    token: 'token-de-recuperacao-com-mais-de-20-caracteres',
+    password: 'SenhaForte123',
+    confirmPassword: 'SenhaForte123',
+  };
+
+  it('aceita token + senha com confirmação igual', () => {
+    expect(resetPasswordSchema.parse(valid).password).toBe('SenhaForte123');
+  });
+
+  it('rejeita confirmação diferente', () => {
+    expect(() => resetPasswordSchema.parse({ ...valid, confirmPassword: 'OutraSenha123' })).toThrow(
+      /não conferem/,
+    );
+  });
+
+  it('rejeita token curto demais (link adulterado)', () => {
+    expect(() => resetPasswordSchema.parse({ ...valid, token: 'curto' })).toThrow(/Link inválido/);
+    expect(() => resetPasswordSchema.parse({ ...valid, token: 'x'.repeat(257) })).toThrow();
+  });
+
+  it('aplica a política de senha', () => {
+    expect(() =>
+      resetPasswordSchema.parse({ ...valid, password: 'fraca', confirmPassword: 'fraca' }),
+    ).toThrow(/pelo menos/);
+  });
+});
+
+describe('resendVerificationSchema', () => {
+  it('aceita um email válido', () => {
+    expect(resendVerificationSchema.parse({ email: 'maria@exemplo.com' }).email).toBe(
+      'maria@exemplo.com',
+    );
+  });
+
+  it('rejeita email inválido', () => {
+    expect(() => resendVerificationSchema.parse({ email: '' })).toThrow();
+  });
+});
+
+describe('campaignSchema', () => {
+  const valid = {
+    subject: 'Novidades de setembro',
+    content: 'Olá!\nLinha dois',
+    recipients: 'a@exemplo.com, b@exemplo.com',
+    consent: 'on',
+  };
+
+  it('aceita campanha válida com consentimento', () => {
+    expect(campaignSchema.parse(valid).subject).toBe('Novidades de setembro');
+  });
+
+  it('exige o consentimento LGPD (checkbox)', () => {
+    expect(() => campaignSchema.parse({ ...valid, consent: undefined })).toThrow(/LGPD/);
+  });
+
+  it('aplica limites de assunto, conteúdo e lista', () => {
+    expect(() => campaignSchema.parse({ ...valid, subject: 'a' })).toThrow();
+    expect(() => campaignSchema.parse({ ...valid, subject: 'x'.repeat(151) })).toThrow();
+    expect(() => campaignSchema.parse({ ...valid, content: '' })).toThrow();
+    expect(() => campaignSchema.parse({ ...valid, content: 'x'.repeat(5001) })).toThrow();
+    expect(() => campaignSchema.parse({ ...valid, recipients: '' })).toThrow();
+    expect(() => campaignSchema.parse({ ...valid, recipients: 'x'.repeat(50001) })).toThrow();
+  });
+});
+
+describe('updateTenantWhatsAppNumberSchema', () => {
+  it('aceita número E.164 válido e faz trim', () => {
+    expect(
+      updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: '+5511999998888' }).whatsappNumber,
+    ).toBe('+5511999998888');
+    expect(
+      updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: '  +5511999998888  ' })
+        .whatsappNumber,
+    ).toBe('+5511999998888');
+  });
+
+  it('aceita vazio (caminho "limpar campo")', () => {
+    expect(updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: '' }).whatsappNumber).toBe('');
+    expect(updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: '   ' }).whatsappNumber).toBe(
+      '',
+    );
+  });
+
+  it('rejeita formatos fora do E.164', () => {
+    expect(() => updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: '11999998888' })).toThrow(
+      /formato internacional/,
+    );
+    expect(() =>
+      updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: '+55 (11) 99999-8888' }),
+    ).toThrow();
+    expect(() => updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: '+5511' })).toThrow();
+    expect(() => updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: 'abc' })).toThrow();
+    expect(() =>
+      updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: `+${'1'.repeat(16)}` }),
+    ).toThrow();
   });
 });

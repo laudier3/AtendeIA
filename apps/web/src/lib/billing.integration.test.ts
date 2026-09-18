@@ -30,7 +30,7 @@ vi.mock('stripe', () => ({
   },
 }));
 
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 import { POST } from '@/app/api/stripe/webhook/route';
 import {
   BillingConfigError,
@@ -43,10 +43,14 @@ const runId = randomUUID().slice(0, 8);
 const WEBHOOK_SECRET = `whsec_teste_${runId}`;
 const ORIGINAL_STRIPE_KEY = process.env.STRIPE_SECRET_KEY ?? null;
 const ORIGINAL_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? null;
+const ORIGINAL_RESEND_KEY = process.env.RESEND_API_KEY ?? null;
+const ORIGINAL_RESEND_FROM = process.env.RESEND_FROM ?? null;
 
 let tenantId = '';
 let starterId = '';
 let proId = '';
+let ownerUserId = '';
+const OWNER_EMAIL = `owner-${runId}@teste.local`;
 const eventIds: string[] = [];
 
 const NOW_SECONDS = Math.floor(Date.now() / 1000);
@@ -80,6 +84,13 @@ beforeAll(async () => {
   process.env.STRIPE_SECRET_KEY = `sk_test_${runId}`;
   process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
 
+  // Mailer AUSENTE de propósito (determinístico): sendEmail grava EmailLog
+  // NOT_CONFIGURED sem enfileirar — nenhum job vai para a fila real
+  // `emails`, que pertence ao teste do email-flow (obliteração cruzada
+  // apagaria os jobs do worker de teste dele — ver email-flow.test).
+  delete process.env.RESEND_API_KEY;
+  delete process.env.RESEND_FROM;
+
   const [starter, pro] = await Promise.all([
     prisma.plan.findUniqueOrThrow({ where: { code: 'STARTER' } }),
     prisma.plan.findUniqueOrThrow({ where: { code: 'PRO' } }),
@@ -91,6 +102,15 @@ beforeAll(async () => {
     data: { slug: `bill-${runId}`, name: 'Billing Tenant', planId: starterId },
   });
   tenantId = tenant.id;
+
+  // Owner do tenant — destinatário dos e-mails de pagamento (Fase 8).
+  const owner = await prisma.user.create({
+    data: { email: OWNER_EMAIL, name: 'Owner Billing' },
+  });
+  ownerUserId = owner.id;
+  await prisma.userTenant.create({
+    data: { userId: owner.id, tenantId: tenant.id, role: 'OWNER' },
+  });
 });
 
 beforeEach(() => {
@@ -107,6 +127,9 @@ afterAll(async () => {
   await prisma.auditLog.deleteMany({ where: { tenantId } });
   await prisma.webhookEvent.deleteMany({ where: { externalId: { in: eventIds } } });
   await prisma.subscription.deleteMany({ where: { tenantId } });
+  await prisma.emailLog.deleteMany({ where: { tenantId } });
+  await prisma.userTenant.deleteMany({ where: { userId: ownerUserId } });
+  await prisma.user.deleteMany({ where: { id: ownerUserId } });
   await prisma.tenant.deleteMany({ where: { id: tenantId } });
   await prisma.plan.updateMany({ where: { id: starterId }, data: { stripePriceId: null } });
 
@@ -114,6 +137,10 @@ afterAll(async () => {
   else delete process.env.STRIPE_SECRET_KEY;
   if (ORIGINAL_WEBHOOK_SECRET) process.env.STRIPE_WEBHOOK_SECRET = ORIGINAL_WEBHOOK_SECRET;
   else delete process.env.STRIPE_WEBHOOK_SECRET;
+  if (ORIGINAL_RESEND_KEY) process.env.RESEND_API_KEY = ORIGINAL_RESEND_KEY;
+  else delete process.env.RESEND_API_KEY;
+  if (ORIGINAL_RESEND_FROM) process.env.RESEND_FROM = ORIGINAL_RESEND_FROM;
+  else delete process.env.RESEND_FROM;
 
   await prisma.$disconnect();
 });
@@ -257,6 +284,145 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
       makeEvent('charge.succeeded', { id: 'ch_1' }),
     );
     expect(result).toEqual({ handled: true, replayed: false });
+  });
+});
+
+describe('e-mails de pagamento (Fase 8)', () => {
+  type PaymentEmailTemplate =
+    'SUBSCRIPTION_CREATED' | 'SUBSCRIPTION_CANCELED' | 'PAYMENT_FAILED' | 'SUBSCRIPTION_RENEWED';
+
+  async function emailLogCount(template: PaymentEmailTemplate): Promise<number> {
+    return prisma.emailLog.count({ where: { template, tenantId } });
+  }
+
+  async function lastEmailLog(template: PaymentEmailTemplate) {
+    return prisma.emailLog.findFirstOrThrow({
+      where: { template, tenantId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /**
+   * Os envios são fire-and-forget por contrato (o webhook nunca espera o
+   * e-mail) — o teste espera o EmailLog ALCANÇAR a contagem esperada.
+   * Isso também drena os envios assíncronos dos testes anteriores do
+   * arquivo (mesmo tenant): cada baseline abaixo inclui os deles.
+   */
+  async function waitForEmailLogCount(
+    template: PaymentEmailTemplate,
+    count: number,
+  ): Promise<void> {
+    await vi.waitFor(
+      async () => {
+        expect(await emailLogCount(template)).toBe(count);
+      },
+      { timeout: 5_000, interval: 50 },
+    );
+  }
+
+  it('checkout.session.completed → SUBSCRIPTION_CREATED para o owner (replay não reenvia)', async () => {
+    // Baseline: o checkout do describe anterior (mesmo tenant) já enviou 1.
+    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 1);
+
+    stripeMock.subscriptions.retrieve.mockResolvedValue(
+      makeSubscription({ metadata: { tenantId, planCode: 'STARTER' } }),
+    );
+
+    const event = makeEvent('checkout.session.completed', {
+      mode: 'subscription',
+      client_reference_id: tenantId,
+      metadata: { planCode: 'STARTER' },
+      customer: 'cus_teste_1',
+      subscription: 'sub_teste_1',
+    });
+
+    await syncSubscriptionFromStripeEvent(event);
+    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 2);
+
+    const log = await lastEmailLog('SUBSCRIPTION_CREATED');
+    expect(log.to).toBe(OWNER_EMAIL);
+    expect(log.userId).toBe(ownerUserId);
+    expect(log.subject).toBe('Assinatura confirmada — smartatende');
+    // Mailer ausente no teste: degradação honesta gravada (sem fila/rede).
+    expect(log.status).toBe('NOT_CONFIGURED');
+
+    // Replay do MESMO evento → ack sem novo e-mail (nada a esperar: o
+    // replay não dispara helper algum, então a contagem fica estável).
+    await syncSubscriptionFromStripeEvent(event);
+    expect(await emailLogCount('SUBSCRIPTION_CREATED')).toBe(2);
+  });
+
+  it('customer.subscription.deleted → SUBSCRIPTION_CANCELED para o owner', async () => {
+    // Baseline: o deleted do describe anterior já enviou 1.
+    await waitForEmailLogCount('SUBSCRIPTION_CANCELED', 1);
+
+    const event = makeEvent(
+      'customer.subscription.deleted',
+      makeSubscription({ id: 'sub_teste_1', status: 'canceled', metadata: { tenantId } }),
+    );
+
+    await syncSubscriptionFromStripeEvent(event);
+    await waitForEmailLogCount('SUBSCRIPTION_CANCELED', 2);
+
+    const log = await lastEmailLog('SUBSCRIPTION_CANCELED');
+    expect(log.to).toBe(OWNER_EMAIL);
+    expect(log.subject).toBe('Assinatura cancelada — smartatende');
+  });
+
+  it('invoice.payment_failed → PAYMENT_FAILED só na transição real (replay/invoice repetida não reenviam)', async () => {
+    // Baseline: o payment_failed do describe anterior já enviou 1.
+    await waitForEmailLogCount('PAYMENT_FAILED', 1);
+
+    // Volta a ACTIVE para a transição existir.
+    await prisma.subscription.update({ where: { tenantId }, data: { status: 'ACTIVE' } });
+
+    const failed = makeEvent('invoice.payment_failed', { customer: 'cus_teste_1' });
+    await syncSubscriptionFromStripeEvent(failed);
+    await waitForEmailLogCount('PAYMENT_FAILED', 2);
+
+    const log = await lastEmailLog('PAYMENT_FAILED');
+    expect(log.to).toBe(OWNER_EMAIL);
+    expect(log.subject).toBe('Problema no pagamento — smartatende');
+
+    // Replay do mesmo evento → sem novo e-mail.
+    await syncSubscriptionFromStripeEvent(failed);
+    expect(await emailLogCount('PAYMENT_FAILED')).toBe(2);
+
+    // Nova invoice, mas status já é PAST_DUE → sem transição, sem e-mail.
+    const another = makeEvent('invoice.payment_failed', { customer: 'cus_teste_1' });
+    await syncSubscriptionFromStripeEvent(another);
+    expect(await emailLogCount('PAYMENT_FAILED')).toBe(2);
+  });
+
+  it('invoice.paid: PAST_DUE → RENEWED, CANCELED → CREATED, ACTIVE → nada', async () => {
+    // Baselines: 1 RENEWED (describe anterior) e 2 CREATED (os dois
+    // checkouts do arquivo). Estado atual: PAST_DUE (teste anterior).
+    await waitForEmailLogCount('SUBSCRIPTION_RENEWED', 1);
+    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 2);
+
+    // PAST_DUE → renovação paga.
+    const paidAfterDunning = makeEvent('invoice.paid', { customer: 'cus_teste_1' });
+    await syncSubscriptionFromStripeEvent(paidAfterDunning);
+    await waitForEmailLogCount('SUBSCRIPTION_RENEWED', 2);
+
+    const renewed = await lastEmailLog('SUBSCRIPTION_RENEWED');
+    expect(renewed.to).toBe(OWNER_EMAIL);
+    expect(renewed.subject).toBe('Pagamento confirmado — smartatende');
+    expect((await prisma.subscription.findUniqueOrThrow({ where: { tenantId } })).status).toBe(
+      'ACTIVE',
+    );
+
+    // CANCELED → pago sem checkout: mensagem de assinatura nova.
+    await prisma.subscription.update({ where: { tenantId }, data: { status: 'CANCELED' } });
+    const paidAfterCancel = makeEvent('invoice.paid', { customer: 'cus_teste_1' });
+    await syncSubscriptionFromStripeEvent(paidAfterCancel);
+    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 3);
+
+    // ACTIVE → pago repetido: NENHUM e-mail novo (o checkout já avisou).
+    const paidAgain = makeEvent('invoice.paid', { customer: 'cus_teste_1' });
+    await syncSubscriptionFromStripeEvent(paidAgain);
+    expect(await emailLogCount('SUBSCRIPTION_RENEWED')).toBe(2);
+    expect(await emailLogCount('SUBSCRIPTION_CREATED')).toBe(3);
   });
 });
 

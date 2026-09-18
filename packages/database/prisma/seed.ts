@@ -1,4 +1,4 @@
-import { loadEnvFile } from '@atendeia/config';
+import { loadEnvFile } from '@smartatende/config';
 
 /**
  * Seed de desenvolvimento: planos, empresa demo e usuário owner.
@@ -25,7 +25,7 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-const DEMO_CONTACTS = [
+const DEMO_CLIENTS = [
   'Mariana Silva',
   'Carlos Souza',
   'Fernanda Lima',
@@ -42,48 +42,6 @@ const DEMO_CONTACTS = [
   'Bruno Cardoso',
   'Patrícia Gomes',
   'Felipe Araújo',
-  'Juliana Moraes',
-  'Marcos Teixeira',
-  'Vanessa Pinto',
-  'Eduardo Ramos',
-  'Isabela Freitas',
-  'Gustavo Nogueira',
-  'Larissa Melo',
-  'Otávio Ribeiro',
-  'Sabrina Farias',
-  'Henrique Viana',
-  'Tatiane Barros',
-  'André Sales',
-] as const;
-
-const INBOUND_TEXTS = [
-  'Olá, gostaria de marcar uma consulta para esta semana.',
-  'Bom dia! Qual o horário de funcionamento?',
-  'Ainda tenho aquela receita pendente, pode verificar?',
-  'Quanto custa a consulta de dermatologia?',
-  'Preciso remarcar minha consulta de amanhã.',
-  'Obrigado! Pode confirmar meu horário?',
-  'Boa tarde, quero fazer um check-up geral.',
-  'O resultado do exame já saiu?',
-  'Posso pagar por pix?',
-  'Vou precisar de um atestado para o trabalho.',
-  'Tem atendimento no sábado?',
-  'Meu plano cobre a consulta com especialista?',
-] as const;
-
-const OUTBOUND_TEXTS = [
-  'Olá! Claro, temos horários amanhã às 9h e 14h. Qual prefere?',
-  'Bom dia! Funcionamos de segunda a sexta, das 8h às 18h.',
-  'Verifiquei aqui: a receita já foi emitida, pode retirar na recepção.',
-  'A consulta de dermatologia custa R$ 250,00.',
-  'Remarcado com sucesso! Você receberá a confirmação por aqui.',
-  'Seu horário está confirmado. Até logo!',
-  'Podemos agendar seu check-up ainda esta semana. Já te envio as opções.',
-  'O exame saiu! Estou enviando o resultado por aqui em instantes.',
-  'Aceitamos pix! Basta usar a chave da clínica: pagamento@clinica.demo.',
-  'Atestado emitido e disponível na recepção. Qualquer coisa, é só chamar!',
-  'No momento não atendemos aos sábados, mas tenho vagas na sexta à tarde.',
-  'Sim, seu plano cobre especialistas com coparticipação de 20%.',
 ] as const;
 
 const PAYMENT_AMOUNTS_CENTS = [9900, 14900, 19900, 24900, 29900, 39900, 49900] as const;
@@ -91,9 +49,11 @@ const PAYMENT_METHODS = ['pix', 'cartao', 'boleto'] as const;
 
 /**
  * Dados de demonstração do painel (Fase 4) — SOMENTE no tenant "demo".
- * Contatos, conversas, mensagens, avaliações e pagamentos 100% fictícios,
- * determinísticos e espalhados nos últimos ~120 dias. Nunca toca outros
- * tenants; é ignorado se o tenant demo já possui contatos.
+ * Clientes e pagamentos 100% fictícios, determinísticos e espalhados nos
+ * últimos ~120 dias (alimentam Vendas/Receita do demo). Leads e conversas
+ * NÃO são criados — leads e conversas só aparecem no painel quando forem
+ * reais. Nunca toca outros tenants; é ignorado se o tenant demo já possui
+ * contatos.
  */
 async function seedDemoDashboardData(tenantId: string): Promise<void> {
   const existing = await prisma.contact.count({ where: { tenantId } });
@@ -106,30 +66,24 @@ async function seedDemoDashboardData(tenantId: string): Promise<void> {
   const now = Date.now();
   const pick = <T>(items: readonly T[]): T => items[Math.floor(rand() * items.length)]!;
 
-  let conversationsCreated = 0;
-  let unreadCreated = 0;
+  let paymentsCreated = 0;
 
-  for (let i = 0; i < DEMO_CONTACTS.length; i++) {
-    const isClient = i < 16;
-    const createdDaysAgo = isClient
-      ? 60 + rand() * 60
-      : i % 2 === 0
-        ? 5 + rand() * 20
-        : 35 + rand() * 20;
+  for (let i = 0; i < DEMO_CLIENTS.length; i++) {
+    const createdDaysAgo = 60 + rand() * 60;
     const createdAt = new Date(now - createdDaysAgo * DAY_MS);
     const phone = `+55119${String(70000000 + i * 1317).padStart(8, '0')}`;
 
     const contact = await prisma.contact.create({
       data: {
         tenantId,
-        name: DEMO_CONTACTS[i]!,
+        name: DEMO_CLIENTS[i]!,
         phone,
-        type: isClient ? 'CLIENT' : 'LEAD',
+        type: 'CLIENT',
         createdAt,
       },
     });
 
-    if (isClient && i % 3 !== 0) {
+    if (i % 3 !== 0) {
       const paymentCount = 1 + Math.floor(rand() * 2);
       for (let p = 0; p < paymentCount; p++) {
         const paidAt = new Date(now - (5 + rand() * 113) * DAY_MS);
@@ -144,70 +98,124 @@ async function seedDemoDashboardData(tenantId: string): Promise<void> {
             createdAt: paidAt,
           },
         });
+        paymentsCreated += 1;
       }
-    }
-
-    const conversationCount = isClient ? 2 + Math.floor(rand() * 3) : 1 + Math.floor(rand() * 2);
-    for (let c = 0; c < conversationCount; c++) {
-      const makeUnread = i % 7 === 0 && c === conversationCount - 1;
-      // 60% da atividade nos últimos 30 dias, o resto no período anterior
-      // (garante comparativo real de crescimento no painel).
-      let lastActivityDaysAgo: number;
-      if (makeUnread) {
-        lastActivityDaysAgo = (0.5 + rand() * 1.5) / 24;
-      } else if (rand() < 0.6) {
-        lastActivityDaysAgo = rand() * 30;
-      } else {
-        lastActivityDaysAgo = 30 + rand() * Math.max(0, createdDaysAgo - 30);
-      }
-
-      // Conversa não lida termina com inbound: sequência ímpar de mensagens.
-      let messageCount = 2 + Math.floor(rand() * 9);
-      if (makeUnread && messageCount % 2 === 0) messageCount += 1;
-
-      const spacingMinutes = 1 + rand() * 8;
-      const lastActivity = new Date(now - lastActivityDaysAgo * DAY_MS);
-      const firstMessageAt = new Date(
-        lastActivity.getTime() - (messageCount - 1) * spacingMinutes * 60_000,
-      );
-      const status = makeUnread ? 'UNREAD' : c % 3 === 2 ? 'RESOLVED' : 'OPEN';
-      const rating = !makeUnread && rand() < 0.65 ? pick([3, 4, 5, 4, 5, 5] as const) : null;
-
-      const messages: Array<{
-        direction: 'INBOUND' | 'OUTBOUND';
-        body: string;
-        createdAt: Date;
-      }> = [];
-      for (let m = 0; m < messageCount; m++) {
-        const direction = m % 2 === 0 ? ('INBOUND' as const) : ('OUTBOUND' as const);
-        messages.push({
-          direction,
-          body: direction === 'INBOUND' ? pick(INBOUND_TEXTS) : pick(OUTBOUND_TEXTS),
-          createdAt: new Date(firstMessageAt.getTime() + m * spacingMinutes * 60_000),
-        });
-      }
-
-      const lastMessage = messages[messages.length - 1]!;
-      await prisma.conversation.create({
-        data: {
-          tenantId,
-          contactId: contact.id,
-          status,
-          rating,
-          lastMessagePreview: lastMessage.body,
-          lastMessageAt: lastMessage.createdAt,
-          createdAt: firstMessageAt,
-          messages: { create: messages },
-        },
-      });
-
-      conversationsCreated += 1;
-      if (makeUnread) unreadCreated += 1;
     }
   }
 
   console.log(
-    `Seed de demonstração: ${DEMO_CONTACTS.length} contatos, ${conversationsCreated} conversas (${unreadCreated} não lidas) criados no tenant demo.`,
+    `Seed de demonstração: ${DEMO_CLIENTS.length} clientes e ${paymentsCreated} pagamentos criados no tenant demo (sem leads fictícios e sem conversas — leads e conversas só aparecem quando forem reais).`,
+  );
+}
+
+/**
+ * Conhecimento do agente do tenant demo (Fase 6) — serviços, FAQ, horário,
+ * itens de conhecimento e um comando custom, para exercitar as tools da IA
+ * no atendimento do WhatsApp. Idempotente por contagem de serviços; o
+ * horário só é gravado se ainda estiver vazio (nunca sobrescreve edição
+ * manual). Dados 100% fictícios.
+ */
+async function seedDemoAgentKnowledge(tenantId: string): Promise<void> {
+  const existing = await prisma.service.count({ where: { tenantId } });
+  if (existing > 0) {
+    console.log('Seed de conhecimento do agente ignorado: tenant demo já possui serviços.');
+    return;
+  }
+
+  await prisma.tenant.updateMany({
+    where: { id: tenantId, workingHours: null },
+    data: { workingHours: 'Segunda a sexta, 8h às 18h. Sábado, 8h às 12h.' },
+  });
+
+  const services = [
+    {
+      name: 'Avaliação inicial',
+      description: 'Primeira consulta com exame clínico e plano de tratamento.',
+      priceCents: 12000,
+      durationMinutes: 30,
+      sortOrder: 0,
+    },
+    {
+      name: 'Limpeza (profilaxia)',
+      description: 'Remoção de tártaro e placa com orientação de higiene.',
+      priceCents: 15000,
+      durationMinutes: 40,
+      sortOrder: 1,
+    },
+    {
+      name: 'Clareamento dental',
+      description: 'Sessão de clareamento em consultório.',
+      priceCents: 45000,
+      durationMinutes: 60,
+      sortOrder: 2,
+    },
+    {
+      name: 'Restauração em resina',
+      description: 'Restauração estética de cárie em uma face.',
+      priceCents: 18000,
+      durationMinutes: 45,
+      sortOrder: 3,
+    },
+  ] as const;
+  for (const service of services) {
+    await prisma.service.create({ data: { tenantId, ...service } });
+  }
+
+  const faqs = [
+    {
+      question: 'Quais formas de pagamento vocês aceitam?',
+      answer: 'Aceitamos Pix, cartão de crédito em até 3x e dinheiro.',
+      sortOrder: 0,
+    },
+    {
+      question: 'Preciso de indicação para agendar?',
+      answer: 'Não. Você pode agendar direto pelo WhatsApp, sem encaminhamento.',
+      sortOrder: 1,
+    },
+    {
+      question: 'O que fazer se eu precisar remarcar?',
+      answer: 'Avise com pelo menos 4 horas de antecedência para remarcar sem custo.',
+      sortOrder: 2,
+    },
+  ] as const;
+  for (const faq of faqs) {
+    await prisma.faqItem.create({ data: { tenantId, ...faq } });
+  }
+
+  const knowledgeItems = [
+    {
+      kind: 'POLICY',
+      title: 'Política de remarcação',
+      content:
+        'Remarcações com menos de 4 horas de antecedência podem gerar taxa de R$ 30. Faltas sem aviso cobram 50% do valor do procedimento.',
+      sortOrder: 0,
+    },
+    {
+      kind: 'INFO',
+      title: 'Endereço e contato',
+      content: 'Rua das Flores, 123 — Centro. Telefone de contato: (11) 99999-0000.',
+      sortOrder: 1,
+    },
+  ] as const;
+  for (const item of knowledgeItems) {
+    await prisma.agentKnowledgeItem.create({ data: { tenantId, ...item } });
+  }
+
+  // Comando custom do tenant — sobrepõe built-in de mesmo nome e aparece
+  // no /menu composto em runtime.
+  await prisma.agentCommand.create({
+    data: {
+      tenantId,
+      name: 'endereco',
+      description: 'Endereço e como chegar',
+      response:
+        'Estamos na Rua das Flores, 123 — Centro. Atendemos de segunda a sexta, das 8h às 18h, e sábado das 8h às 12h.',
+      sortOrder: 0,
+    },
+  });
+
+  console.log(
+    'Seed de conhecimento do agente: serviços, FAQ, horário, conhecimento e comando custom criados no tenant demo.',
   );
 }
 
@@ -273,13 +281,16 @@ async function main(): Promise<void> {
   });
 
   const demoUser = await prisma.user.upsert({
-    where: { email: 'owner@demo.atendeia.local' },
+    where: { email: 'owner@demo.smartatende.local' },
     // Senha fixa de DEV para login local: Demo1234 (dados 100% fictícios).
-    update: { passwordHash: await hashPassword('Demo1234') },
+    // emailVerifiedAt preenchido: o demo entra mesmo com o gate de
+    // confirmação de e-mail ativo (Fase 8 — mailer configurado).
+    update: { passwordHash: await hashPassword('Demo1234'), emailVerifiedAt: new Date() },
     create: {
-      email: 'owner@demo.atendeia.local',
+      email: 'owner@demo.smartatende.local',
       name: 'Dono da Demo',
       passwordHash: await hashPassword('Demo1234'),
+      emailVerifiedAt: new Date(),
     },
   });
 
@@ -287,6 +298,47 @@ async function main(): Promise<void> {
     where: { userId_tenantId: { userId: demoUser.id, tenantId: demoTenant.id } },
     update: {},
     create: { userId: demoUser.id, tenantId: demoTenant.id, role: 'OWNER' },
+  });
+
+  // Usuário SUPER_ADMIN de desenvolvimento — /admin só abre para o papel
+  // GLOBAL (papéis de tenant, mesmo OWNER, nunca dão acesso administrativo).
+  const adminUser = await prisma.user.upsert({
+    where: { email: 'admin@demo.smartatende.local' },
+    update: {
+      passwordHash: await hashPassword('Demo1234'),
+      emailVerifiedAt: new Date(),
+      globalRole: 'SUPER_ADMIN',
+    },
+    create: {
+      email: 'admin@demo.smartatende.local',
+      name: 'Admin do SaaS',
+      passwordHash: await hashPassword('Demo1234'),
+      emailVerifiedAt: new Date(),
+      globalRole: 'SUPER_ADMIN',
+    },
+  });
+
+  // A sessão (SessionUser) EXIGE vínculo com um tenant — sem isso o
+  // getCurrentUser devolve null e o login do admin "volta" para /entrar.
+  // Vínculo com a demo como ADMIN (o super admin administra a demo, mas
+  // não é o dono dela); o redirect do login o leva direto ao /admin.
+  await prisma.userTenant.upsert({
+    where: { userId_tenantId: { userId: adminUser.id, tenantId: demoTenant.id } },
+    update: {},
+    create: { userId: adminUser.id, tenantId: demoTenant.id, role: 'ADMIN' },
+  });
+
+  // Configurações do programa de afiliados (singleton id 1) — defaults da
+  // spec: R$ 50 por conversão elegível, janela de atribuição de 30 dias e
+  // saque mínimo de R$ 50. O admin edita em /admin/settings.
+  await prisma.affiliateSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+
+  // Afiliado de demonstração: o OWNER da demo com código fixo (SÓ dev — em
+  // produção o código nasce aleatório via nanoid no cadastro do afiliado).
+  await prisma.affiliate.upsert({
+    where: { userId: demoUser.id },
+    update: {},
+    create: { userId: demoUser.id, code: 'demoafiliado01' },
   });
 
   // Assinatura de demonstração (fictícia como todo o seed): existe para
@@ -313,7 +365,7 @@ async function main(): Promise<void> {
     create: {
       id: '00000000-0000-4000-8000-000000000001',
       tenantId: demoTenant.id,
-      name: 'AtendeIA da Clínica Demo',
+      name: 'smartatende da Clínica Demo',
       personality: 'recepcionista experiente de clínica odontológica',
       tone: 'acolhedora, clara e objetiva',
       language: 'pt-BR',
@@ -324,6 +376,7 @@ async function main(): Promise<void> {
   });
 
   await seedDemoDashboardData(demoTenant.id);
+  await seedDemoAgentKnowledge(demoTenant.id);
 
   console.log('Seed concluído: planos, tenant "demo", usuário OWNER e dados de demonstração.');
 }

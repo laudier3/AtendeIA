@@ -29,7 +29,7 @@ vi.mock('@/lib/ai/provider', () => ({
   resolveAiProvider: () => 'openai',
 }));
 
-import { prisma } from '@atendeia/database';
+import { prisma } from '@smartatende/database';
 import { decryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
 import {
   appendChatMessages,
@@ -64,6 +64,8 @@ let tenantBId = '';
 let userAId = '';
 let userBId = '';
 let connectionAId = '';
+/** Verify token GERADO no create (Fase 7) — reusado pelo teste do webhook. */
+let connectionAVerifyToken = '';
 let conversationAId = '';
 
 const ORIGINAL_AI_MODEL = process.env.AI_MODEL;
@@ -170,11 +172,11 @@ describe('assinatura: gate e isolamento', () => {
 });
 
 describe('conexão WhatsApp: gate real, limite e isolamento', () => {
+  // Fase 7: verifyToken saiu do input — é GERADO no servidor e devolvido.
   const input = {
     phoneNumberId: `55${runId.slice(0, 6)}0001`,
     businessAccountId: `12${runId.slice(0, 6)}0001`,
     accessToken: `EAAG-token-super-secreto-${runId}`,
-    verifyToken: `verify-${runId}`,
   };
 
   it('sem assinatura → bloqueado e NADA persiste', async () => {
@@ -184,12 +186,15 @@ describe('conexão WhatsApp: gate real, limite e isolamento', () => {
     expect(await countWhatsAppConnections(tenantBId)).toBe(0);
   });
 
-  it('com assinatura → cria; token só existe ENCRIPTADO em disco', async () => {
+  it('com assinatura → cria; secrets só existem ENCRIPTADOS em disco', async () => {
     const connection = await createWhatsAppConnection({ tenantId: tenantAId, ...input });
     connectionAId = connection.id;
+    // Verify token forte, gerado internamente (base64url de 24 bytes).
+    expect(connection.verifyToken).toMatch(/^[A-Za-z0-9_-]{30,40}$/);
+    connectionAVerifyToken = connection.verifyToken;
     expect(connection.status).toBe('PENDING_VERIFICATION');
 
-    // Nunca secrets na view.
+    // Nunca secrets na view (nem access token encriptado, nem o hash).
     expect(connection).not.toHaveProperty('accessTokenEncrypted');
     expect(connection).not.toHaveProperty('verifyTokenHash');
 
@@ -199,9 +204,10 @@ describe('conexão WhatsApp: gate real, limite e isolamento', () => {
     expect(row.accessTokenEncrypted).not.toContain(input.accessToken);
     expect(row.accessTokenEncrypted.startsWith('v1.')).toBe(true);
     expect(decryptSecret(row.accessTokenEncrypted, AUTH_SECRET)).toBe(input.accessToken);
-    // Verify token guardado só como SHA-256.
-    expect(row.verifyTokenHash).toBe(hashVerifyToken(input.verifyToken));
-    expect(row.verifyTokenHash).not.toContain(input.verifyToken);
+    // Verify token: hash (verificação do webhook) + encriptado (exibição).
+    expect(row.verifyTokenHash).toBe(hashVerifyToken(connection.verifyToken));
+    expect(row.verifyTokenHash).not.toContain(connection.verifyToken);
+    expect(decryptSecret(row.verifyTokenEncrypted ?? '', AUTH_SECRET)).toBe(connection.verifyToken);
   });
 
   it('limite whatsappNumbers do plano (STARTER=1) bloqueia a 2ª conexão', async () => {
@@ -231,7 +237,7 @@ describe('conexão WhatsApp: gate real, limite e isolamento', () => {
     let connection = await getWhatsAppConnection(tenantAId, connectionAId);
     expect(connection?.status).toBe('PENDING_VERIFICATION');
 
-    expect(await markWebhookVerified(connectionAId, input.verifyToken)).toBe(true);
+    expect(await markWebhookVerified(connectionAId, connectionAVerifyToken)).toBe(true);
     connection = await getWhatsAppConnection(tenantAId, connectionAId);
     expect(connection?.status).toBe('ACTIVE');
     expect(connection?.webhookVerifiedAt).not.toBeNull();

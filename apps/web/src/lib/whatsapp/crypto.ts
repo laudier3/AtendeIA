@@ -64,6 +64,19 @@ export function hashVerifyToken(token: string): string {
 }
 
 /**
+ * Verify token do webhook COMPARTILHADO (Fase 9) — derivado
+ * deterministicamente do AUTH_SECRET (HMAC com label fixo): nunca fica em
+ * banco nem em env própria; o servidor e a config do app na Meta usam o
+ * mesmo valor. Rotacionar o AUTH_SECRET exige atualizar o verify token no
+ * app da Meta (mesmo custo da rotação de qualquer secret do sistema).
+ */
+export function sharedWebhookVerifyToken(authSecret: string): string {
+  return createHmac('sha256', authSecret)
+    .update('smartatende-whatsapp-shared-webhook-v1')
+    .digest('base64url');
+}
+
+/**
  * Valida `X-Hub-Signature-256: sha256=<hex>` (Meta WhatsApp Cloud API)
  * sobre o corpo BRUTO do request — comparação em tempo constante.
  */

@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dialog } from '@base-ui/react/dialog';
-import { Button, cn } from '@atendeia/ui';
+import { Button, cn } from '@smartatende/ui';
 import { Sparkles } from 'lucide-react';
 
 import { dismissPlansModalAction, subscribeAction, type BillingState } from '@/app/actions/billing';

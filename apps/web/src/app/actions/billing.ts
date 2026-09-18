@@ -2,8 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { prisma } from '@atendeia/database';
-import { subscribePlanSchema } from '@atendeia/validation';
+import { prisma } from '@smartatende/database';
+import { subscribePlanSchema } from '@smartatende/validation';
 
 import { getCurrentUser } from '@/lib/auth';
 import { canManageTenant } from '@/lib/analytics';

@@ -13,11 +13,11 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "@atendeia/ui/components",
-    "utils": "@atendeia/ui/lib/utils",
-    "ui": "@atendeia/ui/components/ui",
-    "lib": "@atendeia/ui/lib",
-    "hooks": "@atendeia/ui/hooks"
+    "components": "@smartatende/ui/components",
+    "utils": "@smartatende/ui/lib/utils",
+    "ui": "@smartatende/ui/components/ui",
+    "lib": "@smartatende/ui/lib",
+    "hooks": "@smartatende/ui/hooks"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

@@ -37,6 +37,10 @@ export default defineConfig({
           exclude: [
             '**/node_modules/**',
             '**/dist/**',
+            // O build do Next copia apps/web/src inteiro (testes inclusos)
+            // para .next/standalone — sem o exclude, a suíte roda cada
+            // teste de banco DUAS vezes em paralelo e colide em unique.
+            '**/.next/**',
             '**/*.integration.test.ts',
             '**/*.security.test.ts',
           ],
@@ -50,7 +54,7 @@ export default defineConfig({
             '@': resolve(process.cwd(), 'apps/web/src'),
           },
           include: ['**/*.integration.test.ts'],
-          exclude: ['**/node_modules/**', '**/dist/**'],
+          exclude: ['**/node_modules/**', '**/dist/**', '**/.next/**'],
           environment: 'node',
           globalSetup: './tests/global-setup.ts',
           testTimeout: 15000,
@@ -66,7 +70,7 @@ export default defineConfig({
             '@': resolve(process.cwd(), 'apps/web/src'),
           },
           include: ['**/*.security.test.ts', '**/tenant-isolation.integration.test.ts'],
-          exclude: ['**/node_modules/**', '**/dist/**'],
+          exclude: ['**/node_modules/**', '**/dist/**', '**/.next/**'],
           environment: 'node',
           globalSetup: './tests/global-setup.ts',
           testTimeout: 15000,

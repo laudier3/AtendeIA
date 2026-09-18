@@ -1,4 +1,4 @@
-import { loadEnvFile, parseEnv } from '@atendeia/config';
+import { loadEnvFile, parseEnv } from '@smartatende/config';
 import pg from 'pg';
 import Redis from 'ioredis';
 

@@ -14,7 +14,7 @@ export function LegalShell({ title, children }: { title: string; children: React
             {children}
           </div>
           <p className="mt-10 text-xs text-muted-foreground">
-            Última atualização: 1º de setembro de 2026.
+            Última atualização: 17 de setembro de 2026.
           </p>
         </section>
       </main>

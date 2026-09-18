@@ -20,6 +20,62 @@ export const UserRole = {
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 
 
+export const GlobalRole = {
+  SUPER_ADMIN: 'SUPER_ADMIN'
+} as const
+
+export type GlobalRole = (typeof GlobalRole)[keyof typeof GlobalRole]
+
+
+export const AffiliateStatus = {
+  ACTIVE: 'ACTIVE',
+  DISABLED: 'DISABLED'
+} as const
+
+export type AffiliateStatus = (typeof AffiliateStatus)[keyof typeof AffiliateStatus]
+
+
+export const ReferralStatus = {
+  ATTRIBUTED: 'ATTRIBUTED',
+  SIGNED_UP: 'SIGNED_UP',
+  CONVERTED: 'CONVERTED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type ReferralStatus = (typeof ReferralStatus)[keyof typeof ReferralStatus]
+
+
+export const CommissionStatus = {
+  PENDING: 'PENDING',
+  AVAILABLE: 'AVAILABLE',
+  PAID: 'PAID',
+  CANCELED: 'CANCELED',
+  REVERSED: 'REVERSED'
+} as const
+
+export type CommissionStatus = (typeof CommissionStatus)[keyof typeof CommissionStatus]
+
+
+export const PayoutStatus = {
+  REQUESTED: 'REQUESTED',
+  PAID: 'PAID',
+  CANCELED: 'CANCELED'
+} as const
+
+export type PayoutStatus = (typeof PayoutStatus)[keyof typeof PayoutStatus]
+
+
+export const PixKeyType = {
+  CPF: 'CPF',
+  CNPJ: 'CNPJ',
+  EMAIL: 'EMAIL',
+  PHONE: 'PHONE',
+  RANDOM: 'RANDOM'
+} as const
+
+export type PixKeyType = (typeof PixKeyType)[keyof typeof PixKeyType]
+
+
 export const ContactType = {
   LEAD: 'LEAD',
   CLIENT: 'CLIENT'
@@ -31,10 +87,20 @@ export type ContactType = (typeof ContactType)[keyof typeof ContactType]
 export const ConversationStatus = {
   OPEN: 'OPEN',
   UNREAD: 'UNREAD',
-  RESOLVED: 'RESOLVED'
+  RESOLVED: 'RESOLVED',
+  AWAITING_HUMAN: 'AWAITING_HUMAN'
 } as const
 
 export type ConversationStatus = (typeof ConversationStatus)[keyof typeof ConversationStatus]
+
+
+export const AgentKnowledgeKind = {
+  POLICY: 'POLICY',
+  RULE: 'RULE',
+  INFO: 'INFO'
+} as const
+
+export type AgentKnowledgeKind = (typeof AgentKnowledgeKind)[keyof typeof AgentKnowledgeKind]
 
 
 export const MessageDirection = {
@@ -84,3 +150,55 @@ export const AiChatRole = {
 } as const
 
 export type AiChatRole = (typeof AiChatRole)[keyof typeof AiChatRole]
+
+
+export const DocumentType = {
+  CPF: 'CPF',
+  CNPJ: 'CNPJ'
+} as const
+
+export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType]
+
+
+export const EmailTemplate = {
+  WELCOME: 'WELCOME',
+  VERIFY_EMAIL: 'VERIFY_EMAIL',
+  PASSWORD_RESET: 'PASSWORD_RESET',
+  PASSWORD_CHANGED: 'PASSWORD_CHANGED',
+  SUBSCRIPTION_CREATED: 'SUBSCRIPTION_CREATED',
+  SUBSCRIPTION_RENEWED: 'SUBSCRIPTION_RENEWED',
+  SUBSCRIPTION_CANCELED: 'SUBSCRIPTION_CANCELED',
+  PAYMENT_FAILED: 'PAYMENT_FAILED',
+  MARKETING: 'MARKETING'
+} as const
+
+export type EmailTemplate = (typeof EmailTemplate)[keyof typeof EmailTemplate]
+
+
+export const EmailStatus = {
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  FAILED: 'FAILED',
+  NOT_CONFIGURED: 'NOT_CONFIGURED',
+  OPTED_OUT: 'OPTED_OUT'
+} as const
+
+export type EmailStatus = (typeof EmailStatus)[keyof typeof EmailStatus]
+
+
+export const CampaignStatus = {
+  DRAFT: 'DRAFT',
+  SENT: 'SENT'
+} as const
+
+export type CampaignStatus = (typeof CampaignStatus)[keyof typeof CampaignStatus]
+
+
+export const CampaignRecipientStatus = {
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  FAILED: 'FAILED',
+  OPTED_OUT: 'OPTED_OUT'
+} as const
+
+export type CampaignRecipientStatus = (typeof CampaignRecipientStatus)[keyof typeof CampaignRecipientStatus]

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Badge, Button, cn } from '@atendeia/ui';
+import { Badge, Button, cn } from '@smartatende/ui';
 import { Loader2, MessageSquarePlus, SendHorizontal, Sparkles } from 'lucide-react';
 
 /**
