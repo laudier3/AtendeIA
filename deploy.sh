@@ -3,7 +3,8 @@
 # smartatende — deploy de produção na VPS
 # Domínio: https://smartatende.com
 #
-# Uso:      sudo bash deploy.sh
+# Uso:      sudo bash deploy.sh [seu-email@dominio.com]
+#           (sem o e-mail no argumento, o script pergunta na hora)
 # Seguro reexecutar (idempotente): atualiza código, containers
 # e TLS sem apagar dados (os volumes do compose ficam intactos).
 #
@@ -29,7 +30,7 @@ export DEBIAN_FRONTEND=noninteractive
 # ── Configuração (edite antes de rodar) ─────────────────────
 DOMAIN="smartatende.com"
 APP_URL="https://${DOMAIN}"
-CERTBOT_EMAIL=""                    # ← OBRIGATÓRIO: e-mail para o Let's Encrypt
+CERTBOT_EMAIL="${1:-}"              # 1º argumento: sudo bash deploy.sh voce@dominio.com
 REPO_URL="git@github.com:laudier3/AtendeIA.git"
 APP_DIR="/opt/smartatende"
 COMPOSE="$APP_DIR/infra/docker/docker-compose.yml"
@@ -42,7 +43,13 @@ die()  { printf '\033[1;31mERRO:\033[0m %s\n' "$*" >&2; exit 1; }
 
 # ── 0. Executar como root ───────────────────────────────────
 [ "$(id -u)" -eq 0 ] || exec sudo bash "$0" "$@"
-[ -n "${CERTBOT_EMAIL:-}" ] || die "Preencha CERTBOT_EMAIL no topo do deploy.sh."
+
+# E-mail do Let's Encrypt: vem do 1º argumento; sem argumento, pergunta.
+if [ -z "${CERTBOT_EMAIL:-}" ]; then
+  printf 'E-mail para o Let'\''s Encrypt (ex.: voce@dominio.com): '
+  read -r CERTBOT_EMAIL
+fi
+[ -n "${CERTBOT_EMAIL:-}" ] || die "informe o e-mail: sudo bash deploy.sh seu-email@dominio.com"
 
 log "1/8 Docker + Compose v2"
 if ! command -v docker >/dev/null 2>&1; then
