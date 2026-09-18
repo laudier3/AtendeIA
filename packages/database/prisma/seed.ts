@@ -270,6 +270,20 @@ async function main(): Promise<void> {
     });
   }
 
+  // Configurações do programa de afiliados (singleton id 1) — defaults da
+  // spec: R$ 50 por conversão elegível, janela de atribuição de 30 dias e
+  // saque mínimo de R$ 50. O admin edita em /admin/settings.
+  await prisma.affiliateSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+
+  // Produção: o seed cria SÓ dados estruturais (planos + configurações).
+  // NUNCA dados demo — usuários com senha fixa (Demo1234), afiliado demo e
+  // assinatura fictícia não podem existir fora de dev. O primeiro usuário
+  // real entra pelo /registrar.
+  if (process.env.NODE_ENV === 'production') {
+    console.log('Seed de produção: planos e configurações criados (sem dados demo).');
+    return;
+  }
+
   const demoTenant = await prisma.tenant.upsert({
     where: { slug: 'demo' },
     update: {},
@@ -327,11 +341,6 @@ async function main(): Promise<void> {
     update: {},
     create: { userId: adminUser.id, tenantId: demoTenant.id, role: 'ADMIN' },
   });
-
-  // Configurações do programa de afiliados (singleton id 1) — defaults da
-  // spec: R$ 50 por conversão elegível, janela de atribuição de 30 dias e
-  // saque mínimo de R$ 50. O admin edita em /admin/settings.
-  await prisma.affiliateSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
   // Afiliado de demonstração: o OWNER da demo com código fixo (SÓ dev — em
   // produção o código nasce aleatório via nanoid no cadastro do afiliado).
