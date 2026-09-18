@@ -162,10 +162,13 @@ if command -v ufw >/dev/null 2>&1; then
 fi
 
 log "7/8 Build + subida dos containers (a primeira vez demora alguns minutos)"
-docker compose -f "$COMPOSE" up -d --build --remove-orphans
+# -f do override explícito: com -f, o compose NÃO carrega sozinho o
+# docker-compose.override.yml ao lado (testado no compose 2.40+) — sem
+# isso as portas/senha/URLs do override são ignoradas silenciosamente.
+docker compose -f "$COMPOSE" -f "$OVERRIDE" up -d --build --remove-orphans
 # O nginx interno cacheia o IP do web; reload evita 502 após recriar o web.
 docker exec smartatende-nginx-1 nginx -s reload 2>/dev/null || true
-docker compose -f "$COMPOSE" ps
+docker compose -f "$COMPOSE" -f "$OVERRIDE" ps
 
 log "8/8 HTTPS — nginx do host + Let's Encrypt"
 if [ -d "/etc/letsencrypt/live/${DOMAIN}" ]; then
@@ -222,7 +225,7 @@ for i in $(seq 1 30); do
     break
   fi
   if [ "$i" -eq 30 ]; then
-    warn "web ainda não respondeu — veja: docker compose -f $COMPOSE ps && docker compose -f $COMPOSE logs web worker migrate"
+    warn "web ainda não respondeu — veja: docker compose -f $COMPOSE -f $OVERRIDE ps && docker compose -f $COMPOSE -f $OVERRIDE logs web worker migrate"
   fi
   sleep 3
 done
