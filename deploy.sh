@@ -14,7 +14,7 @@
 # reexecuta com sudo se necessário).
 #
 # O que o script faz:
-#   1. Instala Docker + Compose v2 (se faltar)
+#   1. Instala Docker + Compose v2 + buildx (se faltarem)
 #   2. Cria swapfile de 2 GB (se a VPS tiver menos de 2,5 GB de RAM)
 #   3. Clona/atualiza o código em /opt/smartatende
 #   4. Gera AUTH_SECRET + senha do postgres e grava o .env
@@ -56,6 +56,19 @@ if ! command -v docker >/dev/null 2>&1; then
   curl -fsSL https://get.docker.com | sh
 fi
 docker compose version >/dev/null 2>&1 || die "plugin 'docker compose' não encontrado — reinstale o Docker."
+
+# BuildKit (buildx) deduplica as camadas idênticas dos builds paralelos de
+# web/worker/migrate. Sem ele, o npm ci roda 3× em paralelo e estoura o disco
+# de VPS pequenas — nesse caso, serializa os builds (COMPOSE_PARALLEL_LIMIT=1).
+if ! docker buildx version >/dev/null 2>&1; then
+  apt-get update -qq && apt-get install -y -qq docker-buildx-plugin || true
+fi
+if docker buildx version >/dev/null 2>&1; then
+  ok "buildx (BuildKit) ativo — camadas dos builds paralelos são deduplicadas"
+else
+  warn "buildx indisponível — builds serializados (COMPOSE_PARALLEL_LIMIT=1)"
+  export COMPOSE_PARALLEL_LIMIT=1
+fi
 
 log "2/8 Memória/swap (o build do Next precisa de ~2 GB de RAM)"
 RAM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
