@@ -237,6 +237,9 @@ cat <<FIM
 Próximos passos:
   1. Crie o primeiro usuário real em https://${DOMAIN}/registrar
      (em produção o seed cria SÓ os planos — sem usuário/senha demo).
+     Admin do SaaS (papel global, abre /admin):
+       docker compose -f $COMPOSE -f $OVERRIDE run --rm migrate \
+         npx tsx scripts/create-admin.ts voce@dominio.com 'SuaSenha123'
   2. Preencha integrações opcionais em ${ENV_FILE} e rode o script de novo.
   3. OAuth (WhatsApp/Google): registre a redirect URI exata do domínio (ver .env.example).
   4. Backups: agende um pg_dump diário do container smartatende-postgres-1.
