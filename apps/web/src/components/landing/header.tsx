@@ -4,6 +4,7 @@ import { ArrowRight, MessageCircle } from 'lucide-react';
 
 import { getCurrentUser } from '@/lib/auth';
 import { UserAvatar } from '@/components/painel/user-avatar';
+import { ThemeToggle } from '@/components/shared/theme-toggle';
 
 const NAV = [
   { href: '#recursos', label: 'Recursos' },
@@ -21,7 +22,7 @@ const NAV = [
 export async function Header() {
   const user = await getCurrentUser();
   return (
-    <header className="sticky top-0 z-50 border-b border-white/5 bg-background/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5" aria-label="smartatende — início">
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/30">
@@ -34,13 +35,14 @@ export async function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
+              className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {item.label}
             </a>
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {user ? (
             <Link
               href="/painel"
@@ -53,7 +55,7 @@ export async function Header() {
           ) : (
             <Link
               href="/entrar"
-              className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
+              className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               Entrar
             </Link>

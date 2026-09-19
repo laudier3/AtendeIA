@@ -81,7 +81,7 @@ export function Features() {
           {FEATURES.map((feature) => (
             <div
               key={feature.title}
-              className="group/feature rounded-2xl border border-white/8 bg-card/60 p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_20px_50px_-20px_var(--color-primary)]"
+              className="group/feature rounded-2xl border border-border/60 bg-card/60 p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_20px_50px_-20px_var(--color-primary)]"
             >
               <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 transition-all duration-300 group-hover/feature:bg-primary group-hover/feature:text-primary-foreground group-hover/feature:shadow-[0_0_24px_-4px_var(--color-primary)]">
                 <feature.icon className="size-5" aria-hidden="true" />

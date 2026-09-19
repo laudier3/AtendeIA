@@ -15,7 +15,7 @@ import { FormMessage, TextField } from '@/components/auth/fields';
  */
 
 const TEXTAREA_CLASS = cn(
-  'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground',
+  'w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground',
   'focus:border-primary/50 focus:ring-2 focus:ring-primary/20',
 );
 

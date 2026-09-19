@@ -177,7 +177,7 @@ export default async function ConfiguracoesPage({
             {limits.map(({ label, value }) => (
               <span
                 key={label}
-                className="flex items-center justify-between gap-4 border-b border-white/5 pb-2"
+                className="flex items-center justify-between gap-4 border-b border-border pb-2"
               >
                 {label}
                 <strong className="font-semibold text-foreground">

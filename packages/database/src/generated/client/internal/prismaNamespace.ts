@@ -3118,6 +3118,7 @@ export const UserScalarFieldEnum = {
   emailVerifiedAt: 'emailVerifiedAt',
   googleId: 'googleId',
   avatarUrl: 'avatarUrl',
+  preferences: 'preferences',
   phone: 'phone',
   documentType: 'documentType',
   document: 'document',

@@ -367,8 +367,10 @@ export function DashboardDemo() {
             className="absolute -inset-x-8 -top-10 -bottom-16 rounded-[3rem] bg-primary/8 blur-3xl"
           />
 
-          {/* Janela de navegador */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1120]/90 shadow-2xl shadow-black/60 backdrop-blur-xl">
+          {/* Janela de navegador — sempre escura (screenshot do produto):
+              a classe `dark` escopa a paleta escura só para este mockup,
+              mesmo com o tema claro ativo no resto da página. */}
+          <div className="dark relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1120]/90 shadow-2xl shadow-black/60 backdrop-blur-xl">
             {/* Barra de título */}
             <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
               <span className="flex gap-1.5" aria-hidden="true">

@@ -94,13 +94,13 @@ export function CookieConsent() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cookie-consent-title"
-        className="relative w-full max-w-md rounded-2xl border border-white/10 bg-card p-6 shadow-2xl"
+        className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl"
       >
         <button
           type="button"
           onClick={dismiss}
           aria-label="Fechar sem escolher agora"
-          className="absolute right-3 top-3 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="absolute right-3 top-3 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -137,7 +137,7 @@ export function CookieConsent() {
           <button
             type="button"
             onClick={() => choose('essential')}
-            className="inline-flex flex-1 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex flex-1 items-center justify-center rounded-lg border border-border bg-muted px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Somente necessários
           </button>

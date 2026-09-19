@@ -51,15 +51,15 @@ export function LoginForm({ googleAvailable }: { googleAvailable: boolean }) {
         <>
           <Link
             href="/api/auth/google/start"
-            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-white/10 bg-white/5 text-sm font-medium text-foreground outline-none transition-colors hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-input bg-input/40 text-sm font-medium text-foreground outline-none transition-colors hover:bg-input/60 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <GoogleLogo />
             Continuar com Google
           </Link>
           <div className="flex items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-white/10" />
+            <span className="h-px flex-1 bg-border" />
             <span className="text-xs text-muted-foreground">ou entre com e-mail</span>
-            <span className="h-px flex-1 bg-white/10" />
+            <span className="h-px flex-1 bg-border" />
           </div>
         </>
       ) : null}
@@ -100,7 +100,7 @@ export function LoginForm({ googleAvailable }: { googleAvailable: boolean }) {
       </form>
 
       {state.requiresEmailVerification ? (
-        <div className="mt-6 border-t border-white/8 pt-6">
+        <div className="mt-6 border-t border-border pt-6">
           <ResendVerificationForm initialEmail={email} />
         </div>
       ) : null}

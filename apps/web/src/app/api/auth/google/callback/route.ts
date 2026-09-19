@@ -28,6 +28,7 @@ import { getBaseUrl } from '@/lib/email/config';
 import { sendEmail } from '@/lib/email/service';
 import { verifyOAuthState } from '@/lib/oauth-state';
 import { AuthRateLimitError, checkAuthRateLimit } from '@/lib/rate-limit';
+import { syncThemeCookieOnLogin } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
 
@@ -189,6 +190,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
 
   await createSession(outcome.userId);
+  await syncThemeCookieOnLogin(outcome.userId);
   // Indicação consumida (ou inválida): o cookie sai do navegador — outro
   // cadastro no mesmo browser não herda a atribuição por acidente.
   const response = redirectTo('/painel');

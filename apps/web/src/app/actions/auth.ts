@@ -11,6 +11,7 @@ import { getBaseUrl, isMailerConfigured } from '@/lib/email/config';
 import { isLoginBlocked, sendVerificationEmail } from '@/lib/email/flows';
 import { sendEmail } from '@/lib/email/service';
 import { clearPlansModalDismissed } from '@/lib/plan-modal';
+import { syncThemeCookieOnLogin } from '@/lib/theme';
 import { createTenantWithUniqueSlug } from '@/lib/tenants';
 import {
   AuthRateLimitError,
@@ -200,6 +201,7 @@ export async function loginAction(
   await prisma.auditLog.create({ data: { action: 'user.login', userId: user.id, ip } });
   await resetAuthFailures('login', email, ip);
   await createSession(user.id);
+  await syncThemeCookieOnLogin(user.id);
 
   // Super admin entra direto na área administrativa.
   redirect(user.globalRole === 'SUPER_ADMIN' ? '/admin' : '/painel');

@@ -247,6 +247,8 @@ model User {
   /// Caminho público relativo do avatar (ex.: /uploads/avatars/x.png),
   /// servido de public/ — o arquivo vive fora do banco.
   avatarUrl       String?
+  /// Preferências de UI por usuário (ex.: {"theme": "dark" | "light"}).
+  preferences     Json?
   /// Telefone brasileiro SÓ com dígitos (10–11), sem máscara.
   phone           String?
   /// Documento fiscal (CPF | CNPJ) + número SÓ com dígitos, sem máscara.

@@ -8,12 +8,13 @@ import { MoreVertical, PhoneCall, Plus, Send, Smile, Video } from 'lucide-react'
  * Sem lógica ou estado — servem apenas para demonstrar o produto.
  */
 
-/** Moldura externa da tela de conversa. */
+/** Moldura externa da tela de conversa — `dark` mantém o mockup sempre
+ *  escuro (screenshot do produto), mesmo com o tema claro na página. */
 export function ChatShell({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        'relative flex flex-col overflow-hidden border border-white/10 bg-[#0a141a]',
+        'dark relative flex flex-col overflow-hidden border border-white/10 bg-[#0a141a]',
         className,
       )}
     >

@@ -78,6 +78,13 @@ export const updateTenantNameSchema = z.object({
 
 export type UpdateTenantNameInput = z.infer<typeof updateTenantNameSchema>;
 
+/** Tema de interface do usuário (toggle claro/escuro). */
+export const updateThemeSchema = z.object({
+  theme: z.enum(['light', 'dark'], { message: 'Tema inválido' }),
+});
+
+export type UpdateThemeInput = z.infer<typeof updateThemeSchema>;
+
 /**
  * Número do WhatsApp da empresa: E.164 (+55DDNNNNNNNNN) OU vazio — vazio
  * limpa o campo. Regex único garante uma única mensagem de erro

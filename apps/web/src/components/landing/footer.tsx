@@ -33,7 +33,7 @@ const COLUMNS = [
 /** Rodapé minimalista com navegação e notas legais. */
 export function Footer() {
   return (
-    <footer className="border-t border-white/5">
+    <footer className="border-t border-border/60">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
           {/* Marca */}
@@ -74,7 +74,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-6 text-xs text-muted-foreground">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground">
           <p>© 2026 smartatende — Atendimento IA no WhatsApp.</p>
           <p>Feito para clínicas, consultórios, salões e pequenas empresas.</p>
         </div>

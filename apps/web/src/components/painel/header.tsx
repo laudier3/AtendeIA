@@ -12,6 +12,7 @@ import {
   Settings,
   UserRound,
 } from 'lucide-react';
+import { ThemeToggle } from '@/components/shared/theme-toggle';
 
 import { cn } from '@smartatende/ui';
 import { logoutAction } from '@/app/actions/auth';
@@ -237,6 +238,7 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
         </p>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <ThemeToggle />
           <label className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"

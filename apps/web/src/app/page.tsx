@@ -64,8 +64,8 @@ export default async function Home() {
               </span>
 
               <h1 className="max-w-xl text-4xl font-bold tracking-tight text-balance sm:text-5xl xl:text-6xl">
-                Seu atendimento no <span className="text-primary text-glow">WhatsApp</span>, 24
-                horas por dia, com <span className="text-primary text-glow">IA</span>
+                Seu atendimento no <span className="text-primary dark:text-glow">WhatsApp</span>, 24
+                horas por dia, com <span className="text-primary dark:text-glow">IA</span>
               </h1>
 
               <p className="max-w-lg text-lg text-pretty text-muted-foreground">
@@ -81,7 +81,7 @@ export default async function Home() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="h-12 border-white/15 px-7 text-base hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                  className="h-12 px-7 text-base hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                   render={<a href="#demonstracao" />}
                 >
                   <LayoutDashboard data-icon="inline-start" aria-hidden="true" />
@@ -122,7 +122,7 @@ export default async function Home() {
                   className={
                     plan.code === 'PRO'
                       ? 'border-primary/50 shadow-[0_0_50px_-16px_var(--color-primary)]'
-                      : 'border-white/8 bg-card/60'
+                      : 'border-border/60 bg-card/60'
                   }
                 >
                   <CardHeader>
@@ -170,7 +170,7 @@ export default async function Home() {
               <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
                 <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
                   Pronto para automatizar seu{' '}
-                  <span className="text-primary text-glow">atendimento</span>?
+                  <span className="text-primary dark:text-glow">atendimento</span>?
                 </h2>
                 <p className="text-pretty text-muted-foreground sm:text-lg">
                   Planos para todos os tamanhos de equipe, com multiempresa e LGPD desde o início.

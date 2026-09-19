@@ -82,6 +82,7 @@ export type UserCountAggregateOutputType = {
   emailVerifiedAt: number
   googleId: number
   avatarUrl: number
+  preferences: number
   phone: number
   documentType: number
   document: number
@@ -159,6 +160,7 @@ export type UserCountAggregateInputType = {
   emailVerifiedAt?: true
   googleId?: true
   avatarUrl?: true
+  preferences?: true
   phone?: true
   documentType?: true
   document?: true
@@ -257,6 +259,7 @@ export type UserGroupByOutputType = {
   emailVerifiedAt: Date | null
   googleId: string | null
   avatarUrl: string | null
+  preferences: runtime.JsonValue | null
   phone: string | null
   documentType: $Enums.DocumentType | null
   document: string | null
@@ -303,6 +306,7 @@ export type UserWhereInput = {
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   googleId?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  preferences?: Prisma.JsonNullableFilter<"User">
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   documentType?: Prisma.EnumDocumentTypeNullableFilter<"User"> | $Enums.DocumentType | null
   document?: Prisma.StringNullableFilter<"User"> | string | null
@@ -341,6 +345,7 @@ export type UserOrderByWithRelationInput = {
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   googleId?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  preferences?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   documentType?: Prisma.SortOrderInput | Prisma.SortOrder
   document?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -382,6 +387,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  preferences?: Prisma.JsonNullableFilter<"User">
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   documentType?: Prisma.EnumDocumentTypeNullableFilter<"User"> | $Enums.DocumentType | null
   document?: Prisma.StringNullableFilter<"User"> | string | null
@@ -420,6 +426,7 @@ export type UserOrderByWithAggregationInput = {
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   googleId?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  preferences?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   documentType?: Prisma.SortOrderInput | Prisma.SortOrder
   document?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -451,6 +458,7 @@ export type UserScalarWhereWithAggregatesInput = {
   emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   googleId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  preferences?: Prisma.JsonNullableWithAggregatesFilter<"User">
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   documentType?: Prisma.EnumDocumentTypeNullableWithAggregatesFilter<"User"> | $Enums.DocumentType | null
   document?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -476,6 +484,7 @@ export type UserCreateInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -514,6 +523,7 @@ export type UserUncheckedCreateInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -552,6 +562,7 @@ export type UserUpdateInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -590,6 +601,7 @@ export type UserUncheckedUpdateInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -628,6 +640,7 @@ export type UserCreateManyInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -653,6 +666,7 @@ export type UserUpdateManyMutationInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -678,6 +692,7 @@ export type UserUncheckedUpdateManyInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -703,6 +718,7 @@ export type UserCountOrderByAggregateInput = {
   emailVerifiedAt?: Prisma.SortOrder
   googleId?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  preferences?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   documentType?: Prisma.SortOrder
   document?: Prisma.SortOrder
@@ -994,6 +1010,7 @@ export type UserCreateWithoutTenantsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1031,6 +1048,7 @@ export type UserUncheckedCreateWithoutTenantsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1084,6 +1102,7 @@ export type UserUpdateWithoutTenantsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1121,6 +1140,7 @@ export type UserUncheckedUpdateWithoutTenantsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1158,6 +1178,7 @@ export type UserCreateWithoutSessionsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1195,6 +1216,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1248,6 +1270,7 @@ export type UserUpdateWithoutSessionsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1285,6 +1308,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1322,6 +1346,7 @@ export type UserCreateWithoutAuditLogsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1359,6 +1384,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1412,6 +1438,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1449,6 +1476,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1486,6 +1514,7 @@ export type UserCreateWithoutDeletedMessagesInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1523,6 +1552,7 @@ export type UserUncheckedCreateWithoutDeletedMessagesInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1576,6 +1606,7 @@ export type UserUpdateWithoutDeletedMessagesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1613,6 +1644,7 @@ export type UserUncheckedUpdateWithoutDeletedMessagesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1650,6 +1682,7 @@ export type UserCreateWithoutAiChatConversationsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1687,6 +1720,7 @@ export type UserUncheckedCreateWithoutAiChatConversationsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1740,6 +1774,7 @@ export type UserUpdateWithoutAiChatConversationsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1777,6 +1812,7 @@ export type UserUncheckedUpdateWithoutAiChatConversationsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1814,6 +1850,7 @@ export type UserCreateWithoutAiUsagesInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1851,6 +1888,7 @@ export type UserUncheckedCreateWithoutAiUsagesInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -1904,6 +1942,7 @@ export type UserUpdateWithoutAiUsagesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1941,6 +1980,7 @@ export type UserUncheckedUpdateWithoutAiUsagesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1978,6 +2018,7 @@ export type UserCreateWithoutEmailLogsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2015,6 +2056,7 @@ export type UserUncheckedCreateWithoutEmailLogsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2068,6 +2110,7 @@ export type UserUpdateWithoutEmailLogsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2105,6 +2148,7 @@ export type UserUncheckedUpdateWithoutEmailLogsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2142,6 +2186,7 @@ export type UserCreateWithoutEmailVerificationTokensInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2179,6 +2224,7 @@ export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2232,6 +2278,7 @@ export type UserUpdateWithoutEmailVerificationTokensInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2269,6 +2316,7 @@ export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2306,6 +2354,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2343,6 +2392,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2396,6 +2446,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2433,6 +2484,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2470,6 +2522,7 @@ export type UserCreateWithoutCampaignsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2507,6 +2560,7 @@ export type UserUncheckedCreateWithoutCampaignsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2560,6 +2614,7 @@ export type UserUpdateWithoutCampaignsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2597,6 +2652,7 @@ export type UserUncheckedUpdateWithoutCampaignsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2634,6 +2690,7 @@ export type UserCreateWithoutAffiliateInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2671,6 +2728,7 @@ export type UserUncheckedCreateWithoutAffiliateInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2724,6 +2782,7 @@ export type UserUpdateWithoutAffiliateInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2761,6 +2820,7 @@ export type UserUncheckedUpdateWithoutAffiliateInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2798,6 +2858,7 @@ export type UserCreateWithoutReferredByInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2835,6 +2896,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2888,6 +2950,7 @@ export type UserUpdateWithoutReferredByInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2925,6 +2988,7 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2962,6 +3026,7 @@ export type UserCreateWithoutProcessedPayoutsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -2999,6 +3064,7 @@ export type UserUncheckedCreateWithoutProcessedPayoutsInput = {
   emailVerifiedAt?: Date | string | null
   googleId?: string | null
   avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: string | null
   documentType?: $Enums.DocumentType | null
   document?: string | null
@@ -3052,6 +3118,7 @@ export type UserUpdateWithoutProcessedPayoutsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3089,6 +3156,7 @@ export type UserUncheckedUpdateWithoutProcessedPayoutsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3247,6 +3315,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   emailVerifiedAt?: boolean
   googleId?: boolean
   avatarUrl?: boolean
+  preferences?: boolean
   phone?: boolean
   documentType?: boolean
   document?: boolean
@@ -3286,6 +3355,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   emailVerifiedAt?: boolean
   googleId?: boolean
   avatarUrl?: boolean
+  preferences?: boolean
   phone?: boolean
   documentType?: boolean
   document?: boolean
@@ -3311,6 +3381,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   emailVerifiedAt?: boolean
   googleId?: boolean
   avatarUrl?: boolean
+  preferences?: boolean
   phone?: boolean
   documentType?: boolean
   document?: boolean
@@ -3336,6 +3407,7 @@ export type UserSelectScalar = {
   emailVerifiedAt?: boolean
   googleId?: boolean
   avatarUrl?: boolean
+  preferences?: boolean
   phone?: boolean
   documentType?: boolean
   document?: boolean
@@ -3353,7 +3425,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "emailVerifiedAt" | "googleId" | "avatarUrl" | "phone" | "documentType" | "document" | "zipCode" | "address" | "addressNumber" | "complement" | "neighborhood" | "city" | "state" | "country" | "globalRole" | "blockedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "emailVerifiedAt" | "googleId" | "avatarUrl" | "preferences" | "phone" | "documentType" | "document" | "zipCode" | "address" | "addressNumber" | "complement" | "neighborhood" | "city" | "state" | "country" | "globalRole" | "blockedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenants?: boolean | Prisma.User$tenantsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -3412,6 +3484,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * servido de public/ — o arquivo vive fora do banco.
      */
     avatarUrl: string | null
+    /**
+     * Preferências de UI por usuário (ex.: {"theme": "dark" | "light"}).
+     */
+    preferences: runtime.JsonValue | null
     /**
      * Telefone brasileiro SÓ com dígitos (10–11), sem máscara.
      */
@@ -3887,6 +3963,7 @@ export interface UserFieldRefs {
   readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly googleId: Prisma.FieldRef<"User", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
+  readonly preferences: Prisma.FieldRef<"User", 'Json'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly documentType: Prisma.FieldRef<"User", 'DocumentType'>
   readonly document: Prisma.FieldRef<"User", 'String'>

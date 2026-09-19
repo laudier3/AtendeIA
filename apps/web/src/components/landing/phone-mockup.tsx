@@ -37,10 +37,12 @@ function FloatingChip({
   );
 }
 
-/** Mockup de celular com uma conversa de WhatsApp atendida pela IA. */
+/** Mockup de celular com uma conversa de WhatsApp atendida pela IA.
+ *  O container leva `dark` para o mockup ficar sempre escuro (screenshot
+ *  do produto) — os chips flutuantes usam text-foreground sobre navy. */
 export function PhoneMockup() {
   return (
-    <div className="relative mx-auto w-full max-w-95">
+    <div className="dark relative mx-auto w-full max-w-95">
       {/* Glows verdes ao redor do aparelho */}
       <div
         aria-hidden="true"

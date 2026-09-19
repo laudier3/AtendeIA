@@ -42,7 +42,7 @@ export function PasswordField({
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? `${id}-error` : undefined}
           className={cn(
-            'h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 pr-11 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground',
+            'h-10 w-full rounded-lg border border-input bg-input/40 px-3 pr-11 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground',
             'focus:border-primary/50 focus:ring-2 focus:ring-primary/20',
             invalid && 'border-destructive/60',
           )}
