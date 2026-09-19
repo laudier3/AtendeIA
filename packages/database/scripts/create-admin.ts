@@ -8,7 +8,8 @@
  *
  * Sem senha no argumento, uma aleatória é gerada e impressa UMA vez.
  * Usuário existente: promove e, se senha informada, redefine a senha.
- * Reexecutar é seguro (idempotente).
+ * Reexecutar é seguro (idempotente). O admin ganha também uma assinatura
+ * ATIVA no tenant dele (sem Stripe — o painel abre direto, sem checkout).
  *
  * Uso (na VPS, dentro do container migrate):
  *   docker compose -f infra/docker/docker-compose.yml \
@@ -99,6 +100,39 @@ async function ensureTenant(userId: string, planId: string) {
   return tenant;
 }
 
+/**
+ * Assinatura ATIVA para o tenant do admin, sem Stripe (o pagamento real
+ * continua pelo checkout). Se o tenant já tiver assinatura, só corrige o
+ * status — nunca mexe em períodos nem em IDs da Stripe de uma assinatura real.
+ */
+async function ensureActiveSubscription(tenantId: string, planId: string) {
+  const current = await prisma.subscription.findUnique({ where: { tenantId } });
+  if (current) {
+    if (current.status !== 'ACTIVE') {
+      await prisma.subscription.update({
+        where: { tenantId },
+        data: { status: 'ACTIVE', cancelAtPeriodEnd: false },
+      });
+      console.log(`Assinatura reativada (status era ${current.status}).`);
+    } else {
+      console.log('Assinatura já ativa — nada a fazer.');
+    }
+    return;
+  }
+  const now = new Date();
+  await prisma.subscription.create({
+    data: {
+      tenantId,
+      planId,
+      status: 'ACTIVE',
+      currentPeriodStart: now,
+      currentPeriodEnd: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+      cancelAtPeriodEnd: false,
+    },
+  });
+  console.log('Assinatura ATIVA criada (30 dias, sem Stripe).');
+}
+
 const plan = await prisma.plan.findUnique({ where: { code: 'STARTER' } });
 if (!plan) {
   console.error('Plano STARTER não encontrado — rode o seed antes (etapa 7 do deploy.sh).');
@@ -107,7 +141,7 @@ if (!plan) {
 
 const existing = await prisma.user.findUnique({
   where: { email: normalizedEmail },
-  include: { tenants: { select: { id: true } } },
+  include: { tenants: { select: { tenantId: true } } },
 });
 
 if (existing) {
@@ -124,7 +158,13 @@ if (existing) {
     data.passwordHash = await hashPassword(password);
   }
   await prisma.user.update({ where: { id: existing.id }, data });
-  if (existing.tenants.length === 0) await ensureTenant(existing.id, plan.id);
+  let tenantId = existing.tenants[0]?.tenantId;
+  if (!tenantId) tenantId = (await ensureTenant(existing.id, plan.id)).id;
+  const tenantPlan = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    select: { planId: true },
+  });
+  await ensureActiveSubscription(tenantId, tenantPlan!.planId);
   console.log(
     `Usuário ${normalizedEmail} promovido a SUPER_ADMIN${password ? ' (senha redefinida)' : ''}.`,
   );
@@ -142,6 +182,7 @@ if (existing) {
     },
   });
   const tenant = await ensureTenant(user.id, plan.id);
+  await ensureActiveSubscription(tenant.id, tenant.planId);
   await prisma.auditLog.create({
     data: {
       action: 'admin.create',
