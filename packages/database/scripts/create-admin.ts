@@ -10,12 +10,14 @@
  * Usuário existente: promove e, se senha informada, redefine a senha.
  * Reexecutar é seguro (idempotente). O admin ganha também uma assinatura
  * ATIVA no tenant dele (sem Stripe — o painel abre direto, sem checkout).
+ * Último argumento opcional: código do plano (STARTER | PRO | BUSINESS).
+ * Tenant e assinatura são movidos para ele — default: STARTER.
  *
  * Uso (na VPS, dentro do container migrate):
  *   docker compose -f infra/docker/docker-compose.yml \
  *     -f infra/docker/docker-compose.override.yml \
  *     run --rm migrate npx tsx scripts/create-admin.ts \
- *     voce@dominio.com 'SuaSenha123' 'Seu Nome' 'Sua Empresa'
+ *     voce@dominio.com ['SuaSenha123'] ['Seu Nome'] ['Sua Empresa'] [PLANO]
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -37,17 +39,20 @@ for (let i = 0; i < 4; i++) {
 
 const { prisma, hashPassword } = await import('../src/index');
 
-const [email, password, name, companyName] = process.argv.slice(2);
+const [email, password, name, companyName, planCode] = process.argv.slice(2);
 
 if (!email) {
-  console.error('Uso: npx tsx scripts/create-admin.ts <email> [senha] [nome] [empresa]');
+  console.error('Uso: npx tsx scripts/create-admin.ts <email> [senha] [nome] [empresa] [plano]');
   console.error('Sem senha no argumento, uma aleatória é gerada e impressa.');
+  console.error('Plano opcional (STARTER | PRO | BUSINESS) — default STARTER.');
   process.exit(1);
 }
 
 const normalizedEmail = email.trim().toLowerCase();
-const displayName = (name ?? 'Admin do SaaS').trim();
-const tenantName = (companyName ?? 'Administração').trim();
+// || em vez de ??: argumento vazio ("") também cai no default — permite
+// pular posições, ex.: create-admin.ts email '' '' '' PRO.
+const displayName = (name || 'Admin do SaaS').trim();
+const tenantName = (companyName || 'Administração').trim();
 
 /** Espelha a política do registerSchema: 8–128, maiúscula, minúscula e número. */
 function validatePassword(value: string): void {
@@ -108,12 +113,16 @@ async function ensureTenant(userId: string, planId: string) {
 async function ensureActiveSubscription(tenantId: string, planId: string) {
   const current = await prisma.subscription.findUnique({ where: { tenantId } });
   if (current) {
-    if (current.status !== 'ACTIVE') {
+    if (current.status !== 'ACTIVE' || current.planId !== planId) {
       await prisma.subscription.update({
         where: { tenantId },
-        data: { status: 'ACTIVE', cancelAtPeriodEnd: false },
+        data: { status: 'ACTIVE', cancelAtPeriodEnd: false, planId },
       });
-      console.log(`Assinatura reativada (status era ${current.status}).`);
+      console.log(
+        current.status !== 'ACTIVE'
+          ? `Assinatura reativada (status era ${current.status}).`
+          : 'Assinatura movida para o novo plano.',
+      );
     } else {
       console.log('Assinatura já ativa — nada a fazer.');
     }
@@ -133,9 +142,11 @@ async function ensureActiveSubscription(tenantId: string, planId: string) {
   console.log('Assinatura ATIVA criada (30 dias, sem Stripe).');
 }
 
-const plan = await prisma.plan.findUnique({ where: { code: 'STARTER' } });
+const plan = await prisma.plan.findUnique({
+  where: { code: (planCode ?? 'STARTER').trim().toUpperCase() },
+});
 if (!plan) {
-  console.error('Plano STARTER não encontrado — rode o seed antes (etapa 7 do deploy.sh).');
+  console.error('Plano não encontrado — rode o seed antes (etapa 7 do deploy.sh).');
   process.exit(1);
 }
 
@@ -164,9 +175,13 @@ if (existing) {
     where: { id: tenantId },
     select: { planId: true },
   });
-  await ensureActiveSubscription(tenantId, tenantPlan!.planId);
+  await ensureActiveSubscription(tenantId, plan.id);
+  if (tenantPlan && tenantPlan.planId !== plan.id) {
+    await prisma.tenant.update({ where: { id: tenantId }, data: { planId: plan.id } });
+    console.log(`Tenant movido para o plano ${plan.code}.`);
+  }
   console.log(
-    `Usuário ${normalizedEmail} promovido a SUPER_ADMIN${password ? ' (senha redefinida)' : ''}.`,
+    `Usuário ${normalizedEmail} promovido a SUPER_ADMIN${password ? ' (senha redefinida)' : ''} (plano ${plan.code}).`,
   );
 } else {
   const chosenPassword = password ?? generatePassword();
@@ -191,7 +206,7 @@ if (existing) {
       metadata: { via: 'scripts/create-admin' },
     },
   });
-  console.log(`✅ SUPER_ADMIN criado: ${user.email} (${user.name}).`);
+  console.log(`✅ SUPER_ADMIN criado: ${user.email} (${user.name}) — plano ${plan.code}.`);
   if (!password) console.log(`Senha gerada (anote, não será exibida de novo): ${chosenPassword}`);
 }
 
