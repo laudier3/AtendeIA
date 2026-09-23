@@ -73,11 +73,14 @@ fi
 log "2/8 Memória/swap (o build do Next precisa de ~2 GB de RAM)"
 RAM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
 SWAP_MB=$(awk '/SwapTotal/{print int($2/1024)}' /proc/meminfo)
+# 4 GB de swap: o build exporta web+worker+migrate em paralelo e o pico
+# de RAM do BuildKit estoura 2 GB (OOM: "failed to execute bake: signal:
+# killed" durante o export). VPS pequena = 4 GB para caber o pico.
 if [ "$RAM_MB" -lt 2500 ] && [ "$SWAP_MB" -lt 512 ]; then
-  fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+  fallocate -l 4G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=4096 status=none
   chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
   grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
-  ok "swapfile de 2 GB criado"
+  ok "swapfile de 4 GB criado"
 fi
 
 log "3/8 Código (git)"
@@ -165,7 +168,10 @@ log "7/8 Build + subida dos containers (a primeira vez demora alguns minutos)"
 # -f do override explícito: com -f, o compose NÃO carrega sozinho o
 # docker-compose.override.yml ao lado (testado no compose 2.40+) — sem
 # isso as portas/senha/URLs do override são ignoradas silenciosamente.
-docker compose -f "$COMPOSE" -f "$OVERRIDE" up -d --build --remove-orphans || die "up falhou — veja: docker compose -f $COMPOSE -f $OVERRIDE logs migrate. Se o postgres foi criado antes do override (senha antiga no volume): docker compose -f $COMPOSE -f $OVERRIDE down -v e rode o deploy de novo."
+# COMPOSE_PARALLEL_LIMIT=1: um build por vez — web e worker rodam o mesmo
+# build do Next em paralelo e o pico de RAM do BuildKit mata o processo
+# (OOM: "failed to execute bake: signal: killed" durante o export).
+COMPOSE_PARALLEL_LIMIT=1 docker compose -f "$COMPOSE" -f "$OVERRIDE" up -d --build --remove-orphans || die "up falhou — veja: docker compose -f $COMPOSE -f $OVERRIDE logs migrate. Se o postgres foi criado antes do override (senha antiga no volume): docker compose -f $COMPOSE -f $OVERRIDE down -v e rode o deploy de novo."
 # O nginx interno cacheia o IP do web; reload evita 502 após recriar o web.
 docker exec smartatende-nginx-1 nginx -s reload 2>/dev/null || true
 docker compose -f "$COMPOSE" -f "$OVERRIDE" ps
