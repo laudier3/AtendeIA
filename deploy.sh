@@ -73,10 +73,11 @@ fi
 log "2/8 Memória/swap (o build do Next precisa de ~2 GB de RAM)"
 RAM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
 SWAP_MB=$(awk '/SwapTotal/{print int($2/1024)}' /proc/meminfo)
-# 4 GB de swap: o build exporta web+worker+migrate em paralelo e o pico
-# de RAM do BuildKit estoura 2 GB (OOM: "failed to execute bake: signal:
-# killed" durante o export). VPS pequena = 4 GB para caber o pico.
-if [ "$RAM_MB" -lt 2500 ] && [ "$SWAP_MB" -lt 512 ]; then
+# Cria swap quando RAM+swap < 6 GB: o build do Next + BuildKit exportando
+# 3 imagens + o stack antigo rodando estouram até 3,7 GB de RAM (OOM:
+# "failed to execute bake: signal: killed"). A condição antiga (RAM < 2,5
+# GB) NÃO dispara em VPS de 4 GB — exatamente onde o OOM aconteceu.
+if [ "$((RAM_MB + SWAP_MB))" -lt 6144 ]; then
   fallocate -l 4G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=4096 status=none
   chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
   grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
