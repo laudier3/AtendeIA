@@ -68,6 +68,13 @@ export type AppendMessageInput = {
   status: ConversationStatusValue;
   /** Id na Meta — idempotência de linha; ausente em OUTBOUND sem retorno. */
   externalId?: string;
+  /** OUTBOUND automático (resposta da IA): responder NÃO é ler. Se a
+   * conversa ainda está UNREAD, mantém UNREAD — o sino só limpa quando
+   * o humano abre a conversa (markConversationRead) ou o sino
+   * (markAllUnreadConversationsRead). O estado é lido DENTRO da
+   * transação: corrida com a leitura do humano é decidida pelo último
+   * write (quem escrever depois prevalece). */
+  preserveUnread?: boolean;
 };
 
 /**
@@ -89,10 +96,19 @@ export async function appendMessageAndTouch(
       },
       select: { id: true },
     });
+    // Leitura na transação (preserveUnread): se o humano leu ANTES deste
+    // write, o status já é OPEN e o OPEN prevalece — o sino não "volta"
+    // a notificar uma conversa recém-lida.
+    const current = input.preserveUnread
+      ? await tx.conversation.findUnique({
+          where: { id: input.conversationId },
+          select: { status: true },
+        })
+      : null;
     await tx.conversation.update({
       where: { id: input.conversationId },
       data: {
-        status: input.status,
+        status: current?.status === 'UNREAD' ? 'UNREAD' : input.status,
         lastMessagePreview: input.preview,
         lastMessageAt: new Date(),
       },

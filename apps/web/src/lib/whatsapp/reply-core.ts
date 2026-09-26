@@ -81,7 +81,10 @@ type SendReplyInput = {
   tenantId: string;
   conversationId: string;
   body: string;
-  /** Sempre OPEN: a transição AWAITING_HUMAN (handoff) é de
+  /** OPEN quando a conversa NÃO está UNREAD. Responder não é ler: a
+   * persistência usa preserveUnread e mantém UNREAD até o humano abrir
+   * (o sino notifica a mensagem nova do cliente, não some com a resposta
+   * da IA). A transição AWAITING_HUMAN (handoff) é de
    * markConversationAwaitingHuman, DEPOIS do envio — retry seguro. */
   status: 'OPEN';
 };
@@ -108,6 +111,7 @@ async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
       preview: previewFromBody(input.body),
       status: input.status,
       externalId: sent.messageId,
+      preserveUnread: true,
     });
     // Tempo real do painel: a linha OUTBOUND já está no banco — o refetch
     // do client a encontra. Persistência falhou → não publica (sem novidade).

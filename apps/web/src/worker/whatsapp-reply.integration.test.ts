@@ -213,7 +213,7 @@ afterAll(async () => {
 });
 
 describe('worker de respostas do WhatsApp (fila própria, fetch mockado)', () => {
-  it('sucesso: OUTBOUND persistido + conversa OPEN + AIUsage sob o OWNER', async () => {
+  it('sucesso: OUTBOUND persistido + conversa segue UNREAD (responder não é ler) + AIUsage sob o OWNER', async () => {
     const scenario = await seedScenario('ok');
     const outboundId = `wamid_out_${runId}_1`;
     const fetchMock = stubFetchRoutes({ llm: 'ok', graph: 'ok' }, outboundId);
@@ -229,7 +229,9 @@ describe('worker de respostas do WhatsApp (fila própria, fetch mockado)', () =>
     const conversation = await prisma.conversation.findUniqueOrThrow({
       where: { id: scenario.conversation.id },
     });
-    expect(conversation.status).toBe('OPEN');
+    // A resposta da IA não lê pelo humano: o sino segue notificando até
+    // abrir a conversa (markConversationRead) ou o sino.
+    expect(conversation.status).toBe('UNREAD');
     expect(conversation.lastMessagePreview).toBe('Olá! Como posso ajudar?');
 
     const usage = await prisma.aIUsage.findFirstOrThrow({
@@ -241,6 +243,25 @@ describe('worker de respostas do WhatsApp (fila própria, fetch mockado)', () =>
     expect(usage.completionTokens).toBe(5);
     expect(usage.model).toBe(process.env.AI_MODEL || 'deepseek-chat');
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('conversa OPEN antes da resposta continua OPEN (preserveUnread só segura UNREAD)', async () => {
+    const scenario = await seedScenario('open-keeps-open');
+    // O humano leu ANTES do worker persistir o OUTBOUND: o write automático
+    // não deve "re-notificar" (UNREAD) uma conversa já lida.
+    await prisma.conversation.update({
+      where: { id: scenario.conversation.id },
+      data: { status: 'OPEN' },
+    });
+    const outboundId = `wamid_out_${runId}_open`;
+    stubFetchRoutes({ llm: 'ok', graph: 'ok' }, outboundId);
+
+    expect(await runJob(scenario.job)).toEqual({ id: outboundId });
+
+    const conversation = await prisma.conversation.findUniqueOrThrow({
+      where: { id: scenario.conversation.id },
+    });
+    expect(conversation.status).toBe('OPEN');
   });
 
   it('IA 500 → fallback degradado enviado mesmo assim, sem AIUsage', async () => {
@@ -412,7 +433,7 @@ describe('Fase 6: comandos, handoff, tools e memória (fetch mockado)', () => {
     const conversation = await prisma.conversation.findUniqueOrThrow({
       where: { id: scenario.conversation.id },
     });
-    expect(conversation.status).toBe('OPEN');
+    expect(conversation.status).toBe('UNREAD');
     expect(await prisma.aIUsage.count({ where: { tenantId: scenario.tenant.id } })).toBe(0);
     expect(fetchMock).toHaveBeenCalledTimes(1); // só o Graph
   });

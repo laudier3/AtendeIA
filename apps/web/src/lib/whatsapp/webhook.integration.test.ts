@@ -418,7 +418,9 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
       const conversation = await prisma.conversation.findUniqueOrThrow({
         where: { id: inboundRow.conversationId },
       });
-      expect(conversation.status).toBe('OPEN');
+      // Resposta automática não lê pelo humano: continua UNREAD até abrir
+      // no painel (o sino notifica a mensagem nova do cliente).
+      expect(conversation.status).toBe('UNREAD');
       expect(conversation.lastMessagePreview).toBe(previewFromBody(outbound.body));
       // Degradado (LLM falhou): resposta enviada mesmo assim, SEM AIUsage.
       expect(await prisma.aIUsage.count({ where: { tenantId } })).toBe(0);
