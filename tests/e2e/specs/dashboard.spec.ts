@@ -265,12 +265,55 @@ test('abrir o sino marca as não lidas como lidas (badge some na hora)', async (
   }
 });
 
+test('abrir a conversa (ler a mensagem) zera o número do sino na hora', async ({ page }) => {
+  // Fixture: conversa UNREAD criada ANTES do login — o SSR já chega com
+  // badge 1. Abrir a conversa marca como lida (server action do feed) e o
+  // revalidatePath do LAYOUT empurra o RSC fresco — o badge zera na hora,
+  // bem antes do ciclo de polling de 15s (o timeout de 10s discrimina).
+  // Apagada no finally.
+  const { prisma } = await import('@smartatende/database');
+  const demo = await prisma.tenant.findUniqueOrThrow({ where: { slug: 'demo' } });
+  const contact = await prisma.contact.findFirstOrThrow({ where: { tenantId: demo.id } });
+  const conversation = await prisma.conversation.create({
+    data: {
+      tenantId: demo.id,
+      contactId: contact.id,
+      status: 'UNREAD',
+      lastMessagePreview: `ler-mensagem-${runId}`,
+      messages: {
+        create: [{ direction: 'INBOUND', body: `Ler e2e ${runId}` }],
+      },
+    },
+  });
+
+  try {
+    await loginDemo(page);
+
+    const bell = page.getByRole('button', { name: /^Notificações:/ });
+    await expect(bell).toContainText('1');
+
+    // Abrir a conversa = ler a mensagem.
+    await page.locator('a[href^="/painel/conversas/"]').first().click();
+    await page.waitForURL(/\/painel\/conversas\/[0-9a-f-]{36}$/);
+
+    await expect(bell).toHaveAttribute('aria-label', 'Notificações: nenhuma conversa não lida', {
+      timeout: 10_000,
+    });
+  } finally {
+    await prisma.message.deleteMany({ where: { conversationId: conversation.id } });
+    await prisma.conversation.deleteMany({ where: { id: conversation.id } });
+    await prisma.$disconnect();
+  }
+});
+
 test('navegação lateral, integrações honestas e logout pelo menu do usuário', async ({ page }) => {
   await loginDemo(page);
 
   await page.getByRole('link', { name: 'Relatórios' }).click();
   await page.waitForURL('**/painel/relatorios');
-  await expect(page.getByRole('heading', { name: 'Relatórios' })).toBeVisible();
+  // `level: 2`: o header do painel também tem um h1 "Relatórios" (título
+  // derivado da rota) — sem o nível o locator é ambíguo (strict mode).
+  await expect(page.getByRole('heading', { name: 'Relatórios', level: 2 })).toBeVisible();
   await expect(page.getByText('Receita total')).toBeVisible();
   // Gráfico vazio honesto (zero conversas seedadas; pagamentos seguem).
   await expect(

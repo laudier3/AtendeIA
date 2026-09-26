@@ -34,6 +34,9 @@ export async function markConversationReadAction(conversationId: string): Promis
     revalidatePath(`/painel/conversas/${conversationId}`);
     revalidatePath('/painel/conversas');
     revalidatePath('/painel');
+    // O sino e o badge da sidebar vivem no LAYOUT do painel — sem esse
+    // revalidate o número só some no próximo polling (15s) ou navegação.
+    revalidatePath('/painel', 'layout');
   }
   return { ok };
 }
