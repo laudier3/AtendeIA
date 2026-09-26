@@ -229,6 +229,42 @@ test('som de notificação: badge ao vivo e anúncio só quando a contagem aumen
   }
 });
 
+test('abrir o sino marca as não lidas como lidas (badge some na hora)', async ({ page }) => {
+  // Fixture: conversa não lida criada ANTES do login — o SSR já chega com
+  // badge 1. VISUALIZAR as notificações (abrir o sino) dispara o POST que
+  // marca todas as UNREAD → OPEN no servidor e aplica a lista fresca — o
+  // badge some sem esperar o ciclo de polling de 15s. Apagada no finally.
+  const { prisma } = await import('@smartatende/database');
+  const demo = await prisma.tenant.findUniqueOrThrow({ where: { slug: 'demo' } });
+  const contact = await prisma.contact.findFirstOrThrow({ where: { tenantId: demo.id } });
+  const conversation = await prisma.conversation.create({
+    data: {
+      tenantId: demo.id,
+      contactId: contact.id,
+      status: 'UNREAD',
+      lastMessagePreview: `nao-lida-sino-${runId}`,
+    },
+  });
+
+  try {
+    await loginDemo(page);
+
+    const bell = page.getByRole('button', { name: /^Notificações:/ });
+    await expect(bell).toContainText('1');
+
+    await bell.click();
+
+    // Visualizar = ler: o badge some na hora e o dropdown aberto mostra o
+    // estado vazio honesto (conversas aguardando humano continuariam).
+    await expect(bell).toHaveAttribute('aria-label', 'Notificações: nenhuma conversa não lida');
+    await expect(page.getByText('Nenhuma conversa não lida. 🎉')).toBeVisible();
+  } finally {
+    await prisma.message.deleteMany({ where: { conversationId: conversation.id } });
+    await prisma.conversation.deleteMany({ where: { id: conversation.id } });
+    await prisma.$disconnect();
+  }
+});
+
 test('navegação lateral, integrações honestas e logout pelo menu do usuário', async ({ page }) => {
   await loginDemo(page);
 

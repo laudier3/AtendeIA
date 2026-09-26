@@ -156,3 +156,19 @@ export async function markConversationRead(
   });
   return updated.count > 0;
 }
+
+/**
+ * Marca TODAS as conversas não lidas do tenant como lidas — usada ao
+ * ABRIR o sino de notificações (visualizar a lista = ler). Mesmo contrato
+ * de markConversationRead: só UNREAD → OPEN; AWAITING_HUMAN (pedido de
+ * humano persiste), RESOLVED, OPEN e deletadas ficam intocadas.
+ * updateMany condicional = atômico; corrida com mensagem inbound nova é
+ * resolvida pelo where (a nova prevalece). Retorna o count da transição.
+ */
+export async function markAllUnreadConversationsRead(tenantId: string): Promise<number> {
+  const updated = await prisma.conversation.updateMany({
+    where: { tenantId, deletedAt: null, status: 'UNREAD' },
+    data: { status: 'OPEN' },
+  });
+  return updated.count;
+}

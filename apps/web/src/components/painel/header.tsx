@@ -92,6 +92,27 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
   const [announcement, setAnnouncement] = useState('');
   const previousUnreadCount = useRef(initialUnread.length);
 
+  // Aplica uma lista de não lidas: som/anúncio SÓ quando a contagem aumenta
+  // (shouldPlayNotificationSound). Compartilhada pelo polling E pelo
+  // marcar-como-lida ao abrir o sino (nesse caso a contagem cai — silêncio).
+  const applyUnread = useCallback((next: UnreadNotification[]) => {
+    const prevCount = previousUnreadCount.current;
+    previousUnreadCount.current = next.length;
+    setUnread(next);
+    if (shouldPlayNotificationSound(prevCount, next.length)) {
+      const delta = next.length - prevCount;
+      // O total entra na frase: aumentos seguidos geram texto diferente
+      // (o React descartaria estado igual e o leitor de tela não
+      // re-anunciaria).
+      setAnnouncement(
+        delta === 1
+          ? `Nova conversa não lida (total: ${next.length})`
+          : `${delta} novas conversas não lidas (total: ${next.length})`,
+      );
+      void playNotificationChime();
+    }
+  }, []);
+
   const navigateSearch = useCallback(
     (value: string) => {
       const trimmed = value.trim();
@@ -143,24 +164,6 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
     let inFlight = false;
     let timer: ReturnType<typeof setInterval> | null = null;
 
-    const applyUnread = (next: UnreadNotification[]) => {
-      const prevCount = previousUnreadCount.current;
-      previousUnreadCount.current = next.length;
-      setUnread(next);
-      if (shouldPlayNotificationSound(prevCount, next.length)) {
-        const delta = next.length - prevCount;
-        // O total entra na frase: aumentos seguidos geram texto diferente
-        // (o React descartaria estado igual e o leitor de tela não
-        // re-anunciaria).
-        setAnnouncement(
-          delta === 1
-            ? `Nova conversa não lida (total: ${next.length})`
-            : `${delta} novas conversas não lidas (total: ${next.length})`,
-        );
-        void playNotificationChime();
-      }
-    };
-
     const stop = () => {
       if (timer) {
         clearInterval(timer);
@@ -194,7 +197,30 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
       stopped = true;
       stop();
     };
-  }, []);
+  }, [applyUnread]);
+
+  // Abrir o sino = visualizar as notificações = marcar como lida
+  // (decisão do usuário). O POST transiciona TODAS as UNREAD → OPEN no
+  // servidor (AWAITING_HUMAN persiste — exige ação humana) e devolve a
+  // lista fresca; aplicar direto evita esperar o ciclo de polling de 15s.
+  // Guarda de requisição em voo: reaberturas rápidas não empilham POSTs.
+  const markReadInFlight = useRef(false);
+  const markNotificationsRead = useCallback(async () => {
+    if (markReadInFlight.current) return;
+    markReadInFlight.current = true;
+    try {
+      const response = await fetch('/api/painel/notifications', { method: 'POST' });
+      if (!response.ok) return; // 401: polling já para; rede: próximo ciclo corrige
+      const data = (await response.json()) as { unread: UnreadNotificationJson[] };
+      applyUnread(
+        data.unread.map((item) => ({ ...item, lastMessageAt: new Date(item.lastMessageAt) })),
+      );
+    } catch {
+      // Silencioso — o polling de 15s corrige no próximo ciclo.
+    } finally {
+      markReadInFlight.current = false;
+    }
+  }, [applyUnread]);
 
   // Autoplay: o AudioContext só é criado/retomado após o primeiro gesto.
   useEffect(() => {
@@ -255,7 +281,12 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
             />
           </label>
 
-          <MenuPrimitive.Root>
+          <MenuPrimitive.Root
+            onOpenChange={(open) => {
+              // Visualizar o sino marca como lida (só quando há não lidas).
+              if (open && unread.length > 0) void markNotificationsRead();
+            }}
+          >
             <MenuPrimitive.Trigger
               aria-label={unreadLabel}
               title="Notificações"

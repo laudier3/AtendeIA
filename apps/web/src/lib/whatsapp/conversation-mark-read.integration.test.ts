@@ -10,7 +10,10 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { prisma } from '@smartatende/database';
-import { markConversationRead } from '@/lib/whatsapp/conversation-core';
+import {
+  markAllUnreadConversationsRead,
+  markConversationRead,
+} from '@/lib/whatsapp/conversation-core';
 
 const runId = randomUUID().slice(0, 8);
 const tenantIds: string[] = [];
@@ -115,5 +118,55 @@ describe('markConversationRead', () => {
   it('conversa de OUTRO tenant não transiciona', async () => {
     expect(await markConversationRead(tenantA, conversationOtherTenant)).toBe(false);
     expect(await statusOf(conversationOtherTenant)).toBe('UNREAD');
+  });
+});
+
+describe('markAllUnreadConversationsRead', () => {
+  let unreadA = '';
+  let unreadB = '';
+  let awaitingFresh = '';
+  let deletedFresh = '';
+  let unreadOtherTenant = '';
+
+  beforeAll(async () => {
+    const contact = await prisma.contact.findFirstOrThrow({ where: { tenantId: tenantA } });
+    const [a, b, awaiting, deleted, other] = await Promise.all([
+      prisma.conversation.create({
+        data: { tenantId: tenantA, contactId: contact.id, status: 'UNREAD' },
+      }),
+      prisma.conversation.create({
+        data: { tenantId: tenantA, contactId: contact.id, status: 'UNREAD' },
+      }),
+      prisma.conversation.create({
+        data: { tenantId: tenantA, contactId: contact.id, status: 'AWAITING_HUMAN' },
+      }),
+      prisma.conversation.create({
+        data: { tenantId: tenantA, contactId: contact.id, status: 'UNREAD', deletedAt: new Date() },
+      }),
+      prisma.conversation.create({
+        data: { tenantId: tenantB, contactId: contact.id, status: 'UNREAD' },
+      }),
+    ]);
+    unreadA = a.id;
+    unreadB = b.id;
+    awaitingFresh = awaiting.id;
+    deletedFresh = deleted.id;
+    unreadOtherTenant = other.id;
+  });
+
+  it('marca TODAS as UNREAD do tenant → OPEN e retorna o count', async () => {
+    expect(await markAllUnreadConversationsRead(tenantA)).toBe(2);
+    expect(await statusOf(unreadA)).toBe('OPEN');
+    expect(await statusOf(unreadB)).toBe('OPEN');
+  });
+
+  it('AWAITING_HUMAN, deletada e conversa de OUTRO tenant ficam intocadas', async () => {
+    expect(await statusOf(awaitingFresh)).toBe('AWAITING_HUMAN');
+    expect(await statusOf(deletedFresh)).toBe('UNREAD');
+    expect(await statusOf(unreadOtherTenant)).toBe('UNREAD');
+  });
+
+  it('repetida é idempotente: sem UNREAD ativas → 0', async () => {
+    expect(await markAllUnreadConversationsRead(tenantA)).toBe(0);
   });
 });

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { getUnreadConversations } from '@/lib/analytics';
 import { getCurrentUser } from '@/lib/auth';
+import { markAllUnreadConversationsRead } from '@/lib/whatsapp/conversation-core';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,27 @@ export async function GET(): Promise<Response> {
     return NextResponse.json({ error: 'Sessão expirada. Entre novamente.' }, { status: 401 });
   }
 
+  const unread = await getUnreadConversations(user.tenant.id, 10);
+  return NextResponse.json({ unread });
+}
+
+/**
+ * Marcar como lida ao VISUALIZAR o sino (abrir o dropdown): todas as
+ * conversas UNREAD do tenant transicionam para OPEN — AWAITING_HUMAN
+ * persiste (exige ação humana). Devolve a lista fresca de não lidas
+ * (só as que sobraram) para o client aplicar sem esperar o polling.
+ *
+ * Sem rate limit próprio de propósito: cadência ditada pelo gesto do
+ * usuário (abrir o sino), mesmo custo barato do GET e limit_req global
+ * do nginx.
+ */
+export async function POST(): Promise<Response> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Sessão expirada. Entre novamente.' }, { status: 401 });
+  }
+
+  await markAllUnreadConversationsRead(user.tenant.id);
   const unread = await getUnreadConversations(user.tenant.id, 10);
   return NextResponse.json({ unread });
 }

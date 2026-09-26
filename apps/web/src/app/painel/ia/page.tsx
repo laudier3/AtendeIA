@@ -2,7 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Lock, Sparkles } from 'lucide-react';
 
-import { buttonVariants } from '@smartatende/ui';
+import {
+  buttonVariants,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@smartatende/ui';
 import { AiChat } from '@/components/painel/ai-chat';
 import { listChatConversations } from '@/lib/ai/chat';
 import { requireTenantSession } from '@/lib/analytics';
@@ -52,6 +59,28 @@ export default async function IAPage() {
           </Link>
         </section>
       )}
+
+      <Card className="border-border/60 bg-card/60">
+        <CardHeader>
+          <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+            <Sparkles className="size-5" aria-hidden="true" />
+          </span>
+          <CardTitle className="text-lg">Treinamento da IA</CardTitle>
+          <CardDescription>
+            Ensine a IA a falar sobre a {user.tenant.name}: o que a empresa faz, horários de
+            funcionamento, serviços, endereço e formas de pagamento. A IA consulta essas informações
+            em tempo real ao atender no WhatsApp e no chat.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href="/painel/configuracoes/empresa"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary outline-none underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Editar dados da empresa
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 }
