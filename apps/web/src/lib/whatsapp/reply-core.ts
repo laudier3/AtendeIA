@@ -43,7 +43,9 @@ import { sendWhatsAppTextMessage } from '@/lib/whatsapp/graph';
 import {
   DEFAULT_HANDOFF_MESSAGE,
   detectHandoffRequest,
+  detectResumeAiRequest,
   markConversationAwaitingHuman,
+  resumeConversationFromAwaitingHuman,
 } from '@/lib/whatsapp/handoff-core';
 import { previewFromBody } from '@/lib/whatsapp/inbound-core';
 import { publishConversationEvent } from '@/lib/whatsapp/realtime';
@@ -233,10 +235,20 @@ export async function processWhatsAppReply(
   const to = conversation.contact.phone;
   if (!to) return { id: 'skip:contact' };
 
-  // 6. Conversa aguardando humano: IA pausada — nada responde (nem
-  //    comando), ANTES do dedupe (estado de negócio vence corridas).
+  // 6. Conversa aguardando humano: IA pausada — a não ser que o cliente
+  //    peça EXPLICITAMENTE para voltar para a IA (reabre a conversa e o
+  //    pipeline segue: a IA responde a própria mensagem). Falha ao
+  //    reativar mantém a pausa (o retry da fila tenta de novo).
   if (conversation.status === 'AWAITING_HUMAN') {
-    return { id: 'skip:awaiting-human' };
+    if (!detectResumeAiRequest(inbound.body)) {
+      return { id: 'skip:awaiting-human' };
+    }
+    try {
+      await resumeConversationFromAwaitingHuman(connection.tenantId, conversationId);
+    } catch (error) {
+      console.warn('[whatsapp] falha ao reativar IA da conversa:', error);
+      return { id: 'skip:awaiting-human' };
+    }
   }
 
   // 7. Já respondida DEPOIS desta mensagem? Guarda do caminho fila +

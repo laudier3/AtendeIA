@@ -39,7 +39,41 @@ const HANDOFF_PATTERNS: readonly RegExp[] = [
 /** A mensagem pede explicitamente um atendente humano? */
 export function detectHandoffRequest(text: string): boolean {
   const normalized = normalizeForDetection(text);
+  // Pedido de IA vence pedido de humano: "quero falar com a ia" casa o
+  // /quero falar/ genérico, mas não é handoff (nem em OPEN — era um falso
+  // handoff pré-existente).
+  if (detectResumeAiRequest(text)) return false;
   return HANDOFF_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
+/**
+ * Padrões de pedido EXPLÍCITO de retorno à IA enquanto a conversa espera
+ * humano. Frases curtas e inequívocas — "oi"/"olá" sozinhos NÃO reativam
+ * (mensagens simples continuam esperando o humano; o sino mostra a
+ * conversa como não lida). Sem sobreposição com HANDOFF_PATTERNS além do
+ * /quero falar/ genérico — o guard em detectHandoffRequest resolve.
+ */
+const RESUME_AI_PATTERNS: readonly RegExp[] = [
+  /continuar com (a |o )?(ia|bot|robo|assistente)/,
+  /continuar .* com voce/,
+  /voltar? (para|com) (a |o )?(ia|bot|robo|assistente)/,
+  /falar com (a |o )?(ia|bot|robo|assistente)/,
+  /(quero|chama|pode) (a |o )?(ia|bot|robo|assistente)/,
+  /(ia|bot|robo|assistente)( de novo| novamente| outra vez| responde| pode responder)/,
+  /esquec(e|a|er) (o |a |de |do )?(humano|atendente)/,
+  /dispens(a|ar|e) (o |a )?(humano|atendente)/,
+  /cancelar (o )?atendente/,
+  /desist(i|ir|o) (do|de) (humano|atendente)/,
+  /sem (o |a )?(humano|atendente)/,
+  /quero (a |o )?(ia|bot|robo) responder/,
+  /(a |o )?(ia|bot|robo|assistente) pode responder/,
+  /(responder|responde)[,.]? (a |o )?(ia|bot|robo|assistente)/,
+];
+
+/** O cliente pede para VOLTAR para a IA (conversa aguardando humano)? */
+export function detectResumeAiRequest(text: string): boolean {
+  const normalized = normalizeForDetection(text);
+  return RESUME_AI_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
 export type HandoffSource = 'keyword' | 'llm';
@@ -71,6 +105,37 @@ export async function markConversationAwaitingHuman(
     });
   } catch (error) {
     console.warn('[whatsapp] falha ao auditar handoff:', error);
+  }
+  return true;
+}
+
+/**
+ * Transição AWAITING_HUMAN → OPEN quando o CLIENTE pede para voltar para
+ * a IA (detectResumeAiRequest). Idempotente: se o humano respondeu no
+ * meio (status já OPEN), o updateMany casa 0 linhas e não mexe em nada.
+ * Retorna true quando a transição aconteceu.
+ */
+export async function resumeConversationFromAwaitingHuman(
+  tenantId: string,
+  conversationId: string,
+): Promise<boolean> {
+  const updated = await prisma.conversation.updateMany({
+    where: { id: conversationId, tenantId, deletedAt: null, status: 'AWAITING_HUMAN' },
+    data: { status: 'OPEN' },
+  });
+  if (updated.count === 0) return false;
+
+  // Auditoria em try/catch próprio — falha de audit nunca derruba o fluxo.
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action: 'conversation.resume_ai',
+        tenantId,
+        metadata: { conversationId },
+      },
+    });
+  } catch (error) {
+    console.warn('[whatsapp] falha ao auditar retorno à IA:', error);
   }
   return true;
 }

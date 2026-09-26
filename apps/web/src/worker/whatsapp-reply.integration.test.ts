@@ -503,6 +503,35 @@ describe('Fase 6: comandos, handoff, tools e memória (fetch mockado)', () => {
     ).toBe(0);
   });
 
+  it('IA pausada: cliente pede para voltar para a IA → conversa reabre (OPEN) e a IA responde', async () => {
+    const scenario = await seedScenario('resume-ai');
+    await setInboundBody(scenario.inbound.id, 'quero continuar com a ia');
+    await prisma.conversation.update({
+      where: { id: scenario.conversation.id },
+      data: { status: 'AWAITING_HUMAN' },
+    });
+
+    const outboundId = `wamid_out_${runId}_resume`;
+    const fetchMock = stubFetchRoutes({ llm: 'ok', graph: 'ok' }, outboundId);
+
+    expect(await runJob(scenario.job)).toEqual({ id: outboundId });
+
+    const conversation = await prisma.conversation.findUniqueOrThrow({
+      where: { id: scenario.conversation.id },
+    });
+    expect(conversation.status).toBe('OPEN');
+
+    const outbound = await prisma.message.findFirstOrThrow({
+      where: { conversationId: scenario.conversation.id, direction: 'OUTBOUND' },
+    });
+    expect(outbound.body).toBe('Olá! Como posso ajudar?');
+
+    const audit = await prisma.auditLog.findFirst({
+      where: { tenantId: scenario.tenant.id, action: 'conversation.resume_ai' },
+    });
+    expect(audit?.metadata).toEqual({ conversationId: scenario.conversation.id });
+  });
+
   it('loop de tools: get_services consulta o banco e a 2ª rodada responde com o dado real', async () => {
     const scenario = await seedScenario('tools');
     await prisma.service.create({

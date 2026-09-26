@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_HANDOFF_MESSAGE,
   detectHandoffRequest,
+  detectResumeAiRequest,
   normalizeForDetection,
 } from '@/lib/whatsapp/handoff-core';
 
@@ -47,5 +48,46 @@ describe('detectHandoffRequest', () => {
 
   it('mensagem padrão de confirmação existe e é amigável', () => {
     expect(DEFAULT_HANDOFF_MESSAGE).toContain('atendente humano');
+  });
+});
+
+describe('detectResumeAiRequest', () => {
+  it('pedidos explícitos de retorno à IA são detectados', () => {
+    for (const message of [
+      'quero continuar com a ia',
+      'quero continuar o atendimento com você mesmo',
+      'volta para a ia',
+      'voltar com o bot',
+      'quero falar com a ia',
+      'falar com o assistente',
+      'pode responder, ia',
+      'ia responde',
+      'ia pode responder',
+      'esquece o atendente',
+      'dispensa o humano',
+      'cancelar atendente',
+      'desisti do humano',
+      'sem humano agora',
+      'quero a ia responder',
+    ]) {
+      expect(detectResumeAiRequest(message), `"${message}" deveria retomar a IA`).toBe(true);
+    }
+  });
+
+  it('mensagens comuns não retomam a IA', () => {
+    for (const message of [
+      'oi',
+      'olá, tudo bem?',
+      'quanto custa a consulta?',
+      'quero falar com um atendente',
+      'obrigado pela ajuda',
+    ]) {
+      expect(detectResumeAiRequest(message), `"${message}" não deveria retomar a IA`).toBe(false);
+    }
+  });
+
+  it('pedido de IA vence o handoff genérico', () => {
+    expect(detectHandoffRequest('quero falar com a ia')).toBe(false);
+    expect(detectResumeAiRequest('quero falar com a ia')).toBe(true);
   });
 });
