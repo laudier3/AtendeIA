@@ -308,7 +308,8 @@ export async function processWhatsAppReply(
   }
 
   // 12. Agente do tenant + histórico (INBOUND→user, OUTBOUND→assistant) e
-  //     tools SÓ quando o tenant tem dados de negócio configurados.
+  //     tools SÓ quando o tenant tem dados de negócio configurados. O ctx
+  //     liga o agendamento da IA ao contato/conversa desta mensagem.
   const agent = await getOrCreateDefaultAgent(connection.tenantId, connection.tenant.name);
   const recent = await getRecentConversationMessages(conversationId, 10);
   const history = recent.map((message) => ({
@@ -316,8 +317,13 @@ export async function processWhatsAppReply(
     content: message.body,
   }));
 
-  const tools = (await hasAgentKnowledge(connection.tenantId))
-    ? buildAgentToolSet(connection.tenantId)
+  const hasKnowledge = await hasAgentKnowledge(connection.tenantId);
+  const tools = hasKnowledge
+    ? buildAgentToolSet(connection.tenantId, {
+        conversationId,
+        contactId: conversation.contact.id,
+        contactName: conversation.contact.name,
+      })
     : undefined;
 
   const result = await runAgentTurn({
@@ -327,6 +333,7 @@ export async function processWhatsAppReply(
     ...(tools ? { tools } : {}),
     ...(memoryBlock ? { memoryBlock } : {}),
     handoff: true,
+    companyDataUnavailable: !hasKnowledge,
   });
 
   // 13. Handoff pedido pelo LLM ([HANDOFF]): texto limpo (ou a mensagem

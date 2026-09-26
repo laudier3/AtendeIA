@@ -23,6 +23,7 @@ import {
 import { shouldPlayNotificationSound } from '@/lib/audio/notification-sound-core';
 import type { SessionUser } from '@/lib/auth';
 import type { UnreadNotification } from '@/lib/analytics';
+import type { UnreadAppNotification } from '@/lib/notifications-core';
 import { formatRelativeTime } from '@/lib/analytics-core';
 import { UserAvatar } from './user-avatar';
 
@@ -31,6 +32,7 @@ export function titleFor(pathname: string): string {
   if (pathname === '/painel') return 'Visão geral';
   if (pathname.startsWith('/painel/conversas/')) return 'Conversa';
   if (pathname.startsWith('/painel/conversas')) return 'Conversas';
+  if (pathname.startsWith('/painel/agenda')) return 'Agenda';
   if (pathname.startsWith('/painel/leads')) return 'Leads';
   if (pathname.startsWith('/painel/campanhas')) return 'Campanhas';
   if (pathname.startsWith('/painel/relatorios')) return 'Relatórios';
@@ -50,16 +52,33 @@ type UnreadNotificationJson = Omit<UnreadNotification, 'lastMessageAt'> & {
   lastMessageAt: string;
 };
 
+/** `UnreadAppNotification` no fio JSON: a data chega como ISO string. */
+type AppNotificationJson = Omit<UnreadAppNotification, 'createdAt'> & {
+  createdAt: string;
+};
+
+/** O sino tem DUAS fontes: conversas não lidas + notificações do sistema. */
+type BellData = { unread: UnreadNotification[]; notifications: UnreadAppNotification[] };
+
 /**
  * Não lidas pela rota de polling. Devolve 'expired' em 401 (sessão caiu)
  * e lança em qualquer outro erro — o chamador decide o que fazer.
  */
-async function fetchUnreadNotifications(): Promise<'expired' | UnreadNotification[]> {
+async function fetchBellData(): Promise<'expired' | BellData> {
   const response = await fetch('/api/painel/notifications', { cache: 'no-store' });
   if (response.status === 401) return 'expired';
   if (!response.ok) throw new Error(`GET /api/painel/notifications → ${response.status}`);
-  const data = (await response.json()) as { unread: UnreadNotificationJson[] };
-  return data.unread.map((item) => ({ ...item, lastMessageAt: new Date(item.lastMessageAt) }));
+  const data = (await response.json()) as {
+    unread: UnreadNotificationJson[];
+    notifications: AppNotificationJson[];
+  };
+  return {
+    unread: data.unread.map((item) => ({ ...item, lastMessageAt: new Date(item.lastMessageAt) })),
+    notifications: data.notifications.map((item) => ({
+      ...item,
+      createdAt: new Date(item.createdAt),
+    })),
+  };
 }
 
 /** Itens do menu do usuário: só ícone (o nome fica em aria-label/title). */
@@ -69,16 +88,25 @@ const MENU_ICON_ITEM_CLASS =
 type PainelHeaderProps = {
   user: SessionUser;
   unread: UnreadNotification[];
+  /** Notificações do sistema (agendamentos da IA) — seção própria do
+   * dropdown; o badge do sino soma com as conversas (TOTAL). */
+  appNotifications: UnreadAppNotification[];
   onMenuOpen: () => void;
 };
 
 /**
  * Header do painel: título da rota, busca com debounce (navega para
  * /painel/conversas?q=), sino de não lidas (dropdown real com dados do
- * banco) e menu do usuário (perfil/configurações/ajuda/sair — o sair é um
- * form de Server Action, sem JavaScript extra).
+ * banco: conversas + notificações do sistema) e menu do usuário
+ * (perfil/configurações/ajuda/sair — o sair é um form de Server Action,
+ * sem JavaScript extra).
  */
-export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: PainelHeaderProps) {
+export function PainelHeader({
+  user,
+  unread: initialUnread,
+  appNotifications: initialAppNotifications,
+  onMenuOpen,
+}: PainelHeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState('');
@@ -87,27 +115,32 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
 
   // Não lidas: o servidor dá o estado inicial (SSR); o polling atualiza ao
   // vivo. A contagem anterior vive em ref (não em estado) para a comparação
-  // som/anúncio nunca depender do ciclo de render.
+  // som/anúncio nunca depender do ciclo de render. O ref guarda o TOTAL
+  // (conversas + notificações) — badge, aria e som usam o mesmo número.
   const [unread, setUnread] = useState<UnreadNotification[]>(initialUnread);
+  const [appNotifications, setAppNotifications] =
+    useState<UnreadAppNotification[]>(initialAppNotifications);
   const [announcement, setAnnouncement] = useState('');
-  const previousUnreadCount = useRef(initialUnread.length);
+  const previousTotalCount = useRef(initialUnread.length + initialAppNotifications.length);
 
-  // Aplica uma lista de não lidas: som/anúncio SÓ quando a contagem aumenta
+  // Aplica o estado do sino: som/anúncio SÓ quando o TOTAL aumenta
   // (shouldPlayNotificationSound). Compartilhada pelo polling E pelo
   // marcar-como-lida ao abrir o sino (nesse caso a contagem cai — silêncio).
-  const applyUnread = useCallback((next: UnreadNotification[]) => {
-    const prevCount = previousUnreadCount.current;
-    previousUnreadCount.current = next.length;
-    setUnread(next);
-    if (shouldPlayNotificationSound(prevCount, next.length)) {
-      const delta = next.length - prevCount;
+  const applyBellData = useCallback((next: BellData) => {
+    const prevTotal = previousTotalCount.current;
+    const nextTotal = next.unread.length + next.notifications.length;
+    previousTotalCount.current = nextTotal;
+    setUnread(next.unread);
+    setAppNotifications(next.notifications);
+    if (shouldPlayNotificationSound(prevTotal, nextTotal)) {
+      const delta = nextTotal - prevTotal;
       // O total entra na frase: aumentos seguidos geram texto diferente
       // (o React descartaria estado igual e o leitor de tela não
       // re-anunciaria).
       setAnnouncement(
         delta === 1
-          ? `Nova conversa não lida (total: ${next.length})`
-          : `${delta} novas conversas não lidas (total: ${next.length})`,
+          ? `Nova notificação (total: ${nextTotal})`
+          : `${delta} novas notificações (total: ${nextTotal})`,
       );
       void playNotificationChime();
     }
@@ -148,11 +181,18 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
   // Padrão oficial de "ajustar estado quando props mudam": setState durante
   // o render (não em efeito — a regra react-hooks/set-state-in-effect veta)
   // — o React re-renderiza antes do commit.
-  const [previousInitialUnread, setPreviousInitialUnread] = useState(initialUnread);
-  if (previousInitialUnread !== initialUnread) {
-    setPreviousInitialUnread(initialUnread);
-    previousUnreadCount.current = initialUnread.length;
+  const [previousInitial, setPreviousInitial] = useState({
+    unread: initialUnread,
+    appNotifications: initialAppNotifications,
+  });
+  if (
+    previousInitial.unread !== initialUnread ||
+    previousInitial.appNotifications !== initialAppNotifications
+  ) {
+    setPreviousInitial({ unread: initialUnread, appNotifications: initialAppNotifications });
+    previousTotalCount.current = initialUnread.length + initialAppNotifications.length;
     setUnread(initialUnread);
+    setAppNotifications(initialAppNotifications);
   }
 
   // Polling leve do feed de não lidas — SEM pausa com a aba oculta
@@ -175,14 +215,14 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
       if (inFlight) return; // nunca sobrepor ciclos
       inFlight = true;
       try {
-        const result = await fetchUnreadNotifications();
+        const result = await fetchBellData();
         if (stopped) return;
         if (result === 'expired') {
           stopped = true; // sessão expirada: nunca mais pollar
           stop();
           return;
         }
-        applyUnread(result);
+        applyBellData(result);
       } catch {
         // Rede fora ou 5xx: silencioso — o próximo ciclo tenta de novo.
       } finally {
@@ -197,12 +237,13 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
       stopped = true;
       stop();
     };
-  }, [applyUnread]);
+  }, [applyBellData]);
 
   // Abrir o sino = visualizar as notificações = marcar como lida
   // (decisão do usuário). O POST transiciona TODAS as UNREAD → OPEN no
-  // servidor (AWAITING_HUMAN persiste — exige ação humana) e devolve a
-  // lista fresca; aplicar direto evita esperar o ciclo de polling de 15s.
+  // servidor (AWAITING_HUMAN persiste — exige ação humana), marca as
+  // notificações do sistema como lidas e devolve as listas frescas;
+  // aplicar direto evita esperar o ciclo de polling de 15s.
   // Guarda de requisição em voo: reaberturas rápidas não empilham POSTs.
   const markReadInFlight = useRef(false);
   const markNotificationsRead = useCallback(async () => {
@@ -211,16 +252,26 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
     try {
       const response = await fetch('/api/painel/notifications', { method: 'POST' });
       if (!response.ok) return; // 401: polling já para; rede: próximo ciclo corrige
-      const data = (await response.json()) as { unread: UnreadNotificationJson[] };
-      applyUnread(
-        data.unread.map((item) => ({ ...item, lastMessageAt: new Date(item.lastMessageAt) })),
-      );
+      const data = (await response.json()) as {
+        unread: UnreadNotificationJson[];
+        notifications: AppNotificationJson[];
+      };
+      applyBellData({
+        unread: data.unread.map((item) => ({
+          ...item,
+          lastMessageAt: new Date(item.lastMessageAt),
+        })),
+        notifications: data.notifications.map((item) => ({
+          ...item,
+          createdAt: new Date(item.createdAt),
+        })),
+      });
     } catch {
       // Silencioso — o polling de 15s corrige no próximo ciclo.
     } finally {
       markReadInFlight.current = false;
     }
-  }, [applyUnread]);
+  }, [applyBellData]);
 
   // Autoplay: o AudioContext só é criado/retomado após o primeiro gesto.
   useEffect(() => {
@@ -236,10 +287,13 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
     }
   }
 
+  // TOTAL do sino (conversas + notificações) — badge, aria e som usam o
+  // mesmo número para nunca divergirem.
+  const total = unread.length + appNotifications.length;
   const unreadLabel =
-    unread.length === 0
-      ? 'Notificações: nenhuma conversa não lida'
-      : `Notificações: ${unread.length} ${unread.length === 1 ? 'conversa não lida' : 'conversas não lidas'}`;
+    total === 0
+      ? 'Notificações: nenhuma não lida'
+      : `Notificações: ${total} ${total === 1 ? 'não lida' : 'não lidas'}`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -284,7 +338,7 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
           <MenuPrimitive.Root
             onOpenChange={(open) => {
               // Visualizar o sino marca como lida (só quando há não lidas).
-              if (open && unread.length > 0) void markNotificationsRead();
+              if (open && total > 0) void markNotificationsRead();
             }}
           >
             <MenuPrimitive.Trigger
@@ -293,59 +347,84 @@ export function PainelHeader({ user, unread: initialUnread, onMenuOpen }: Painel
               className="relative flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
             >
               <Bell className="size-5" aria-hidden="true" />
-              {unread.length > 0 && (
+              {total > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
-                  {unread.length > 9 ? '9+' : unread.length}
+                  {total > 9 ? '9+' : total}
                 </span>
               )}
             </MenuPrimitive.Trigger>
             <MenuPrimitive.Portal>
               <MenuPrimitive.Positioner align="end" sideOffset={8}>
                 <MenuPrimitive.Popup className="w-80 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-2xl outline-none">
-                  <MenuPrimitive.Group>
-                    <MenuPrimitive.GroupLabel className="px-2.5 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                      Não lidas
-                    </MenuPrimitive.GroupLabel>
-                  </MenuPrimitive.Group>
-                  {unread.length === 0 ? (
+                  {total === 0 ? (
                     <p className="px-2.5 py-8 text-center text-sm text-muted-foreground">
-                      Nenhuma conversa não lida. 🎉
+                      Nenhuma notificação. 🎉
                     </p>
                   ) : (
-                    <div className="max-h-72 overflow-y-auto">
-                      {unread.map((conversation) => (
-                        <MenuPrimitive.LinkItem
-                          key={conversation.id}
-                          href={`/painel/conversas/${conversation.id}`}
-                          closeOnClick
-                          className="flex flex-col gap-0.5 rounded-lg px-2.5 py-2 outline-none data-highlighted:bg-muted"
-                        >
-                          <span className="flex items-center justify-between gap-2">
-                            <span className="truncate text-sm font-medium">
-                              {conversation.contactName}
-                            </span>
-                            <span className="shrink-0 text-[11px] text-muted-foreground">
-                              {formatRelativeTime(conversation.lastMessageAt)}
-                            </span>
-                          </span>
-                          <span className="line-clamp-2 text-xs text-muted-foreground">
-                            {conversation.lastMessagePreview}
-                          </span>
-                        </MenuPrimitive.LinkItem>
-                      ))}
+                    <div className="max-h-80 overflow-y-auto">
+                      {appNotifications.length > 0 && (
+                        <>
+                          <MenuPrimitive.GroupLabel className="px-2.5 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                            Agendamentos
+                          </MenuPrimitive.GroupLabel>
+                          {appNotifications.map((notification) => (
+                            <MenuPrimitive.LinkItem
+                              key={notification.id}
+                              href={notification.link ?? '/painel/agenda'}
+                              closeOnClick
+                              className="flex flex-col gap-0.5 rounded-lg px-2.5 py-2 outline-none data-highlighted:bg-muted"
+                            >
+                              <span className="flex items-center justify-between gap-2">
+                                <span className="truncate text-sm font-medium">
+                                  {notification.title}
+                                </span>
+                                <span className="shrink-0 text-[11px] text-muted-foreground">
+                                  {formatRelativeTime(notification.createdAt)}
+                                </span>
+                              </span>
+                              <span className="line-clamp-2 text-xs text-muted-foreground">
+                                {notification.body}
+                              </span>
+                            </MenuPrimitive.LinkItem>
+                          ))}
+                        </>
+                      )}
+                      {unread.length > 0 && (
+                        <>
+                          <MenuPrimitive.GroupLabel className="px-2.5 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                            Não lidas
+                          </MenuPrimitive.GroupLabel>
+                          {unread.map((conversation) => (
+                            <MenuPrimitive.LinkItem
+                              key={conversation.id}
+                              href={`/painel/conversas/${conversation.id}`}
+                              closeOnClick
+                              className="flex flex-col gap-0.5 rounded-lg px-2.5 py-2 outline-none data-highlighted:bg-muted"
+                            >
+                              <span className="flex items-center justify-between gap-2">
+                                <span className="truncate text-sm font-medium">
+                                  {conversation.contactName}
+                                </span>
+                                <span className="shrink-0 text-[11px] text-muted-foreground">
+                                  {formatRelativeTime(conversation.lastMessageAt)}
+                                </span>
+                              </span>
+                              <span className="line-clamp-2 text-xs text-muted-foreground">
+                                {conversation.lastMessagePreview}
+                              </span>
+                            </MenuPrimitive.LinkItem>
+                          ))}
+                          <MenuPrimitive.Separator className="my-1.5 h-px bg-border" />
+                          <MenuPrimitive.LinkItem
+                            href="/painel/conversas?status=UNREAD"
+                            closeOnClick
+                            className="rounded-lg px-2.5 py-2 text-sm font-medium text-primary outline-none data-highlighted:bg-muted"
+                          >
+                            Ver todas as não lidas
+                          </MenuPrimitive.LinkItem>
+                        </>
+                      )}
                     </div>
-                  )}
-                  {unread.length > 0 && (
-                    <>
-                      <MenuPrimitive.Separator className="my-1.5 h-px bg-border" />
-                      <MenuPrimitive.LinkItem
-                        href="/painel/conversas?status=UNREAD"
-                        closeOnClick
-                        className="rounded-lg px-2.5 py-2 text-sm font-medium text-primary outline-none data-highlighted:bg-muted"
-                      >
-                        Ver todas as não lidas
-                      </MenuPrimitive.LinkItem>
-                    </>
                   )}
                 </MenuPrimitive.Popup>
               </MenuPrimitive.Positioner>

@@ -21,6 +21,48 @@ describe('sanitizeToolArgs', () => {
     expect(sanitizeToolArgs('get_working_hours', { tenantId: 'de-outro-tenant' })).toEqual({});
   });
 
+  it('get_available_slots: aceita só data YYYY-MM-DD; inválida vira ausente', () => {
+    expect(sanitizeToolArgs('get_available_slots', { date: '2026-10-01' })).toEqual({
+      date: '2026-10-01',
+    });
+    expect(sanitizeToolArgs('get_available_slots', { date: '01/10/2026' })).toEqual({});
+    // Regex-only: a validação SEMÂNTICA (mês 13) fica na tool, que degrada
+    // para 'Nenhum horário livre nesta data' em vez de lançar.
+    expect(sanitizeToolArgs('get_available_slots', { date: '2026-13-99' })).toEqual({
+      date: '2026-13-99',
+    });
+    expect(sanitizeToolArgs('get_available_slots', { date: 123 })).toEqual({});
+    expect(sanitizeToolArgs('get_available_slots', {})).toEqual({});
+  });
+
+  it('book_appointment: valida date/time alinhados ao slot; extras trima e limita', () => {
+    expect(
+      sanitizeToolArgs('book_appointment', {
+        date: '2026-10-01',
+        time: '14:30',
+        client_name: '  Ana  ',
+        service: '  Consulta  ',
+      }),
+    ).toEqual({ date: '2026-10-01', time: '14:30', client_name: 'Ana', service: 'Consulta' });
+
+    // time fora dos slots de 30 min (14:35) é descartado
+    expect(sanitizeToolArgs('book_appointment', { date: '2026-10-01', time: '14:35' })).toEqual({
+      date: '2026-10-01',
+    });
+    // date inválida é descartada
+    expect(sanitizeToolArgs('book_appointment', { date: 'hoje', time: '14:30' })).toEqual({
+      time: '14:30',
+    });
+    // names truncados em 120
+    expect(
+      sanitizeToolArgs('book_appointment', {
+        date: '2026-10-01',
+        time: '09:00',
+        client_name: 'x'.repeat(300),
+      }),
+    ).toEqual({ date: '2026-10-01', time: '09:00', client_name: 'x'.repeat(120) });
+  });
+
   it('args nulos nunca derrubam', () => {
     expect(() => sanitizeToolArgs('get_faq', null as unknown as Record<string, unknown>)).toThrow(
       TypeError,
@@ -30,12 +72,30 @@ describe('sanitizeToolArgs', () => {
 });
 
 describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
-  it('expõe exatamente as 4 tools do agente, sem argumentos além de get_faq.query', () => {
+  it('expõe as 6 tools do agente, sem argumentos além dos documentados', () => {
     const names = ALL_AGENT_TOOL_DEFINITIONS.map((tool) => tool.function.name);
-    expect(names).toEqual(['get_services', 'get_faq', 'get_working_hours', 'get_business_info']);
+    expect(names).toEqual([
+      'get_services',
+      'get_faq',
+      'get_working_hours',
+      'get_business_info',
+      'get_available_slots',
+      'book_appointment',
+    ]);
 
     const faq = ALL_AGENT_TOOL_DEFINITIONS.find((tool) => tool.function.name === 'get_faq');
     expect(Object.keys(faq?.function.parameters.properties ?? {})).toEqual(['query']);
+
+    const slots = ALL_AGENT_TOOL_DEFINITIONS.find(
+      (tool) => tool.function.name === 'get_available_slots',
+    );
+    expect(Object.keys(slots?.function.parameters.properties ?? {})).toEqual(['date']);
+    expect(slots?.function.parameters.required).toBeUndefined();
+
+    const book = ALL_AGENT_TOOL_DEFINITIONS.find(
+      (tool) => tool.function.name === 'book_appointment',
+    );
+    expect(book?.function.parameters.required).toEqual(['date', 'time']);
 
     for (const tool of ALL_AGENT_TOOL_DEFINITIONS) {
       expect(tool.type).toBe('function');

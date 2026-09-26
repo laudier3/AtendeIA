@@ -6,6 +6,7 @@ import { CheckCircle2, CircleDashed, Lock, LogIn } from 'lucide-react';
 import { CopyButton } from '@/components/painel/copy-button';
 import { DeleteConnectionButton } from '@/components/painel/delete-connection-button';
 import { WhatsAppConnectionForm } from '@/components/painel/whatsapp-connection-form';
+import { isSuperAdmin } from '@/lib/admin/authz';
 import { getIntegrationsStatus, requireTenantSession } from '@/lib/analytics';
 import { hasActiveSubscription } from '@/lib/subscription';
 import { getWhatsAppConnections, tokenExpiryState } from '@/lib/whatsapp/connection';
@@ -75,7 +76,8 @@ function oauthBanner(oauth: string | undefined, motivo: string | undefined): OAu
  * e o número conecta sozinho. O token de ACESSO nunca aparece aqui; o de
  * verificação fica visível de propósito (a Meta exige colar na configuração
  * manual). DeepSeek/Stripe/Resend seguem env-based (estado real do
- * servidor, spec §40: nunca fingir sucesso).
+ * servidor, spec §40: nunca fingir sucesso) e são exibidos SÓ para o
+ * SUPER_ADMIN do SaaS — os clientes veem apenas o WhatsApp (do tenant).
  */
 export default async function IntegracoesPage({
   searchParams,
@@ -83,9 +85,14 @@ export default async function IntegracoesPage({
   searchParams: Promise<{ oauth?: string; motivo?: string }>;
 }) {
   const user = await requireTenantSession();
-  const integrations = getIntegrationsStatus().filter(
-    (integration) => integration.key !== 'whatsapp',
-  );
+  // Estado das integrações de SERVIDOR (DeepSeek/Stripe/Resend) é dado do
+  // SaaS — visível SÓ para o admin do SaaS (SUPER_ADMIN), nunca para os
+  // clientes (papéis de tenant). O WhatsApp, esse sim, é por tenant e
+  // continua visível para todos.
+  const admin = isSuperAdmin(user);
+  const integrations = admin
+    ? getIntegrationsStatus().filter((integration) => integration.key !== 'whatsapp')
+    : [];
   const connections = await getWhatsAppConnections(user.tenant.id);
   const hasSubscription = await hasActiveSubscription(user.tenant.id);
   const { oauth, motivo } = await searchParams;
@@ -105,7 +112,9 @@ export default async function IntegracoesPage({
       <section aria-label="Título">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Integrações</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Estado das conexões da {user.tenant.name} com serviços externos.
+          {admin
+            ? `Estado das conexões da ${user.tenant.name} com serviços externos.`
+            : `Conecte o WhatsApp da ${user.tenant.name} para a IA atender seus clientes.`}
         </p>
       </section>
 
@@ -326,47 +335,53 @@ export default async function IntegracoesPage({
         </div>
       </section>
 
-      {/* Demais integrações — estado real das variáveis do servidor */}
-      <section aria-label="Estado das integrações" className="grid gap-4 md:grid-cols-2">
-        {integrations.map((integration) => (
-          <div
-            key={integration.key}
-            className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-5"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="text-base font-semibold tracking-tight">{integration.name}</h3>
-              {integration.configured ? (
-                <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
-                  <CheckCircle2 data-icon="inline-start" className="size-3" aria-hidden="true" />
-                  Conectada
-                </Badge>
-              ) : (
-                <Badge variant="secondary">
-                  <CircleDashed data-icon="inline-start" className="size-3" aria-hidden="true" />
-                  Não configurada
-                </Badge>
-              )}
+      {/* Demais integrações — estado real das variáveis do servidor,
+          visível SÓ para o admin do SaaS (dado do SaaS, não do tenant) */}
+      {admin && (
+        <section aria-label="Estado das integrações" className="grid gap-4 md:grid-cols-2">
+          {integrations.map((integration) => (
+            <div
+              key={integration.key}
+              className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-base font-semibold tracking-tight">{integration.name}</h3>
+                {integration.configured ? (
+                  <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
+                    <CheckCircle2 data-icon="inline-start" className="size-3" aria-hidden="true" />
+                    Conectada
+                  </Badge>
+                ) : (
+                  <Badge variant="secondary">
+                    <CircleDashed data-icon="inline-start" className="size-3" aria-hidden="true" />
+                    Não configurada
+                  </Badge>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground">{integration.description}</p>
+              <div className="mt-auto rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
+                <p className="text-xs font-medium text-foreground">
+                  {integration.configured
+                    ? 'Configurada nas variáveis de ambiente do servidor.'
+                    : 'Para conectar, defina no servidor (arquivo .env):'}
+                </p>
+                {!integration.configured && (
+                  <code className="mt-1.5 block break-all text-xs text-muted-foreground">
+                    {integration.envNames.join(', ')}
+                  </code>
+                )}
+              </div>
             </div>
-            <p className="text-sm text-muted-foreground">{integration.description}</p>
-            <div className="mt-auto rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
-              <p className="text-xs font-medium text-foreground">
-                {integration.configured
-                  ? 'Configurada nas variáveis de ambiente do servidor.'
-                  : 'Para conectar, defina no servidor (arquivo .env):'}
-              </p>
-              {!integration.configured && (
-                <code className="mt-1.5 block break-all text-xs text-muted-foreground">
-                  {integration.envNames.join(', ')}
-                </code>
-              )}
-            </div>
-          </div>
-        ))}
-      </section>
+          ))}
+        </section>
+      )}
 
-      <p className="text-xs text-muted-foreground">
-        As chaves ficam apenas no servidor — elas nunca aparecem nem são enviadas para o navegador.
-      </p>
+      {admin && (
+        <p className="text-xs text-muted-foreground">
+          As chaves ficam apenas no servidor — elas nunca aparecem nem são enviadas para o
+          navegador.
+        </p>
+      )}
     </div>
   );
 }

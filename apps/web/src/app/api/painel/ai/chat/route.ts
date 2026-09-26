@@ -77,16 +77,17 @@ export async function POST(request: Request): Promise<Response> {
 
   // Tools SÓ quando o tenant tem dados de negócio configurados — mesmo
   // gate do atendimento do WhatsApp (reply-core) para o preview do painel
-  // bater com o comportamento real.
-  const tools = (await hasAgentKnowledge(user.tenant.id))
-    ? buildAgentToolSet(user.tenant.id)
-    : undefined;
+  // bater com o comportamento real. Sem dados, o prompt ganha a instrução
+  // dura de não improvisar informação da empresa.
+  const hasKnowledge = await hasAgentKnowledge(user.tenant.id);
+  const tools = hasKnowledge ? buildAgentToolSet(user.tenant.id) : undefined;
 
   const result = await runAgentTurn({
     agent,
     tenantName: user.tenant.name,
     history: parsed.data.messages,
     ...(tools ? { tools } : {}),
+    companyDataUnavailable: !hasKnowledge,
   });
 
   const persisted = await appendChatMessages(

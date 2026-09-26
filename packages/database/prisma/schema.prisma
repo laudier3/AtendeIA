@@ -139,6 +139,13 @@ enum AiChatRole {
   ASSISTANT
 }
 
+/// Tipo de notificação do painel (sino). A conversa não lida continua sendo
+/// a fonte principal do sino; este enum cobre eventos de sistema (ex.:
+/// agendamento feito pela IA).
+enum NotificationKind {
+  APPOINTMENT_BOOKED // a IA marcou um horário com um cliente
+}
+
 /// Tipo de documento fiscal do usuário (perfil). Sempre acompanha o
 /// número em `User.document` (dígitos apenas) — nunca armazenar máscara.
 enum DocumentType {
@@ -211,6 +218,9 @@ model Tenant {
   agentKnowledgeItems AgentKnowledgeItem[]
   aiChatConversations AiChatConversation[]
   aiUsages      AIUsage[]
+  availabilityWindows AvailabilityWindow[]
+  appointments  Appointment[]
+  notifications Notification[]
   emailLogs     EmailLog[]
   campaigns     Campaign[]
   marketingOptOuts MarketingOptOut[]
@@ -361,6 +371,7 @@ model Contact {
   preferences   Json?
   conversations Conversation[]
   payments      Payment[]
+  appointments  Appointment[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -382,6 +393,7 @@ model Conversation {
   lastMessagePreview String?
   lastMessageAt     DateTime           @default(now())
   messages          Message[]
+  appointments      Appointment[]
   /// Soft delete pelo painel (espelha Message.deletedAt): a conversa some
   /// do painel/sino/busca, as mensagens ficam preservadas e a IA não
   /// responde mais nela. Inbound novo do cliente abre conversa NOVA.
@@ -568,6 +580,7 @@ model Service {
   durationMinutes Int? // duração típica; null = não informada
   active         Boolean  @default(true)
   sortOrder      Int      @default(0)
+  appointments   Appointment[]
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -651,6 +664,72 @@ model AIUsage {
   createdAt        DateTime @default(now())
 
   @@index([tenantId, createdAt])
+}
+
+/// ── Agenda de horários (grade semanal + agendamentos + notificações) ─────
+
+/// Janela de disponibilidade recorrente da agenda do tenant. O dia da semana
+/// (0=domingo…6=sábado) com faixa em MINUTOS desde a meia-noite (ex.: 480–1080
+/// = 08h–18h) — vale para TODAS as semanas, sem exceção por data. Os slots
+/// efetivos (30 min) são derivados das janelas no service layer.
+model AvailabilityWindow {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dayOfWeek    Int // 0=domingo … 6=sábado
+  startMinutes Int // 0–1440, múltiplo de 30
+  endMinutes   Int // > startMinutes, ≤ 1440, múltiplo de 30
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+/// Agendamento confirmado (a IA marca direto — sem aprovação humana).
+/// `date` é 'YYYY-MM-DD' do fuso de BRASÍLIA (nunca UTC: 23h BRT já é o dia
+/// seguinte em UTC) e `startMinutes` o início do slot de 30 min. O unique
+/// (tenantId, date, startMinutes) é a proteção estrutural contra
+/// double-booking em corrida; cancelar = DELETE (o audit log guarda o
+/// histórico e o slot libera).
+model Appointment {
+  id             String        @id @default(uuid()) @db.Uuid
+  tenantId       String        @db.Uuid
+  tenant         Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId      String?       @db.Uuid
+  contact        Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  conversationId String?       @db.Uuid
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  serviceId      String?       @db.Uuid
+  service        Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  date           String // 'YYYY-MM-DD' (Brasília)
+  startMinutes   Int // início do slot de 30 min
+  notes          String? // serviço/nome do cliente em texto livre para a lista
+  notifications  Notification[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([tenantId, date, startMinutes])
+  @@index([tenantId, date])
+}
+
+/// Notificação do sino do painel que NÃO é conversa (hoje: agendamento feito
+/// pela IA). `readAt` marca a leitura (abrir o sino marca tudo). Link leva à
+/// página de origem (ex.: /painel/agenda).
+model Notification {
+  id            String           @id @default(uuid()) @db.Uuid
+  tenantId      String           @db.Uuid
+  tenant        Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  kind          NotificationKind @default(APPOINTMENT_BOOKED)
+  title         String
+  body          String
+  link          String?
+  appointmentId String?          @db.Uuid
+  appointment   Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  readAt        DateTime?
+  createdAt     DateTime         @default(now())
+
+  @@index([tenantId, readAt])
+  @@index([appointmentId])
 }
 
 /// Log de e-mail (spec §18/§31). LGPD: NUNCA guardar conteúdo HTML, links

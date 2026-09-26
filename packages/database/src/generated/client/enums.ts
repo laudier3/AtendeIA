@@ -162,6 +162,13 @@ export const AiChatRole = {
 export type AiChatRole = (typeof AiChatRole)[keyof typeof AiChatRole]
 
 
+export const NotificationKind = {
+  APPOINTMENT_BOOKED: 'APPOINTMENT_BOOKED'
+} as const
+
+export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
+
+
 export const DocumentType = {
   CPF: 'CPF',
   CNPJ: 'CNPJ'

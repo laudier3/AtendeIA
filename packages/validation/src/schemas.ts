@@ -481,3 +481,45 @@ export function planLimitsOf(input: {
   }
   return limits;
 }
+
+/** Janela de disponibilidade da agenda (grade semanal): dia da semana
+ * (0=domingo…6=sábado) + faixa em minutos, múltiplos de 30 (o tamanho do
+ * slot) com início antes do fim. O client serializa a grade em
+ * windowsJson — a action valida cada janela com este schema. */
+export const availabilityWindowSchema = z
+  .object({
+    dayOfWeek: z.number().int('Dia da semana inválido').min(0).max(6),
+    startMinutes: z
+      .number()
+      .int('Horário de início inválido')
+      .min(0)
+      .max(1410)
+      .refine((value) => value % 30 === 0, 'Horário deve alinhar aos slots de 30 minutos'),
+    endMinutes: z
+      .number()
+      .int('Horário de fim inválido')
+      .min(30)
+      .max(1440)
+      .refine((value) => value % 30 === 0, 'Horário deve alinhar aos slots de 30 minutos'),
+  })
+  .refine((window) => window.startMinutes < window.endMinutes, 'O fim deve ser depois do início');
+
+export type AvailabilityWindowInput = z.infer<typeof availabilityWindowSchema>;
+
+export const availabilityWindowsSchema = z
+  .array(availabilityWindowSchema)
+  .max(70, 'Muitas janelas — no máximo 70 no total');
+
+/** Grade semanal da agenda serializada pelo client (hidden field). */
+export const availabilitySaveSchema = z.object({
+  windowsJson: z.string().max(20000, 'Grade de horários muito longa'),
+});
+
+export type AvailabilitySaveInput = z.infer<typeof availabilitySaveSchema>;
+
+/** Mensagem enviada pelo HUMANO no painel (limite do texto da Cloud API). */
+export const humanReplySchema = z.object({
+  body: editMessageBodySchema,
+});
+
+export type HumanReplyInput = z.infer<typeof humanReplySchema>;

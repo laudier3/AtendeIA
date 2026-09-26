@@ -14,8 +14,10 @@ import {
 } from '@/components/painel/labels';
 import { ConversationFeed } from '@/components/painel/conversation-feed';
 import { DeleteConversationButton } from '@/components/painel/delete-conversation-button';
+import { HumanComposer } from '@/components/painel/human-composer';
 import { getConversationDetail, requireTenantSession } from '@/lib/analytics';
 import { formatDateTime } from '@/lib/analytics-core';
+import { getWhatsAppConnections } from '@/lib/whatsapp/connection';
 
 export const metadata: Metadata = { title: 'Conversa' };
 
@@ -30,10 +32,11 @@ const STATUS_BADGE_VARIANT: Record<ConversationStatusKey, 'default' | 'outline' 
  * Detalhe de uma conversa (Fase 4): mensagens reais do tenant logado.
  * O id é validado como UUID e a query é filtrada por tenantId — uma
  * conversa de outro tenant resulta em 404, nunca em vazamento.
- * O envio de mensagens fica desabilitado até a fase do WhatsApp (F4):
- * estado real, sem botão falso. Mensagens da IA podem ser editadas/
- * apagadas SÓ no painel (o WhatsApp permanece como está — honesto),
- * com autorização revalidada na server action.
+ * O envio pelo HUMANO usa a primeira conexão ACTIVE do tenant (checada
+ * aqui no servidor — sem conexão o composer fica desabilitado, honesto).
+ * Mensagens da IA podem ser editadas/apagadas SÓ no painel (o WhatsApp
+ * permanece como está — honesto), com autorização revalidada na server
+ * action.
  */
 export default async function ConversaDetalhePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireTenantSession();
@@ -46,6 +49,8 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
   const status = conversation.status as ConversationStatusKey;
   const contactType = conversation.contact.type as ContactTypeKey;
   const rating = conversation.rating;
+  const connections = await getWhatsAppConnections(user.tenant.id);
+  const hasActiveConnection = connections.some((connection) => connection.status === 'ACTIVE');
 
   return (
     <div className="space-y-4">
@@ -116,38 +121,13 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
         />
       </section>
 
-      {/* Composer desabilitado (honesto): envio chega com o WhatsApp (F4) */}
-      <section
-        aria-label="Resposta"
-        className="rounded-2xl border border-dashed border-border bg-card/40 p-4"
-      >
-        <p className="text-sm font-medium text-foreground">Responder pelo painel</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          O envio de mensagens pelo painel será habilitado junto com a integração do WhatsApp.
-          Enquanto isso, sua IA continua respondendo sozinha quando configurada. Só a IA responde:
-          sua IA responde automaticamente quando o WhatsApp está conectado.{' '}
-          <Link
-            href="/painel/integracoes"
-            className="text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            Ver integrações
-          </Link>
-        </p>
-        <div className="mt-3 flex gap-2">
-          <input
-            disabled
-            placeholder="Digite sua mensagem…"
-            className="h-10 w-full cursor-not-allowed rounded-lg border border-border bg-muted/40 px-3 text-sm text-muted-foreground outline-none"
-          />
-          <button
-            type="button"
-            disabled
-            className="shrink-0 cursor-not-allowed rounded-lg bg-primary/40 px-4 text-sm font-medium text-primary-foreground/60"
-          >
-            Enviar
-          </button>
-        </div>
-      </section>
+      {/* Envio pelo humano — primeira conexão ACTIVE do tenant (sem ela,
+          desabilitado com aviso honesto no composer) */}
+      <HumanComposer
+        conversationId={conversation.id}
+        hasActiveConnection={hasActiveConnection}
+        awaitingHuman={status === 'AWAITING_HUMAN'}
+      />
     </div>
   );
 }

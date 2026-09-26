@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { PlansModal } from '@/components/painel/plans-modal';
 import { PainelShell } from '@/components/painel/shell';
 import { canManageTenant, getUnreadConversations, requireTenantSession } from '@/lib/analytics';
+import { getUnreadNotifications } from '@/lib/notifications-core';
 import { isPlansModalDismissed } from '@/lib/plan-modal';
 import { getPlans, hasActiveSubscription } from '@/lib/subscription';
 
@@ -25,7 +26,10 @@ export const metadata: Metadata = {
  */
 export default async function PainelLayout({ children }: { children: ReactNode }) {
   const user = await requireTenantSession();
-  const unread = await getUnreadConversations(user.tenant.id, 10);
+  const [unread, appNotifications] = await Promise.all([
+    getUnreadConversations(user.tenant.id, 10),
+    getUnreadNotifications(user.tenant.id, 10),
+  ]);
 
   const [hasSubscription, dismissed] = await Promise.all([
     hasActiveSubscription(user.tenant.id),
@@ -36,7 +40,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
 
   return (
     <>
-      <PainelShell user={user} unread={unread}>
+      <PainelShell user={user} unread={unread} appNotifications={appNotifications}>
         {children}
       </PainelShell>
       {showPlansModal && plans.length > 0 && (

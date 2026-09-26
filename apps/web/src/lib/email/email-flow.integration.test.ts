@@ -20,6 +20,7 @@ vi.mock('server-only', () => ({}));
 
 import { hashPassword, prisma, verifyPassword } from '@smartatende/database';
 import { GET } from '@/app/api/auth/confirmar-email/route';
+import { GET as GETLoginAlias } from '@/app/login/route';
 import { hashToken } from '@/lib/email/tokens';
 import {
   isLoginBlocked,
@@ -173,12 +174,12 @@ describe('confirmação de e-mail (fluxo completo)', () => {
       await prisma.emailVerificationToken.count({ where: { tokenHash: hashToken(token) } }),
     ).toBe(1);
 
-    // Link real → 307 para /entrar?confirmacao=ok + efeitos persistidos.
+    // Link real → 307 para /login?confirmacao=ok + efeitos persistidos.
     const response = await GET(
       new Request(`${APP_ORIGIN}/api/auth/confirmar-email?token=${token}`),
     );
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toContain('/entrar?confirmacao=ok');
+    expect(response.headers.get('location')).toContain('/login?confirmacao=ok');
 
     const verified = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
     expect(verified.emailVerifiedAt).not.toBeNull();
@@ -192,7 +193,7 @@ describe('confirmação de e-mail (fluxo completo)', () => {
     // Reuso do mesmo token → invalida (single-use, spec §7).
     const reused = await GET(new Request(`${APP_ORIGIN}/api/auth/confirmar-email?token=${token}`));
     expect(reused.status).toBe(307);
-    expect(reused.headers.get('location')).toContain('/entrar?confirmacao=invalida');
+    expect(reused.headers.get('location')).toContain('/login?confirmacao=invalida');
 
     // Log de envio ficou SENT com o id do provedor.
     const sentLog = await prisma.emailLog.findUniqueOrThrow({ where: { id: log.id } });
@@ -217,7 +218,7 @@ describe('confirmação de e-mail (fluxo completo)', () => {
       new Request(`${APP_ORIGIN}/api/auth/confirmar-email?token=${token}`),
     );
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toContain('/entrar?confirmacao=invalida');
+    expect(response.headers.get('location')).toContain('/login?confirmacao=invalida');
 
     const unchanged = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(unchanged.emailVerifiedAt).toBeNull();
@@ -231,7 +232,17 @@ describe('confirmação de e-mail (fluxo completo)', () => {
       new Request(`${APP_ORIGIN}/api/auth/confirmar-email?token=nao-existe-${runId}`),
     );
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toContain('/entrar?confirmacao=invalida');
+    expect(response.headers.get('location')).toContain('/login?confirmacao=invalida');
+  });
+
+  it('/login é alias de /entrar e preserva a query', async () => {
+    const response = await GETLoginAlias(
+      new Request(`${APP_ORIGIN}/login?confirmacao=ok&google=erro`),
+    );
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(
+      `${APP_ORIGIN}/entrar?confirmacao=ok&google=erro`,
+    );
   });
 
   it('gate degrada honestamente sem mailer configurado', async () => {

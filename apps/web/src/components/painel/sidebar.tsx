@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BarChart3,
+  CalendarDays,
   ChevronsLeft,
   ChevronsRight,
   Handshake,
@@ -24,6 +25,7 @@ import { UserAvatar } from './user-avatar';
 const NAV_ITEMS = [
   { href: '/painel', label: 'Visão geral', icon: LayoutDashboard, exact: true },
   { href: '/painel/conversas', label: 'Conversas', icon: MessagesSquare, exact: false },
+  { href: '/painel/agenda', label: 'Agenda', icon: CalendarDays, exact: false },
   { href: '/painel/leads', label: 'Leads', icon: Users, exact: false },
   {
     href: '/painel/campanhas',
@@ -44,6 +46,9 @@ const NAV_ITEMS = [
 type SidebarContentProps = {
   user: SessionUser;
   unreadCount: number;
+  /** Notificações do sistema (agendamentos da IA) — badge PRÓPRIO do item
+   * Agenda; NÃO somar no badge de Conversas (o total fica só no sino). */
+  notificationsCount: number;
   collapsed: boolean;
   /** Botão recolher/expandir; ausente no drawer mobile. */
   onToggleCollapse?: () => void;
@@ -55,11 +60,12 @@ type SidebarContentProps = {
  * Conteúdo da sidebar (marca, navegação, perfil) — reutilizado no aside
  * desktop e no drawer mobile. Item ativo destaca por rota (exata na raiz,
  * prefixo nas demais); em modo recolhido o rótulo vira sr-only (acessível)
- * e o badge de não lidas continua anunciado.
+ * e os badges de não lidas continuam anunciados.
  */
 export function SidebarContent({
   user,
   unreadCount,
+  notificationsCount,
   collapsed,
   onToggleCollapse,
   onNavigate,
@@ -143,6 +149,16 @@ export function SidebarContent({
                   )}
                 >
                   {unreadCount}
+                </span>
+              )}
+              {item.href === '/painel/agenda' && notificationsCount > 0 && (
+                <span
+                  className={cn(
+                    'min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center text-[11px] font-bold text-primary-foreground',
+                    collapsed && 'sr-only',
+                  )}
+                >
+                  {notificationsCount}
                 </span>
               )}
             </Link>

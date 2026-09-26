@@ -1,0 +1,124 @@
+/**
+ * Funções PURAS da agenda (Fase 6): fuso de Brasília, aritmética de datas
+ * civis e o gerador de slots com `now` injetado — sem banco. O container
+ * roda em UTC; os testes provam que "hoje" é SEMPRE a data de Brasília
+ * (23:59 BRT ainda é o dia civil anterior em UTC).
+ */
+import { describe, expect, it } from 'vitest';
+
+import {
+  addDaysToDate,
+  formatBrazilDate,
+  generateSlotsForDay,
+  getBrazilDateParts,
+  minutesToTimeLabel,
+  timeLabelToMinutes,
+  weekdayOfDate,
+} from '@/lib/agenda/scheduling-core';
+
+describe('getBrazilDateParts (fuso America/Sao_Paulo)', () => {
+  it('23:59 BRT = 02:59 UTC do dia seguinte — a data civil é a de Brasília', () => {
+    const parts = getBrazilDateParts(new Date('2026-01-10T02:59:00Z'));
+    expect(parts.date).toBe('2026-01-09');
+    expect(parts.minutes).toBe(23 * 60 + 59);
+  });
+
+  it('meia-noite de Brasília vira o dia seguinte e zera os minutos', () => {
+    const parts = getBrazilDateParts(new Date('2026-01-10T03:00:00Z'));
+    expect(parts.date).toBe('2026-01-10');
+    expect(parts.minutes).toBe(0);
+    expect(parts.dayOfWeek).toBe(6); // sábado
+  });
+
+  it('dia da semana acompanha a data de Brasília (2026-01-09 é sexta)', () => {
+    expect(getBrazilDateParts(new Date('2026-01-09T12:00:00Z')).dayOfWeek).toBe(5);
+  });
+});
+
+describe('weekdayOfDate (data civil, sem fuso)', () => {
+  it('2026-01-04 é domingo (0) e 2026-01-10 é sábado (6)', () => {
+    expect(weekdayOfDate('2026-01-04')).toBe(0);
+    expect(weekdayOfDate('2026-01-10')).toBe(6);
+  });
+});
+
+describe('addDaysToDate (data civil)', () => {
+  it('vira mês, ano e ano bissexto corretamente', () => {
+    expect(addDaysToDate('2026-01-31', 1)).toBe('2026-02-01');
+    expect(addDaysToDate('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDaysToDate('2026-03-01', -1)).toBe('2026-02-28'); // 2026 não é bissexto
+    expect(addDaysToDate('2026-02-28', 1)).toBe('2026-03-01');
+  });
+});
+
+describe('conversores de horário e data', () => {
+  it('timeLabelToMinutes ↔ minutesToTimeLabel (roundtrip)', () => {
+    expect(timeLabelToMinutes('09:30')).toBe(570);
+    expect(minutesToTimeLabel(570)).toBe('09:30');
+    expect(timeLabelToMinutes('00:00')).toBe(0);
+    expect(minutesToTimeLabel(0)).toBe('00:00');
+    expect(minutesToTimeLabel(1440)).toBe('24:00');
+  });
+
+  it('formatBrazilDate exibe dd/mm/aaaa', () => {
+    expect(formatBrazilDate('2026-10-01')).toBe('01/10/2026');
+  });
+});
+
+describe('generateSlotsForDay (pura, now injetado)', () => {
+  // "Hoje" fixo: 2026-01-09 12:00 BRT (15:00 UTC) — uma sexta-feira.
+  const now = new Date('2026-01-09T15:00:00Z');
+
+  it('janela vira slots de 30 min com fim exclusivo', () => {
+    expect(
+      generateSlotsForDay(
+        [{ dayOfWeek: 5, startMinutes: 480, endMinutes: 600 }],
+        '2026-01-16',
+        now,
+      ),
+    ).toEqual(['08:00', '08:30', '09:00', '09:30']);
+  });
+
+  it('janelas sobrepostas deduplicam (Set)', () => {
+    expect(
+      generateSlotsForDay(
+        [
+          { dayOfWeek: 5, startMinutes: 480, endMinutes: 570 },
+          { dayOfWeek: 5, startMinutes: 540, endMinutes: 630 },
+        ],
+        '2026-01-16',
+        now,
+      ),
+    ).toEqual(['08:00', '08:30', '09:00', '09:30', '10:00']);
+  });
+
+  it('janela de outro dia da semana é ignorada', () => {
+    expect(
+      generateSlotsForDay(
+        [{ dayOfWeek: 6, startMinutes: 480, endMinutes: 600 }],
+        '2026-01-16',
+        now,
+      ),
+    ).toEqual([]);
+  });
+
+  it('data passada → vazio', () => {
+    expect(
+      generateSlotsForDay(
+        [{ dayOfWeek: 5, startMinutes: 480, endMinutes: 600 }],
+        '2026-01-08',
+        now,
+      ),
+    ).toEqual([]);
+  });
+
+  it('data de hoje filtra horários que já passaram (12:00 BRT)', () => {
+    expect(
+      generateSlotsForDay(
+        [{ dayOfWeek: 5, startMinutes: 600, endMinutes: 780 }],
+        '2026-01-09',
+        now,
+      ),
+    ).toEqual(['12:30']);
+  });
+});

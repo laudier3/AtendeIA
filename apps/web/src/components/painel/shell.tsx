@@ -7,6 +7,7 @@ import { X } from 'lucide-react';
 import { cn } from '@smartatende/ui';
 import type { SessionUser } from '@/lib/auth';
 import type { UnreadNotification } from '@/lib/analytics';
+import type { UnreadAppNotification } from '@/lib/notifications-core';
 import { PainelHeader } from './header';
 import { SidebarContent } from './sidebar';
 
@@ -73,6 +74,9 @@ function MobileDrawer({
 type PainelShellProps = {
   user: SessionUser;
   unread: UnreadNotification[];
+  /** Notificações do sistema (agendamentos da IA) — badge próprio da
+   * Agenda + seção do sino; o header soma com as conversas no badge. */
+  appNotifications: UnreadAppNotification[];
   children: ReactNode;
 };
 
@@ -81,7 +85,7 @@ type PainelShellProps = {
  * drawer no mobile), header sticky e conteúdo. O estado de colapso
  * persiste em localStorage; navegação pelo menu fecha o drawer.
  */
-export function PainelShell({ user, unread, children }: PainelShellProps) {
+export function PainelShell({ user, unread, appNotifications, children }: PainelShellProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -135,13 +139,19 @@ export function PainelShell({ user, unread, children }: PainelShellProps) {
           <SidebarContent
             user={user}
             unreadCount={unread.length}
+            notificationsCount={appNotifications.length}
             collapsed={collapsed}
             onToggleCollapse={toggleCollapsed}
           />
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <PainelHeader user={user} unread={unread} onMenuOpen={openMobile} />
+          <PainelHeader
+            user={user}
+            unread={unread}
+            appNotifications={appNotifications}
+            onMenuOpen={openMobile}
+          />
           <main
             id="conteudo"
             className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
@@ -155,6 +165,7 @@ export function PainelShell({ user, unread, children }: PainelShellProps) {
         <SidebarContent
           user={user}
           unreadCount={unread.length}
+          notificationsCount={appNotifications.length}
           collapsed={false}
           onNavigate={closeMobile}
         />

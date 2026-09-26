@@ -1,0 +1,389 @@
+// ─── Agenda de horários (grade semanal + agendamentos) ────────────
+// Worker-safe (sem next/server-only): consumido pelas tools da IA (web E
+// worker) e pelas server actions do painel. TODO cálculo de data usa o
+// fuso de BRASÍLIA (America/Sao_Paulo) — o container roda em UTC e "hoje"
+// para o cliente é a data de Brasília (23h BRT já é o dia seguinte em
+// UTC). A grade é semanal recorrente (dias da semana × janelas de
+// horário) com slots de 30 min; agendamento confirmado na hora, sem
+// aprovação humana. Cancelar = DELETE (audit log guarda o histórico e o
+// slot libera) — o unique (tenantId, date, startMinutes) protege contra
+// double-booking em corrida (P2002).
+
+import { prisma } from '@smartatende/database';
+
+export const BRAZIL_TIME_ZONE = 'America/Sao_Paulo';
+export const SLOT_MINUTES = 30;
+
+/** P2002 = violação de unicidade. Cópia local do isUniqueViolation de
+ * connection.ts — aquela lib é server-only e este arquivo é worker-safe. */
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 'P2002'
+  );
+}
+
+export const WEEKDAY_LABELS_PT: readonly string[] = [
+  'domingo',
+  'segunda-feira',
+  'terça-feira',
+  'quarta-feira',
+  'quinta-feira',
+  'sexta-feira',
+  'sábado',
+];
+
+const WEEKDAY_FROM_ABBREV: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+/** Intl do fuso de Brasília — ICU completo no node:24-alpine do worker. */
+const brazilPartsFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: BRAZIL_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+export type BrazilDateParts = {
+  /** 'YYYY-MM-DD' do fuso de Brasília. */
+  date: string;
+  /** 0=domingo … 6=sábado (Brasília). */
+  dayOfWeek: number;
+  /** Minutos desde a meia-noite (Brasília). */
+  minutes: number;
+};
+
+/** "Hoje" no fuso de Brasília — NUNCA usar new Date().getDay()/toISOString
+ * direto: o container roda em UTC e 23h BRT já é o dia seguinte. */
+export function getBrazilDateParts(now: Date = new Date()): BrazilDateParts {
+  const parts = brazilPartsFormatter.formatToParts(now);
+  const value = (type: string): string => parts.find((p) => p.type === type)?.value ?? '';
+  const hour = Number(value('hour'));
+  const minute = Number(value('minute'));
+  return {
+    date: `${value('year')}-${value('month')}-${value('day')}`,
+    dayOfWeek: WEEKDAY_FROM_ABBREV[value('weekday')] ?? 0,
+    minutes: hour * 60 + (Number.isNaN(minute) ? 0 : minute),
+  };
+}
+
+/** Dia da semana de uma data civil 'YYYY-MM-DD' (aritmética pura — o dia
+ * da semana de uma data civil independe de fuso). */
+export function weekdayOfDate(dateStr: string): number {
+  const [year = 0, month = 1, day = 1] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+/** Soma `days` dias civis a uma data 'YYYY-MM-DD' (sem fuso). */
+export function addDaysToDate(dateStr: string, days: number): string {
+  const [year = 0, month = 1, day = 1] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+/** 'HH:MM' → minutos desde a meia-noite. */
+export function timeLabelToMinutes(label: string): number {
+  const [hour = 0, minute = 0] = label.split(':').map(Number);
+  return hour * 60 + minute;
+}
+
+/** Minutos desde a meia-noite → 'HH:MM'. */
+export function minutesToTimeLabel(minutes: number): string {
+  const hour = Math.floor(minutes / 60)
+    .toString()
+    .padStart(2, '0');
+  const minute = (minutes % 60).toString().padStart(2, '0');
+  return `${hour}:${minute}`;
+}
+
+/** 'YYYY-MM-DD' → 'dd/mm/aaaa' para exibição. */
+export function formatBrazilDate(dateStr: string): string {
+  const [year, month, day] = dateStr.split('-');
+  return `${day}/${month}/${year}`;
+}
+
+export type AvailabilityWindowLike = {
+  dayOfWeek: number;
+  startMinutes: number;
+  endMinutes: number;
+};
+
+/**
+ * Slots livres derivados das janelas do dia — função PURA (unit-testável
+ * com `now` injetado). Janelas sobrepostas deduplicam (Set). Data passada
+ * → vazio; data de HOJE (Brasília) filtra os horários que já passaram.
+ */
+export function generateSlotsForDay(
+  windows: readonly AvailabilityWindowLike[],
+  dateStr: string,
+  now?: Date,
+): string[] {
+  const today = getBrazilDateParts(now);
+  if (dateStr < today.date) return [];
+  const weekday = weekdayOfDate(dateStr);
+  const slots = new Set<number>();
+  for (const window of windows) {
+    if (window.dayOfWeek !== weekday) continue;
+    for (
+      let start = window.startMinutes;
+      start + SLOT_MINUTES <= window.endMinutes;
+      start += SLOT_MINUTES
+    ) {
+      slots.add(start);
+    }
+  }
+  return [...slots]
+    .sort((a, b) => a - b)
+    .filter((start) => dateStr !== today.date || start > today.minutes)
+    .map(minutesToTimeLabel);
+}
+
+/** Janelas de disponibilidade do tenant (ordenadas por dia/hora). */
+export async function getAvailabilityWindows(tenantId: string): Promise<AvailabilityWindowLike[]> {
+  return prisma.availabilityWindow.findMany({
+    where: { tenantId },
+    orderBy: [{ dayOfWeek: 'asc' }, { startMinutes: 'asc' }],
+    select: { dayOfWeek: true, startMinutes: true, endMinutes: true },
+  });
+}
+
+/** Substitui a grade inteira do tenant (deleteMany + createMany — mesmo
+ * padrão do replace de serviços em company-info-core). */
+export async function saveAvailabilityWindows(
+  tenantId: string,
+  windows: readonly AvailabilityWindowLike[],
+): Promise<void> {
+  await prisma.$transaction([
+    prisma.availabilityWindow.deleteMany({ where: { tenantId } }),
+    prisma.availabilityWindow.createMany({
+      data: windows.map((window) => ({
+        tenantId,
+        dayOfWeek: window.dayOfWeek,
+        startMinutes: window.startMinutes,
+        endMinutes: window.endMinutes,
+      })),
+    }),
+  ]);
+}
+
+/** Horários livres de UMA data: slots das janelas menos agendamentos. */
+export async function getAvailableSlots(
+  tenantId: string,
+  dateStr: string,
+  now?: Date,
+): Promise<string[]> {
+  const windows = await prisma.availabilityWindow.findMany({ where: { tenantId } });
+  const free = generateSlotsForDay(windows, dateStr, now);
+  const booked = await prisma.appointment.findMany({
+    where: { tenantId, date: dateStr },
+    select: { startMinutes: true },
+  });
+  const bookedSet = new Set(booked.map((appointment) => appointment.startMinutes));
+  return free.filter((label) => !bookedSet.has(timeLabelToMinutes(label)));
+}
+
+export type AvailableDay = {
+  data: string; // 'YYYY-MM-DD'
+  dia_semana: string;
+  horarios: string[]; // 'HH:MM', máx. 12/dia
+};
+
+/**
+ * Próximos dias com horários livres (hoje + N dias), agrupados por data
+ * com o dia da semana — a tool da IA devolve isto ao LLM, que NÃO precisa
+ * fazer aritmética de datas (o modelo não calcula "amanhã" de forma
+ * confiável). Dias sem horário livre são omitidos.
+ */
+export async function getNextAvailableSlots(
+  tenantId: string,
+  days = 3,
+  now?: Date,
+): Promise<AvailableDay[]> {
+  const today = getBrazilDateParts(now);
+  const windows = await prisma.availabilityWindow.findMany({ where: { tenantId } });
+  const result: AvailableDay[] = [];
+  for (let offset = 0; offset < days; offset++) {
+    const dateStr = addDaysToDate(today.date, offset);
+    const free = generateSlotsForDay(windows, dateStr, now);
+    if (free.length === 0) continue;
+    const booked = await prisma.appointment.findMany({
+      where: { tenantId, date: dateStr },
+      select: { startMinutes: true },
+    });
+    const bookedSet = new Set(booked.map((appointment) => appointment.startMinutes));
+    const horarios = free.filter((label) => !bookedSet.has(timeLabelToMinutes(label))).slice(0, 12);
+    if (horarios.length === 0) continue;
+    result.push({
+      data: dateStr,
+      dia_semana: WEEKDAY_LABELS_PT[weekdayOfDate(dateStr)] ?? '',
+      horarios,
+    });
+  }
+  return result;
+}
+
+export type BookAppointmentInput = {
+  date: string; // 'YYYY-MM-DD'
+  time: string; // 'HH:MM' alinhado a 30 min
+  contactId?: string;
+  conversationId?: string;
+  serviceId?: string;
+  /** Nome do cliente para exibição quando não há contato vinculado. */
+  clientName?: string;
+  /** Nome do serviço para exibição (a tool resolve antes de chamar). */
+  serviceName?: string;
+};
+
+export type BookAppointmentResult =
+  { ok: true; appointmentId: string; date: string; time: string } | { ok: false; error: string };
+
+/**
+ * Marca um horário (confirmado na hora). O unique (tenantId, date,
+ * startMinutes) decide corridas: P2002 → 'esse horário acabou de ser
+ * ocupado'. Notificação no sino + auditoria são best-effort — nunca
+ * derrubam o agendamento.
+ */
+export async function bookAppointment(
+  tenantId: string,
+  input: BookAppointmentInput,
+  now?: Date,
+): Promise<BookAppointmentResult> {
+  const today = getBrazilDateParts(now);
+  if (input.date < today.date) return { ok: false, error: 'essa data já passou' };
+  const startMinutes = timeLabelToMinutes(input.time);
+  if (input.date === today.date && startMinutes <= today.minutes) {
+    return { ok: false, error: 'esse horário já passou hoje' };
+  }
+
+  const weekday = weekdayOfDate(input.date);
+  const windows = await prisma.availabilityWindow.findMany({
+    where: { tenantId, dayOfWeek: weekday },
+  });
+  const insideWindow = windows.some(
+    (window) =>
+      startMinutes >= window.startMinutes && startMinutes + SLOT_MINUTES <= window.endMinutes,
+  );
+  if (!insideWindow) {
+    return { ok: false, error: 'horário fora do horário de atendimento da empresa' };
+  }
+
+  let appointmentId: string;
+  try {
+    const appointment = await prisma.appointment.create({
+      data: {
+        tenantId,
+        date: input.date,
+        startMinutes,
+        ...(input.contactId ? { contactId: input.contactId } : {}),
+        ...(input.conversationId ? { conversationId: input.conversationId } : {}),
+        ...(input.serviceId ? { serviceId: input.serviceId } : {}),
+        // Nome do cliente em texto livre quando não há contato vinculado
+        // (ex.: agendamento pelo chat da IA do painel).
+        ...(input.clientName && !input.contactId ? { notes: input.clientName } : {}),
+      },
+      select: { id: true },
+    });
+    appointmentId = appointment.id;
+  } catch (error) {
+    if (isUniqueViolation(error)) return { ok: false, error: 'esse horário acabou de ser ocupado' };
+    throw error;
+  }
+
+  try {
+    const clientLabel = input.clientName?.trim() || 'Cliente';
+    const serviceSuffix = input.serviceName?.trim() ? ` — ${input.serviceName.trim()}` : '';
+    await prisma.notification.create({
+      data: {
+        tenantId,
+        kind: 'APPOINTMENT_BOOKED',
+        title: 'Agendamento confirmado',
+        body: `${clientLabel} marcou para ${WEEKDAY_LABELS_PT[weekday]}, ${formatBrazilDate(input.date)} às ${input.time}${serviceSuffix}.`,
+        link: '/painel/agenda',
+        appointmentId,
+      },
+    });
+  } catch (error) {
+    console.warn('[agenda] falha ao criar notificação do agendamento:', error);
+  }
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action: 'appointment.booked',
+        tenantId,
+        metadata: { appointmentId, source: input.conversationId ? 'whatsapp' : 'panel' },
+      },
+    });
+  } catch (error) {
+    console.warn('[agenda] falha ao auditar agendamento:', error);
+  }
+  return { ok: true, appointmentId, date: input.date, time: input.time };
+}
+
+/** Cancela um agendamento: DELETE da linha (slot libera) + DELETE da
+ * notificação vinculada (o sino não pode mostrar agendamento cancelado) +
+ * auditoria. Retorna false quando o agendamento não é deste tenant. */
+export async function cancelAppointment(tenantId: string, appointmentId: string): Promise<boolean> {
+  const deleted = await prisma.appointment.deleteMany({ where: { id: appointmentId, tenantId } });
+  if (deleted.count === 0) return false;
+  try {
+    await prisma.notification.deleteMany({ where: { appointmentId, tenantId } });
+  } catch (error) {
+    console.warn('[agenda] falha ao apagar notificação do agendamento cancelado:', error);
+  }
+  try {
+    await prisma.auditLog.create({
+      data: { action: 'appointment.cancel', tenantId, metadata: { appointmentId } },
+    });
+  } catch (error) {
+    console.warn('[agenda] falha ao auditar cancelamento:', error);
+  }
+  return true;
+}
+
+export type UpcomingAppointmentView = {
+  id: string;
+  date: string;
+  startMinutes: number;
+  contactName: string | null;
+  serviceName: string | null;
+  /** Nome do cliente em texto livre quando não há contato vinculado. */
+  notes: string | null;
+};
+
+/** Próximos agendamentos (a partir de hoje, Brasil) para a página da
+ * agenda — contato/serviço resolvidos por join. */
+export async function getUpcomingAppointments(
+  tenantId: string,
+  limit = 50,
+): Promise<UpcomingAppointmentView[]> {
+  const today = getBrazilDateParts().date;
+  const rows = await prisma.appointment.findMany({
+    where: { tenantId, date: { gte: today } },
+    orderBy: [{ date: 'asc' }, { startMinutes: 'asc' }],
+    take: limit,
+    include: {
+      contact: { select: { name: true } },
+      service: { select: { name: true } },
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    date: row.date,
+    startMinutes: row.startMinutes,
+    contactName: row.contact?.name ?? null,
+    serviceName: row.service?.name ?? null,
+    notes: row.notes,
+  }));
+}

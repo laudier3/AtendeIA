@@ -33,8 +33,8 @@ export function renderLayout({ title, bodyHtml, footerHtml }: RenderLayoutOption
         <td align="center" style="padding:24px 12px;">
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
             <tr>
-              <td style="background-color:#2563eb;border-radius:8px 8px 0 0;padding:24px 32px;">
-                <span style="color:#ffffff;font-size:20px;font-weight:bold;font-family:Arial,Helvetica,sans-serif;">smartatende666</span>
+              <td style="background-color:#16a34a;border-radius:8px 8px 0 0;padding:24px 32px;">
+                <span style="color:#ffffff;font-size:20px;font-weight:bold;font-family:Arial,Helvetica,sans-serif;">smartatende</span>
               </td>
             </tr>
             <tr>
@@ -62,11 +62,11 @@ export function renderParagraph(text: string): string {
   return `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;font-family:Arial,Helvetica,sans-serif;">${escapeHtml(text)}</p>`;
 }
 
-/** Botão de ação primário (link). */
+/** Botão de ação primário (verde da marca). */
 export function renderButton(href: string, label: string): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;">
   <tr>
-    <td style="background-color:#2563eb;border-radius:8px;">
+    <td style="background-color:#16a34a;border-radius:8px;">
       <a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 24px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;font-family:Arial,Helvetica,sans-serif;">${escapeHtml(label)}</a>
     </td>
   </tr>

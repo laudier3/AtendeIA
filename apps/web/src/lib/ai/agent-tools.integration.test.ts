@@ -1,11 +1,12 @@
 /**
  * Tools do agente por tenant (Fase 6): banco REAL (Postgres do compose),
  * sem rede e sem fetch — as tools só consultam o Prisma. Cobre: conteúdo
- * das 4 tools, isolamento entre tenants (A nunca vê dado de B), gate
- * hasAgentKnowledge, resolução de comandos do tenant e auditoria com
+ * das tools de leitura, isolamento entre tenants (A nunca vê dado de B),
+ * gate hasAgentKnowledge, resolução de comandos do tenant e auditoria com
  * metadata mínima (só {tool} — nunca argumentos/resultados, spec §31).
  *
  * Projeto `integration` do Vitest (globalSetup exige Postgres).
+ * (Agendamento via tools: ver booking-tools.integration.test.ts.)
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -264,7 +265,7 @@ describe('buildAgentToolSet', () => {
   it('prende o tenantId no executor (closure) — execução usa o tenant certo', async () => {
     const b = (await prisma.tenant.findUniqueOrThrow({ where: { slug: `tools-b-${runId}` } })).id;
     const set = buildAgentToolSet(b);
-    expect(set.definitions.map((d) => d.function.name)).toHaveLength(4);
+    expect(set.definitions.map((d) => d.function.name)).toHaveLength(6);
 
     const json = JSON.parse(await set.execute('get_services', {})) as {
       servicos: Array<{ nome: string }>;

@@ -29,6 +29,10 @@ export interface AgentTurnInput {
   memoryBlock?: string;
   /** Habilita a instrução de handoff [HANDOFF] no prompt (WhatsApp). */
   handoff?: boolean;
+  /** Tenant SEM "Dados da empresa para a IA" cadastrados: o prompt ganha
+   * instrução dura de não improvisar informação da empresa (o caller
+   * computa via hasAgentKnowledge e passa !hasKnowledge). */
+  companyDataUnavailable?: boolean;
 }
 
 export type AgentTurnResult = {
@@ -44,7 +48,10 @@ export type AgentTurnResult = {
   handoff: boolean;
 };
 
-const MAX_TOOL_ROUNDS = 2;
+// 3 rodadas: o fluxo de agendamento (consultar slots → reservar →
+// reofertar após falha) cabe; com 2 a reoferta era cortada pelo round final
+// sem tools. Custo extra é raro (só quando o modelo usa tools).
+const MAX_TOOL_ROUNDS = 3;
 const MAX_TOOLS_PER_ROUND = 4;
 const HANDOFF_MARKER = '[HANDOFF]';
 
@@ -79,11 +86,20 @@ function fallbackResult(
 }
 
 export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResult> {
-  const { agent, tenantName, history, tools, memoryBlock, handoff: handoffEnabled } = input;
+  const {
+    agent,
+    tenantName,
+    history,
+    tools,
+    memoryBlock,
+    handoff: handoffEnabled,
+    companyDataUnavailable,
+  } = input;
   const systemPrompt = buildAgentSystemPrompt(agent, tenantName, {
     ...(memoryBlock ? { memoryBlock } : {}),
     ...(tools ? { toolsEnabled: true } : {}),
     ...(handoffEnabled ? { handoffEnabled: true } : {}),
+    ...(companyDataUnavailable ? { companyDataUnavailable: true } : {}),
   });
   const lastUserMessage = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
 
@@ -119,7 +135,7 @@ export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResu
     });
     usage = addUsage(usage, current.usage);
 
-    // Loop de tools (máx 2 rodadas, máx 4/rodada) — o mesmo desenho do
+    // Loop de tools (máx 3 rodadas, máx 4/rodada) — o mesmo desenho do
     // projeto de referência. Falha de UMA tool vira {erro} ao modelo (o
     // executor nunca lança); falha de PROVIDER derruba para o fallback.
     let rounds = 0;

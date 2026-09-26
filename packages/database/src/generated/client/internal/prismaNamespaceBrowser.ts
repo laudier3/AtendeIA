@@ -72,6 +72,9 @@ export const ModelName = {
   AiChatConversation: 'AiChatConversation',
   AiChatMessage: 'AiChatMessage',
   AIUsage: 'AIUsage',
+  AvailabilityWindow: 'AvailabilityWindow',
+  Appointment: 'Appointment',
+  Notification: 'Notification',
   EmailLog: 'EmailLog',
   EmailVerificationToken: 'EmailVerificationToken',
   PasswordResetToken: 'PasswordResetToken',
@@ -425,6 +428,50 @@ export const AIUsageScalarFieldEnum = {
 } as const
 
 export type AIUsageScalarFieldEnum = (typeof AIUsageScalarFieldEnum)[keyof typeof AIUsageScalarFieldEnum]
+
+
+export const AvailabilityWindowScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  dayOfWeek: 'dayOfWeek',
+  startMinutes: 'startMinutes',
+  endMinutes: 'endMinutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AvailabilityWindowScalarFieldEnum = (typeof AvailabilityWindowScalarFieldEnum)[keyof typeof AvailabilityWindowScalarFieldEnum]
+
+
+export const AppointmentScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  contactId: 'contactId',
+  conversationId: 'conversationId',
+  serviceId: 'serviceId',
+  date: 'date',
+  startMinutes: 'startMinutes',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  kind: 'kind',
+  title: 'title',
+  body: 'body',
+  link: 'link',
+  appointmentId: 'appointmentId',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
 export const EmailLogScalarFieldEnum = {

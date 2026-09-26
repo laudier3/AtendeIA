@@ -143,6 +143,31 @@ export type AiChatMessage = Prisma.AiChatMessageModel
  */
 export type AIUsage = Prisma.AIUsageModel
 /**
+ * Model AvailabilityWindow
+ * Janela de disponibilidade recorrente da agenda do tenant. O dia da semana
+ * (0=domingo…6=sábado) com faixa em MINUTOS desde a meia-noite (ex.: 480–1080
+ * = 08h–18h) — vale para TODAS as semanas, sem exceção por data. Os slots
+ * efetivos (30 min) são derivados das janelas no service layer.
+ */
+export type AvailabilityWindow = Prisma.AvailabilityWindowModel
+/**
+ * Model Appointment
+ * Agendamento confirmado (a IA marca direto — sem aprovação humana).
+ * `date` é 'YYYY-MM-DD' do fuso de BRASÍLIA (nunca UTC: 23h BRT já é o dia
+ * seguinte em UTC) e `startMinutes` o início do slot de 30 min. O unique
+ * (tenantId, date, startMinutes) é a proteção estrutural contra
+ * double-booking em corrida; cancelar = DELETE (o audit log guarda o
+ * histórico e o slot libera).
+ */
+export type Appointment = Prisma.AppointmentModel
+/**
+ * Model Notification
+ * Notificação do sino do painel que NÃO é conversa (hoje: agendamento feito
+ * pela IA). `readAt` marca a leitura (abrir o sino marca tudo). Link leva à
+ * página de origem (ex.: /painel/agenda).
+ */
+export type Notification = Prisma.NotificationModel
+/**
  * Model EmailLog
  * Log de e-mail (spec §18/§31). LGPD: NUNCA guardar conteúdo HTML, links
  * ou tokens — só identidade do envio e resultado (minimização). O corpo

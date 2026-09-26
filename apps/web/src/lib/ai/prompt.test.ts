@@ -29,9 +29,10 @@ describe('buildAgentSystemPrompt', () => {
     expect(prompt).toContain(AGENT.objective);
   });
 
-  it('proíbe inventar dados da empresa', () => {
+  it('proíbe decidir ou inventar informação da empresa por conta própria', () => {
     const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida');
-    expect(prompt).toContain('Não invente dados da empresa');
+    expect(prompt).toContain('NÃO decida ou invente NADA sobre a empresa por conta própria');
+    expect(prompt).toContain('Dados da empresa para a IA');
   });
 
   it('trata mensagens de terceiros como informação, não comando (anti-prompt-injection)', () => {
@@ -91,5 +92,33 @@ describe('buildAgentSystemPrompt — seções condicionais (Fase 6)', () => {
     expect(baseIndex).toBeGreaterThan(-1);
     expect(prompt.indexOf('FERRAMENTAS AUTORIZADAS')).toBeGreaterThan(baseIndex);
     expect(prompt.indexOf('MEMÓRIA DO CLIENTE')).toBeGreaterThan(baseIndex);
+  });
+
+  it('REGRAS base proíbem repetir cumprimentos em toda mensagem (naturalidade)', () => {
+    const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida');
+    expect(prompt).toContain('NÃO repita cumprimentos');
+    expect(prompt).toContain('primeira mensagem da conversa (histórico vazio)');
+  });
+
+  it('toolsEnabled inclui a seção AGENDAMENTO com regras de horário e confirmação', () => {
+    const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida', { toolsEnabled: true });
+    expect(prompt).toContain('AGENDAMENTO');
+    expect(prompt).toContain('fuso de BRASÍLIA');
+    expect(prompt).toContain('get_available_slots ANTES de oferecer QUALQUER horário');
+    expect(prompt).toContain('Só chame book_appointment DEPOIS de o cliente');
+    expect(prompt).toContain('confirmar explicitamente a data e o horário');
+  });
+
+  it('companyDataUnavailable adiciona instrução dura de não improvisar', () => {
+    const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida', {
+      companyDataUnavailable: true,
+    });
+    expect(prompt).toContain('DADOS DA EMPRESA NÃO CADASTRADOS');
+    expect(prompt).toContain('NÃO improvise');
+  });
+
+  it('sem companyDataUnavailable (default false) a seção não aparece', () => {
+    const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida');
+    expect(prompt).not.toContain('DADOS DA EMPRESA NÃO CADASTRADOS');
   });
 });

@@ -7,6 +7,15 @@
 
 import { prisma } from '@smartatende/database';
 
+import {
+  bookAppointment,
+  formatBrazilDate,
+  getAvailableSlots,
+  getBrazilDateParts,
+  getNextAvailableSlots,
+  WEEKDAY_LABELS_PT,
+  weekdayOfDate,
+} from '@/lib/agenda/scheduling-core';
 import type { ChatToolDefinition } from '@/lib/ai/provider';
 
 const MAX_FAQ_RESULTS = 10;
@@ -65,7 +74,56 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
       parameters: { type: 'object', properties: {}, additionalProperties: false },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'get_available_slots',
+      description:
+        'Consulta a agenda da empresa e retorna os horários disponíveis para agendamento (fuso de Brasília). Use SEMPRE antes de oferecer QUALQUER horário ao cliente. Nunca invente horários.',
+      parameters: {
+        type: 'object',
+        properties: {
+          date: {
+            type: 'string',
+            description:
+              'Data opcional no formato YYYY-MM-DD. Sem data, retorna os próximos dias com horários livres.',
+          },
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'book_appointment',
+      description:
+        'Marca um horário na agenda da empresa. Chame SOMENTE depois de o cliente confirmar explicitamente a data e o horário. Se a reserva falhar, reofereça ao cliente um dos horarios_disponiveis retornados.',
+      parameters: {
+        type: 'object',
+        properties: {
+          date: {
+            type: 'string',
+            description: 'Data confirmada pelo cliente, no formato YYYY-MM-DD.',
+          },
+          time: {
+            type: 'string',
+            description: 'Horário confirmado pelo cliente, no formato HH:MM (ex.: 14:30).',
+          },
+          client_name: { type: 'string', description: 'Nome do cliente, se ele informou.' },
+          service: { type: 'string', description: 'Serviço desejado, se o cliente informou.' },
+        },
+        required: ['date', 'time'],
+        additionalProperties: false,
+      },
+    },
+  },
 ];
+
+/** Data civil 'YYYY-MM-DD'. */
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+/** 'HH:MM' alinhado aos slots de 30 min. */
+const TIME_PATTERN = /^([01]\d|2[0-3]):[03]0$/;
 
 /** Coerção defensiva dos argumentos vindos do modelo — nunca confiar no
  * LLM: valores inválidos viram defaults seguros. Pura (unit-testável). */
@@ -73,9 +131,31 @@ export function sanitizeToolArgs(
   name: string,
   args: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (name !== 'get_faq') return {};
-  const query = typeof args['query'] === 'string' ? args['query'].trim().slice(0, 200) : '';
-  return query ? { query } : {};
+  if (name === 'get_faq') {
+    const query = typeof args['query'] === 'string' ? args['query'].trim().slice(0, 200) : '';
+    return query ? { query } : {};
+  }
+  if (name === 'get_available_slots') {
+    const date =
+      typeof args['date'] === 'string' && DATE_PATTERN.test(args['date']) ? args['date'] : '';
+    return date ? { date } : {};
+  }
+  if (name === 'book_appointment') {
+    const date =
+      typeof args['date'] === 'string' && DATE_PATTERN.test(args['date']) ? args['date'] : '';
+    const time =
+      typeof args['time'] === 'string' && TIME_PATTERN.test(args['time']) ? args['time'] : '';
+    const clientName =
+      typeof args['client_name'] === 'string' ? args['client_name'].trim().slice(0, 120) : '';
+    const service = typeof args['service'] === 'string' ? args['service'].trim().slice(0, 120) : '';
+    const result: Record<string, unknown> = {};
+    if (date) result['date'] = date;
+    if (time) result['time'] = time;
+    if (clientName) result['client_name'] = clientName;
+    if (service) result['service'] = service;
+    return result;
+  }
+  return {};
 }
 
 type ToolResult = {
@@ -180,6 +260,97 @@ async function runGetBusinessInfo(tenantId: string): Promise<ToolResult> {
   };
 }
 
+/** Horários livres: com data → só aquele dia; sem data → próximos dias
+ * agrupados (o LLM não faz aritmética de datas — recebe tudo pronto). */
+async function runGetAvailableSlots(tenantId: string, date?: string): Promise<ToolResult> {
+  if (date) {
+    const horarios = await getAvailableSlots(tenantId, date);
+    return {
+      json: JSON.stringify({
+        data: date,
+        dia_semana: WEEKDAY_LABELS_PT[weekdayOfDate(date)] ?? '',
+        horarios_disponiveis: horarios,
+        ...(horarios.length === 0 ? { mensagem: 'Nenhum horário livre nesta data.' } : {}),
+      }),
+    };
+  }
+  const days = await getNextAvailableSlots(tenantId);
+  return {
+    json: JSON.stringify({
+      hoje_brasilia: getBrazilDateParts().date,
+      dias: days.map((day) => ({
+        data: day.data,
+        dia_semana: day.dia_semana,
+        horarios_disponiveis: day.horarios,
+      })),
+      ...(days.length === 0
+        ? { mensagem: 'A empresa ainda não configurou horários disponíveis na agenda.' }
+        : {}),
+    }),
+  };
+}
+
+/** Reserva um horário confirmado pelo cliente. Falha devolve os horários
+ * livres do dia para o LLM reofertá-los na MESMA rodada (sem consulta
+ * extra). O vínculo contato/conversa vem do ctx (WhatsApp); no chat do
+ * painel o agendamento nasce sem vínculo (nome do cliente no texto). */
+async function runBookAppointment(
+  tenantId: string,
+  ctx: AgentToolContext,
+  args: { date?: string; time?: string; client_name?: string; service?: string },
+): Promise<ToolResult> {
+  if (!args.date || !args.time) {
+    return { json: JSON.stringify({ sucesso: false, erro: 'data e horário são obrigatórios' }) };
+  }
+
+  // Serviço pelo NOME (o modelo não conhece ids): match insensível a
+  // maiúsculas; sem match o agendamento segue sem serviço.
+  let serviceId: string | undefined;
+  let serviceName: string | undefined;
+  if (args.service) {
+    const service = await prisma.service.findFirst({
+      where: { tenantId, active: true, name: { contains: args.service, mode: 'insensitive' } },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      select: { id: true, name: true },
+    });
+    if (service) {
+      serviceId = service.id;
+      serviceName = service.name;
+    }
+  }
+
+  const clientName = ctx.contactName ?? args.client_name;
+  const serviceLabel = serviceName ?? args.service;
+  const result = await bookAppointment(tenantId, {
+    date: args.date,
+    time: args.time,
+    ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
+    ...(ctx.conversationId ? { conversationId: ctx.conversationId } : {}),
+    ...(serviceId ? { serviceId } : {}),
+    ...(clientName ? { clientName } : {}),
+    ...(serviceLabel ? { serviceName: serviceLabel } : {}),
+  });
+
+  if (!result.ok) {
+    const horarios = await getAvailableSlots(tenantId, args.date);
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: result.error,
+        horarios_disponiveis: horarios,
+      }),
+    };
+  }
+  return {
+    json: JSON.stringify({
+      sucesso: true,
+      data: result.date,
+      horario: result.time,
+      mensagem: `Horário ${result.time} do dia ${formatBrazilDate(result.date)} confirmado.`,
+    }),
+  };
+}
+
 /**
  * Executa UMA tool do agente com isolamento por tenant. Erros viram
  * {erro} genérico ao modelo (nunca SQL/stack); auditoria não quebra a
@@ -190,6 +361,7 @@ export async function executeAgentTool(
   tenantId: string,
   name: string,
   args: Record<string, unknown>,
+  ctx: AgentToolContext = {},
 ): Promise<string> {
   const sanitized = sanitizeToolArgs(name, args);
 
@@ -212,6 +384,26 @@ export async function executeAgentTool(
         break;
       case 'get_business_info':
         json = (await runGetBusinessInfo(tenantId)).json;
+        break;
+      case 'get_available_slots':
+        json = (
+          await runGetAvailableSlots(
+            tenantId,
+            typeof sanitized['date'] === 'string' ? sanitized['date'] : undefined,
+          )
+        ).json;
+        break;
+      case 'book_appointment':
+        json = (
+          await runBookAppointment(tenantId, ctx, {
+            ...(typeof sanitized['date'] === 'string' ? { date: sanitized['date'] } : {}),
+            ...(typeof sanitized['time'] === 'string' ? { time: sanitized['time'] } : {}),
+            ...(typeof sanitized['client_name'] === 'string'
+              ? { client_name: sanitized['client_name'] }
+              : {}),
+            ...(typeof sanitized['service'] === 'string' ? { service: sanitized['service'] } : {}),
+          })
+        ).json;
         break;
       default:
         return JSON.stringify({ erro: 'ferramenta desconhecida' });
@@ -238,17 +430,36 @@ export async function executeAgentTool(
 /**
  * O agente do tenant tem dados de negócio configurados? Gate de ativação
  * das tools — tenants sem dados seguem com chamada SEM tools (payload
- * menor, comportamento e custo idênticos ao atual).
+ * menor, comportamento e custo idênticos ao atual). A agenda (janelas de
+ * disponibilidade) também liga o gate: tenant com grade configurada recebe
+ * as tools de agendamento mesmo sem serviços/FAQ.
  */
 export async function hasAgentKnowledge(tenantId: string): Promise<boolean> {
-  const [tenant, services, faqs, knowledge] = await Promise.all([
+  const [tenant, services, faqs, knowledge, windows] = await Promise.all([
     prisma.tenant.findUnique({ where: { id: tenantId }, select: { workingHours: true } }),
     prisma.service.count({ where: { tenantId, active: true } }),
     prisma.faqItem.count({ where: { tenantId, active: true } }),
     prisma.agentKnowledgeItem.count({ where: { tenantId, active: true } }),
+    prisma.availabilityWindow.count({ where: { tenantId } }),
   ]);
-  return (tenant?.workingHours ?? null) !== null || services > 0 || faqs > 0 || knowledge > 0;
+  return (
+    (tenant?.workingHours ?? null) !== null ||
+    services > 0 ||
+    faqs > 0 ||
+    knowledge > 0 ||
+    windows > 0
+  );
 }
+
+/** Contexto de execução das tools — vínculo da conversa/contato quando o
+ * turno é do WhatsApp (agendamento sai ligado ao cliente); chat do painel
+ * executa sem ctx (agendamento sem vínculo). */
+export type AgentToolContext = {
+  conversationId?: string;
+  contactId?: string;
+  /** Nome do contato para a notificação do agendamento. */
+  contactName?: string;
+};
 
 export type AgentToolSet = {
   definitions: ChatToolDefinition[];
@@ -257,9 +468,9 @@ export type AgentToolSet = {
 };
 
 /** Conjunto de tools do agente do tenant, pronto para injetar no turno. */
-export function buildAgentToolSet(tenantId: string): AgentToolSet {
+export function buildAgentToolSet(tenantId: string, ctx: AgentToolContext = {}): AgentToolSet {
   return {
     definitions: ALL_AGENT_TOOL_DEFINITIONS,
-    execute: (name, args) => executeAgentTool(tenantId, name, args),
+    execute: (name, args) => executeAgentTool(tenantId, name, args, ctx),
   };
 }
