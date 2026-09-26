@@ -3,14 +3,14 @@
 import { useActionState, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Button, buttonVariants, cn } from '@smartatende/ui';
-import { CheckCircle2, Loader2, Pencil, Trash2 } from 'lucide-react';
+import { Check, CheckCheck, CircleAlert, Loader2, Pencil, Trash2 } from 'lucide-react';
 
 import {
   deleteMessageAction,
   editMessageAction,
   type MessageActionState,
 } from '@/app/actions/messages';
-import { formatDateTime } from '@/lib/analytics-core';
+import { formatDateTime, formatTime } from '@/lib/analytics-core';
 
 export type MessageBubbleData = {
   id: string;
@@ -19,6 +19,10 @@ export type MessageBubbleData = {
   createdAt: Date;
   editedAt: Date | null;
   deletedAt: Date | null;
+  /** Status da Meta (ticks ✓✓). null = mensagem antiga/sem confirmação. */
+  deliveryStatus: 'SENT' | 'DELIVERED' | 'READ' | 'FAILED' | null;
+  deliveredAt: Date | null;
+  readAt: Date | null;
 };
 
 /**
@@ -30,6 +34,43 @@ export type MessageBubbleData = {
  * A autorização real é da server action (sessão + tenant no servidor);
  * aqui o id só passa para a busca escopada.
  */
+
+/**
+ * Ticks de entrega estilo WhatsApp (só OUTBOUND): ✓ cinza = enviada à
+ * Meta (ou mensagem antiga sem status), ✓✓ cinza = entregue, ✓✓ azul =
+ * lida, alerta vermelho = falha. O status só progride no servidor — o
+ * client apenas exibe o que o stream/polling de segurança já trouxe.
+ */
+function DeliveryTicks({
+  status,
+  deliveredAt,
+  readAt,
+}: {
+  status: MessageBubbleData['deliveryStatus'];
+  deliveredAt: Date | null;
+  readAt: Date | null;
+}) {
+  if (status === 'FAILED') {
+    return <CircleAlert className="size-3.5 text-destructive" aria-label="Falha no envio" />;
+  }
+  if (status === 'READ') {
+    return (
+      <CheckCheck
+        className="size-3.5 text-sky-500"
+        aria-label={readAt ? `Lida ${formatTime(readAt)}` : 'Lida'}
+      />
+    );
+  }
+  if (status === 'DELIVERED') {
+    return (
+      <CheckCheck
+        className="size-3.5"
+        aria-label={deliveredAt ? `Entregue ${formatTime(deliveredAt)}` : 'Entregue'}
+      />
+    );
+  }
+  return <Check className="size-3.5" aria-label="Enviada" />;
+}
 
 export function MessageBubble({ message }: { message: MessageBubbleData }) {
   const [editing, setEditing] = useState(false);
@@ -149,7 +190,11 @@ export function MessageBubble({ message }: { message: MessageBubbleData }) {
             )}
           >
             {outbound && (
-              <CheckCircle2 className="size-3 text-primary" aria-label="Enviada pela IA" />
+              <DeliveryTicks
+                status={message.deliveryStatus}
+                deliveredAt={message.deliveredAt}
+                readAt={message.readAt}
+              />
             )}
             {formatDateTime(message.createdAt)}
             {message.editedAt ? (

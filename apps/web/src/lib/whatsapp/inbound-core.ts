@@ -2,7 +2,8 @@
 // Sem dependências (nem prisma, nem server-only): funções puras testáveis
 // em unit. Extrai as mensagens de entrada de UM phone_number_id — mudanças
 // de outras conexões são descartadas silenciosamente (a Meta pode mandar
-// várias num mesmo POST). `statuses` (entregas/leituras) são ignorados.
+// várias num mesmo POST). `statuses` (entregas/leituras) são tratados à
+// parte por extractInboundStatuses — nunca viram mensagens.
 
 export type InboundTextMessage = {
   /** Id da mensagem na Meta (wamid.*) — chave de idempotência. */
@@ -60,16 +61,18 @@ export type InboundEvent = {
 };
 
 /**
- * Todos os eventos de mensagem de um payload da Cloud API, agrupados por
- * `phone_number_id`. Payload malformado → [] (nunca lança): o webhook
- * responde 200 e a Meta para de reenviar.
+ * Todos os `value`s de um payload da Cloud API com seu `phone_number_id`
+ * do metadata — base compartilhada pelos extractors de mensagens e de
+ * statuses (mesmo filtro, mesmos guardas).
  */
-export function extractInboundEvents(body: unknown): InboundEvent[] {
+function inboundValues(
+  body: unknown,
+): Array<{ phoneNumberId: string; value: Record<string, unknown> }> {
   if (!isRecord(body)) return [];
   const entry = body['entry'];
   if (!Array.isArray(entry)) return [];
 
-  const events: InboundEvent[] = [];
+  const values: Array<{ phoneNumberId: string; value: Record<string, unknown> }> = [];
   for (const entryItem of entry) {
     if (!isRecord(entryItem)) continue;
     const changes = entryItem['changes'];
@@ -85,40 +88,53 @@ export function extractInboundEvents(body: unknown): InboundEvent[] {
       const phoneNumberId = metadata['phone_number_id'];
       if (typeof phoneNumberId !== 'string' || phoneNumberId.length === 0) continue;
 
-      const rawMessages = value['messages'];
-      if (!Array.isArray(rawMessages)) continue;
-
-      const messages: InboundTextMessage[] = [];
-      for (const message of rawMessages) {
-        if (!isRecord(message)) continue;
-        const id = message['id'];
-        const from = message['from'];
-        const type = message['type'];
-        if (typeof id !== 'string' || id.length === 0) continue;
-        if (typeof from !== 'string' || from.length === 0) continue;
-        if (typeof type !== 'string' || type.length === 0) continue;
-
-        const isText = type === 'text';
-        let content: string;
-        if (isText) {
-          const text = message['text'];
-          const textBody = isRecord(text) ? text['body'] : undefined;
-          content = typeof textBody === 'string' ? textBody : '';
-        } else {
-          content = placeholderBodyForType(type);
-        }
-
-        messages.push({
-          messageId: id,
-          from,
-          type,
-          body: content,
-          contactName: readContactName(value, from),
-          isText,
-        });
-      }
-      if (messages.length > 0) events.push({ phoneNumberId, messages });
+      values.push({ phoneNumberId, value });
     }
+  }
+  return values;
+}
+
+/**
+ * Todos os eventos de mensagem de um payload da Cloud API, agrupados por
+ * `phone_number_id`. Payload malformado → [] (nunca lança): o webhook
+ * responde 200 e a Meta para de reenviar.
+ */
+export function extractInboundEvents(body: unknown): InboundEvent[] {
+  const events: InboundEvent[] = [];
+  for (const { phoneNumberId, value } of inboundValues(body)) {
+    const rawMessages = value['messages'];
+    if (!Array.isArray(rawMessages)) continue;
+
+    const messages: InboundTextMessage[] = [];
+    for (const message of rawMessages) {
+      if (!isRecord(message)) continue;
+      const id = message['id'];
+      const from = message['from'];
+      const type = message['type'];
+      if (typeof id !== 'string' || id.length === 0) continue;
+      if (typeof from !== 'string' || from.length === 0) continue;
+      if (typeof type !== 'string' || type.length === 0) continue;
+
+      const isText = type === 'text';
+      let content: string;
+      if (isText) {
+        const text = message['text'];
+        const textBody = isRecord(text) ? text['body'] : undefined;
+        content = typeof textBody === 'string' ? textBody : '';
+      } else {
+        content = placeholderBodyForType(type);
+      }
+
+      messages.push({
+        messageId: id,
+        from,
+        type,
+        body: content,
+        contactName: readContactName(value, from),
+        isText,
+      });
+    }
+    if (messages.length > 0) events.push({ phoneNumberId, messages });
   }
   return events;
 }
@@ -131,4 +147,60 @@ export function extractInboundMessages(body: unknown, phoneNumberId: string): In
   return extractInboundEvents(body)
     .filter((event) => event.phoneNumberId === phoneNumberId)
     .flatMap((event) => event.messages);
+}
+
+const KNOWN_DELIVERY_STATUSES = ['sent', 'delivered', 'read', 'failed'] as const;
+
+/** Status de entrega/leitura de UMA mensagem OUTBOUND (webhook `statuses`). */
+export type InboundDeliveryStatus = {
+  /** Id da mensagem na Meta (wamid.*) — ancora na Message.externalId. */
+  messageId: string;
+  status: (typeof KNOWN_DELIVERY_STATUSES)[number];
+  /** Unix em segundos da Meta (fallback 0 se ausente/inválido). */
+  timestamp: number;
+};
+
+/**
+ * Statuses de entrega de um payload da Cloud API restritos à conexão dona
+ * do `phoneNumberId`. Entradas desconhecidas/malformadas são puladas;
+ * nunca lança (mesmo contrato dos extractors de mensagem).
+ */
+export function extractInboundStatuses(
+  body: unknown,
+  phoneNumberId: string,
+): InboundDeliveryStatus[] {
+  const statuses: InboundDeliveryStatus[] = [];
+  for (const { phoneNumberId: valuePhoneNumberId, value } of inboundValues(body)) {
+    if (valuePhoneNumberId !== phoneNumberId) continue;
+
+    const rawStatuses = value['statuses'];
+    if (!Array.isArray(rawStatuses)) continue;
+
+    for (const item of rawStatuses) {
+      if (!isRecord(item)) continue;
+      const id = item['id'];
+      const status = item['status'];
+      if (typeof id !== 'string' || id.length === 0) continue;
+      if (
+        typeof status !== 'string' ||
+        !(KNOWN_DELIVERY_STATUSES as readonly string[]).includes(status)
+      )
+        continue;
+
+      const rawTimestamp = item['timestamp'];
+      // A Meta manda unix em STRING ("1700000001"); aceita número também.
+      const timestamp =
+        (typeof rawTimestamp === 'string' || typeof rawTimestamp === 'number') &&
+        Number.isFinite(Number(rawTimestamp))
+          ? Number(rawTimestamp)
+          : 0;
+
+      statuses.push({
+        messageId: id,
+        status: status as InboundDeliveryStatus['status'],
+        timestamp,
+      });
+    }
+  }
+  return statuses;
 }

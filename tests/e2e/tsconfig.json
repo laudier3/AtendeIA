@@ -1,7 +1,10 @@
 {
   "extends": "../../packages/config/tsconfig/base.json",
   "compilerOptions": {
-    "types": ["node"]
+    // Os specs (e os addInitScript que semeiam localStorage/document.cookie)
+    // tocam APIs do browser — lib dom além do node.
+    "types": ["node"],
+    "lib": ["esnext", "dom"]
   },
   "include": ["**/*.ts"]
 }

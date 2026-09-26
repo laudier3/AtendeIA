@@ -43,6 +43,8 @@ export type ConversationMinAggregateOutputType = {
   rating: number | null
   lastMessagePreview: string | null
   lastMessageAt: Date | null
+  deletedAt: Date | null
+  deletedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,6 +57,8 @@ export type ConversationMaxAggregateOutputType = {
   rating: number | null
   lastMessagePreview: string | null
   lastMessageAt: Date | null
+  deletedAt: Date | null
+  deletedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -67,6 +71,8 @@ export type ConversationCountAggregateOutputType = {
   rating: number
   lastMessagePreview: number
   lastMessageAt: number
+  deletedAt: number
+  deletedById: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -89,6 +95,8 @@ export type ConversationMinAggregateInputType = {
   rating?: true
   lastMessagePreview?: true
   lastMessageAt?: true
+  deletedAt?: true
+  deletedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -101,6 +109,8 @@ export type ConversationMaxAggregateInputType = {
   rating?: true
   lastMessagePreview?: true
   lastMessageAt?: true
+  deletedAt?: true
+  deletedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -113,6 +123,8 @@ export type ConversationCountAggregateInputType = {
   rating?: true
   lastMessagePreview?: true
   lastMessageAt?: true
+  deletedAt?: true
+  deletedById?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -212,6 +224,8 @@ export type ConversationGroupByOutputType = {
   rating: number | null
   lastMessagePreview: string | null
   lastMessageAt: Date
+  deletedAt: Date | null
+  deletedById: string | null
   createdAt: Date
   updatedAt: Date
   _count: ConversationCountAggregateOutputType | null
@@ -247,11 +261,14 @@ export type ConversationWhereInput = {
   rating?: Prisma.IntNullableFilter<"Conversation"> | number | null
   lastMessagePreview?: Prisma.StringNullableFilter<"Conversation"> | string | null
   lastMessageAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  deletedById?: Prisma.UuidNullableFilter<"Conversation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   contact?: Prisma.XOR<Prisma.ContactScalarRelationFilter, Prisma.ContactWhereInput>
   messages?: Prisma.MessageListRelationFilter
+  deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type ConversationOrderByWithRelationInput = {
@@ -262,11 +279,14 @@ export type ConversationOrderByWithRelationInput = {
   rating?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   contact?: Prisma.ContactOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
+  deletedBy?: Prisma.UserOrderByWithRelationInput
 }
 
 export type ConversationWhereUniqueInput = Prisma.AtLeast<{
@@ -280,11 +300,14 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   rating?: Prisma.IntNullableFilter<"Conversation"> | number | null
   lastMessagePreview?: Prisma.StringNullableFilter<"Conversation"> | string | null
   lastMessageAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  deletedById?: Prisma.UuidNullableFilter<"Conversation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   contact?: Prisma.XOR<Prisma.ContactScalarRelationFilter, Prisma.ContactWhereInput>
   messages?: Prisma.MessageListRelationFilter
+  deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type ConversationOrderByWithAggregationInput = {
@@ -295,6 +318,8 @@ export type ConversationOrderByWithAggregationInput = {
   rating?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ConversationCountOrderByAggregateInput
@@ -315,6 +340,8 @@ export type ConversationScalarWhereWithAggregatesInput = {
   rating?: Prisma.IntNullableWithAggregatesFilter<"Conversation"> | number | null
   lastMessagePreview?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
   lastMessageAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Conversation"> | Date | string | null
+  deletedById?: Prisma.UuidNullableWithAggregatesFilter<"Conversation"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
 }
@@ -325,11 +352,13 @@ export type ConversationCreateInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
 }
 
 export type ConversationUncheckedCreateInput = {
@@ -340,6 +369,8 @@ export type ConversationUncheckedCreateInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
@@ -351,11 +382,13 @@ export type ConversationUpdateInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
 }
 
 export type ConversationUncheckedUpdateInput = {
@@ -366,6 +399,8 @@ export type ConversationUncheckedUpdateInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
@@ -379,6 +414,8 @@ export type ConversationCreateManyInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -389,6 +426,7 @@ export type ConversationUpdateManyMutationInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -401,6 +439,8 @@ export type ConversationUncheckedUpdateManyInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -423,6 +463,8 @@ export type ConversationCountOrderByAggregateInput = {
   rating?: Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -439,6 +481,8 @@ export type ConversationMaxOrderByAggregateInput = {
   rating?: Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -451,6 +495,8 @@ export type ConversationMinOrderByAggregateInput = {
   rating?: Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -503,6 +549,48 @@ export type ConversationUncheckedUpdateManyWithoutTenantNestedInput = {
   connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
   update?: Prisma.ConversationUpdateWithWhereUniqueWithoutTenantInput | Prisma.ConversationUpdateWithWhereUniqueWithoutTenantInput[]
   updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutTenantInput | Prisma.ConversationUpdateManyWithWhereWithoutTenantInput[]
+  deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
+}
+
+export type ConversationCreateNestedManyWithoutDeletedByInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutDeletedByInput, Prisma.ConversationUncheckedCreateWithoutDeletedByInput> | Prisma.ConversationCreateWithoutDeletedByInput[] | Prisma.ConversationUncheckedCreateWithoutDeletedByInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutDeletedByInput | Prisma.ConversationCreateOrConnectWithoutDeletedByInput[]
+  createMany?: Prisma.ConversationCreateManyDeletedByInputEnvelope
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+}
+
+export type ConversationUncheckedCreateNestedManyWithoutDeletedByInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutDeletedByInput, Prisma.ConversationUncheckedCreateWithoutDeletedByInput> | Prisma.ConversationCreateWithoutDeletedByInput[] | Prisma.ConversationUncheckedCreateWithoutDeletedByInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutDeletedByInput | Prisma.ConversationCreateOrConnectWithoutDeletedByInput[]
+  createMany?: Prisma.ConversationCreateManyDeletedByInputEnvelope
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+}
+
+export type ConversationUpdateManyWithoutDeletedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutDeletedByInput, Prisma.ConversationUncheckedCreateWithoutDeletedByInput> | Prisma.ConversationCreateWithoutDeletedByInput[] | Prisma.ConversationUncheckedCreateWithoutDeletedByInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutDeletedByInput | Prisma.ConversationCreateOrConnectWithoutDeletedByInput[]
+  upsert?: Prisma.ConversationUpsertWithWhereUniqueWithoutDeletedByInput | Prisma.ConversationUpsertWithWhereUniqueWithoutDeletedByInput[]
+  createMany?: Prisma.ConversationCreateManyDeletedByInputEnvelope
+  set?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  disconnect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  delete?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  update?: Prisma.ConversationUpdateWithWhereUniqueWithoutDeletedByInput | Prisma.ConversationUpdateWithWhereUniqueWithoutDeletedByInput[]
+  updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutDeletedByInput | Prisma.ConversationUpdateManyWithWhereWithoutDeletedByInput[]
+  deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
+}
+
+export type ConversationUncheckedUpdateManyWithoutDeletedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutDeletedByInput, Prisma.ConversationUncheckedCreateWithoutDeletedByInput> | Prisma.ConversationCreateWithoutDeletedByInput[] | Prisma.ConversationUncheckedCreateWithoutDeletedByInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutDeletedByInput | Prisma.ConversationCreateOrConnectWithoutDeletedByInput[]
+  upsert?: Prisma.ConversationUpsertWithWhereUniqueWithoutDeletedByInput | Prisma.ConversationUpsertWithWhereUniqueWithoutDeletedByInput[]
+  createMany?: Prisma.ConversationCreateManyDeletedByInputEnvelope
+  set?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  disconnect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  delete?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  update?: Prisma.ConversationUpdateWithWhereUniqueWithoutDeletedByInput | Prisma.ConversationUpdateWithWhereUniqueWithoutDeletedByInput[]
+  updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutDeletedByInput | Prisma.ConversationUpdateManyWithWhereWithoutDeletedByInput[]
   deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
 }
 
@@ -580,10 +668,12 @@ export type ConversationCreateWithoutTenantInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
 }
 
 export type ConversationUncheckedCreateWithoutTenantInput = {
@@ -593,6 +683,8 @@ export type ConversationUncheckedCreateWithoutTenantInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
@@ -635,8 +727,64 @@ export type ConversationScalarWhereInput = {
   rating?: Prisma.IntNullableFilter<"Conversation"> | number | null
   lastMessagePreview?: Prisma.StringNullableFilter<"Conversation"> | string | null
   lastMessageAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  deletedById?: Prisma.UuidNullableFilter<"Conversation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
+}
+
+export type ConversationCreateWithoutDeletedByInput = {
+  id?: string
+  status?: $Enums.ConversationStatus
+  rating?: number | null
+  lastMessagePreview?: string | null
+  lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
+  contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationUncheckedCreateWithoutDeletedByInput = {
+  id?: string
+  tenantId: string
+  contactId: string
+  status?: $Enums.ConversationStatus
+  rating?: number | null
+  lastMessagePreview?: string | null
+  lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutDeletedByInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutDeletedByInput, Prisma.ConversationUncheckedCreateWithoutDeletedByInput>
+}
+
+export type ConversationCreateManyDeletedByInputEnvelope = {
+  data: Prisma.ConversationCreateManyDeletedByInput | Prisma.ConversationCreateManyDeletedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type ConversationUpsertWithWhereUniqueWithoutDeletedByInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutDeletedByInput, Prisma.ConversationUncheckedUpdateWithoutDeletedByInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutDeletedByInput, Prisma.ConversationUncheckedCreateWithoutDeletedByInput>
+}
+
+export type ConversationUpdateWithWhereUniqueWithoutDeletedByInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutDeletedByInput, Prisma.ConversationUncheckedUpdateWithoutDeletedByInput>
+}
+
+export type ConversationUpdateManyWithWhereWithoutDeletedByInput = {
+  where: Prisma.ConversationScalarWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateManyMutationInput, Prisma.ConversationUncheckedUpdateManyWithoutDeletedByInput>
 }
 
 export type ConversationCreateWithoutContactInput = {
@@ -645,10 +793,12 @@ export type ConversationCreateWithoutContactInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
 }
 
 export type ConversationUncheckedCreateWithoutContactInput = {
@@ -658,6 +808,8 @@ export type ConversationUncheckedCreateWithoutContactInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
@@ -695,10 +847,12 @@ export type ConversationCreateWithoutMessagesInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
 }
 
 export type ConversationUncheckedCreateWithoutMessagesInput = {
@@ -709,6 +863,8 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -735,10 +891,12 @@ export type ConversationUpdateWithoutMessagesInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
 }
 
 export type ConversationUncheckedUpdateWithoutMessagesInput = {
@@ -749,6 +907,8 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -760,6 +920,8 @@ export type ConversationCreateManyTenantInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -770,10 +932,12 @@ export type ConversationUpdateWithoutTenantInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
 }
 
 export type ConversationUncheckedUpdateWithoutTenantInput = {
@@ -783,6 +947,8 @@ export type ConversationUncheckedUpdateWithoutTenantInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
@@ -795,6 +961,62 @@ export type ConversationUncheckedUpdateManyWithoutTenantInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ConversationCreateManyDeletedByInput = {
+  id?: string
+  tenantId: string
+  contactId: string
+  status?: $Enums.ConversationStatus
+  rating?: number | null
+  lastMessagePreview?: string | null
+  lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ConversationUpdateWithoutDeletedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
+  contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutDeletedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateManyWithoutDeletedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -806,6 +1028,8 @@ export type ConversationCreateManyContactInput = {
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -816,10 +1040,12 @@ export type ConversationUpdateWithoutContactInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
 }
 
 export type ConversationUncheckedUpdateWithoutContactInput = {
@@ -829,6 +1055,8 @@ export type ConversationUncheckedUpdateWithoutContactInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
@@ -841,6 +1069,8 @@ export type ConversationUncheckedUpdateManyWithoutContactInput = {
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -884,11 +1114,14 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   rating?: boolean
   lastMessagePreview?: boolean
   lastMessageAt?: boolean
+  deletedAt?: boolean
+  deletedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
+  deletedBy?: boolean | Prisma.Conversation$deletedByArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
@@ -900,10 +1133,13 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   rating?: boolean
   lastMessagePreview?: boolean
   lastMessageAt?: boolean
+  deletedAt?: boolean
+  deletedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+  deletedBy?: boolean | Prisma.Conversation$deletedByArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -914,10 +1150,13 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   rating?: boolean
   lastMessagePreview?: boolean
   lastMessageAt?: boolean
+  deletedAt?: boolean
+  deletedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+  deletedBy?: boolean | Prisma.Conversation$deletedByArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectScalar = {
@@ -928,24 +1167,29 @@ export type ConversationSelectScalar = {
   rating?: boolean
   lastMessagePreview?: boolean
   lastMessageAt?: boolean
+  deletedAt?: boolean
+  deletedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "status" | "rating" | "lastMessagePreview" | "lastMessageAt" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "status" | "rating" | "lastMessagePreview" | "lastMessageAt" | "deletedAt" | "deletedById" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
+  deletedBy?: boolean | Prisma.Conversation$deletedByArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+  deletedBy?: boolean | Prisma.Conversation$deletedByArgs<ExtArgs>
 }
 export type ConversationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+  deletedBy?: boolean | Prisma.Conversation$deletedByArgs<ExtArgs>
 }
 
 export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -954,6 +1198,7 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     tenant: Prisma.$TenantPayload<ExtArgs>
     contact: Prisma.$ContactPayload<ExtArgs>
     messages: Prisma.$MessagePayload<ExtArgs>[]
+    deletedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -963,6 +1208,13 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     rating: number | null
     lastMessagePreview: string | null
     lastMessageAt: Date
+    /**
+     * Soft delete pelo painel (espelha Message.deletedAt): a conversa some
+     * do painel/sino/busca, as mensagens ficam preservadas e a IA não
+     * responde mais nela. Inbound novo do cliente abre conversa NOVA.
+     */
+    deletedAt: Date | null
+    deletedById: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["conversation"]>
@@ -1362,6 +1614,7 @@ export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends run
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   contact<T extends Prisma.ContactDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContactDefaultArgs<ExtArgs>>): Prisma.Prisma__ContactClient<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Conversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  deletedBy<T extends Prisma.Conversation$deletedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$deletedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1398,6 +1651,8 @@ export interface ConversationFieldRefs {
   readonly rating: Prisma.FieldRef<"Conversation", 'Int'>
   readonly lastMessagePreview: Prisma.FieldRef<"Conversation", 'String'>
   readonly lastMessageAt: Prisma.FieldRef<"Conversation", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Conversation", 'DateTime'>
+  readonly deletedById: Prisma.FieldRef<"Conversation", 'String'>
   readonly createdAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Conversation", 'DateTime'>
 }
@@ -1822,6 +2077,25 @@ export type Conversation$messagesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * Conversation.deletedBy
+ */
+export type Conversation$deletedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

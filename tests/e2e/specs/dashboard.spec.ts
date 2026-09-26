@@ -2,6 +2,8 @@ import path from 'node:path';
 import { config as loadEnvFile } from 'dotenv';
 import { expect, test, type Page } from '@playwright/test';
 
+import { acceptCookieConsent } from '../helpers/consent';
+
 /**
  * E2E do painel do cliente (Fase 4) com o usuário demo do seed: KPIs,
  * gráfico e indicadores são calculados do banco REAL do tenant (nada
@@ -18,11 +20,16 @@ const runId = Date.now().toString(36);
 const DEMO_EMAIL = 'owner@demo.smartatende.local';
 const DEMO_PASSWORD = 'Demo1234';
 
+test.beforeEach(async ({ page }) => {
+  // Modal LGPD (z-50) cobriria form/botões num context novo.
+  await acceptCookieConsent(page);
+});
+
 /** Login do usuário demo (seed) e aterrissagem no painel. */
 async function loginDemo(page: Page): Promise<void> {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(DEMO_EMAIL);
-  await page.getByLabel('Senha').fill(DEMO_PASSWORD);
+  await page.getByLabel('Senha', { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/painel');
 }

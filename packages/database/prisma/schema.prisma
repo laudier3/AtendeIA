@@ -96,6 +96,16 @@ enum MessageDirection {
   OUTBOUND // IA → cliente
 }
 
+/// Confirmação de entrega da Cloud API (webhook `statuses`), aplicada de
+/// forma monotônica: SENT < DELIVERED < READ; FAILED é terminal. Null =
+/// sem confirmação (mensagem antiga ou evento ainda não recebido).
+enum MessageDeliveryStatus {
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
 /// Status de um pagamento/venda.
 enum PaymentStatus {
   PAID
@@ -273,6 +283,7 @@ model User {
   emailLogs       EmailLog[]
   campaigns       Campaign[]
   deletedMessages Message[]
+  deletedConversations Conversation[]
   /// Papel global (admin do SaaS). Null = usuário comum; papéis de tenant
   /// nunca conferem acesso a /admin.
   globalRole      GlobalRole?
@@ -371,12 +382,19 @@ model Conversation {
   lastMessagePreview String?
   lastMessageAt     DateTime           @default(now())
   messages          Message[]
+  /// Soft delete pelo painel (espelha Message.deletedAt): a conversa some
+  /// do painel/sino/busca, as mensagens ficam preservadas e a IA não
+  /// responde mais nela. Inbound novo do cliente abre conversa NOVA.
+  deletedAt         DateTime?
+  deletedById       String?            @db.Uuid
+  deletedBy         User?              @relation(fields: [deletedById], references: [id], onDelete: SetNull)
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
   @@index([tenantId, lastMessageAt])
   @@index([tenantId, status])
   @@index([tenantId, createdAt])
+  @@index([deletedAt])
 }
 
 /// Mensagem individual de uma conversa (Fase 4 — painel).
@@ -398,6 +416,11 @@ model Message {
   deletedAt      DateTime?
   deletedById    String?          @db.Uuid
   deletedBy      User?            @relation(fields: [deletedById], references: [id], onDelete: SetNull)
+  /// Confirmação de entrega/leitura (webhook `statuses` da Meta). Só
+  /// OUTBOUND; null = sem confirmação ainda. Escrita por `externalId`.
+  deliveryStatus MessageDeliveryStatus?
+  deliveredAt    DateTime?
+  readAt         DateTime?
   createdAt      DateTime         @default(now())
 
   @@index([conversationId, createdAt])

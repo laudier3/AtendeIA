@@ -111,6 +111,16 @@ export const MessageDirection = {
 export type MessageDirection = (typeof MessageDirection)[keyof typeof MessageDirection]
 
 
+export const MessageDeliveryStatus = {
+  SENT: 'SENT',
+  DELIVERED: 'DELIVERED',
+  READ: 'READ',
+  FAILED: 'FAILED'
+} as const
+
+export type MessageDeliveryStatus = (typeof MessageDeliveryStatus)[keyof typeof MessageDeliveryStatus]
+
+
 export const PaymentStatus = {
   PAID: 'PAID',
   REFUNDED: 'REFUNDED'

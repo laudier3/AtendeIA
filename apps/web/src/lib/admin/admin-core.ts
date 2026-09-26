@@ -295,7 +295,7 @@ export async function listAdminTenants(input: {
         createdAt: true,
         plan: { select: { code: true, name: true, priceCents: true } },
         subscription: { select: { status: true, cancelAtPeriodEnd: true } },
-        _count: { select: { users: true, conversations: true } },
+        _count: { select: { users: true, conversations: { where: { deletedAt: null } } } },
       },
     }),
   ]);
@@ -344,7 +344,13 @@ export async function getAdminTenantDetail(tenantId: string) {
           webhookVerifiedAt: true,
         },
       },
-      _count: { select: { contacts: true, conversations: true, payments: true } },
+      _count: {
+        select: {
+          contacts: true,
+          conversations: { where: { deletedAt: null } },
+          payments: true,
+        },
+      },
     },
   });
   return tenant;
@@ -841,6 +847,9 @@ export async function listAdminConversations(input: {
 }): Promise<{ total: number; rows: unknown[] }> {
   const where = {
     ...(input.tenantId ? { tenantId: input.tenantId } : {}),
+    // Admin vê conversas apagadas? Não — soft delete vale para todos
+    // os read paths do produto (o audit registra o ato, não a conversa).
+    deletedAt: null,
     ...(input.q
       ? {
           OR: [

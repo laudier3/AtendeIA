@@ -46,6 +46,7 @@ import {
   markConversationAwaitingHuman,
 } from '@/lib/whatsapp/handoff-core';
 import { previewFromBody } from '@/lib/whatsapp/inbound-core';
+import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 import type { WhatsAppReplyJobData } from '@/lib/whatsapp/reply-queue';
 
 export type WhatsAppReplyDeps = {
@@ -77,6 +78,7 @@ type SendReplyInput = {
   accessToken: string;
   phoneNumberId: string;
   to: string;
+  tenantId: string;
   conversationId: string;
   body: string;
   /** Sempre OPEN: a transição AWAITING_HUMAN (handoff) é de
@@ -106,6 +108,13 @@ async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
       preview: previewFromBody(input.body),
       status: input.status,
       externalId: sent.messageId,
+    });
+    // Tempo real do painel: a linha OUTBOUND já está no banco — o refetch
+    // do client a encontra. Persistência falhou → não publica (sem novidade).
+    await publishConversationEvent({
+      tenantId: input.tenantId,
+      conversationId: input.conversationId,
+      type: 'message',
     });
   } catch (error) {
     console.error('[whatsapp] falha ao persistir resposta enviada:', error);
@@ -193,6 +202,8 @@ export async function processWhatsAppReply(
 
   // 4. Conversa do MESMO tenant da conexão (anti-IDOR) com o contato
   //    (memória fica em Contact.preferences — lida com parser defensivo).
+  //    Deletada no painel → skip:deleted: job em voo não envia para uma
+  //    conversa que o usuário apagou (inbound novo abre conversa nova).
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     include: {
@@ -201,6 +212,9 @@ export async function processWhatsAppReply(
   });
   if (!conversation || conversation.tenantId !== connection.tenantId) {
     return { id: 'skip:conversation' };
+  }
+  if (conversation.deletedAt !== null) {
+    return { id: 'skip:deleted' };
   }
 
   // 5. Mensagem inbound deste job (existe, é desta conversa e é INBOUND).
@@ -238,6 +252,7 @@ export async function processWhatsAppReply(
       accessToken,
       phoneNumberId: connection.phoneNumberId,
       to,
+      tenantId: connection.tenantId,
       conversationId,
       body: DEFAULT_HANDOFF_MESSAGE,
       status: 'OPEN',
@@ -258,6 +273,7 @@ export async function processWhatsAppReply(
       accessToken,
       phoneNumberId: connection.phoneNumberId,
       to,
+      tenantId: connection.tenantId,
       conversationId,
       body: command.body,
       status: 'OPEN',
@@ -319,6 +335,7 @@ export async function processWhatsAppReply(
       accessToken,
       phoneNumberId: connection.phoneNumberId,
       to,
+      tenantId: connection.tenantId,
       conversationId,
       body: result.content || DEFAULT_HANDOFF_MESSAGE,
       status: 'OPEN',
@@ -337,6 +354,7 @@ export async function processWhatsAppReply(
     accessToken,
     phoneNumberId: connection.phoneNumberId,
     to,
+    tenantId: connection.tenantId,
     conversationId,
     body: result.content,
     status: 'OPEN',

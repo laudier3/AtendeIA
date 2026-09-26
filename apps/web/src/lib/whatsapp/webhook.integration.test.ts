@@ -22,6 +22,7 @@ import { prisma } from '@smartatende/database';
 import { GET, POST } from '@/app/api/webhooks/whatsapp/[connectionId]/route';
 import { encryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
 import { previewFromBody } from '@/lib/whatsapp/inbound-core';
+import { closeRealtimePublisher } from '@/lib/whatsapp/realtime';
 import { enqueueWhatsAppReply } from '@/lib/whatsapp/reply-queue';
 
 const runId = randomUUID().slice(0, 8);
@@ -132,6 +133,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  closeRealtimePublisher();
   await prisma.webhookEvent.deleteMany({ where: { externalId: { in: messageIds } } });
   await prisma.tenant.deleteMany({ where: { id: tenantId } }); // cascade: contatos/conversas/mensagens/agente
   await prisma.$disconnect();
@@ -224,7 +226,7 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
       params: Promise.resolve({ connectionId }),
     });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, messages: 2 });
+    expect(await response.json()).toEqual({ received: true, messages: 2, statuses: 0 });
 
     const contact = await prisma.contact.findUnique({
       where: { tenantId_phone: { tenantId, phone: waId } },
@@ -251,7 +253,7 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
       params: Promise.resolve({ connectionId }),
     });
     expect(replay.status).toBe(200);
-    expect(await replay.json()).toEqual({ received: true, messages: 0 });
+    expect(await replay.json()).toEqual({ received: true, messages: 0, statuses: 0 });
 
     expect(await prisma.webhookEvent.count({ where: { externalId: { in: [id1, id2] } } })).toBe(2);
     expect(await prisma.message.count({ where: { externalId: { in: [id1, id2] } } })).toBe(2);
@@ -278,7 +280,7 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
       params: Promise.resolve({ connectionId }),
     });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, messages: 1 });
+    expect(await response.json()).toEqual({ received: true, messages: 1, statuses: 0 });
 
     const inbound = await prisma.message.findUniqueOrThrow({ where: { externalId: id } });
     expect(inbound.direction).toBe('INBOUND');
@@ -304,7 +306,7 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
       params: Promise.resolve({ connectionId }),
     });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, messages: 0 });
+    expect(await response.json()).toEqual({ received: true, messages: 0, statuses: 0 });
     expect(await prisma.contact.count({ where: { tenantId, phone: waId } })).toBe(0);
     expect(await prisma.message.count({ where: { externalId: `wamid_${runId}_alheio` } })).toBe(0);
   });
@@ -321,7 +323,7 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
         params: Promise.resolve({ connectionId }),
       });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ received: true, messages: 0 });
+      expect(await response.json()).toEqual({ received: true, messages: 0, statuses: 0 });
       expect(await prisma.contact.count({ where: { tenantId, phone: waId } })).toBe(0);
     } finally {
       await prisma.whatsAppConnection.update({
@@ -342,7 +344,7 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
       params: Promise.resolve({ connectionId }),
     });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, messages: 1 });
+    expect(await response.json()).toEqual({ received: true, messages: 1, statuses: 0 });
 
     const row = await prisma.message.findUnique({ where: { externalId: id } });
     expect(row?.direction).toBe('INBOUND');
@@ -404,7 +406,7 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
         params: Promise.resolve({ connectionId }),
       });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ received: true, messages: 1 });
+      expect(await response.json()).toEqual({ received: true, messages: 1, statuses: 0 });
 
       const inboundRow = await prisma.message.findUniqueOrThrow({ where: { externalId: id } });
       expect(await waitForOutbound(inboundRow.conversationId)).toBe(true);
@@ -467,28 +469,85 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
     expect(response.status).toBe(404);
   });
 
-  it('evento sem mensagens (status) → 200 com 0 mensagens', async () => {
-    const body = JSON.stringify({
-      object: 'whatsapp_business_account',
-      entry: [
-        {
-          id: 'entry-1',
-          changes: [
-            {
-              value: {
-                metadata: { phone_number_id: PHONE_NUMBER_ID },
-                statuses: [{ id: 'status-1', status: 'delivered' }],
-              },
-            },
-          ],
-        },
-      ],
+  it('statuses entregues avançam o OUTBOUND (monotônico); replay e id inexistente → statuses: 0', async () => {
+    const conversation = await prisma.conversation.findFirstOrThrow({ where: { tenantId } });
+    const externalId = `wamid_${runId}_status_out`;
+    await prisma.message.create({
+      data: {
+        conversationId: conversation.id,
+        direction: 'OUTBOUND',
+        body: 'Resposta automática',
+        externalId,
+      },
     });
-    const response = await POST(postRequest(`${BASE}/${connectionId}`, body, sign(body)), {
+
+    const statusPayload = (statuses: Array<{ id: string; status: string; timestamp?: string }>) =>
+      JSON.stringify({
+        object: 'whatsapp_business_account',
+        entry: [
+          {
+            id: 'entry-1',
+            changes: [
+              {
+                field: 'messages',
+                value: {
+                  messaging_product: 'whatsapp',
+                  metadata: {
+                    display_phone_number: '5511999999999',
+                    phone_number_id: PHONE_NUMBER_ID,
+                  },
+                  statuses,
+                },
+              },
+            ],
+          },
+        ],
+      });
+
+    // delivered → status + deliveredAt
+    const deliveredBody = statusPayload([
+      { id: externalId, status: 'delivered', timestamp: '1700000100' },
+    ]);
+    const delivered = await POST(
+      postRequest(`${BASE}/${connectionId}`, deliveredBody, sign(deliveredBody)),
+      { params: Promise.resolve({ connectionId }) },
+    );
+    expect(delivered.status).toBe(200);
+    expect(await delivered.json()).toEqual({ received: true, messages: 0, statuses: 1 });
+
+    const deliveredRow = await prisma.message.findUniqueOrThrow({ where: { externalId } });
+    expect(deliveredRow.deliveryStatus).toBe('DELIVERED');
+    expect(deliveredRow.deliveredAt?.getTime()).toBe(1700000100 * 1000);
+
+    // read → avança para READ e completa readAt
+    const readBody = statusPayload([{ id: externalId, status: 'read', timestamp: '1700000110' }]);
+    const read = await POST(postRequest(`${BASE}/${connectionId}`, readBody, sign(readBody)), {
       params: Promise.resolve({ connectionId }),
     });
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, messages: 0 });
+    expect(read.status).toBe(200);
+    expect(await read.json()).toEqual({ received: true, messages: 0, statuses: 1 });
+
+    const readRow = await prisma.message.findUniqueOrThrow({ where: { externalId } });
+    expect(readRow.deliveryStatus).toBe('READ');
+    expect(readRow.readAt?.getTime()).toBe(1700000110 * 1000);
+
+    // Replay da Meta (mesmo status) → 0 aplicados (monotônico)
+    const replay = await POST(postRequest(`${BASE}/${connectionId}`, readBody, sign(readBody)), {
+      params: Promise.resolve({ connectionId }),
+    });
+    expect(replay.status).toBe(200);
+    expect(await replay.json()).toEqual({ received: true, messages: 0, statuses: 0 });
+
+    // Id inexistente → 0 aplicados (nunca lança)
+    const unknownBody = statusPayload([
+      { id: `wamid_${runId}_inexistente`, status: 'delivered', timestamp: '1700000120' },
+    ]);
+    const unknown = await POST(
+      postRequest(`${BASE}/${connectionId}`, unknownBody, sign(unknownBody)),
+      { params: Promise.resolve({ connectionId }) },
+    );
+    expect(unknown.status).toBe(200);
+    expect(await unknown.json()).toEqual({ received: true, messages: 0, statuses: 0 });
   });
 
   it('corpo não-JSON → 400', async () => {

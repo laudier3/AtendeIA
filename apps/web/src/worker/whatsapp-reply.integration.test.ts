@@ -21,6 +21,7 @@ import { DEFAULT_NOT_FOUND_TEXT } from '@/lib/ai/commands';
 import { createRedisConnection } from '@/lib/redis';
 import { encryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
 import { DEFAULT_HANDOFF_MESSAGE } from '@/lib/whatsapp/handoff-core';
+import { closeRealtimePublisher } from '@/lib/whatsapp/realtime';
 import { processWhatsAppReply } from '@/lib/whatsapp/reply-core';
 import type { WhatsAppReplyJobData } from '@/lib/whatsapp/reply-queue';
 import { createWhatsAppReplyProcessor } from './whatsapp-processor';
@@ -191,6 +192,7 @@ afterEach(() => {
 });
 
 afterAll(async () => {
+  closeRealtimePublisher();
   await worker.close();
   await queueEvents.close();
   await queue.obliterate({ force: true });

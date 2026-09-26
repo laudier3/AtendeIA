@@ -73,7 +73,7 @@ describe('configureWebhookAutomatically', () => {
       object: 'whatsapp_business_account',
       callback_url: INPUT.callbackUrl,
       verify_token: INPUT.verifyToken,
-      fields: 'messages',
+      fields: 'messages,message_deliveries,message_reads',
       include_values: 'true',
     });
     expect(calls[1]?.url).toBe(`https://graph.facebook.com/v23.0/${INPUT.wabaId}/subscribed_apps`);

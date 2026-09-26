@@ -52,6 +52,10 @@ services:
     env_file:
       - ../../.env
     environment:
+      # NODE_ENV production: o seed cria SÓ planos/config (sem dados demo).
+      # O .env desta máquina é de desenvolvimento — o override aqui evita
+      # que o migrate de produção recrie usuários demo.
+      NODE_ENV: production
       # Dentro da rede do compose o host é o nome do serviço.
       DATABASE_URL: postgresql://smartatende:smartatende@postgres:5432/smartatende?schema=public
     depends_on:
@@ -64,6 +68,10 @@ services:
       context: ../..
       dockerfile: infra/docker/Dockerfile
       target: runner
+      args:
+        # Bundle do client (NEXT_PUBLIC_*) é inline no BUILD — o APP_URL de
+        # produção precisa entrar aqui, senão o painel gera links locais.
+        NEXT_PUBLIC_APP_URL: ${PROD_APP_URL:-https://smartatende.com}
     restart: unless-stopped
     env_file:
       - ../../.env
@@ -74,8 +82,11 @@ services:
       HOSTNAME: 0.0.0.0
       DATABASE_URL: postgresql://smartatende:smartatende@postgres:5432/smartatende?schema=public
       REDIS_URL: redis://redis:6379
-      APP_URL: http://localhost
-      NEXT_PUBLIC_APP_URL: http://localhost
+      # APP_URL de PRODUÇÃO: o webhook do WhatsApp (Meta) e o OAuth usam
+      # esta URL — http://localhost aqui quebra a verificação da Meta.
+      APP_URL: ${PROD_APP_URL:-https://smartatende.com}
+      NEXT_PUBLIC_APP_URL: ${PROD_APP_URL:-https://smartatende.com}
+      NODE_ENV: production
     depends_on:
       postgres:
         condition: service_healthy
@@ -109,7 +120,8 @@ services:
     environment:
       DATABASE_URL: postgresql://smartatende:smartatende@postgres:5432/smartatende?schema=public
       REDIS_URL: redis://redis:6379
-      APP_URL: http://localhost
+      APP_URL: ${PROD_APP_URL:-https://smartatende.com}
+      NODE_ENV: production
     depends_on:
       redis:
         condition: service_healthy

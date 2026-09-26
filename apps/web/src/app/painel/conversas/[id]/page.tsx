@@ -12,7 +12,8 @@ import {
   type ContactTypeKey,
   type ConversationStatusKey,
 } from '@/components/painel/labels';
-import { MessageBubble } from '@/components/painel/message-bubble';
+import { ConversationFeed } from '@/components/painel/conversation-feed';
+import { DeleteConversationButton } from '@/components/painel/delete-conversation-button';
 import { getConversationDetail, requireTenantSession } from '@/lib/analytics';
 import { formatDateTime } from '@/lib/analytics-core';
 
@@ -101,20 +102,18 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
             {rating}/5
           </span>
         )}
+        <DeleteConversationButton conversationId={conversation.id} variant="page" redirectToList />
       </section>
 
-      {/* Thread de mensagens */}
+      {/* Thread de mensagens — polling de 3s (ConversationFeed) */}
       <section
         aria-label="Mensagens da conversa"
         className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-5"
       >
-        {conversation.messages.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">Sem mensagens ainda.</p>
-        ) : (
-          conversation.messages.map((message) => (
-            <MessageBubble key={message.id} message={message} />
-          ))
-        )}
+        <ConversationFeed
+          conversationId={conversation.id}
+          initialMessages={conversation.messages}
+        />
       </section>
 
       {/* Composer desabilitado (honesto): envio chega com o WhatsApp (F4) */}

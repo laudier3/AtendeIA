@@ -11,9 +11,15 @@ import {
   getOrCreateOpenConversation,
   upsertContactByPhone,
 } from '@/lib/whatsapp/conversation-core';
-import { extractInboundMessages, previewFromBody } from '@/lib/whatsapp/inbound-core';
+import {
+  extractInboundMessages,
+  extractInboundStatuses,
+  previewFromBody,
+} from '@/lib/whatsapp/inbound-core';
 import { enqueueWhatsAppReply, type WhatsAppReplyJobData } from '@/lib/whatsapp/reply-queue';
+import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 import { processWhatsAppReply } from '@/lib/whatsapp/reply-core';
+import { applyMessageDeliveryStatuses } from '@/lib/whatsapp/status-core';
 import { recordWebhookEvent } from '@/lib/webhook-events';
 
 export const dynamic = 'force-dynamic';
@@ -26,8 +32,14 @@ export const dynamic = 'force-dynamic';
  * - POST: sem WHATSAPP_APP_SECRET → 503; assinatura inválida → 401;
  *   JSON inválido → 400; conexão inexistente → 404.
  * O POST transforma cada mensagem em Contact → Conversation → Message
- * INBOUND (externalId = id da Meta, P2002 = replay → skip) e enfileira a
- * resposta da IA (`whatsapp-replies`; Redis fora → fallback síncrono).
+ * INBOUND (externalId = id da Meta, P2002 = replay → skip), enfileira a
+ * resposta da IA (`whatsapp-replies`; Redis fora → fallback síncrono) e
+ * publica o evento de tempo real no canal Redis do tenant (só mensagem
+ * NOVA — replay não publica).
+ * Statuses de entrega/leitura (`value.statuses`) avançam o
+ * Message.deliveryStatus de forma monotônica (replay conta 0) e, com
+ * avanço, publicam evento tenant-wide (status-core não expõe as
+ * conversas afetadas).
  * Erro de processamento NUNCA derruba o 200 — a Meta reenvia payloads
  * non-2xx e o erro ficaria invisível no painel; o log conta a história.
  */
@@ -108,11 +120,11 @@ export async function POST(
 
   // Conexão ainda não verificada pela Meta: recebe, não processa nada.
   if (connection.status !== 'ACTIVE') {
-    return NextResponse.json({ received: true, messages: 0 });
+    return NextResponse.json({ received: true, messages: 0, statuses: 0 });
   }
 
-  // Mensagens de TEXTO do phoneNumberId desta conexão (statuses e
-  // payloads de outras conexões são descartados no parsing).
+  // Mensagens de TEXTO do phoneNumberId desta conexão (payloads de outras
+  // conexões são descartados no parsing).
   const messages = extractInboundMessages(body, connection.phoneNumberId);
   let processed = 0;
 
@@ -149,6 +161,14 @@ export async function POST(
       if (!(await recordWebhookEvent('WHATSAPP', message.messageId))) continue;
       processed += 1;
 
+      // Tempo real do painel: só mensagem NOVA publica (replay caiu no
+      // continue acima). A linha já está no banco — o refetch a encontra.
+      await publishConversationEvent({
+        tenantId: connection.tenantId,
+        conversationId: conversation.id,
+        type: 'message',
+      });
+
       // Não-texto (imagem/áudio): linha com placeholder, SEM resposta.
       if (!message.isText) continue;
 
@@ -168,5 +188,20 @@ export async function POST(
     }
   }
 
-  return NextResponse.json({ received: true, messages: processed });
+  // Statuses de entrega/leitura: avançam o deliveryStatus das Message
+  // OUTBOUND deste tenant (monotônico; replay → 0). Nunca derruba o 200.
+  const statuses = extractInboundStatuses(body, connection.phoneNumberId);
+  let statusesApplied = 0;
+  try {
+    statusesApplied = await applyMessageDeliveryStatuses(connection.tenantId, statuses);
+  } catch (error) {
+    console.error('[whatsapp] falha ao aplicar status de entrega do webhook:', error);
+  }
+  if (statusesApplied > 0) {
+    // Tenant-wide: o status-core não expõe quais conversas avançaram —
+    // o evento sem conversationId atualiza qualquer conversa aberta.
+    await publishConversationEvent({ tenantId: connection.tenantId, type: 'status' });
+  }
+
+  return NextResponse.json({ received: true, messages: processed, statuses: statusesApplied });
 }

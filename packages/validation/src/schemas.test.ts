@@ -14,6 +14,8 @@ import {
   subscribePlanSchema,
   updateTenantWhatsAppNumberSchema,
   uuidSchema,
+  companyInfoSchema,
+  companyServiceSchema,
   whatsAppConnectionSchema,
 } from './schemas';
 
@@ -366,5 +368,90 @@ describe('updateTenantWhatsAppNumberSchema', () => {
     expect(() =>
       updateTenantWhatsAppNumberSchema.parse({ whatsappNumber: `+${'1'.repeat(16)}` }),
     ).toThrow();
+  });
+});
+
+describe('companyServiceSchema', () => {
+  it('aceita serviço completo com preço em centavos e duração', () => {
+    const parsed = companyServiceSchema.parse({
+      name: 'Limpeza',
+      description: 'Remoção de tártaro',
+      priceCents: 15000,
+      durationMinutes: 40,
+    });
+    expect(parsed).toEqual({
+      name: 'Limpeza',
+      description: 'Remoção de tártaro',
+      priceCents: 15000,
+      durationMinutes: 40,
+    });
+  });
+
+  it('aceita preço/duração nulos (sob consulta) e descrição ausente', () => {
+    expect(companyServiceSchema.parse({ name: 'Avaliação' })).toEqual({
+      name: 'Avaliação',
+      description: undefined,
+      priceCents: null,
+      durationMinutes: null,
+    });
+  });
+
+  it("'' vira null em preço e duração (input vazio do client)", () => {
+    const parsed = companyServiceSchema.parse({
+      name: 'Avaliação',
+      description: '',
+      priceCents: '',
+      durationMinutes: '',
+    });
+    expect(parsed.priceCents).toBeNull();
+    expect(parsed.durationMinutes).toBeNull();
+  });
+
+  it('rejeita nome curto, preço não-inteiro/negativo e duração fora de 1–1440', () => {
+    expect(() => companyServiceSchema.parse({ name: 'A' })).toThrow();
+    expect(() => companyServiceSchema.parse({ name: 'Avaliação', priceCents: 1.5 })).toThrow();
+    expect(() => companyServiceSchema.parse({ name: 'Avaliação', priceCents: -1 })).toThrow();
+    expect(() => companyServiceSchema.parse({ name: 'Avaliação', priceCents: 10000001 })).toThrow();
+    expect(() => companyServiceSchema.parse({ name: 'Avaliação', durationMinutes: 0 })).toThrow();
+    expect(() =>
+      companyServiceSchema.parse({ name: 'Avaliação', durationMinutes: 1441 }),
+    ).toThrow();
+  });
+});
+
+describe('companyInfoSchema', () => {
+  const valid = {
+    about: 'Clínica odontológica com 10 anos de história.',
+    address: 'Rua das Flores, 123',
+    workingHours: 'Segunda a sexta, 8h às 18h.',
+    paymentMethods: 'Pix e cartão.',
+    contact: '(11) 99999-0000',
+    servicesJson: '[]',
+  };
+
+  it('aceita campos preenchidos com trim', () => {
+    const parsed = companyInfoSchema.parse({ ...valid, about: '  Sobre  ' });
+    expect(parsed.about).toBe('Sobre');
+  });
+
+  it('aceita todos os campos vazios (limpa os dados)', () => {
+    const parsed = companyInfoSchema.parse({
+      about: '',
+      address: '',
+      workingHours: '',
+      paymentMethods: '',
+      contact: '',
+      servicesJson: '[]',
+    });
+    expect(parsed.about).toBe('');
+  });
+
+  it('rejeita campos acima dos limites', () => {
+    expect(() => companyInfoSchema.parse({ ...valid, about: 'a'.repeat(2001) })).toThrow();
+    expect(() => companyInfoSchema.parse({ ...valid, address: 'a'.repeat(301) })).toThrow();
+    expect(() => companyInfoSchema.parse({ ...valid, workingHours: 'a'.repeat(301) })).toThrow();
+    expect(() => companyInfoSchema.parse({ ...valid, paymentMethods: 'a'.repeat(501) })).toThrow();
+    expect(() => companyInfoSchema.parse({ ...valid, contact: 'a'.repeat(301) })).toThrow();
+    expect(() => companyInfoSchema.parse({ ...valid, servicesJson: 'a'.repeat(20001) })).toThrow();
   });
 });

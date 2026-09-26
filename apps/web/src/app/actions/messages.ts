@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { prisma } from '@smartatende/database';
 
 import { getCurrentUser } from '@/lib/auth';
@@ -85,4 +86,53 @@ export async function deleteMessageAction(
   revalidatePath(`/painel/conversas/${result.conversationId}`);
   revalidatePath('/painel/conversas');
   return { message: 'Mensagem apagada (somente no painel).', ok: true };
+}
+
+export type ConversationDeleteState = { message?: string; ok?: boolean };
+
+/**
+ * Apaga uma conversa do painel (soft delete, espelho de Message.deletedAt).
+ * Escopo SEMPRE da sessão (anti-IDOR): updateMany condicional por tenant
+ * e deletedAt: null — corrida entre dois cliques apaga uma vez só.
+ * Com `redirectToList === 'list'` (botão do cabeçalho da conversa) a
+ * action redireciona para a lista; na linha da lista o RSC revalidado
+ * faz a linha sumir sozinho.
+ */
+export async function deleteConversationAction(
+  _prevState: ConversationDeleteState,
+  formData: FormData,
+): Promise<ConversationDeleteState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+
+  const conversationId = String(formData.get('conversationId') ?? '');
+  const redirectToList = String(formData.get('redirectToList') ?? '') === 'list';
+
+  let deleted: number;
+  try {
+    const result = await prisma.conversation.updateMany({
+      where: { id: conversationId, tenantId: user.tenant.id, deletedAt: null },
+      data: { deletedAt: new Date(), deletedById: user.id },
+    });
+    deleted = result.count;
+  } catch (error) {
+    console.error('[mensagens] falha ao apagar conversa:', error);
+    return { message: 'Não foi possível apagar. Tente novamente em instantes.' };
+  }
+
+  if (deleted === 0) {
+    return { message: 'Conversa não encontrada.' };
+  }
+
+  await prisma.auditLog.create({
+    data: { action: 'conversation.delete', userId: user.id, tenantId: user.tenant.id },
+  });
+
+  revalidatePath('/painel');
+  revalidatePath('/painel/conversas');
+  revalidatePath(`/painel/conversas/${conversationId}`);
+
+  if (redirectToList) redirect('/painel/conversas');
+
+  return { message: 'Conversa apagada do painel.', ok: true };
 }

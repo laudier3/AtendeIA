@@ -450,6 +450,13 @@ export type EnumMessageDirectionFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumMessageDirectionFilter<$PrismaModel> | $Enums.MessageDirection
 }
 
+export type EnumMessageDeliveryStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MessageDeliveryStatus | Prisma.EnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MessageDeliveryStatus[] | Prisma.ListEnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MessageDeliveryStatus[] | Prisma.ListEnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMessageDeliveryStatusNullableFilter<$PrismaModel> | $Enums.MessageDeliveryStatus | null
+}
+
 export type EnumMessageDirectionWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.MessageDirection | Prisma.EnumMessageDirectionFieldRefInput<$PrismaModel>
   in?: $Enums.MessageDirection[] | Prisma.ListEnumMessageDirectionFieldRefInput<$PrismaModel>
@@ -458,6 +465,16 @@ export type EnumMessageDirectionWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMessageDirectionFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMessageDirectionFilter<$PrismaModel>
+}
+
+export type EnumMessageDeliveryStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MessageDeliveryStatus | Prisma.EnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MessageDeliveryStatus[] | Prisma.ListEnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MessageDeliveryStatus[] | Prisma.ListEnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMessageDeliveryStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.MessageDeliveryStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMessageDeliveryStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMessageDeliveryStatusNullableFilter<$PrismaModel>
 }
 
 export type EnumPaymentStatusFilter<$PrismaModel = never> = {
@@ -1150,6 +1167,13 @@ export type NestedEnumMessageDirectionFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumMessageDirectionFilter<$PrismaModel> | $Enums.MessageDirection
 }
 
+export type NestedEnumMessageDeliveryStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MessageDeliveryStatus | Prisma.EnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MessageDeliveryStatus[] | Prisma.ListEnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MessageDeliveryStatus[] | Prisma.ListEnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMessageDeliveryStatusNullableFilter<$PrismaModel> | $Enums.MessageDeliveryStatus | null
+}
+
 export type NestedEnumMessageDirectionWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.MessageDirection | Prisma.EnumMessageDirectionFieldRefInput<$PrismaModel>
   in?: $Enums.MessageDirection[] | Prisma.ListEnumMessageDirectionFieldRefInput<$PrismaModel>
@@ -1158,6 +1182,16 @@ export type NestedEnumMessageDirectionWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMessageDirectionFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMessageDirectionFilter<$PrismaModel>
+}
+
+export type NestedEnumMessageDeliveryStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MessageDeliveryStatus | Prisma.EnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MessageDeliveryStatus[] | Prisma.ListEnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MessageDeliveryStatus[] | Prisma.ListEnumMessageDeliveryStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMessageDeliveryStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.MessageDeliveryStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMessageDeliveryStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMessageDeliveryStatusNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumPaymentStatusFilter<$PrismaModel = never> = {

@@ -4,7 +4,12 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { extractInboundMessages, placeholderBodyForType, previewFromBody } from './inbound-core';
+import {
+  extractInboundMessages,
+  extractInboundStatuses,
+  placeholderBodyForType,
+  previewFromBody,
+} from './inbound-core';
 
 const PHONE_NUMBER_ID = '101010';
 
@@ -101,6 +106,78 @@ describe('extractInboundMessages', () => {
     expect(
       extractInboundMessages(metaPayload({ messages: [{ id: 42 }] }), PHONE_NUMBER_ID),
     ).toEqual([]);
+  });
+});
+
+describe('extractInboundStatuses', () => {
+  function statusValue(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+      messaging_product: 'whatsapp',
+      metadata: { display_phone_number: '5511999999999', phone_number_id: PHONE_NUMBER_ID },
+      statuses: [
+        {
+          id: 'wamid.status.sent.1',
+          status: 'sent',
+          timestamp: '1700000000',
+          recipient_id: '5511987654321',
+        },
+      ],
+      ...overrides,
+    };
+  }
+
+  it('extrai os 4 statuses conhecidos com timestamp unix', () => {
+    const value = statusValue({
+      statuses: [
+        { id: 'wamid.a', status: 'sent', timestamp: '1700000001' },
+        { id: 'wamid.b', status: 'delivered', timestamp: '1700000002' },
+        { id: 'wamid.c', status: 'read', timestamp: '1700000003' },
+        { id: 'wamid.d', status: 'failed', timestamp: '1700000004' },
+      ],
+    });
+    expect(extractInboundStatuses(metaPayload(value), PHONE_NUMBER_ID)).toEqual([
+      { messageId: 'wamid.a', status: 'sent', timestamp: 1700000001 },
+      { messageId: 'wamid.b', status: 'delivered', timestamp: 1700000002 },
+      { messageId: 'wamid.c', status: 'read', timestamp: 1700000003 },
+      { messageId: 'wamid.d', status: 'failed', timestamp: 1700000004 },
+    ]);
+  });
+
+  it('timestamp ausente/inválido vira 0 (nunca lança)', () => {
+    const value = statusValue({
+      statuses: [
+        { id: 'wamid.a', status: 'read' },
+        { id: 'wamid.b', status: 'read', timestamp: 'não-numérico' },
+      ],
+    });
+    const statuses = extractInboundStatuses(metaPayload(value), PHONE_NUMBER_ID);
+    expect(statuses.map((s) => s.timestamp)).toEqual([0, 0]);
+  });
+
+  it('descarta statuses de outro phoneNumberId', () => {
+    expect(extractInboundStatuses(metaPayload(statusValue()), 'outro-numero')).toEqual([]);
+  });
+
+  it('ignora statuses desconhecidos e entradas malformadas (nunca lança)', () => {
+    const value = statusValue({
+      statuses: [
+        { id: 'wamid.a', status: 'read', timestamp: '1' },
+        { id: 'wamid.b', status: 'unknown-status', timestamp: '2' },
+        { id: 42, status: 'read', timestamp: '3' },
+        { status: 'read', timestamp: '4' },
+        'texto',
+        null,
+      ],
+    });
+    expect(extractInboundStatuses(metaPayload(value), PHONE_NUMBER_ID)).toEqual([
+      { messageId: 'wamid.a', status: 'read', timestamp: 1 },
+    ]);
+  });
+
+  it('payload malformado nunca lança — devolve []', () => {
+    expect(extractInboundStatuses(null, PHONE_NUMBER_ID)).toEqual([]);
+    expect(extractInboundStatuses({}, PHONE_NUMBER_ID)).toEqual([]);
+    expect(extractInboundStatuses({ entry: 'não-array' }, PHONE_NUMBER_ID)).toEqual([]);
   });
 });
 

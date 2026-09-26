@@ -145,3 +145,8 @@ export function formatDateTime(date: Date): string {
     minute: '2-digit',
   }).format(date);
 }
+
+/** Só a hora pt-BR: "14:32" (tooltips dos ticks de entrega). */
+export function formatTime(date: Date): string {
+  return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(date);
+}

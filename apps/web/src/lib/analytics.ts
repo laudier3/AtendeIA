@@ -59,8 +59,8 @@ export const getDashboardStats = cache(async (tenantId: string): Promise<Dashboa
     revenue,
     revenuePrevious,
   ] = await Promise.all([
-    prisma.conversation.count({ where: { tenantId, createdAt: currentRange } }),
-    prisma.conversation.count({ where: { tenantId, createdAt: previousRange } }),
+    prisma.conversation.count({ where: { tenantId, deletedAt: null, createdAt: currentRange } }),
+    prisma.conversation.count({ where: { tenantId, deletedAt: null, createdAt: previousRange } }),
     prisma.contact.count({ where: { tenantId, type: 'LEAD', createdAt: currentRange } }),
     prisma.contact.count({ where: { tenantId, type: 'LEAD', createdAt: previousRange } }),
     prisma.payment.count({
@@ -103,7 +103,7 @@ export const getConversationsPerDay = cache(async (tenantId: string, days: numbe
   const now = new Date();
   const since = startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days));
   const conversations = await prisma.conversation.findMany({
-    where: { tenantId, createdAt: { gte: since } },
+    where: { tenantId, deletedAt: null, createdAt: { gte: since } },
     select: { createdAt: true },
   });
   return bucketByDay(conversations, days, now);
@@ -127,20 +127,20 @@ export const getIndicators = cache(async (tenantId: string): Promise<Indicators>
 
   const [messages, satisfaction, currentCount, previousCount] = await Promise.all([
     prisma.message.findMany({
-      where: { conversation: { tenantId }, createdAt: { gte: since } },
+      where: { conversation: { tenantId, deletedAt: null }, createdAt: { gte: since } },
       select: { conversationId: true, direction: true, createdAt: true },
       orderBy: { createdAt: 'asc' },
     }),
     prisma.conversation.aggregate({
-      where: { tenantId, rating: { not: null } },
+      where: { tenantId, deletedAt: null, rating: { not: null } },
       _avg: { rating: true },
       _count: { rating: true },
     }),
     prisma.conversation.count({
-      where: { tenantId, createdAt: { gte: since } },
+      where: { tenantId, deletedAt: null, createdAt: { gte: since } },
     }),
     prisma.conversation.count({
-      where: { tenantId, createdAt: isWithinPreviousDaysRange(now, windowDays) },
+      where: { tenantId, deletedAt: null, createdAt: isWithinPreviousDaysRange(now, windowDays) },
     }),
   ]);
 
@@ -222,7 +222,7 @@ export type RecentConversation = {
 export const getRecentConversations = cache(
   async (tenantId: string, limit = 6): Promise<RecentConversation[]> => {
     const conversations = await prisma.conversation.findMany({
-      where: { tenantId },
+      where: { tenantId, deletedAt: null },
       orderBy: { lastMessageAt: 'desc' },
       take: limit,
       select: {
@@ -254,7 +254,7 @@ export type UnreadNotification = {
 export const getUnreadConversations = cache(
   async (tenantId: string, limit = 10): Promise<UnreadNotification[]> => {
     const conversations = await prisma.conversation.findMany({
-      where: { tenantId, status: { in: ['UNREAD', 'AWAITING_HUMAN'] } },
+      where: { tenantId, deletedAt: null, status: { in: ['UNREAD', 'AWAITING_HUMAN'] } },
       orderBy: { lastMessageAt: 'desc' },
       take: limit,
       select: {
@@ -274,7 +274,9 @@ export const getUnreadConversations = cache(
 /** Total de conversas que pedem atenção (badge do sino): não lidas +
  * aguardando humano. */
 export const getUnreadCount = cache(async (tenantId: string): Promise<number> =>
-  prisma.conversation.count({ where: { tenantId, status: { in: ['UNREAD', 'AWAITING_HUMAN'] } } }),
+  prisma.conversation.count({
+    where: { tenantId, deletedAt: null, status: { in: ['UNREAD', 'AWAITING_HUMAN'] } },
+  }),
 );
 
 export type ConversationStatusFilter = 'ALL' | 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
@@ -305,7 +307,7 @@ export const searchConversations = cache(
     limit = 20,
   ): Promise<ConversationListItem[]> => {
     const trimmed = query.trim().slice(0, 100);
-    const where: Record<string, unknown> = { tenantId };
+    const where: Record<string, unknown> = { tenantId, deletedAt: null };
     if (status !== 'ALL') where.status = status;
     if (trimmed.length > 0) {
       where.OR = [
@@ -359,8 +361,9 @@ export const getContacts = cache(
         phone: true,
         type: true,
         createdAt: true,
-        _count: { select: { conversations: true } },
+        _count: { select: { conversations: { where: { deletedAt: null } } } },
         conversations: {
+          where: { deletedAt: null },
           orderBy: { lastMessageAt: 'desc' },
           take: 1,
           select: { status: true, lastMessageAt: true },
@@ -386,21 +389,39 @@ export type ConversationDetail = {
   rating: number | null;
   createdAt: Date;
   contact: { name: string; phone: string | null; type: 'LEAD' | 'CLIENT' };
-  messages: Array<{
-    id: string;
-    direction: 'INBOUND' | 'OUTBOUND';
-    body: string;
-    createdAt: Date;
-    editedAt: Date | null;
-    deletedAt: Date | null;
-  }>;
+  messages: Array<ConversationMessageData>;
 };
+
+/** Mensagem da conversa com o status de entrega (ticks do painel). */
+export type ConversationMessageData = {
+  id: string;
+  direction: 'INBOUND' | 'OUTBOUND';
+  body: string;
+  createdAt: Date;
+  editedAt: Date | null;
+  deletedAt: Date | null;
+  deliveryStatus: 'SENT' | 'DELIVERED' | 'READ' | 'FAILED' | null;
+  deliveredAt: Date | null;
+  readAt: Date | null;
+};
+
+const MESSAGE_STATUS_SELECT = {
+  id: true,
+  direction: true,
+  body: true,
+  createdAt: true,
+  editedAt: true,
+  deletedAt: true,
+  deliveryStatus: true,
+  deliveredAt: true,
+  readAt: true,
+} as const;
 
 /** Detalhe de uma conversa — SEMPRE filtrado por tenant (isolamento). */
 export const getConversationDetail = cache(
   async (tenantId: string, conversationId: string): Promise<ConversationDetail | null> => {
     const conversation = await prisma.conversation.findFirst({
-      where: { id: conversationId, tenantId },
+      where: { id: conversationId, tenantId, deletedAt: null },
       select: {
         id: true,
         status: true,
@@ -409,14 +430,7 @@ export const getConversationDetail = cache(
         contact: { select: { name: true, phone: true, type: true } },
         messages: {
           orderBy: { createdAt: 'asc' },
-          select: {
-            id: true,
-            direction: true,
-            body: true,
-            createdAt: true,
-            editedAt: true,
-            deletedAt: true,
-          },
+          select: MESSAGE_STATUS_SELECT,
         },
       },
     });
@@ -431,6 +445,28 @@ export const getConversationDetail = cache(
     };
   },
 );
+
+/**
+ * Mensagens de uma conversa para o POLLING do painel (3s). SEM `cache()`:
+ * a memoização RSC não pode governar frescor de uma rota live — cada
+ * chamada lê o banco. Retorna null para conversa inexistente, de outro
+ * tenant OU deletada (o client usa o 404 para parar o poll).
+ */
+export async function getConversationMessagesWithStatus(
+  tenantId: string,
+  conversationId: string,
+): Promise<ConversationMessageData[] | null> {
+  const conversation = await prisma.conversation.findFirst({
+    where: { id: conversationId, tenantId, deletedAt: null },
+    select: { id: true },
+  });
+  if (!conversation) return null;
+  return prisma.message.findMany({
+    where: { conversationId },
+    orderBy: { createdAt: 'asc' },
+    select: MESSAGE_STATUS_SELECT,
+  });
+}
 
 export type ReportsData = {
   totals: {
@@ -456,11 +492,11 @@ export const getReportsData = cache(async (tenantId: string): Promise<ReportsDat
 
   const [conversations, messages, clients, revenue, satisfaction, indicators] = await Promise.all([
     prisma.conversation.findMany({
-      where: { tenantId, createdAt: { gte: weeksStart } },
+      where: { tenantId, deletedAt: null, createdAt: { gte: weeksStart } },
       select: { createdAt: true },
     }),
     prisma.message.findMany({
-      where: { conversation: { tenantId }, createdAt: { gte: weeksStart } },
+      where: { conversation: { tenantId, deletedAt: null }, createdAt: { gte: weeksStart } },
       select: { direction: true },
     }),
     prisma.contact.count({ where: { tenantId, type: 'CLIENT' } }),
@@ -469,7 +505,7 @@ export const getReportsData = cache(async (tenantId: string): Promise<ReportsDat
       _sum: { amountCents: true },
     }),
     prisma.conversation.aggregate({
-      where: { tenantId, rating: { not: null } },
+      where: { tenantId, deletedAt: null, rating: { not: null } },
       _avg: { rating: true },
       _count: { rating: true },
     }),
@@ -513,7 +549,7 @@ export const getReportsData = cache(async (tenantId: string): Promise<ReportsDat
   // Contatos mais ativos: por nº de conversas (agregação em memória).
   const topContactCounts = await prisma.contact.findMany({
     where: { tenantId },
-    select: { name: true, _count: { select: { conversations: true } } },
+    select: { name: true, _count: { select: { conversations: { where: { deletedAt: null } } } } },
     orderBy: { conversations: { _count: 'desc' } },
     take: 5,
   });

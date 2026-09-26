@@ -55,7 +55,7 @@ export async function markConversationAwaitingHuman(
   source: HandoffSource,
 ): Promise<boolean> {
   const updated = await prisma.conversation.updateMany({
-    where: { id: conversationId, tenantId, status: { in: ['OPEN', 'UNREAD'] } },
+    where: { id: conversationId, tenantId, deletedAt: null, status: { in: ['OPEN', 'UNREAD'] } },
     data: { status: 'AWAITING_HUMAN' },
   });
   if (updated.count === 0) return false;

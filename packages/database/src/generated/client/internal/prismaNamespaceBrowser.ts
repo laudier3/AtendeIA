@@ -220,6 +220,8 @@ export const ConversationScalarFieldEnum = {
   rating: 'rating',
   lastMessagePreview: 'lastMessagePreview',
   lastMessageAt: 'lastMessageAt',
+  deletedAt: 'deletedAt',
+  deletedById: 'deletedById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -236,6 +238,9 @@ export const MessageScalarFieldEnum = {
   editedAt: 'editedAt',
   deletedAt: 'deletedAt',
   deletedById: 'deletedById',
+  deliveryStatus: 'deliveryStatus',
+  deliveredAt: 'deliveredAt',
+  readAt: 'readAt',
   createdAt: 'createdAt'
 } as const
 

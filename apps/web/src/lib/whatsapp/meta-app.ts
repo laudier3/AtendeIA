@@ -113,11 +113,13 @@ export async function configureWebhookAutomatically(input: ConfigureWebhookInput
   const versioned = WHATSAPP_GRAPH_VERSION;
 
   // 1. Webhook do app (substitui a config atual do app na Meta).
+  // fields inclui os statuses de entrega/leitura (consumidos pelo webhook
+  // para os ticks do painel); message_reads é legado da Meta, inofensivo.
   await metaPost(`${versioned}/${credentials.appId}/subscriptions`, token, {
     object: 'whatsapp_business_account',
     callback_url: input.callbackUrl,
     verify_token: input.verifyToken,
-    fields: 'messages',
+    fields: 'messages,message_deliveries,message_reads',
     include_values: 'true',
   });
 

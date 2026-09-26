@@ -3,6 +3,8 @@ import { config as loadEnvFile } from 'dotenv';
 import { Redis } from 'ioredis';
 import { expect, test } from '@playwright/test';
 
+import { acceptCookieConsent } from '../helpers/consent';
+
 /**
  * E2E da autenticação (Fase 2) contra o banco REAL: registro cria
  * usuário + empresa + plano no Postgres; login/logout mexem em sessão
@@ -36,6 +38,11 @@ async function markEmailVerified(email: string): Promise<void> {
   await prisma.user.update({ where: { email }, data: { emailVerifiedAt: new Date() } });
   await prisma.$disconnect();
 }
+
+test.beforeEach(async ({ page }) => {
+  // Modal LGPD (z-50) cobriria form/botões num context novo.
+  await acceptCookieConsent(page);
+});
 
 test.beforeAll(async () => {
   const url = process.env.REDIS_URL;
@@ -84,7 +91,7 @@ test('registro cria empresa real e cai no painel com dados do banco', async ({ p
   await page.getByLabel('Seu nome').fill('Maria Teste');
   await page.getByLabel('Nome da empresa').fill(`Clínica Teste ${runId}`);
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill('Senha123');
+  await page.getByLabel('Senha', { exact: true }).fill('Senha123');
   await page.getByRole('button', { name: 'Criar conta' }).click();
 
   if (MAILER_CONFIGURED) {
@@ -96,7 +103,7 @@ test('registro cria empresa real e cai no painel com dados do banco', async ({ p
     await markEmailVerified(email);
     await page.goto('/entrar');
     await page.getByLabel('E-mail').fill(email);
-    await page.getByLabel('Senha').fill('Senha123');
+    await page.getByLabel('Senha', { exact: true }).fill('Senha123');
     await page.getByRole('button', { name: 'Entrar' }).click();
   }
 
@@ -123,7 +130,7 @@ test('registro cria empresa real e cai no painel com dados do banco', async ({ p
 test('login com senha errada mostra erro e não cria sessão', async ({ page }) => {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(`errada-${runId}@teste.smartatende.local`);
-  await page.getByLabel('Senha').fill('SenhaErrada1');
+  await page.getByLabel('Senha', { exact: true }).fill('SenhaErrada1');
   await page.getByRole('button', { name: 'Entrar' }).click();
 
   await expect(page.getByText('E-mail ou senha inválidos.')).toBeVisible();
@@ -137,7 +144,7 @@ test('login com senha errada mostra erro e não cria sessão', async ({ page }) 
 test('login do usuário demo (seed) e logout revogam a sessão', async ({ page }) => {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(DEMO_EMAIL);
-  await page.getByLabel('Senha').fill(DEMO_PASSWORD);
+  await page.getByLabel('Senha', { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole('button', { name: 'Entrar' }).click();
 
   await page.waitForURL('**/painel');
@@ -165,7 +172,7 @@ test('registrar com plano da URL mostra o plano no formulário', async ({ page }
 test('entrar/registrar com sessão ativa redirecionam para /painel', async ({ page }) => {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(DEMO_EMAIL);
-  await page.getByLabel('Senha').fill(DEMO_PASSWORD);
+  await page.getByLabel('Senha', { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/painel');
 

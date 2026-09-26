@@ -17,6 +17,7 @@ vi.mock('@/lib/whatsapp/reply-queue', () => ({
 import { prisma } from '@smartatende/database';
 import { POST } from '@/app/api/webhooks/whatsapp/[connectionId]/route';
 import { encryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
+import { closeRealtimePublisher } from '@/lib/whatsapp/realtime';
 import { enqueueWhatsAppReply } from '@/lib/whatsapp/reply-queue';
 
 const runId = randomUUID().slice(0, 8);
@@ -124,6 +125,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  closeRealtimePublisher();
   // Eventos próprios na mão: sem tenantId, o cascade do tenant não alcança
   // o WebhookEvent — sem esta linha cada run deixaria lixo no banco.
   await prisma.webhookEvent.deleteMany({
@@ -154,14 +156,14 @@ describe('webhook do WhatsApp (segurança)', () => {
       params: Promise.resolve({ connectionId }),
     });
     expect(first.status).toBe(200);
-    expect(await first.json()).toEqual({ received: true, messages: 1 });
+    expect(await first.json()).toEqual({ received: true, messages: 1, statuses: 0 });
 
     // Replay da Meta (mesmo corpo assinado): nada duplica, job não repete.
     const replay = await POST(postRequest(`${BASE}/${connectionId}`, body, sign(body)), {
       params: Promise.resolve({ connectionId }),
     });
     expect(replay.status).toBe(200);
-    expect(await replay.json()).toEqual({ received: true, messages: 0 });
+    expect(await replay.json()).toEqual({ received: true, messages: 0, statuses: 0 });
 
     expect(await counts()).toEqual({ contacts: 1, conversations: 1, messages: 1, events: 1 });
     expect(enqueueWhatsAppReply).toHaveBeenCalledTimes(1);

@@ -378,6 +378,63 @@ export const adminCommissionTransitionSchema = z.object({
 export type AdminCommissionTransitionInput = z.infer<typeof adminCommissionTransitionSchema>;
 
 /**
+ * Preço opcional em centavos: inteiro 0–10M ou null ("sob consulta").
+ * '' (input vazio) vira null — mesmo caminho do JSON do servicesJson,
+ * então um único schema serve às duas bordas.
+ */
+const optionalCentsSchema = z.preprocess(
+  (value) => (value === '' || value === null || value === undefined ? null : value),
+  z
+    .number()
+    .int('Preço em centavos inteiros')
+    .min(0, 'Preço não pode ser negativo')
+    .max(10000000, 'Preço muito alto')
+    .nullable(),
+);
+
+/** Duração opcional em minutos: inteiro 1–1440 ou null; '' vira null. */
+const optionalDurationSchema = z.preprocess(
+  (value) => (value === '' || value === null || value === undefined ? null : value),
+  z
+    .number()
+    .int('Duração em minutos inteiros')
+    .min(1, 'Duração mínima: 1 minuto')
+    .max(1440, 'Duração muito longa')
+    .nullable(),
+);
+
+/** Serviço do formulário "dados da empresa" (IA) — consumido pela tool
+ * get_services. O client serializa a lista em servicesJson; a action
+ * valida cada item com este schema (nomes obrigatórios, resto opcional). */
+export const companyServiceSchema = z.object({
+  name: z.string().trim().min(2, 'Informe o nome do serviço').max(120, 'Nome muito longo'),
+  description: z.string().trim().max(500, 'Descrição muito longa (máx. 500 caracteres)').optional(),
+  priceCents: optionalCentsSchema,
+  durationMinutes: optionalDurationSchema,
+});
+
+export type CompanyServiceInput = z.infer<typeof companyServiceSchema>;
+
+/**
+ * Formulário "dados da empresa" da IA. Campos de texto SEM mínimo (vazio
+ * limpa o campo — a action grava null); servicesJson é a lista serializada
+ * de serviços (parse na action, limite 100 itens).
+ */
+export const companyInfoSchema = z.object({
+  about: z.string().trim().max(2000, 'Apresentação muito longa (máx. 2000 caracteres)'),
+  address: z.string().trim().max(300, 'Endereço muito longo (máx. 300 caracteres)'),
+  workingHours: z.string().trim().max(300, 'Horário muito longo (máx. 300 caracteres)'),
+  paymentMethods: z
+    .string()
+    .trim()
+    .max(500, 'Formas de pagamento muito longas (máx. 500 caracteres)'),
+  contact: z.string().trim().max(300, 'Contato muito longo (máx. 300 caracteres)'),
+  servicesJson: z.string().max(20000, 'Lista de serviços muito longa'),
+});
+
+export type CompanyInfoInput = z.infer<typeof companyInfoSchema>;
+
+/**
  * Criação/edição de plano pelo admin. Limites espelham as chaves usadas no
  * seed (users, whatsappNumbers, professionals, messagesPerMonth,
  * campaignsPerMonth) — números inteiros; preço em CENTAVOS.

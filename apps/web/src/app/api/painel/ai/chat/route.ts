@@ -10,6 +10,7 @@ import {
   logAiUsage,
 } from '@/lib/ai/chat';
 import { runAgentTurn } from '@/lib/ai/agent-core';
+import { buildAgentToolSet, hasAgentKnowledge } from '@/lib/ai/agent-tools';
 import { FixedWindowRateLimitError, enforceFixedWindowRateLimit } from '@/lib/rate-limit';
 import { hasActiveSubscription } from '@/lib/subscription';
 
@@ -74,10 +75,18 @@ export async function POST(request: Request): Promise<Response> {
   );
   const agent = await getOrCreateDefaultAgent(user.tenant.id, user.tenant.name);
 
+  // Tools SÓ quando o tenant tem dados de negócio configurados — mesmo
+  // gate do atendimento do WhatsApp (reply-core) para o preview do painel
+  // bater com o comportamento real.
+  const tools = (await hasAgentKnowledge(user.tenant.id))
+    ? buildAgentToolSet(user.tenant.id)
+    : undefined;
+
   const result = await runAgentTurn({
     agent,
     tenantName: user.tenant.name,
     history: parsed.data.messages,
+    ...(tools ? { tools } : {}),
   });
 
   const persisted = await appendChatMessages(

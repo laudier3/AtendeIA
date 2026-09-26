@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Building2, Lock, UserRound } from 'lucide-react';
+import { Building2, Lock, Sparkles, UserRound } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
 import { Banner } from '@/components/auth/fields';
@@ -143,6 +143,15 @@ export default async function ConfiguracoesPage({
                 <TenantNameForm initialName={settings.name} />
                 <div className="border-t border-border/50 pt-4">
                   <TenantWhatsAppForm initialWhatsAppNumber={settings.whatsappNumber} />
+                </div>
+                <div className="border-t border-border/50 pt-4">
+                  <Link
+                    href="/painel/configuracoes/empresa"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-primary outline-none underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <Sparkles className="size-4" aria-hidden="true" />
+                    Dados da empresa para a IA
+                  </Link>
                 </div>
               </>
             ) : (

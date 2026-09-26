@@ -39,7 +39,14 @@ export async function getOrCreateOpenConversation(
   contactId: string,
 ): Promise<{ id: string; status: ConversationStatusValue }> {
   const existing = await prisma.conversation.findFirst({
-    where: { tenantId, contactId, status: { in: ['OPEN', 'UNREAD', 'AWAITING_HUMAN'] } },
+    // deletedAt: null — conversa apagada no painel NÃO revive: inbound
+    // novo do cliente abre uma conversa nova.
+    where: {
+      tenantId,
+      contactId,
+      status: { in: ['OPEN', 'UNREAD', 'AWAITING_HUMAN'] },
+      deletedAt: null,
+    },
     orderBy: { lastMessageAt: 'desc' },
     select: { id: true, status: true },
   });
@@ -130,4 +137,22 @@ export async function hasOutboundAfter(conversationId: string, after: Date): Pro
     select: { id: true },
   });
   return outbound !== null;
+}
+
+/**
+ * Marca a conversa como lida ao abrir no painel — UNREAD → OPEN apenas.
+ * NUNCA mexe em AWAITING_HUMAN (pedido de humano persiste), RESOLVED,
+ * OPEN ou em conversa deletada. updateMany condicional = atômico; corrida
+ * com mensagem inbound nova é resolvida pelo where (a nova prevalece).
+ * Retorna true se a transição aconteceu (o caller decide o refresh).
+ */
+export async function markConversationRead(
+  tenantId: string,
+  conversationId: string,
+): Promise<boolean> {
+  const updated = await prisma.conversation.updateMany({
+    where: { id: conversationId, tenantId, deletedAt: null, status: 'UNREAD' },
+    data: { status: 'OPEN' },
+  });
+  return updated.count > 0;
 }

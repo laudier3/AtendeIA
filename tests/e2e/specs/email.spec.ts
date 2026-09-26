@@ -3,6 +3,8 @@ import { config as loadEnvFile } from 'dotenv';
 import { Redis } from 'ioredis';
 import { expect, test, type Page } from '@playwright/test';
 
+import { acceptCookieConsent } from '../helpers/consent';
+
 /**
  * E2E dos e-mails (Fase 8) contra o banco REAL. Toda a suíte ramifica
  * pelo estado real do mailer (spec §40 — degradação honesta, nunca fingir
@@ -24,10 +26,16 @@ const DEMO_EMAIL = 'owner@demo.smartatende.local';
 const DEMO_PASSWORD = 'Demo1234';
 const MAILER_CONFIGURED = Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM?.trim());
 
+test.beforeEach(async ({ page }) => {
+  // Modal LGPD (z-50) cobriria form/botões num context novo — alguns
+  // testes navegam direto (recuperar-senha, redefinir, descadastro).
+  await acceptCookieConsent(page);
+});
+
 async function loginDemo(page: Page): Promise<void> {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(DEMO_EMAIL);
-  await page.getByLabel('Senha').fill(DEMO_PASSWORD);
+  await page.getByLabel('Senha', { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/painel');
 }

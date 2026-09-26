@@ -3,6 +3,8 @@ import { config as loadEnvFile } from 'dotenv';
 import { Redis } from 'ioredis';
 import { expect, test, type Page } from '@playwright/test';
 
+import { acceptCookieConsent } from '../helpers/consent';
+
 /**
  * E2E de monetização (Fase 3): planos REAIS do banco no painel, modal de
  * planos a cada login de tenant sem assinatura (com dismiss por cookie),
@@ -20,15 +22,20 @@ loadEnvFile({ path: path.resolve(__dirname, '../../../.env') });
 const runId = Date.now().toString(36);
 const DEMO_EMAIL = 'owner@demo.smartatende.local';
 const DEMO_PASSWORD = 'Demo1234';
-const VERIFY_TOKEN = `token-e2e-${runId}`;
 // Fase 8 (spec §5): com mailer o registro não abre sessão — o gate de
 // confirmação de e-mail entra no caminho (ver registerNewTenant).
 const MAILER_CONFIGURED = Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM?.trim());
 
+test.beforeEach(async ({ page }) => {
+  // Modal LGPD (z-50) cobriria form/botões num context novo — cobre
+  // também o helper de registro (que navega direto para /registrar).
+  await acceptCookieConsent(page);
+});
+
 async function loginDemo(page: Page): Promise<void> {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(DEMO_EMAIL);
-  await page.getByLabel('Senha').fill(DEMO_PASSWORD);
+  await page.getByLabel('Senha', { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/painel');
 }
@@ -49,7 +56,7 @@ async function registerNewTenant(page: Page, email: string): Promise<void> {
   await page.getByLabel('Seu nome').fill('Ana Nova');
   await page.getByLabel('Nome da empresa').fill(`Nova Clínica ${runId}`);
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill('Senha123');
+  await page.getByLabel('Senha', { exact: true }).fill('Senha123');
   await page.getByRole('button', { name: 'Criar conta' }).click();
 
   if (MAILER_CONFIGURED) {
@@ -57,7 +64,7 @@ async function registerNewTenant(page: Page, email: string): Promise<void> {
     await markEmailVerified(email);
     await page.goto('/entrar');
     await page.getByLabel('E-mail').fill(email);
-    await page.getByLabel('Senha').fill('Senha123');
+    await page.getByLabel('Senha', { exact: true }).fill('Senha123');
     await page.getByRole('button', { name: 'Entrar' }).click();
   }
 
@@ -181,7 +188,7 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
   await page.waitForURL('/');
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill('Senha123');
+  await page.getByLabel('Senha', { exact: true }).fill('Senha123');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/painel');
   await expect(page.getByText('Ative um plano para continuar')).toBeVisible();
@@ -214,7 +221,7 @@ test('tenant sem assinatura: WhatsApp e IA bloqueados com caminho para os planos
   await expect(page.getByLabel('Mensagem para a IA')).toHaveCount(0);
 });
 
-test('demo: cria conexão WhatsApp, verifica webhook da Meta e exclui', async ({ page }) => {
+test('demo: formulário manual com token falso mostra o erro honesto da Meta', async ({ page }) => {
   await loginDemo(page);
 
   await page.getByRole('link', { name: 'Integrações' }).click();
@@ -222,57 +229,113 @@ test('demo: cria conexão WhatsApp, verifica webhook da Meta e exclui', async ({
 
   // Limpa sobras de execuções anteriores e espera o estado inicial.
   await deleteExistingConnections(page);
-
-  // Formulário disponível (assinatura ativa) com contador do limite real.
   await expect(page.getByText('0 de 1 número(s)')).toBeVisible();
+
+  // Fase 7: o submit valida o token na Meta ANTES de salvar (falha
+  // rápida em vez de conexão quebrada). Token falso → erro honesto de
+  // campo e NADA é salvo. (O modo automático é o default; o manual é a
+  // aba com os 3 campos — o token de verificação agora é GERADO no
+  // servidor, não há mais campo para escolhê-lo.)
+  await page.getByRole('tab', { name: 'Configuração manual' }).click();
   await page.getByLabel('ID do número (phone_number_id)').fill('5511999990000');
   await page.getByLabel('ID da conta de negócios (WABA ID)').fill('5511999991111');
   await page.getByLabel('Token de acesso (Meta)').fill(`EAA-token-falso-${runId}`);
-  await page.getByLabel('Token de verificação (você escolhe)').fill(VERIFY_TOKEN);
-  await page.getByRole('button', { name: 'Salvar conexão' }).click();
+  await page.getByRole('button', { name: 'Conectar', exact: true }).click();
 
-  // Conexão criada no banco: badge "Verificação pendente" + URL do webhook.
-  // (O formulário remonta ao criar para limpar os tokens do DOM — a
-  // confirmação visível é o estado real da lista, não uma mensagem.)
-  await expect(page.getByText('Verificação pendente')).toBeVisible();
-  const webhookUrl = await page
-    .locator('code', { hasText: '/api/webhooks/whatsapp/' })
-    .textContent();
-  expect(webhookUrl).toMatch(/\/api\/webhooks\/whatsapp\/[0-9a-f-]{36}$/);
-
-  // Verificação REAL da Meta (GET hub.challenge), como o painel da Meta faria.
-  const verification = await page.request.get(
-    `${webhookUrl}?hub.mode=subscribe&hub.verify_token=${VERIFY_TOKEN}&hub.challenge=desafio-${runId}`,
-  );
-  expect(verification.status()).toBe(200);
-  expect(await verification.text()).toBe(`desafio-${runId}`);
-
-  // Token errado → 403 (nunca verifica com credencial errada).
-  const wrongToken = await page.request.get(
-    `${webhookUrl}?hub.mode=subscribe&hub.verify_token=token-errado&hub.challenge=x`,
-  );
-  expect(wrongToken.status()).toBe(403);
-
-  // Recarregar mostra o estado real: Conectada (verificada no banco).
-  // Escopo no card do WhatsApp: o card do Stripe também mostra "Conectada"
-  // quando STRIPE_SECRET_KEY existe (estado real do env, spec §40).
-  await page.reload();
-  const whatsappSection = page.getByRole('region', { name: 'WhatsApp Business API' });
-  await expect(whatsappSection.getByText('Conectada', { exact: true })).toBeVisible();
   await expect(
-    whatsappSection.getByText(
-      'Webhook verificado. A IA responde automaticamente às mensagens recebidas neste número.',
-    ),
+    page.getByText('Token inválido, expirado ou sem acesso a este número.'),
   ).toBeVisible();
-
-  // Limite 1 atingido: formulário some (honesto, sem nova conexão possível).
-  await expect(page.getByRole('button', { name: 'Salvar conexão' })).toHaveCount(0);
-  await expect(page.getByText(/Limite de 1 número\(s\) do seu plano atingido/)).toBeVisible();
-
-  // Exclui a conexão: volta ao estado vazio (contador 0 de 1).
-  await page.getByRole('button', { name: /Excluir conexão do número/ }).click();
   await expect(page.getByText('0 de 1 número(s)')).toBeVisible();
   await expect(page.locator('code', { hasText: '/api/webhooks/whatsapp/' })).toHaveCount(0);
+});
+
+test('demo: conexão WhatsApp (fixture) verifica webhook da Meta, exibe e exclui', async ({
+  page,
+}) => {
+  await loginDemo(page);
+
+  await page.getByRole('link', { name: 'Integrações' }).click();
+  await page.waitForURL('**/painel/integracoes');
+
+  // Limpa sobras de execuções anteriores e espera o estado inicial.
+  await deleteExistingConnections(page);
+  await expect(page.getByText('0 de 1 número(s)')).toBeVisible();
+
+  // Fixture: a criação REAL pelo formulário exige token válido da Meta
+  // (validado no submit — o teste acima cobre a rejeição). Aqui a conexão
+  // nasce no banco como a action faria (access token encriptado, verify
+  // token com hash + encriptado para exibição) e o resto é 100% real:
+  // card da UI, verificação hub.challenge da Meta e exclusão pela UI.
+  const { prisma } = await import('@smartatende/database');
+  const { encryptSecret, hashVerifyToken } =
+    await import('../../../apps/web/src/lib/whatsapp/crypto');
+  const authSecret = process.env.AUTH_SECRET ?? '';
+  const phoneNumberId = `5511${Date.now().toString().slice(-11)}`;
+  const verifyToken = `token-e2e-${runId}`;
+  const demo = await prisma.tenant.findUniqueOrThrow({ where: { slug: 'demo' } });
+  let connection: { id: string } | null = null;
+
+  try {
+    connection = await prisma.whatsAppConnection.create({
+      data: {
+        tenantId: demo.id,
+        phoneNumberId,
+        businessAccountId: '5511999991111',
+        accessTokenEncrypted: encryptSecret(`EAA-token-falso-${runId}`, authSecret),
+        verifyTokenHash: hashVerifyToken(verifyToken),
+        verifyTokenEncrypted: encryptSecret(verifyToken, authSecret),
+      },
+    });
+
+    await page.reload();
+    const whatsappSection = page.getByRole('region', { name: 'WhatsApp Business API' });
+
+    // Card com estado real: pendente + URL do webhook + token de
+    // verificação gerado no servidor (a Meta exige colar no painel dela).
+    await expect(whatsappSection.getByText('Verificação pendente')).toBeVisible();
+    const webhookUrl = await whatsappSection
+      .locator('code', { hasText: '/api/webhooks/whatsapp/' })
+      .textContent();
+    expect(webhookUrl).toMatch(/\/api\/webhooks\/whatsapp\/[0-9a-f-]{36}$/);
+    await expect(whatsappSection.getByText(verifyToken)).toBeVisible();
+
+    // Verificação REAL da Meta (GET hub.challenge), como o painel da Meta faria.
+    const verification = await page.request.get(
+      `${webhookUrl}?hub.mode=subscribe&hub.verify_token=${verifyToken}&hub.challenge=desafio-${runId}`,
+    );
+    expect(verification.status()).toBe(200);
+    expect(await verification.text()).toBe(`desafio-${runId}`);
+
+    // Token errado → 403 (nunca verifica com credencial errada).
+    const wrongToken = await page.request.get(
+      `${webhookUrl}?hub.mode=subscribe&hub.verify_token=token-errado&hub.challenge=x`,
+    );
+    expect(wrongToken.status()).toBe(403);
+
+    // Recarregar mostra o estado real: Conectada (verificada no banco).
+    await page.reload();
+    await expect(whatsappSection.getByText('Conectada', { exact: true })).toBeVisible();
+    await expect(
+      whatsappSection.getByText(
+        'Webhook verificado. A IA responde automaticamente às mensagens recebidas neste número.',
+      ),
+    ).toBeVisible();
+
+    // Limite 1 atingido: formulário some (honesto, sem nova conexão possível).
+    await expect(page.getByText('1 de 1 número(s)')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Conectar', exact: true })).toHaveCount(0);
+    await expect(page.getByText(/Limite de 1 número\(s\) do seu plano atingido/)).toBeVisible();
+
+    // Exclui a conexão: volta ao estado vazio (contador 0 de 1).
+    await page.getByRole('button', { name: /Excluir conexão do número/ }).click();
+    await expect(page.getByText('0 de 1 número(s)')).toBeVisible();
+    await expect(page.locator('code', { hasText: '/api/webhooks/whatsapp/' })).toHaveCount(0);
+  } finally {
+    if (connection) {
+      await prisma.whatsAppConnection.deleteMany({ where: { id: connection.id } });
+    }
+    await prisma.$disconnect();
+  }
 });
 
 test('demo: chat de IA responde (provider real ou fallback honesto) e persiste conversa', async ({

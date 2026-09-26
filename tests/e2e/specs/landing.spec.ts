@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+import { acceptCookieConsent } from '../helpers/consent';
+
 test('landing renderiza hero e planos reais do banco em pt-BR', async ({ page }) => {
+  await acceptCookieConsent(page); // modal LGPD cobre a página num context novo
   await page.goto('/');
 
   await expect(

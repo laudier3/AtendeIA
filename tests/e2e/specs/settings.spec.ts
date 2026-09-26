@@ -2,6 +2,8 @@ import path from 'node:path';
 import { config as loadEnvFile } from 'dotenv';
 import { expect, test, type Page } from '@playwright/test';
 
+import { acceptCookieConsent } from '../helpers/consent';
+
 /**
  * E2E das configurações da empresa: o número do WhatsApp (que irá
  * responder e receber as conversas) é salvo no banco REAL, persiste no
@@ -14,10 +16,15 @@ loadEnvFile({ path: path.resolve(__dirname, '../../../.env') });
 const DEMO_EMAIL = 'owner@demo.smartatende.local';
 const DEMO_PASSWORD = 'Demo1234';
 
+test.beforeEach(async ({ page }) => {
+  // Modal LGPD (z-50) cobriria form/botões num context novo.
+  await acceptCookieConsent(page);
+});
+
 async function loginDemo(page: Page): Promise<void> {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(DEMO_EMAIL);
-  await page.getByLabel('Senha').fill(DEMO_PASSWORD);
+  await page.getByLabel('Senha', { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/painel');
 }
