@@ -18,7 +18,13 @@ vi.mock('@/lib/auth', () => authMock);
 
 const graphMock = vi.hoisted(() => ({
   sendWhatsAppTextMessage: vi.fn(),
-  WhatsAppGraphApiError: class WhatsAppGraphApiError extends Error {},
+  WhatsAppGraphApiError: class WhatsAppGraphApiError extends Error {
+    readonly status: number;
+    constructor(status: number, detail: string) {
+      super(detail);
+      this.status = status;
+    }
+  },
 }));
 vi.mock('@/lib/whatsapp/graph', () => graphMock);
 
@@ -41,6 +47,8 @@ let otherConversationId = '';
 let noPhoneConversationId = '';
 let phone = '';
 let phoneNumberId = '';
+let secondPhoneNumberId = '';
+let preferredConversationId = '';
 
 function sessionFixture(tenant: string) {
   return {
@@ -105,6 +113,21 @@ beforeAll(async () => {
     },
   });
 
+  // Segunda conexão ACTIVE do MESMO tenant, criada DEPOIS (mais nova) —
+  // a ordem por createdAt a colocaria por último; a conversa amarrada a
+  // ela (connectionId) deve PREFERI-la (o cliente escreveu por esse número).
+  secondPhoneNumberId = `${phoneNumberId}2`;
+  const secondConn = await prisma.whatsAppConnection.create({
+    data: {
+      tenantId: tenant.id,
+      phoneNumberId: secondPhoneNumberId,
+      businessAccountId: `ba${runId.slice(0, 5)}2`,
+      accessTokenEncrypted: encryptSecret('tok-teste-2', AUTH_SECRET),
+      verifyTokenHash: 'hash-qualquer',
+      status: 'ACTIVE',
+    },
+  });
+
   const contact = await prisma.contact.create({
     data: { tenantId: tenant.id, name: 'Cliente Humano', phone },
   });
@@ -128,6 +151,18 @@ beforeAll(async () => {
     data: { tenantId: tenant.id, contactId: noPhone.id, status: 'OPEN' },
   });
   noPhoneConversationId = noPhoneConv.id;
+
+  // Conversa amarrada à SEGUNDA conexão (o cliente escreveu por esse
+  // número): a resposta do humano deve sair dela, não da mais antiga.
+  const preferredConv = await prisma.conversation.create({
+    data: {
+      tenantId: tenant.id,
+      contactId: contact.id,
+      status: 'OPEN',
+      connectionId: secondConn.id,
+    },
+  });
+  preferredConversationId = preferredConv.id;
 
   const otherTenant = await prisma.tenant.create({
     data: { slug: `humano-outro-${runId}`, name: 'Outro Tenant', planId: starter.id },
@@ -208,7 +243,7 @@ describe('POST /api/painel/conversas/[id]/messages (envio do humano)', () => {
   it('falha do Graph → 502 com a mensagem da Meta e NADA persistido', async () => {
     authMock.getCurrentUser.mockResolvedValue(sessionFixture(tenantId));
     graphMock.sendWhatsAppTextMessage.mockRejectedValue(
-      new graphMock.WhatsAppGraphApiError('número não está no WhatsApp'),
+      new graphMock.WhatsAppGraphApiError(400, 'número não está no WhatsApp'),
     );
 
     const before = await prisma.message.count({ where: { conversationId: awaitingId } });
@@ -221,6 +256,74 @@ describe('POST /api/painel/conversas/[id]/messages (envio do humano)', () => {
 
     const still = await prisma.conversation.findUniqueOrThrow({ where: { id: awaitingId } });
     expect(still.status).toBe('AWAITING_HUMAN'); // nada mudou
+  });
+
+  it('conversa com connectionId envia pela MESMA conexão do cliente (não pela mais antiga)', async () => {
+    authMock.getCurrentUser.mockResolvedValue(sessionFixture(tenantId));
+    graphMock.sendWhatsAppTextMessage.mockResolvedValue({ messageId: 'wamid.teste-456' });
+
+    const response = await callPost(preferredConversationId, { body: 'Resposta do número certo.' });
+    expect(response.status).toBe(200);
+
+    // A conversa aponta para a SEGUNDA conexão (mais nova): a ordem por
+    // createdAt a deixaria por último — a preferência pelo connectionId
+    // é o que manda a resposta pelo token/número corretos.
+    expect(graphMock.sendWhatsAppTextMessage).toHaveBeenCalledTimes(1);
+    expect(graphMock.sendWhatsAppTextMessage).toHaveBeenCalledWith({
+      accessToken: 'tok-teste-2',
+      phoneNumberId: secondPhoneNumberId,
+      to: phone,
+      body: 'Resposta do número certo.',
+    });
+  });
+
+  it('#131030 na conexão preferida → tenta a PRÓXIMA conexão ACTIVE do tenant', async () => {
+    authMock.getCurrentUser.mockResolvedValue(sessionFixture(tenantId));
+    graphMock.sendWhatsAppTextMessage
+      .mockRejectedValueOnce(
+        new graphMock.WhatsAppGraphApiError(
+          400,
+          'Falha no envio do WhatsApp. ((#131030) Recipient phone number not in allowed list)',
+        ),
+      )
+      .mockResolvedValueOnce({ messageId: 'wamid.teste-789' });
+
+    const response = await callPost(preferredConversationId, { body: 'Fallback de número.' });
+    expect(response.status).toBe(200);
+    expect(graphMock.sendWhatsAppTextMessage).toHaveBeenCalledTimes(2);
+    expect(graphMock.sendWhatsAppTextMessage).toHaveBeenNthCalledWith(2, {
+      accessToken: 'tok-teste',
+      phoneNumberId,
+      to: phone,
+      body: 'Fallback de número.',
+    });
+
+    const message = await prisma.message.findFirstOrThrow({
+      where: { conversationId: preferredConversationId, direction: 'OUTBOUND' },
+      orderBy: { createdAt: 'desc' }, // a ÚLTIMA OUTBOUND é a deste envio
+    });
+    expect(message.externalId).toBe('wamid.teste-789');
+  });
+
+  it('#131030 em TODAS as conexões → 502 com a mensagem da Meta e nada persistido', async () => {
+    authMock.getCurrentUser.mockResolvedValue(sessionFixture(tenantId));
+    graphMock.sendWhatsAppTextMessage.mockRejectedValue(
+      new graphMock.WhatsAppGraphApiError(
+        400,
+        'Falha no envio do WhatsApp. ((#131030) Recipient phone number not in allowed list)',
+      ),
+    );
+
+    const before = await prisma.message.count({
+      where: { conversationId: preferredConversationId },
+    });
+    const response = await callPost(preferredConversationId);
+    expect(response.status).toBe(502);
+    expect(((await response.json()) as { error: string }).error).toContain('#131030');
+    expect(graphMock.sendWhatsAppTextMessage).toHaveBeenCalledTimes(2);
+    expect(await prisma.message.count({ where: { conversationId: preferredConversationId } })).toBe(
+      before,
+    );
   });
 
   it('sucesso: envia com o token decriptado, persiste OUTBOUND e reativa a IA (OPEN)', async () => {
@@ -250,7 +353,13 @@ describe('POST /api/painel/conversas/[id]/messages (envio do humano)', () => {
     expect(conversation.lastMessagePreview).toContain('Já anotei');
 
     const audit = await prisma.auditLog.findFirstOrThrow({
-      where: { tenantId, action: 'conversation.message_sent' },
+      // Filtra por conversationId no metadata: a suíte audita OUTROS
+      // envios (fallback/num-certo) antes deste.
+      where: {
+        tenantId,
+        action: 'conversation.message_sent',
+        metadata: { path: ['conversationId'], equals: awaitingId },
+      },
     });
     expect(audit.userId).toBe(userId);
     expect(audit.metadata).toEqual({ conversationId: awaitingId, direction: 'OUTBOUND' });

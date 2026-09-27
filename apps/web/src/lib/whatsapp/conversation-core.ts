@@ -33,10 +33,16 @@ export type ConversationStatusValue = 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING
  * recente (uma nova mensagem não abre N conversas do mesmo contato nem
  * perde o estado de "aguardando humano"); senão cria (OPEN). Retorna
  * também o status para o caller preservar o estado na escrita do INBOUND.
+ *
+ * `connectionId` (opcional — só o webhook tem): grava na criação e
+ * atualiza na reutilização quando o cliente escreve de OUTRO número do
+ * mesmo tenant. É a fonte da resposta do humano sair do mesmo número que
+ * o cliente usou (lista de destinatários permitidos é por número/Meta).
  */
 export async function getOrCreateOpenConversation(
   tenantId: string,
   contactId: string,
+  connectionId?: string,
 ): Promise<{ id: string; status: ConversationStatusValue }> {
   const existing = await prisma.conversation.findFirst({
     // deletedAt: null — conversa apagada no painel NÃO revive: inbound
@@ -48,12 +54,20 @@ export async function getOrCreateOpenConversation(
       deletedAt: null,
     },
     orderBy: { lastMessageAt: 'desc' },
-    select: { id: true, status: true },
+    select: { id: true, status: true, connectionId: true },
   });
-  if (existing) return existing;
+  if (existing) {
+    if (connectionId && existing.connectionId !== connectionId) {
+      await prisma.conversation.update({
+        where: { id: existing.id },
+        data: { connectionId },
+      });
+    }
+    return { id: existing.id, status: existing.status };
+  }
 
   const created = await prisma.conversation.create({
-    data: { tenantId, contactId },
+    data: { tenantId, contactId, ...(connectionId ? { connectionId } : {}) },
     select: { id: true, status: true },
   });
   return created;

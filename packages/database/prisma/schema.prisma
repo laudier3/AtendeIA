@@ -400,6 +400,13 @@ model Conversation {
   deletedAt         DateTime?
   deletedById       String?            @db.Uuid
   deletedBy         User?              @relation(fields: [deletedById], references: [id], onDelete: SetNull)
+  /// Conexão do WhatsApp por onde o cliente escreveu: a resposta do
+  /// humano sai do MESMO número (cada número tem a sua própria lista de
+  /// destinatários permitidos na Meta — outro número dá #131030). Null em
+  /// conversas antigas/outras origens: o painel cai para a ACTIVE mais
+  /// antiga (e tem fallback para as demais no envio).
+  connectionId      String?            @db.Uuid
+  connection        WhatsAppConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
@@ -509,6 +516,7 @@ model WhatsAppConnection {
   tokenExpiresAt       DateTime?
   status               WhatsAppConnectionStatus @default(PENDING_VERIFICATION)
   webhookVerifiedAt    DateTime?
+  conversations        Conversation[]
   createdAt            DateTime                 @default(now())
   updatedAt            DateTime                 @updatedAt
 

@@ -44,13 +44,15 @@ export async function GET(
 }
 
 /**
- * Envio de mensagem pelo HUMANO no painel. A Conversation não guarda
- * connectionId, então o envio usa a primeira conexão ACTIVE do tenant
- * (0 conexões → erro amigável). Ordem de segurança: o Graph é chamado
- * ANTES de persistir — falha do envio (502) não grava nada. A persistência
- * usa status OPEN: responder tira a conversa de AWAITING_HUMAN e reativa
- * a IA para as próximas mensagens do cliente. Sem gate de assinatura —
- * envio manual não é custo de LLM.
+ * Envio de mensagem pelo HUMANO no painel. A resposta sai da MESMA
+ * conexão por onde o cliente escreveu (Conversation.connectionId — cada
+ * número do WhatsApp tem a sua própria lista de destinatários permitidos
+ * na Meta; outro número dá #131030) e, em #131030, cai para as demais
+ * ACTIVE do tenant (0 conexões → erro amigável 409). Ordem de segurança:
+ * o Graph é chamado ANTES de persistir — falha do envio (502) não grava
+ * nada. A persistência usa status OPEN: responder tira a conversa de
+ * AWAITING_HUMAN e reativa a IA para as próximas mensagens do cliente.
+ * Sem gate de assinatura — envio manual não é custo de LLM.
  */
 export async function POST(
   request: Request,
@@ -81,7 +83,7 @@ export async function POST(
   // do contato — o envio manual também reativa conversa RESOLVED (OPEN).
   const conversation = await prisma.conversation.findFirst({
     where: { id, tenantId: user.tenant.id, deletedAt: null },
-    select: { contact: { select: { phone: true } } },
+    select: { connectionId: true, contact: { select: { phone: true } } },
   });
   if (!conversation) {
     return NextResponse.json({ error: 'Conversa não encontrada.' }, { status: 404 });
@@ -94,14 +96,36 @@ export async function POST(
     );
   }
 
-  // Primeira conexão ACTIVE do tenant (o envio manual pode ir por
-  // qualquer número conectado — a conversa não guarda a conexão).
-  const connection = await prisma.whatsAppConnection.findFirst({
-    where: { tenantId: user.tenant.id, status: 'ACTIVE' },
-    orderBy: { createdAt: 'asc' },
-    select: { phoneNumberId: true, accessTokenEncrypted: true },
-  });
-  if (!connection) {
+  // Conexões candidatas ao envio, na ordem: a MESMA por onde o cliente
+  // escreveu (cada número do WhatsApp tem a sua própria lista de
+  // destinatários permitidos na Meta — outro número responde #131030) e
+  // depois as demais ACTIVE do tenant (mais antigas primeiro). Conversas
+  // antigas sem connectionId usam a ordem antiga (ACTIVE mais antiga).
+  const candidates = (
+    conversation.connectionId
+      ? [
+          await prisma.whatsAppConnection.findFirst({
+            where: { id: conversation.connectionId, tenantId: user.tenant.id, status: 'ACTIVE' },
+            select: { phoneNumberId: true, accessTokenEncrypted: true },
+          }),
+          ...(await prisma.whatsAppConnection.findMany({
+            where: {
+              tenantId: user.tenant.id,
+              status: 'ACTIVE',
+              id: { not: conversation.connectionId },
+            },
+            orderBy: { createdAt: 'asc' },
+            select: { phoneNumberId: true, accessTokenEncrypted: true },
+          })),
+        ]
+      : await prisma.whatsAppConnection.findMany({
+          where: { tenantId: user.tenant.id, status: 'ACTIVE' },
+          orderBy: { createdAt: 'asc' },
+          select: { phoneNumberId: true, accessTokenEncrypted: true },
+        })
+  ).filter((candidate): candidate is NonNullable<typeof candidate> => candidate !== null);
+
+  if (candidates.length === 0) {
     return NextResponse.json(
       {
         error:
@@ -112,34 +136,43 @@ export async function POST(
   }
 
   const authSecret = process.env.AUTH_SECRET;
-  const accessToken = authSecret
-    ? decryptSecret(connection.accessTokenEncrypted, authSecret)
-    : null;
-  if (!accessToken) {
-    return NextResponse.json(
-      { error: 'Não foi possível enviar a mensagem agora. Tente novamente em instantes.' },
-      { status: 502 },
-    );
-  }
 
   // Envio ANTES de persistir: se o Graph falhar, nada é gravado (a
-  // mensagem não "some" no feed sem ter sido entregue).
-  let externalId: string;
-  try {
-    const sent = await sendWhatsAppTextMessage({
-      accessToken,
-      phoneNumberId: connection.phoneNumberId,
-      to,
-      body: parsed.data.body,
-    });
-    externalId = sent.messageId;
-  } catch (error) {
-    console.error('[painel] falha ao enviar mensagem do humano:', error);
-    const message =
-      error instanceof WhatsAppGraphApiError
-        ? error.message
-        : 'Não foi possível enviar a mensagem agora. Tente novamente em instantes.';
-    return NextResponse.json({ error: message }, { status: 502 });
+  // mensagem não "some" no feed sem ter sido entregue). Tenta os
+  // candidatos na ordem: #131030 (telefone fora da lista de permitidos
+  // DESTA conexão — a Meta restringe por número) pula para a próxima;
+  // token inválido/indecifrável idem; qualquer outro erro para a busca.
+  let externalId: string | undefined;
+  let friendlyMessage = 'Não foi possível enviar a mensagem agora. Tente novamente em instantes.';
+  for (const candidate of candidates) {
+    const accessToken = authSecret
+      ? decryptSecret(candidate.accessTokenEncrypted, authSecret)
+      : null;
+    if (!accessToken) {
+      continue;
+    }
+    try {
+      const sent = await sendWhatsAppTextMessage({
+        accessToken,
+        phoneNumberId: candidate.phoneNumberId,
+        to,
+        body: parsed.data.body,
+      });
+      externalId = sent.messageId;
+      break;
+    } catch (error) {
+      console.error('[painel] falha ao enviar mensagem do humano:', error);
+      if (error instanceof WhatsAppGraphApiError) {
+        friendlyMessage = error.message;
+        if (error.status === 400 && error.message.includes('#131030')) continue;
+      }
+      break;
+    }
+  }
+  if (!externalId) {
+    // Nenhum candidato funcionou: #131030 de todas as conexões → a
+    // mensagem da Meta; token indecifrável/outro erro → a amigável.
+    return NextResponse.json({ error: friendlyMessage }, { status: 502 });
   }
 
   try {

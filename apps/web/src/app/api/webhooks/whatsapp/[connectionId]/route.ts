@@ -136,7 +136,11 @@ export async function POST(
         message.from,
         message.contactName,
       );
-      const conversation = await getOrCreateOpenConversation(connection.tenantId, contact.id);
+      const conversation = await getOrCreateOpenConversation(
+        connection.tenantId,
+        contact.id,
+        connection.id,
+      );
 
       let messageId: string;
       try {

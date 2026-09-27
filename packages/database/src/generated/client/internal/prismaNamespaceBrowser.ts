@@ -225,6 +225,7 @@ export const ConversationScalarFieldEnum = {
   lastMessageAt: 'lastMessageAt',
   deletedAt: 'deletedAt',
   deletedById: 'deletedById',
+  connectionId: 'connectionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

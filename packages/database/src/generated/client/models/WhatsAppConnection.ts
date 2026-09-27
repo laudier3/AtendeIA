@@ -260,6 +260,7 @@ export type WhatsAppConnectionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  conversations?: Prisma.ConversationListRelationFilter
 }
 
 export type WhatsAppConnectionOrderByWithRelationInput = {
@@ -278,6 +279,7 @@ export type WhatsAppConnectionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
+  conversations?: Prisma.ConversationOrderByRelationAggregateInput
 }
 
 export type WhatsAppConnectionWhereUniqueInput = Prisma.AtLeast<{
@@ -299,6 +301,7 @@ export type WhatsAppConnectionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  conversations?: Prisma.ConversationListRelationFilter
 }, "id" | "phoneNumberId">
 
 export type WhatsAppConnectionOrderByWithAggregationInput = {
@@ -356,6 +359,7 @@ export type WhatsAppConnectionCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutWhatsappConnectionsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutConnectionInput
 }
 
 export type WhatsAppConnectionUncheckedCreateInput = {
@@ -373,6 +377,7 @@ export type WhatsAppConnectionUncheckedCreateInput = {
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutConnectionInput
 }
 
 export type WhatsAppConnectionUpdateInput = {
@@ -390,6 +395,7 @@ export type WhatsAppConnectionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutWhatsappConnectionsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutConnectionNestedInput
 }
 
 export type WhatsAppConnectionUncheckedUpdateInput = {
@@ -407,6 +413,7 @@ export type WhatsAppConnectionUncheckedUpdateInput = {
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutConnectionNestedInput
 }
 
 export type WhatsAppConnectionCreateManyInput = {
@@ -467,6 +474,11 @@ export type WhatsAppConnectionListRelationFilter = {
 
 export type WhatsAppConnectionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type WhatsAppConnectionNullableScalarRelationFilter = {
+  is?: Prisma.WhatsAppConnectionWhereInput | null
+  isNot?: Prisma.WhatsAppConnectionWhereInput | null
 }
 
 export type WhatsAppConnectionCountOrderByAggregateInput = {
@@ -562,6 +574,22 @@ export type WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput = {
   deleteMany?: Prisma.WhatsAppConnectionScalarWhereInput | Prisma.WhatsAppConnectionScalarWhereInput[]
 }
 
+export type WhatsAppConnectionCreateNestedOneWithoutConversationsInput = {
+  create?: Prisma.XOR<Prisma.WhatsAppConnectionCreateWithoutConversationsInput, Prisma.WhatsAppConnectionUncheckedCreateWithoutConversationsInput>
+  connectOrCreate?: Prisma.WhatsAppConnectionCreateOrConnectWithoutConversationsInput
+  connect?: Prisma.WhatsAppConnectionWhereUniqueInput
+}
+
+export type WhatsAppConnectionUpdateOneWithoutConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.WhatsAppConnectionCreateWithoutConversationsInput, Prisma.WhatsAppConnectionUncheckedCreateWithoutConversationsInput>
+  connectOrCreate?: Prisma.WhatsAppConnectionCreateOrConnectWithoutConversationsInput
+  upsert?: Prisma.WhatsAppConnectionUpsertWithoutConversationsInput
+  disconnect?: Prisma.WhatsAppConnectionWhereInput | boolean
+  delete?: Prisma.WhatsAppConnectionWhereInput | boolean
+  connect?: Prisma.WhatsAppConnectionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WhatsAppConnectionUpdateToOneWithWhereWithoutConversationsInput, Prisma.WhatsAppConnectionUpdateWithoutConversationsInput>, Prisma.WhatsAppConnectionUncheckedUpdateWithoutConversationsInput>
+}
+
 export type EnumWhatsAppConnectionStatusFieldUpdateOperationsInput = {
   set?: $Enums.WhatsAppConnectionStatus
 }
@@ -580,6 +608,7 @@ export type WhatsAppConnectionCreateWithoutTenantInput = {
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  conversations?: Prisma.ConversationCreateNestedManyWithoutConnectionInput
 }
 
 export type WhatsAppConnectionUncheckedCreateWithoutTenantInput = {
@@ -596,6 +625,7 @@ export type WhatsAppConnectionUncheckedCreateWithoutTenantInput = {
   webhookVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutConnectionInput
 }
 
 export type WhatsAppConnectionCreateOrConnectWithoutTenantInput = {
@@ -644,6 +674,90 @@ export type WhatsAppConnectionScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"WhatsAppConnection"> | Date | string
 }
 
+export type WhatsAppConnectionCreateWithoutConversationsInput = {
+  id?: string
+  phoneNumberId: string
+  businessAccountId: string
+  accessTokenEncrypted: string
+  verifyTokenHash: string
+  verifyTokenEncrypted?: string | null
+  displayName?: string | null
+  phone?: string | null
+  tokenExpiresAt?: Date | string | null
+  status?: $Enums.WhatsAppConnectionStatus
+  webhookVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutWhatsappConnectionsInput
+}
+
+export type WhatsAppConnectionUncheckedCreateWithoutConversationsInput = {
+  id?: string
+  tenantId: string
+  phoneNumberId: string
+  businessAccountId: string
+  accessTokenEncrypted: string
+  verifyTokenHash: string
+  verifyTokenEncrypted?: string | null
+  displayName?: string | null
+  phone?: string | null
+  tokenExpiresAt?: Date | string | null
+  status?: $Enums.WhatsAppConnectionStatus
+  webhookVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type WhatsAppConnectionCreateOrConnectWithoutConversationsInput = {
+  where: Prisma.WhatsAppConnectionWhereUniqueInput
+  create: Prisma.XOR<Prisma.WhatsAppConnectionCreateWithoutConversationsInput, Prisma.WhatsAppConnectionUncheckedCreateWithoutConversationsInput>
+}
+
+export type WhatsAppConnectionUpsertWithoutConversationsInput = {
+  update: Prisma.XOR<Prisma.WhatsAppConnectionUpdateWithoutConversationsInput, Prisma.WhatsAppConnectionUncheckedUpdateWithoutConversationsInput>
+  create: Prisma.XOR<Prisma.WhatsAppConnectionCreateWithoutConversationsInput, Prisma.WhatsAppConnectionUncheckedCreateWithoutConversationsInput>
+  where?: Prisma.WhatsAppConnectionWhereInput
+}
+
+export type WhatsAppConnectionUpdateToOneWithWhereWithoutConversationsInput = {
+  where?: Prisma.WhatsAppConnectionWhereInput
+  data: Prisma.XOR<Prisma.WhatsAppConnectionUpdateWithoutConversationsInput, Prisma.WhatsAppConnectionUncheckedUpdateWithoutConversationsInput>
+}
+
+export type WhatsAppConnectionUpdateWithoutConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumberId?: Prisma.StringFieldUpdateOperationsInput | string
+  businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
+  webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutWhatsappConnectionsNestedInput
+}
+
+export type WhatsAppConnectionUncheckedUpdateWithoutConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumberId?: Prisma.StringFieldUpdateOperationsInput | string
+  businessAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  accessTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  verifyTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumWhatsAppConnectionStatusFieldUpdateOperationsInput | $Enums.WhatsAppConnectionStatus
+  webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type WhatsAppConnectionCreateManyTenantInput = {
   id?: string
   phoneNumberId: string
@@ -674,6 +788,7 @@ export type WhatsAppConnectionUpdateWithoutTenantInput = {
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUpdateManyWithoutConnectionNestedInput
 }
 
 export type WhatsAppConnectionUncheckedUpdateWithoutTenantInput = {
@@ -690,6 +805,7 @@ export type WhatsAppConnectionUncheckedUpdateWithoutTenantInput = {
   webhookVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutConnectionNestedInput
 }
 
 export type WhatsAppConnectionUncheckedUpdateManyWithoutTenantInput = {
@@ -709,6 +825,35 @@ export type WhatsAppConnectionUncheckedUpdateManyWithoutTenantInput = {
 }
 
 
+/**
+ * Count Type WhatsAppConnectionCountOutputType
+ */
+
+export type WhatsAppConnectionCountOutputType = {
+  conversations: number
+}
+
+export type WhatsAppConnectionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  conversations?: boolean | WhatsAppConnectionCountOutputTypeCountConversationsArgs
+}
+
+/**
+ * WhatsAppConnectionCountOutputType without action
+ */
+export type WhatsAppConnectionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WhatsAppConnectionCountOutputType
+   */
+  select?: Prisma.WhatsAppConnectionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * WhatsAppConnectionCountOutputType without action
+ */
+export type WhatsAppConnectionCountOutputTypeCountConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationWhereInput
+}
+
 
 export type WhatsAppConnectionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -726,6 +871,8 @@ export type WhatsAppConnectionSelect<ExtArgs extends runtime.Types.Extensions.In
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  conversations?: boolean | Prisma.WhatsAppConnection$conversationsArgs<ExtArgs>
+  _count?: boolean | Prisma.WhatsAppConnectionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["whatsAppConnection"]>
 
 export type WhatsAppConnectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -784,6 +931,8 @@ export type WhatsAppConnectionSelectScalar = {
 export type WhatsAppConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "phoneNumberId" | "businessAccountId" | "accessTokenEncrypted" | "verifyTokenHash" | "verifyTokenEncrypted" | "displayName" | "phone" | "tokenExpiresAt" | "status" | "webhookVerifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["whatsAppConnection"]>
 export type WhatsAppConnectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  conversations?: boolean | Prisma.WhatsAppConnection$conversationsArgs<ExtArgs>
+  _count?: boolean | Prisma.WhatsAppConnectionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WhatsAppConnectionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -796,6 +945,7 @@ export type $WhatsAppConnectionPayload<ExtArgs extends runtime.Types.Extensions.
   name: "WhatsAppConnection"
   objects: {
     tenant: Prisma.$TenantPayload<ExtArgs>
+    conversations: Prisma.$ConversationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1221,6 +1371,7 @@ readonly fields: WhatsAppConnectionFieldRefs;
 export interface Prisma__WhatsAppConnectionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  conversations<T extends Prisma.WhatsAppConnection$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WhatsAppConnection$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1662,6 +1813,30 @@ export type WhatsAppConnectionDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many WhatsAppConnections to delete.
    */
   limit?: number
+}
+
+/**
+ * WhatsAppConnection.conversations
+ */
+export type WhatsAppConnection$conversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationInclude<ExtArgs> | null
+  where?: Prisma.ConversationWhereInput
+  orderBy?: Prisma.ConversationOrderByWithRelationInput | Prisma.ConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
 }
 
 /**
