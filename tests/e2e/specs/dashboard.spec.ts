@@ -162,27 +162,30 @@ test('sino sem não lidas mostra estado vazio honesto (sem badge)', async ({ pag
   await loginDemo(page);
 
   // Zero conversas seedadas → aria-label de nenhuma não lida e sem badge.
-  await page.getByRole('button', { name: /^Notificações:/ }).click();
-  await expect(page.getByText('Não lidas', { exact: true })).toBeVisible();
-  await expect(page.getByText('Nenhuma conversa não lida. 🎉')).toBeVisible();
+  const bell = page.getByRole('button', { name: /^Notificações:/ });
+  await expect(bell).toHaveAttribute('aria-label', 'Notificações: nenhuma não lida');
+  await bell.click();
+  await expect(page.getByText('Nenhuma notificação. 🎉')).toBeVisible();
   // Sem itens no popup e sem o link "Ver todas as não lidas" (só existe
   // com não lidas > 0).
-  await expect(page.locator('div.max-h-72 a[href^="/painel/conversas/"]')).toHaveCount(0);
+  await expect(page.locator('div.max-h-80 a[href^="/painel/conversas/"]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Ver todas as não lidas' })).toHaveCount(0);
 });
 
 test('som de notificação: badge ao vivo e anúncio só quando a contagem aumenta', async ({
   page,
 }) => {
-  test.slow(); // ciclo de polling de 15s: o timeout do teste vira 90s
+  test.slow(); // ciclo de polling de segurança de 15s no pior caso
 
   // Fixture padrão (tenant demo + contato real): (a) não lida criada ANTES
   // do login — estado inicial do SSR (badge 1, SEM som/anúncio na
-  // montagem); (b) criada DEPOIS, sem navegar — o polling detecta o
-  // aumento e dispara o MESMO caminho do som (o chime em si não é
-  // verificável em Playwright; o anúncio aria-live é a prova do pipeline).
-  // Ambas apagadas no finally.
+  // montagem); (b) criada DEPOIS, sem navegar — o evento publicado no
+  // canal Redis do tenant chega pelo SSE do sino e o refetch imediato
+  // dispara o MESMO caminho do som (o chime em si não é verificável em
+  // Playwright; o anúncio aria-live é a prova do pipeline). Ambas
+  // apagadas no finally.
   const { prisma } = await import('@smartatende/database');
+  const { Redis } = await import('ioredis');
   const demo = await prisma.tenant.findUniqueOrThrow({ where: { slug: 'demo' } });
   const contact = await prisma.contact.findFirstOrThrow({ where: { tenantId: demo.id } });
   const beforeLogin = await prisma.conversation.create({
@@ -202,7 +205,7 @@ test('som de notificação: badge ao vivo e anúncio só quando a contagem aumen
     // Estado inicial (SSR): badge 1 — e regra do som: NUNCA anuncia/toca
     // na montagem (contagem anterior desconhecida não dispara o chime).
     await expect(bell).toContainText('1');
-    await expect(page.getByText(/Nova conversa não lida/)).toHaveCount(0);
+    await expect(page.getByText(/Nova notificação/)).toHaveCount(0);
 
     afterLogin = await prisma.conversation.create({
       data: {
@@ -213,14 +216,22 @@ test('som de notificação: badge ao vivo e anúncio só quando a contagem aumen
       },
     });
 
-    // Próximo ciclo de polling (até ~15s): badge incrementa ao vivo e o
-    // aria-live anuncia (escopo no header — há outros role="status" em
-    // formulários e gráfico, strict mode quebraria sem o escopo).
-    await expect(bell).toContainText('2', { timeout: 25_000 });
-    await expect(bell).toHaveAttribute('aria-label', 'Notificações: 2 conversas não lidas');
-    await expect(page.locator('header').getByRole('status')).toContainText(
-      'Nova conversa não lida',
+    // Evento no canal do tenant (como o webhook/worker fazem ao receber
+    // mensagem): o SSE do sino refaz o feed NA HORA — bem antes do ciclo
+    // de polling de 15s (timeout de 8s discrimina).
+    const publisher = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6383');
+    await publisher.publish(
+      `realtime:tenant:${demo.id}`,
+      JSON.stringify({ type: 'message', conversationId: afterLogin.id }),
     );
+    await publisher.quit();
+
+    // Badge incrementa ao vivo e o aria-live anuncia (escopo no header —
+    // há outros role="status" em formulários e gráfico, strict mode
+    // quebraria sem o escopo).
+    await expect(bell).toContainText('2', { timeout: 8_000 });
+    await expect(bell).toHaveAttribute('aria-label', 'Notificações: 2 não lidas');
+    await expect(page.locator('header').getByRole('status')).toContainText('Nova notificação');
   } finally {
     const ids = [beforeLogin.id, ...(afterLogin ? [afterLogin.id] : [])];
     await prisma.message.deleteMany({ where: { conversationId: { in: ids } } });
@@ -233,7 +244,10 @@ test('abrir o sino marca as não lidas como lidas (badge some na hora)', async (
   // Fixture: conversa não lida criada ANTES do login — o SSR já chega com
   // badge 1. VISUALIZAR as notificações (abrir o sino) dispara o POST que
   // marca todas as UNREAD → OPEN no servidor e aplica a lista fresca — o
-  // badge some sem esperar o ciclo de polling de 15s. Apagada no finally.
+  // badge some sem esperar o ciclo de polling de 15s. O dropdown ABERTO
+  // congela o conteúdo da abertura (snapshot) para a leitura: sem isso o
+  // popup esvaziaria diante do usuário. Fechar e reabrir mostra o estado
+  // real (vazio). Apagada no finally.
   const { prisma } = await import('@smartatende/database');
   const demo = await prisma.tenant.findUniqueOrThrow({ where: { slug: 'demo' } });
   const contact = await prisma.contact.findFirstOrThrow({ where: { tenantId: demo.id } });
@@ -254,10 +268,20 @@ test('abrir o sino marca as não lidas como lidas (badge some na hora)', async (
 
     await bell.click();
 
-    // Visualizar = ler: o badge some na hora e o dropdown aberto mostra o
-    // estado vazio honesto (conversas aguardando humano continuariam).
-    await expect(bell).toHaveAttribute('aria-label', 'Notificações: nenhuma conversa não lida');
-    await expect(page.getByText('Nenhuma conversa não lida. 🎉')).toBeVisible();
+    // Visualizar = ler: o badge some na hora...
+    await expect(bell).toHaveAttribute('aria-label', 'Notificações: nenhuma não lida');
+    // ...e o dropdown aberto continua mostrando o conteúdo da abertura
+    // (a conversa também aparece na listagem da página — escopo no
+    // menuitem do sino).
+    await expect(
+      page.getByRole('menuitem').filter({ hasText: `nao-lida-sino-${runId}` }),
+    ).toBeVisible();
+
+    // Fechar e reabrir: o estado real agora é vazio (tudo foi lido).
+    await page.keyboard.press('Escape');
+    await bell.click();
+    await expect(page.getByText('Nenhuma notificação. 🎉')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ver todas as não lidas' })).toHaveCount(0);
   } finally {
     await prisma.message.deleteMany({ where: { conversationId: conversation.id } });
     await prisma.conversation.deleteMany({ where: { id: conversation.id } });
@@ -296,7 +320,7 @@ test('abrir a conversa (ler a mensagem) zera o número do sino na hora', async (
     await page.locator('a[href^="/painel/conversas/"]').first().click();
     await page.waitForURL(/\/painel\/conversas\/[0-9a-f-]{36}$/);
 
-    await expect(bell).toHaveAttribute('aria-label', 'Notificações: nenhuma conversa não lida', {
+    await expect(bell).toHaveAttribute('aria-label', 'Notificações: nenhuma não lida', {
       timeout: 10_000,
     });
   } finally {

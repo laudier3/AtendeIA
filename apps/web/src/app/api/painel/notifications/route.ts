@@ -4,6 +4,7 @@ import { getUnreadConversations } from '@/lib/analytics';
 import { getCurrentUser } from '@/lib/auth';
 import { getUnreadNotifications, markAllNotificationsRead } from '@/lib/notifications-core';
 import { markAllUnreadConversationsRead } from '@/lib/whatsapp/conversation-core';
+import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,6 +54,9 @@ export async function POST(): Promise<Response> {
     markAllUnreadConversationsRead(user.tenant.id),
     markAllNotificationsRead(user.tenant.id),
   ]);
+  // Tempo real: outras abas do painel refazem o feed do sino na hora
+  // (o próprio client aplica a resposta deste POST sem esperar o SSE).
+  await publishConversationEvent({ tenantId: user.tenant.id, type: 'notification' });
   const [unread, notifications] = await Promise.all([
     getUnreadConversations(user.tenant.id, 10),
     getUnreadNotifications(user.tenant.id, 10),

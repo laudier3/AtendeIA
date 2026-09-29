@@ -6,6 +6,7 @@ import { uuidSchema } from '@smartatende/validation';
 
 import { getCurrentUser } from '@/lib/auth';
 import { markConversationRead } from '@/lib/whatsapp/conversation-core';
+import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 
 /**
  * Server Actions da conversa (Fase 4+). Marcar como lida é chamada de
@@ -24,6 +25,9 @@ export async function markConversationReadAction(conversationId: string): Promis
 
   const ok = await markConversationRead(user.tenant.id, conversationId);
   if (ok) {
+    // Tempo real do sino: abrir a conversa reduz as não lidas — o
+    // header do painel refaz o feed na hora (sem esperar os 15s).
+    await publishConversationEvent({ tenantId: user.tenant.id, type: 'notification' });
     try {
       await prisma.auditLog.create({
         data: { action: 'conversation.mark_read', userId: user.id, tenantId: user.tenant.id },

@@ -11,6 +11,8 @@
 
 import { prisma } from '@smartatende/database';
 
+import { publishConversationEvent } from '@/lib/whatsapp/realtime';
+
 export const BRAZIL_TIME_ZONE = 'America/Sao_Paulo';
 export const SLOT_MINUTES = 30;
 
@@ -314,6 +316,9 @@ export async function bookAppointment(
         appointmentId,
       },
     });
+    // Tempo real do sino: o painel aberto refaz o feed na hora
+    // (publica só com a linha persistida — nunca lança sem Redis).
+    await publishConversationEvent({ tenantId, type: 'notification' });
   } catch (error) {
     console.warn('[agenda] falha ao criar notificação do agendamento:', error);
   }

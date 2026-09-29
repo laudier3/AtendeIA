@@ -18,16 +18,17 @@ export function tenantEventsChannel(tenantId: string): string {
 }
 
 /** Evento que trafega no canal. `conversationId` ausente = tenant-wide
- * (statuses ✓✓, que atualizam qualquer conversa aberta do tenant). */
+ * (statuses ✓✓ e o sino de notificações — qualquer alteração relevante
+ * do estado de não lidas, que atualiza o painel inteiro do tenant). */
 export interface ConversationEventPayload {
-  type: 'message' | 'status';
+  type: 'message' | 'status' | 'notification';
   conversationId?: string;
 }
 
 export type ConversationEventInput = {
   tenantId: string;
   conversationId?: string;
-  type: 'message' | 'status';
+  type: 'message' | 'status' | 'notification';
 };
 
 let publisher: Redis | null = null;

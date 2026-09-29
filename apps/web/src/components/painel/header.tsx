@@ -203,11 +203,16 @@ export function PainelHeader({
     let stopped = false;
     let inFlight = false;
     let timer: ReturnType<typeof setInterval> | null = null;
+    let stream: EventSource | null = null;
 
     const stop = () => {
       if (timer) {
         clearInterval(timer);
         timer = null;
+      }
+      if (stream) {
+        stream.close();
+        stream = null;
       }
     };
 
@@ -232,6 +237,18 @@ export function PainelHeader({
 
     void poll();
     timer = setInterval(() => void poll(), NOTIFICATION_POLL_MS);
+
+    // Stream SSE do sino: cada evento relevante do canal do tenant
+    // (mensagem nova, marcar como lida, agendamento, exclusão) vira
+    // refetch NA HORA — o polling de 15s permanece como fallback.
+    // EventSource re-conecta sozinho; `expired` é evento terminal do
+    // servidor — fecha o stream com a mesma semântica do 401 do poll.
+    stream = new EventSource('/api/painel/notifications/stream');
+    stream.onmessage = () => void poll();
+    stream.addEventListener('expired', () => {
+      stopped = true; // sessão expirada: nunca mais pollar
+      stop();
+    });
 
     return () => {
       stopped = true;
@@ -295,6 +312,20 @@ export function PainelHeader({
       ? 'Notificações: nenhuma não lida'
       : `Notificações: ${total} ${total === 1 ? 'não lida' : 'não lidas'}`;
 
+  // Conteúdo do dropdown congelado na ABERTURA: abrir marca tudo como
+  // lido (badge e banco zeram na hora), mas o popup continua mostrando
+  // o que havia — sem o snapshot o usuário veria a lista esvaziar diante
+  // dos olhos e nunca conseguiria ler as notificações. Estado (e não
+  // ref): o setState na abertura/reabertura re-renderiza o popup com o
+  // conteúdo certo — um ref deixaria o menu reaberto com os children do
+  // render anterior.
+  const [popupSnapshot, setPopupSnapshot] = useState<{
+    unread: UnreadNotification[];
+    appNotifications: UnreadAppNotification[];
+  } | null>(null);
+  const popupData = popupSnapshot ?? { unread, appNotifications };
+  const popupTotal = popupData.unread.length + popupData.appNotifications.length;
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
@@ -337,8 +368,13 @@ export function PainelHeader({
 
           <MenuPrimitive.Root
             onOpenChange={(open) => {
-              // Visualizar o sino marca como lida (só quando há não lidas).
-              if (open && total > 0) void markNotificationsRead();
+              if (open) {
+                setPopupSnapshot({ unread, appNotifications });
+                // Visualizar o sino marca como lida (só quando há não lidas).
+                if (total > 0) void markNotificationsRead();
+              } else {
+                setPopupSnapshot(null);
+              }
             }}
           >
             <MenuPrimitive.Trigger
@@ -356,18 +392,18 @@ export function PainelHeader({
             <MenuPrimitive.Portal>
               <MenuPrimitive.Positioner align="end" sideOffset={8}>
                 <MenuPrimitive.Popup className="w-80 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-2xl outline-none">
-                  {total === 0 ? (
+                  {popupTotal === 0 ? (
                     <p className="px-2.5 py-8 text-center text-sm text-muted-foreground">
                       Nenhuma notificação. 🎉
                     </p>
                   ) : (
                     <div className="max-h-80 overflow-y-auto">
-                      {appNotifications.length > 0 && (
-                        <>
+                      {popupData.appNotifications.length > 0 && (
+                        <MenuPrimitive.Group>
                           <MenuPrimitive.GroupLabel className="px-2.5 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                             Agendamentos
                           </MenuPrimitive.GroupLabel>
-                          {appNotifications.map((notification) => (
+                          {popupData.appNotifications.map((notification) => (
                             <MenuPrimitive.LinkItem
                               key={notification.id}
                               href={notification.link ?? '/painel/agenda'}
@@ -387,14 +423,14 @@ export function PainelHeader({
                               </span>
                             </MenuPrimitive.LinkItem>
                           ))}
-                        </>
+                        </MenuPrimitive.Group>
                       )}
-                      {unread.length > 0 && (
-                        <>
+                      {popupData.unread.length > 0 && (
+                        <MenuPrimitive.Group>
                           <MenuPrimitive.GroupLabel className="px-2.5 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                             Não lidas
                           </MenuPrimitive.GroupLabel>
-                          {unread.map((conversation) => (
+                          {popupData.unread.map((conversation) => (
                             <MenuPrimitive.LinkItem
                               key={conversation.id}
                               href={`/painel/conversas/${conversation.id}`}
@@ -422,7 +458,7 @@ export function PainelHeader({
                           >
                             Ver todas as não lidas
                           </MenuPrimitive.LinkItem>
-                        </>
+                        </MenuPrimitive.Group>
                       )}
                     </div>
                   )}

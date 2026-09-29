@@ -6,6 +6,7 @@ import { prisma } from '@smartatende/database';
 
 import { getCurrentUser } from '@/lib/auth';
 import { deleteMessageSoft, editMessageBody } from '@/lib/whatsapp/message-actions';
+import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 
 /**
  * Server Actions de edição/apagamento de mensagens (painel). O tenant
@@ -127,6 +128,10 @@ export async function deleteConversationAction(
   await prisma.auditLog.create({
     data: { action: 'conversation.delete', userId: user.id, tenantId: user.tenant.id },
   });
+
+  // Tempo real do sino: a conversa excluída pode estar na lista de não
+  // lidas — o header do painel refaz o feed na hora.
+  await publishConversationEvent({ tenantId: user.tenant.id, type: 'notification' });
 
   revalidatePath('/painel');
   revalidatePath('/painel/conversas');

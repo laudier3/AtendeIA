@@ -113,6 +113,9 @@ export async function GET(
         } catch {
           return; // payload inválido: ignora, nunca derruba o stream
         }
+        // Eventos do SINO (não lidas) não interessam a esta stream —
+        // o refetch de /messages seria inútil; o header os consome.
+        if (event.type === 'notification') return;
         // Eventos de OUTRAS conversas do tenant não interessam a esta
         // stream; eventos tenant-wide (statuses ✓✓) passam sempre.
         if (event.conversationId && event.conversationId !== id) return;
