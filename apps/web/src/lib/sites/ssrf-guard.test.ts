@@ -10,6 +10,7 @@ import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  createValidatedLookup,
   isBlockedIp,
   normalizeSiteUrl,
   safeFetchSiteHtml,
@@ -215,5 +216,80 @@ describe('safeFetchSiteHtml (servidor local)', () => {
     await expect(safeFetchSiteHtml('https://loja.invalid/', { resolver })).rejects.toMatchObject({
       code: 'DNS_FAILED',
     });
+  });
+});
+
+describe('createValidatedLookup (contrato do callback do node)', () => {
+  // Regressão real: com autoSelectFamily (padrão do node ≥20) o lookup é
+  // chamado com `options.all: true` e espera (err, [{address, family}]) —
+  // devolver (err, string, family) quebrava a conexão de QUALQUER site
+  // com ERR_INVALID_IP_ADDRESS (o string era iterado como array).
+
+  const PUBLIC_V4 = '93.184.215.14';
+  const PUBLIC_V6 = '2606:2800:220:1:248:1893:25c8:1946';
+
+  function callLookup(
+    resolver: HostResolver,
+    options: unknown,
+  ): Promise<[Error | null, unknown, unknown]> {
+    const lookup = createValidatedLookup(resolver);
+    return new Promise((resolve) => {
+      (
+        lookup as unknown as (
+          host: string,
+          opts: unknown,
+          cb: (err: Error | null, a?: unknown, f?: unknown) => void,
+        ) => void
+      )('loja.invalid', options, (err, a, f) => resolve([err, a, f]));
+    });
+  }
+
+  it('com all:true devolve o array {address, family} (v4 e v6)', async () => {
+    const resolver: HostResolver = async () => [{ address: PUBLIC_V4 }, { address: PUBLIC_V6 }];
+    const [err, value] = await callLookup(resolver, { hints: 32, all: true });
+    expect(err).toBeNull();
+    expect(value).toEqual([
+      { address: PUBLIC_V4, family: 4 },
+      { address: PUBLIC_V6, family: 6 },
+    ]);
+  });
+
+  it('sem all devolve (address, family) do primeiro IP seguro', async () => {
+    const resolver: HostResolver = async () => [{ address: PUBLIC_V6 }];
+    const [err, address, family] = await callLookup(resolver, { hints: 32 });
+    expect(err).toBeNull();
+    expect(address).toBe(PUBLIC_V6);
+    expect(family).toBe(6);
+  });
+
+  it('callback na posição de options (forma clássica de 2 argumentos)', async () => {
+    const resolver: HostResolver = async () => [{ address: PUBLIC_V4 }];
+    const [err, address, family] = await callLookup(resolver, undefined);
+    expect(err).toBeNull();
+    expect(address).toBe(PUBLIC_V4);
+    expect(family).toBe(4);
+  });
+
+  it('qualquer IP bloqueado na resposta mista → BLOCKED_HOST (all:true)', async () => {
+    const resolver: HostResolver = async () => [{ address: PUBLIC_V4 }, { address: '10.0.0.9' }];
+    const [err] = await callLookup(resolver, { all: true });
+    expect(err).toBeInstanceOf(SiteFetchError);
+    expect((err as SiteFetchError).code).toBe('BLOCKED_HOST');
+  });
+
+  it('resolução vazia → BLOCKED_HOST (falha fechada)', async () => {
+    const resolver: HostResolver = async () => [];
+    const [err] = await callLookup(resolver, { all: true });
+    expect(err).toBeInstanceOf(SiteFetchError);
+    expect((err as SiteFetchError).code).toBe('BLOCKED_HOST');
+  });
+
+  it('falha de DNS → DNS_FAILED também no contrato all:true', async () => {
+    const resolver: HostResolver = async () => {
+      throw new Error('ENOTFOUND');
+    };
+    const [err] = await callLookup(resolver, { all: true });
+    expect(err).toBeInstanceOf(SiteFetchError);
+    expect((err as SiteFetchError).code).toBe('DNS_FAILED');
   });
 });

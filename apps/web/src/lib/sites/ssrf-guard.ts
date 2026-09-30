@@ -181,18 +181,26 @@ const defaultResolver: HostResolver = (hostname) =>
  * esse IP exato — o DNS pode mudar depois da validação que o destino
  * não muda (rebinding neutralizado). Erros viram SiteFetchError com
  * código estável (DNS_FAILED / BLOCKED_HOST).
+ *
+ * O node tem DOIS contratos de callback para lookup:
+ * - sem `all` (lookupAndConnect clássico): (err, address, family);
+ * - com `options.all: true` (autoSelectFamily/Happy Eyeballs — o padrão
+ *   desde o node 20): (err, [{address, family}, ...]) — devolver string
+ *   no lugar do array quebra a conexão com ERR_INVALID_IP_ADDRESS.
+ * A família vem de `isIP` do próprio endereço (a resposta do DNS pode
+ * misturar v4/v6 e o node usa a família para escolher o socket).
  */
-function createValidatedLookup(resolver: HostResolver): LookupFunction {
+export function createValidatedLookup(resolver: HostResolver): LookupFunction {
   return ((hostname: string, options: unknown, callback: unknown): void => {
+    const opts = typeof options === 'function' ? null : (options as { all?: boolean } | null);
     const cb =
       typeof options === 'function'
-        ? (options as (err: Error | null, a: string, f: number) => void)
-        : (callback as (err: Error | null, a: string, f: number) => void);
+        ? (options as (err: Error | null, a: unknown, f?: unknown) => void)
+        : (callback as (err: Error | null, a: unknown, f?: unknown) => void);
     resolver(hostname).then(
       (addresses) => {
         const blocked = addresses.find((a) => isBlockedIp(a.address));
-        const first = addresses[0];
-        if (!first || blocked) {
+        if (addresses.length === 0 || blocked) {
           cb(
             new SiteFetchError('BLOCKED_HOST', 'O destino aponta para um IP não permitido.'),
             '',
@@ -200,7 +208,15 @@ function createValidatedLookup(resolver: HostResolver): LookupFunction {
           );
           return;
         }
-        cb(null, first.address, 4);
+        if (opts?.all) {
+          cb(
+            null,
+            addresses.map((a) => ({ address: a.address, family: isIP(a.address) })),
+          );
+          return;
+        }
+        const first = addresses[0]!;
+        cb(null, first.address, isIP(first.address));
       },
       () => {
         cb(new SiteFetchError('DNS_FAILED', 'Não foi possível resolver o domínio do site.'), '', 0);
@@ -308,13 +324,21 @@ function fetchOnce(
       },
     );
 
-    req.on('error', (err: Error) => {
+    req.on('error', (err: NodeJS.ErrnoException) => {
       if (err instanceof SiteFetchError) {
         reject(err);
       } else if (err.name === 'AbortError' || controller.signal.aborted) {
         reject(new SiteFetchError('TIMEOUT', 'Tempo limite ao buscar o site.'));
       } else {
-        reject(new SiteFetchError('FETCH_FAILED', 'Falha de rede ao buscar o site.'));
+        // O código cru (ECONNREFUSED, ERR_INVALID_IP_ADDRESS…) fica SÓ
+        // na mensagem interna — o client nunca a vê (a rota traduz por
+        // code) e o log de produção ganha diagnóstico.
+        reject(
+          new SiteFetchError(
+            'FETCH_FAILED',
+            `Falha de rede ao buscar o site (${err.code ?? err.name}).`,
+          ),
+        );
       }
     });
     req.end();

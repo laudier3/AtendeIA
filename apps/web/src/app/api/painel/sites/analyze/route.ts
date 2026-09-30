@@ -58,6 +58,9 @@ export async function POST(request: NextRequest): Promise<Response> {
       return NextResponse.json({ error: error.message }, { status: 429 });
     }
     if (error instanceof SiteFetchError) {
+      // Diagnóstico de produção: as mensagens internas não carregam URL
+      // nem dados do usuário (só código de rede/status HTTP).
+      console.error(`[sites/analyze] ${error.code}: ${error.message}`);
       return NextResponse.json(
         { error: FETCH_ERROR_MESSAGES[error.code] ?? 'Não foi possível acessar o site.' },
         { status: 422 },
