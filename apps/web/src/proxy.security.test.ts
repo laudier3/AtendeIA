@@ -25,6 +25,16 @@ describe('headers de segurança do proxy', () => {
     expect(csp).toContain("base-uri 'self'");
   });
 
+  test('CSP permite o checkout embutido da Stripe (script e iframe)', () => {
+    // Regressão real: sem js.stripe.com no script-src/frame-src o botão
+    // de assinar abria o dialog mas o formulário de cartão nunca
+    // carregava (CSP bloqueava o script do loadStripe E o iframe).
+    const csp = SECURITY_HEADERS['Content-Security-Policy'];
+    expect(csp).toContain('https://js.stripe.com');
+    expect(csp).toMatch(/script-src[^;]*https:\/\/js\.stripe\.com/);
+    expect(csp).toMatch(/frame-src[^;]*https:\/\/js\.stripe\.com/);
+  });
+
   test('applySecurityHeaders aplica todos os headers numa resposta vazia', () => {
     const response = applySecurityHeaders(new Response('ok'));
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {

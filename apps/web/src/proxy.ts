@@ -14,7 +14,11 @@ import { SESSION_COOKIE } from './lib/session-cookie';
  * assets do Next ficam fora do matcher; /api/health e /api/ready RECEBEM
  * os headers (o E2E os verifica). O Cloudflare Web Analytics injeta um
  * beacon (beacon.min.js) nas páginas atrás do proxy — sem a allowlist, o
- * navegador bloqueia o script e enche o console de erros de CSP.
+ * navegador bloqueia o script e enche o console de erros de CSP. O
+ * checkout EMBUTIDO da Stripe (Fase 10) precisa de js.stripe.com no
+ * script-src (o loadStripe injeta o script na página) e no frame-src (o
+ * formulário de pagamento vive num iframe desse domínio) — sem essas
+ * allowlists o botão de assinar abre o dialog mas o cartão nunca aparece.
  */
 const DEV_ONLY_EVAL = process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : '';
 
@@ -26,7 +30,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'X-DNS-Prefetch-Control': 'off',
   'Content-Security-Policy': [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${DEV_ONLY_EVAL}`,
+    `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://js.stripe.com${DEV_ONLY_EVAL}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
@@ -34,6 +38,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    "frame-src 'self' https://js.stripe.com https://checkout.stripe.com",
     "frame-ancestors 'none'",
   ].join('; '),
 };

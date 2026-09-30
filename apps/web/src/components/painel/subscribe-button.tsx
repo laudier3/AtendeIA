@@ -100,6 +100,9 @@ export function SubscribeButton({
             </div>
 
             <div className="mt-4">
+              {/* Altura explícita: o iframe do Embedded Checkout preenche
+                  o container (height 100%) — sem altura o formulário de
+                  cartão renderiza com 0px e só o texto aparece. */}
               <EmbeddedCheckoutProvider
                 stripe={stripePromise}
                 options={{
@@ -111,7 +114,9 @@ export function SubscribeButton({
                   },
                 }}
               >
-                <EmbeddedCheckout />
+                <div className="h-[480px]">
+                  <EmbeddedCheckout />
+                </div>
               </EmbeddedCheckoutProvider>
             </div>
           </div>
