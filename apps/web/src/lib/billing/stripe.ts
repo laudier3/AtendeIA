@@ -96,7 +96,7 @@ export type CreateCheckoutSessionInput = {
 
 /**
  * Checkout de assinatura (mode subscription) EMBUTIDO na própria página
- * (ui_mode embedded — o cliente nunca sai do site): devolve o client_secret
+ * (ui_mode embedded_page — o cliente nunca sai do site): devolve o client_secret
  * para o `<EmbeddedCheckout/>` do @stripe/react-stripe-js. Trial de 15 dias
  * + cartão obrigatório (payment_method_types card). Um customer por tenant
  * (metadata tenantId, persistido em Subscription.stripeCustomerId) —
@@ -142,7 +142,7 @@ export async function createCheckoutSession(
   const baseUrl = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? '';
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
-    ui_mode: 'embedded',
+    ui_mode: 'embedded_page',
     customer: customerId,
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: input.tenantId,

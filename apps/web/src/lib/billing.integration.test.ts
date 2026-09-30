@@ -198,7 +198,7 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
       unknown
     >;
     expect(sessionArgs.mode).toBe('subscription');
-    expect(sessionArgs.ui_mode).toBe('embedded');
+    expect(sessionArgs.ui_mode).toBe('embedded_page');
     expect(sessionArgs.payment_method_types).toEqual(['card']);
     expect(sessionArgs.client_reference_id).toBe(tenantId);
     expect(sessionArgs.subscription_data).toEqual({
