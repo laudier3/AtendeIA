@@ -146,7 +146,7 @@ export async function createCheckoutSession(
     customer: customerId,
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: input.tenantId,
-    return_url: `${baseUrl}/painel?checkout=ok`,
+    return_url: `${baseUrl}/painel/planos/checkout/sucesso?plano=${input.planCode}`,
     payment_method_types: ['card'],
     subscription_data: {
       metadata: { tenantId: input.tenantId, planCode: input.planCode },

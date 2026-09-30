@@ -13,8 +13,9 @@ import { acceptCookieConsent } from '../helpers/consent';
  * responde no demo — a resposta vem do provider real OU do fallback
  * honesto, nunca de mock).
  *
- * REGRA: o botão "Assinar" NUNCA é clicado — levaria ao checkout real da
- * Stripe (checkout.stripe.com), testado em vitest com SDK mockado.
+ * REGRA: o botão "Pagar" NUNCA é clicado — criaria o checkout real da
+ * Stripe (checkout.stripe.com), testado em vitest com SDK mockado. Navegar
+ * pelo link "Assinar" até a página dedicada de checkout é seguro.
  */
 
 loadEnvFile({ path: path.resolve(__dirname, '../../../.env') });
@@ -145,11 +146,22 @@ test('demo com assinatura ativa: seção de planos real, sem modal, banner de ch
   await expect(page.getByText('Ative um plano para continuar')).toHaveCount(0);
 
   // Botões de assinar não são exibidos para quem já assina (sem botão morto).
-  await expect(page.getByRole('button', { name: /^Assinar/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^Assinar/ })).toHaveCount(0);
 
   // Banner de retorno do checkout (redirect de sucesso da Stripe).
   await page.goto('/painel?checkout=ok');
   await expect(page.getByText('Checkout concluído!')).toBeVisible();
+
+  // Página dedicada de checkout renderiza (demo já assina → estado honesto
+  // sem formulário de pagamento; o botão "Pagar" nunca é clicado).
+  await page.goto('/painel/planos/checkout?plano=STARTER');
+  await expect(page.getByRole('heading', { name: 'Assinar Starter' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
+
+  // Tela de agradecimento com cartão salvo e redirect para o WhatsApp.
+  await page.goto('/painel/planos/checkout/sucesso?plano=STARTER');
+  await expect(page.getByText('Pagamento realizado!')).toBeVisible();
+  await expect(page.getByText(/Redirecionando para a integração do WhatsApp em/)).toBeVisible();
 });
 
 test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de assinar', async ({
@@ -163,9 +175,9 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
   // botões de assinar — strict mode quebraria sem o escopo.)
   const modal = page.getByRole('dialog');
   await expect(modal.getByText('Ative um plano para continuar')).toBeVisible();
-  await expect(modal.getByRole('button', { name: 'Assinar Starter' })).toBeVisible();
-  await expect(modal.getByRole('button', { name: 'Assinar Pro' })).toBeVisible();
-  await expect(modal.getByRole('button', { name: 'Assinar Business' })).toBeVisible();
+  await expect(modal.getByRole('link', { name: 'Assinar Starter' })).toBeVisible();
+  await expect(modal.getByRole('link', { name: 'Assinar Pro' })).toBeVisible();
+  await expect(modal.getByRole('link', { name: 'Assinar Business' })).toBeVisible();
 
   // "Agora não" dispensa (cookie) e o modal some.
   await page.getByRole('button', { name: 'Agora não' }).click();
@@ -177,10 +189,18 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
 
   // Seção de planos mostra estado honesto e botões de assinar reais.
   await expect(page.getByText('Sem assinatura ativa')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Assinar Starter' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Assinar Pro' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Assinar Business' })).toBeVisible();
-  // Nunca clicados: levariam ao checkout.stripe.com real.
+  await expect(page.getByRole('link', { name: 'Assinar Starter' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Assinar Pro' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Assinar Business' })).toBeVisible();
+
+  // Navegar pela página dedicada é seguro: o checkout SÓ é criado ao
+  // clicar em "Pagar" (que leva ao checkout.stripe.com real — nunca
+  // clicado nos testes, coberto por vitest com SDK mockado).
+  await page.getByRole('link', { name: 'Assinar Starter' }).click();
+  await page.waitForURL('**/painel/planos/checkout?plano=STARTER');
+  await expect(page.getByRole('heading', { name: 'Assinar Starter' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Pagar Starter/ })).toBeVisible();
+  await page.goBack();
 
   // Logout limpa o dismiss → novo login mostra o modal de novo.
   await page.getByRole('button', { name: 'Menu do usuário' }).click();
@@ -238,7 +258,7 @@ test('tenant em TRIALING: sem modal, badge de teste grátis e sem botões de ass
 
     // Sem botões de assinar durante o trial (1 linha por tenant — sem
     // checkout duplicado; o pagamento começa sozinho ao fim dos 15 dias).
-    await expect(page.getByRole('button', { name: /^Assinar/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Assinar/ })).toHaveCount(0);
   } finally {
     await prisma.subscription.deleteMany({ where: { tenantId: tenant.id } });
     await prisma.$disconnect();
