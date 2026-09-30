@@ -8,9 +8,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   addDaysToDate,
+  brazilDateTimeToUtc,
   formatBrazilDate,
+  formatBrazilDateTime,
   generateSlotsForDay,
   getBrazilDateParts,
+  MAX_SCHEDULE_AHEAD_MS,
+  MIN_SCHEDULE_AHEAD_MS,
   minutesToTimeLabel,
   timeLabelToMinutes,
   weekdayOfDate,
@@ -120,5 +124,33 @@ describe('generateSlotsForDay (pura, now injetado)', () => {
         now,
       ),
     ).toEqual(['12:30']);
+  });
+});
+
+describe('campanhas: BRT fixo (UTC-3, sem DST desde 2019)', () => {
+  it('00:00 de Brasília = 03:00 UTC', () => {
+    expect(brazilDateTimeToUtc('2026-10-01', '00:00').toISOString()).toBe(
+      '2026-10-01T03:00:00.000Z',
+    );
+  });
+
+  it('23:59 de Brasília cai às 02:59 UTC do dia seguinte', () => {
+    expect(brazilDateTimeToUtc('2026-09-30', '23:59').toISOString()).toBe(
+      '2026-10-01T02:59:00.000Z',
+    );
+  });
+
+  it('roundtrip: Date UTC → exibição em Brasília', () => {
+    expect(formatBrazilDateTime(brazilDateTimeToUtc('2026-10-01', '09:30'))).toBe(
+      '01/10/2026 09:30',
+    );
+    expect(formatBrazilDateTime(brazilDateTimeToUtc('2026-12-31', '23:30'))).toBe(
+      '31/12/2026 23:30',
+    );
+  });
+
+  it('constantes do agendamento: +5min de antecedência e horizonte de 30 dias', () => {
+    expect(MIN_SCHEDULE_AHEAD_MS).toBe(5 * 60 * 1000);
+    expect(MAX_SCHEDULE_AHEAD_MS).toBe(30 * 24 * 60 * 60 * 1000);
   });
 });
