@@ -95,11 +95,33 @@ App token (`{app_id}|{app_secret}`) é usado server-side para `debug_token` (exp
 - **Webhook POST**: assinatura `X-Hub-Signature-256` (HMAC com o app secret) validada sobre o corpo BRUTO antes de qualquer parse; token errado no GET → 403; assinatura inválida → 401.
 - **Expiração do token**: `tokenExpiresAt` vem do `/debug_token` (`expires_at`; 0 = nunca expira → null). Expirado → o reply-core pula com `skip:token-expired` (as mensagens continuam sendo armazenadas; nada quebra silencioso) e o card do painel pede reconexão; ≤7 dias → aviso preventivo.
 
+## Campanhas de WhatsApp (oferta do dia)
+
+Fluxo: **Leads → aba Sites** (biblioteca) → cadastrar a URL → o servidor baixa a página (guard SSRF: https-only, IPs privados/loopback bloqueados, redirects revalidados, timeout 10s, cap 5MB, rate limit 10/h + cache 10min) e detecta plataforma (**Shopify, Nuvemshop, Tray, VTEX, WooCommerce, Loja Integrada, Wix**) → ecommerce lista **produtos** (JSON-LD, `og:product:*`, âncoras de produto) / empresa lista **páginas de anúncio** → escolher oferta → **Salvar na biblioteca**. Depois: checkboxes em **Contatos** → **Criar campanha** → oferta + texto custom + template opcional + **agendamento em Brasília** (mínimo +5min, máximo +30d; BRT fixo UTC-3, sem DST) + consentimento LGPD → fila BullMQ com delay (job por campanha + sweep de 60s como rede de segurança) → relatório por destinatário com snapshot da oferta.
+
+### Política da Meta: janela de 24h e templates
+
+- **Sem template aprovado**, o WhatsApp só deixa enviar para contatos que falaram com a empresa nas **últimas 24h** (inbound). A campanha envia para esses; os demais ficam **"fora da janela"** no relatório. A janela é recalculada na hora do envio (quem responder depois do agendamento entra).
+- **Com template de marketing aprovado**, envia para **todos** os contatos selecionados.
+
+Como criar o template (uma vez por empresa): Gerenciador de Negócios da Meta → **Modelos de mensagem** → categoria **Marketing** → corpo com **1 parâmetro** `{{1}}` (o app envia título + preço + link dentro dele) → enviar para aprovação (Meta aprova marketing em minutos/horas). O nome deve ser `minúsculo_com_underscore` (ex.: `oferta_do_dia`) e o idioma (pt_BR/en_US/es_ES) deve bater com o escolhido no formulário. Template inexistente/não aprovado → o envio falha com `FALHA_INTERNA` no relatório (nunca envia fora da política).
+
+### Opt-out de marketing
+
+O contato responde **PARE**, **SAIR** ou **STOP** (keyword isolada) → resposta automática de confirmação e o telefone é registrado no `MarketingOptOut` — campanhas futuras o filtram antes de criar os destinatários. Obrigatório pela política da Meta.
+
+## Variáveis de ambiente (campanhas/e2e)
+
+| Variável | Necessária | Observação |
+| --- | --- | --- |
+| `E2E_FIXTURES` | Só e2e local/CI | `1` habilita `/api/e2e/fixtures/site` (HTML de ecommerce/empresa fake para os testes). Nunca em produção. |
+| `SITE_FETCH_ALLOWED_HOSTS` | Só e2e local/CI | CSV de hosts que o guard SSRF aceita em `http://` (ex.: `127.0.0.1,localhost`) — o servidor do e2e busca a fixture local. Em produção a lista fica vazia (https-only). |
+
 ## Testes
 
-- **Unit** (`vitest`, sem rede): graph (envio/erros sanitizados/debug_token), crypto, oauth (state/CSRF/cookie/URL), discovery (cadeia debug_token → WABAs → números), inbound (parsing/filtro por phone_number_id), handoff, reply-core puro, webhook.security.
-- **Integration** (Postgres/Redis reais, fetch SEMPRE mockado): criação de conexão (limite do plano, gate de assinatura, verify token gerado, expiração via debug_token), webhook (replay por externalId, AWAITING_HUMAN preservado, assinatura), OAuth ponta-a-ponta (start/callback/picker com banco real), worker de respostas (comandos, handoff, tools, memória, token expirado).
-- **E2E** (`tests/e2e/specs/plans.spec.ts`): criação de conexão + verificação REAL do webhook no app rodando.
+- **Unit** (`vitest`, sem rede): graph (envio/erros sanitizados/debug_token), crypto, oauth (state/CSRF/cookie/URL), discovery (cadeia debug_token → WABAs → números), inbound (parsing/filtro por phone_number_id), handoff, reply-core puro, webhook.security, ssrf-guard (IPs privados, redirects, cap), analyzer (JSON-LD/og:*), scheduling-core (00:00 BRT = 03:00 UTC + roundtrip).
+- **Integration** (Postgres/Redis reais, fetch SEMPRE mockado): criação de conexão (limite do plano, gate de assinatura, verify token gerado, expiração via debug_token), webhook (replay por externalId, AWAITING_HUMAN preservado, assinatura), OAuth ponta-a-ponta (start/callback/picker com banco real), worker de respostas (comandos, handoff, tools, memória, token expirado), campanhas (happy path com `now` injetado, template ignora janela, opt-out, checkpoint PENDING, claim duplo, pacing, #131030→fallback), biblioteca de sites (offerId forjado rejeitado, url única, isChosen único, rescan, rate limit), segurança (IDOR, audit sem PII, cota/rate limit).
+- **E2E** (`tests/e2e/specs/plans.spec.ts`, `tests/e2e/specs/campaigns.spec.ts`): conexão real com verificação do webhook; biblioteca de sites com a fixture + 2 contatos + campanha agendada (Brasília) + relatório pendente + cancelamento — nunca espera envio real (o worker não roda no servidor e2e).
 - Manual (Development): cadastre um usuário teste como **Tester** no app da Meta, conecte um WABA de teste e verifique `?oauth=ok` + webhook automático.
 
 ## Diagnóstico de erros

@@ -379,6 +379,53 @@ async function main(): Promise<void> {
     },
   });
 
+  // Tenant dedicado do e2e de campanhas (tests/e2e/specs/campaigns.spec.ts).
+  // O spec cria contatos/campanhas/sites REAIS e o resíduo quebraria os
+  // specs que assumem a demo vazia (dashboard: "0 contatos"; email:
+  // "Nenhuma campanha enviada") — além de correr em worker paralelo.
+  // Isolado aqui, o spec polui só a própria casa. STARTER de propósito:
+  // o spec exercita a cota 1/mês (agenda → cancela → agenda → cancela).
+  const campaignsE2ETenant = await prisma.tenant.upsert({
+    where: { slug: 'campanhas-e2e' },
+    update: {},
+    create: {
+      slug: 'campanhas-e2e',
+      name: 'Campanhas E2E',
+      plan: { connect: { code: 'STARTER' } },
+    },
+  });
+
+  const campaignsE2EUser = await prisma.user.upsert({
+    where: { email: 'owner@campanhas-e2e.smartatende.local' },
+    update: { passwordHash: await hashPassword('Demo1234'), emailVerifiedAt: new Date() },
+    create: {
+      email: 'owner@campanhas-e2e.smartatende.local',
+      name: 'Dono das Campanhas E2E',
+      passwordHash: await hashPassword('Demo1234'),
+      emailVerifiedAt: new Date(),
+    },
+  });
+
+  await prisma.userTenant.upsert({
+    where: {
+      userId_tenantId: { userId: campaignsE2EUser.id, tenantId: campaignsE2ETenant.id },
+    },
+    update: {},
+    create: { userId: campaignsE2EUser.id, tenantId: campaignsE2ETenant.id, role: 'OWNER' },
+  });
+
+  await prisma.subscription.upsert({
+    where: { tenantId: campaignsE2ETenant.id },
+    update: {},
+    create: {
+      tenantId: campaignsE2ETenant.id,
+      planId: starterPlan.id,
+      status: 'ACTIVE',
+      currentPeriodStart: new Date(),
+      currentPeriodEnd: new Date(Date.now() + 30 * DAY_MS),
+    },
+  });
+
   // Agente de IA padrão da Clínica Demo (spec §9) — usado pelo chat /painel/ia.
   await prisma.aIAgent.upsert({
     where: { id: '00000000-0000-4000-8000-000000000001' },

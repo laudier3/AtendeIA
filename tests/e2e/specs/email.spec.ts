@@ -119,13 +119,14 @@ test('campanhas: página no painel e envio honesto por ambiente', async ({ page 
     await expect(page.getByText('Campanha enviada para 1 destinatário(s).')).toBeVisible();
   } else {
     // Sem mailer nada é criado (falha-fechada): mensagem honesta e o
-    // histórico continua vazio.
+    // histórico continua vazio (a lista é unificada e-mail+WhatsApp desde
+    // a Fase 9 — o estado vazio virou "Nenhuma campanha criada").
     await expect(
       page.getByText(
         'Serviço de e-mail não configurado (RESEND_API_KEY e RESEND_FROM). A campanha não foi enviada.',
       ),
     ).toBeVisible();
-    await expect(page.getByText('Nenhuma campanha enviada')).toBeVisible();
+    await expect(page.getByText('Nenhuma campanha criada')).toBeVisible();
   }
 });
 

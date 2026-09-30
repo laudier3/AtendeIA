@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dialog } from '@base-ui/react/dialog';
 import { Button } from '@smartatende/ui';
@@ -27,16 +27,17 @@ export function ContactFormDialog() {
   );
 
   // Sucesso → fecha e re-renderiza a lista (revalidatePath no servidor).
-  // Fechar é ajuste de estado durante o render (padrão do React, evita
-  // cascata de renders); o refresh fica no efeito, sem setState.
-  const [lastOk, setLastOk] = useState(false);
-  if (state.ok && !lastOk) {
-    setLastOk(true);
-    setOpen(false);
-  }
+  // O gatilho é a transição isPending true→false de CADA submit: `state.ok`
+  // sozinho não serve — no 2º envio seguido ok→ok não muda de valor e o
+  // dialog ficaria aberto com a página inerte (bug do latch lastOk).
+  const wasPending = useRef(false);
   useEffect(() => {
-    if (state.ok) router.refresh();
-  }, [state.ok, router]);
+    if (wasPending.current && !isPending && state.ok) {
+      setOpen(false);
+      router.refresh();
+    }
+    wasPending.current = isPending;
+  }, [isPending, state.ok, router]);
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>

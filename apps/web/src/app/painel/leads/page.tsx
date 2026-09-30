@@ -270,50 +270,57 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
               </div>
               <div className="divide-y divide-border/50 rounded-2xl border border-border/60 bg-card/60 px-2 py-1">
                 {contacts.map((contact) => (
-                  <Link
+                  // O checkbox fica FORA do Link: o clique nele não navega e o
+                  // toggle nativo dispara o onChange normalmente (dentro de um
+                  // Link o preventDefault mataria o change e a seleção travaria).
+                  <div
                     key={contact.id}
-                    href={`/painel/leads/${contact.id}`}
-                    className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-sidebar-accent/60"
                   >
                     <ContactCheckbox contactId={contact.id} name={contact.name} />
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-sm font-semibold text-primary ring-1 ring-primary/20">
-                      <span aria-hidden="true">{initialsOf(contact.name)}</span>
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="truncate text-sm font-medium">{contact.name}</span>
-                        <Badge variant={contact.type === 'LEAD' ? 'default' : 'outline'}>
-                          {CONTACT_TYPE_LABELS[contact.type as ContactTypeKey]}
-                        </Badge>
-                        {contact.lastStatus && (
-                          <Badge variant={LAST_STATUS_BADGE[contact.lastStatus]}>
-                            {CONVERSATION_STATUS_LABELS[contact.lastStatus]}
+                    <Link
+                      href={`/painel/leads/${contact.id}`}
+                      className="flex min-w-0 flex-1 flex-wrap items-center gap-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-sm font-semibold text-primary ring-1 ring-primary/20">
+                        <span aria-hidden="true">{initialsOf(contact.name)}</span>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-sm font-medium">{contact.name}</span>
+                          <Badge variant={contact.type === 'LEAD' ? 'default' : 'outline'}>
+                            {CONTACT_TYPE_LABELS[contact.type as ContactTypeKey]}
                           </Badge>
-                        )}
-                        {contact.source !== 'WHATSAPP' && (
-                          <Badge variant="secondary">
-                            {CONTACT_SOURCE_LABELS[contact.source as ContactSourceKey]}
-                          </Badge>
+                          {contact.lastStatus && (
+                            <Badge variant={LAST_STATUS_BADGE[contact.lastStatus]}>
+                              {CONVERSATION_STATUS_LABELS[contact.lastStatus]}
+                            </Badge>
+                          )}
+                          {contact.source !== 'WHATSAPP' && (
+                            <Badge variant="secondary">
+                              {CONTACT_SOURCE_LABELS[contact.source as ContactSourceKey]}
+                            </Badge>
+                          )}
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                          {formatContactPhone(contact.phone)} ·{' '}
+                          {contact.conversationCount === 1
+                            ? '1 conversa'
+                            : `${contact.conversationCount} conversas`}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right text-xs text-muted-foreground">
+                        {contact.lastMessageAt ? (
+                          <>
+                            <span className="block">Última atividade</span>
+                            {formatRelativeTime(contact.lastMessageAt)}
+                          </>
+                        ) : (
+                          'Sem conversas'
                         )}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {formatContactPhone(contact.phone)} ·{' '}
-                        {contact.conversationCount === 1
-                          ? '1 conversa'
-                          : `${contact.conversationCount} conversas`}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right text-xs text-muted-foreground">
-                      {contact.lastMessageAt ? (
-                        <>
-                          <span className="block">Última atividade</span>
-                          {formatRelativeTime(contact.lastMessageAt)}
-                        </>
-                      ) : (
-                        'Sem conversas'
-                      )}
-                    </span>
-                  </Link>
+                    </Link>
+                  </div>
                 ))}
               </div>
             </>

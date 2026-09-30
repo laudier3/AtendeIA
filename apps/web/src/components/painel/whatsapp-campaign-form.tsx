@@ -100,6 +100,7 @@ export function WhatsAppCampaignForm({
   return (
     <form action={action} noValidate className="space-y-5">
       <input type="hidden" name="contactIds" value={contactCsv} />
+      <input type="hidden" name="offerId" value={offerId} />
 
       <section aria-label="Contatos" className="space-y-2">
         <h3 className="text-sm font-semibold tracking-tight">1 · Contatos</h3>

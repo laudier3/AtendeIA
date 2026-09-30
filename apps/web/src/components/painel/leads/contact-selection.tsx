@@ -62,8 +62,10 @@ function useSelection(): SelectionContextValue {
 }
 
 /**
- * Checkbox de UMA linha (a linha inteira é Link para o detalhe do contato
- * — o clique no checkbox não navega).
+ * Checkbox de UMA linha. Fica FORA do Link da linha (o resto da linha é
+ * o Link para o detalhe): o clique aqui não navega, e o toggle nativo
+ * dispara o onChange normalmente — preventDefault no onClick mataria o
+ * evento de change e o checkbox controlado nunca mudaria de estado.
  */
 export function ContactCheckbox({ contactId, name }: { contactId: string; name: string }) {
   const { selected, toggle } = useSelection();
@@ -72,10 +74,6 @@ export function ContactCheckbox({ contactId, name }: { contactId: string; name: 
       type="checkbox"
       checked={selected.has(contactId)}
       onChange={() => toggle(contactId)}
-      onClick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-      }}
       aria-label={`Selecionar ${name}`}
       className="size-4 shrink-0 cursor-pointer accent-primary"
     />
