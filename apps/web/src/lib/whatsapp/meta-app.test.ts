@@ -6,7 +6,7 @@
  * da Meta (que ecoa o token) sai SANITIZADO — o secret nunca aparece;
  * sem as envs do app, lança honesto (o caller trata como não-fatal).
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WhatsAppGraphApiError } from './graph';
 import { configureWebhookAutomatically, metaAppCredentials } from './meta-app';
@@ -23,6 +23,13 @@ function jsonResponse(body: unknown, status = 200): Response {
     headers: { 'Content-Type': 'application/json' },
   });
 }
+
+beforeEach(() => {
+  // O Vitest injeta as envs do .env de dev — o contrato "sem envs" é por
+  // teste, nunca do ambiente de quem roda.
+  delete process.env.WHATSAPP_APP_ID;
+  delete process.env.WHATSAPP_APP_SECRET;
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();

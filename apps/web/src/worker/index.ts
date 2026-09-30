@@ -1,6 +1,8 @@
 import { loadEnvFile, parseEnv, QUEUES } from '@smartatende/config';
 import { Queue, Worker } from 'bullmq';
 import { createRedisConnection } from '../lib/redis';
+import { createCampaignProcessor } from './campaign-processor';
+import { createCampaignSweepProcessor } from './campaign-sweep-processor';
 import { createEmailProcessor } from './email-processor';
 import { createHealthPingProcessor } from './health-ping';
 import { createWhatsAppReplyProcessor } from './whatsapp-processor';
@@ -13,7 +15,11 @@ import { createWhatsAppReplyProcessor } from './whatsapp-processor';
  *   dead-letter na `emails-dlq` na última tentativa (spec §21);
  * - fila `whatsapp-replies` (Fase 4): resposta automática da IA via
  *   WhatsApp Cloud API com retry/backoff (sem DLQ — ver
- *   whatsapp-processor.ts).
+ *   whatsapp-processor.ts);
+ * - fila `whatsapp-campaigns` (Fase 9): envio de campanhas agendadas
+ *   (concurrency 1 — pacing por job) com checkpoint de PENDING;
+ * - fila `whatsapp-campaign-sweep` (Fase 9): job recorrente de 60s que
+ *   re-enfileira SCHEDULED vencidas sem job (rede de segurança).
  *
  * BullMQ 5.81.0 (pinned): no v6 `repeat` virou Job Scheduler — não
  * atualizar sem migrar a API.
@@ -74,6 +80,45 @@ whatsAppReplyWorker.on('failed', (job, err) => {
   );
 });
 
+const campaignQueue = new Queue(QUEUES.whatsappCampaigns, { connection });
+const campaignWorker = new Worker(QUEUES.whatsappCampaigns, createCampaignProcessor(), {
+  connection,
+  concurrency: 1,
+});
+
+campaignWorker.on('completed', (job, result) => {
+  console.log(
+    `[campaign-worker] campanha ${job.data.campaignId} → ${result.status} (${result.sent} enviadas, ${result.failed} com falha)`,
+  );
+});
+
+campaignWorker.on('failed', (job, err) => {
+  console.error(
+    `[campaign-worker] campanha ${job?.data.campaignId ?? '?'} falhou (tentativa ${job?.attemptsMade ?? '?'}):`,
+    err,
+  );
+});
+
+const campaignSweepQueue = new Queue(QUEUES.whatsappCampaignSweep, { connection });
+const campaignSweepWorker = new Worker(
+  QUEUES.whatsappCampaignSweep,
+  createCampaignSweepProcessor(),
+  {
+    connection,
+    concurrency: 1,
+  },
+);
+
+campaignSweepWorker.on('completed', (job, result) => {
+  console.log(
+    `[campaign-sweep] varredura #${job.id ?? '?'} → ${result.enqueued} campanha(s) enfileirada(s)`,
+  );
+});
+
+campaignSweepWorker.on('failed', (job, err) => {
+  console.error(`[campaign-sweep] varredura #${job?.id ?? '?'} falhou:`, err);
+});
+
 async function start(): Promise<void> {
   // Registro idempotente: mesmo jobId + repeat não duplica entre restarts.
   await healthQueue.add(
@@ -86,9 +131,25 @@ async function start(): Promise<void> {
       removeOnFail: 100,
     },
   );
+  await campaignSweepQueue.add(
+    'sweep',
+    {},
+    {
+      jobId: 'campaign-sweep-recurring',
+      repeat: { every: 60_000 },
+      removeOnComplete: 100,
+      removeOnFail: 100,
+    },
+  );
   console.log(`[worker] fila "${QUEUES.healthPing}" ativa — ping recorrente a cada 15s`);
   console.log(`[worker] fila "${QUEUES.emails}" ativa — envio com retry/backoff e DLQ`);
   console.log(`[worker] fila "${QUEUES.whatsappReplies}" ativa — respostas automáticas da IA`);
+  console.log(
+    `[worker] fila "${QUEUES.whatsappCampaigns}" ativa — campanhas agendadas (pacing por job)`,
+  );
+  console.log(
+    `[worker] fila "${QUEUES.whatsappCampaignSweep}" ativa — sweep de agendadas a cada 60s`,
+  );
 }
 
 let shuttingDown = false;
@@ -100,10 +161,14 @@ function shutdown(signal: string): void {
     await emailWorker.close();
     await healthWorker.close();
     await whatsAppReplyWorker.close();
+    await campaignWorker.close();
+    await campaignSweepWorker.close();
     await emailQueue.close();
     await emailDlq.close();
     await healthQueue.close();
     await whatsAppReplyQueue.close();
+    await campaignQueue.close();
+    await campaignSweepQueue.close();
     connection.quit();
     process.exit(0);
   })();

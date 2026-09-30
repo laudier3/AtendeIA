@@ -8,8 +8,9 @@
 //
 // Fase 6 — ordem do pipeline (todos os caminhos compartilham o mesmo
 // envio+persistência via sendReplyAndPersist):
-//   gates → skip AWAITING_HUMAN → dedupe → handoff keyword → comando
-//   → rate limit (só IA) → memória → IA com tools → envio (+handoff LLM)
+//   gates → skip AWAITING_HUMAN → dedupe → opt-out keyword → handoff
+//   keyword → comando → rate limit (só IA) → memória → IA com tools
+//   → envio (+handoff LLM)
 
 import { prisma } from '@smartatende/database';
 
@@ -48,6 +49,11 @@ import {
   resumeConversationFromAwaitingHuman,
 } from '@/lib/whatsapp/handoff-core';
 import { previewFromBody } from '@/lib/whatsapp/inbound-core';
+import {
+  detectOptOutRequest,
+  MARKETING_OPT_OUT_REPLY,
+  registerWhatsAppOptOut,
+} from '@/lib/whatsapp/marketing-opt-out';
 import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 import type { WhatsAppReplyJobData } from '@/lib/whatsapp/reply-queue';
 
@@ -257,7 +263,25 @@ export async function processWhatsAppReply(
     return { id: 'skip:already-answered' };
   }
 
-  // 8. Handoff por keyword (determinístico, ANTES da IA e do rate limit —
+  // 8. Opt-out de marketing (Fase 9): PARE/SAIR/STOP em texto curto
+  //    remove o contato das campanhas NA HORA (política da Meta) e
+  //    responde confirmação — mesmo envio+persistência dos demais
+  //    caminhos. Determinístico, ANTES da IA (custa zero e é obrigatório).
+  if (detectOptOutRequest(inbound.body)) {
+    await registerWhatsAppOptOut(connection.tenantId, to);
+    const sentId = await sendReplyAndPersist({
+      accessToken,
+      phoneNumberId: connection.phoneNumberId,
+      to,
+      tenantId: connection.tenantId,
+      conversationId,
+      body: MARKETING_OPT_OUT_REPLY,
+      status: 'OPEN',
+    });
+    return { id: sentId };
+  }
+
+  // 9. Handoff por keyword (determinístico, ANTES da IA e do rate limit —
   //    o rate limit existe para custo de LLM, não para acolher humano).
   //    Envio falho lança → retry; pós-envio nada relança.
   if (detectHandoffRequest(inbound.body)) {
@@ -281,7 +305,7 @@ export async function processWhatsAppReply(
     return { id: sentId };
   }
 
-  // 9. Comandos (camada determinística pré-IA, sem tokens e sem rate
+  // 10. Comandos (camada determinística pré-IA, sem tokens e sem rate
   //    limit): mensagem em formato de comando nunca chega ao LLM.
   const command = await resolveTenantCommand(connection.tenantId, inbound.body);
   if (command.type !== 'not-command') {
@@ -297,7 +321,7 @@ export async function processWhatsAppReply(
     return { id: sentId };
   }
 
-  // 10. Rate limit por conexão — protege SÓ o caminho da IA (um cliente
+  // 11. Rate limit por conexão — protege SÓ o caminho da IA (um cliente
   //     pode floodar o LLM; comandos/handoff passam antes de propósito).
   try {
     await enforceReplyRateLimit(connectionId, deps);
@@ -306,7 +330,7 @@ export async function processWhatsAppReply(
     throw error;
   }
 
-  // 11. Memória determinística do contato (extração por regex) + bloco
+  // 12. Memória determinística do contato (extração por regex) + bloco
   //     para o prompt. A própria mensagem já aparece na memória do turno
   //     (o update devolve o merge; o snapshot antigo é só fallback).
   //     Melhoria, não contrato — nunca derruba o turno.
@@ -319,7 +343,7 @@ export async function processWhatsAppReply(
     console.warn('[whatsapp] falha ao atualizar memória do contato:', error);
   }
 
-  // 12. Agente do tenant + histórico (INBOUND→user, OUTBOUND→assistant) e
+  // 13. Agente do tenant + histórico (INBOUND→user, OUTBOUND→assistant) e
   //     tools SÓ quando o tenant tem dados de negócio configurados. O ctx
   //     liga o agendamento da IA ao contato/conversa desta mensagem.
   const agent = await getOrCreateDefaultAgent(connection.tenantId, connection.tenant.name);
@@ -348,7 +372,7 @@ export async function processWhatsAppReply(
     companyDataUnavailable: !hasKnowledge,
   });
 
-  // 13. Handoff pedido pelo LLM ([HANDOFF]): texto limpo (ou a mensagem
+  // 14. Handoff pedido pelo LLM ([HANDOFF]): texto limpo (ou a mensagem
   //     padrão quando vazio) + transição AWAITING_HUMAN. O uso do LLM é
   //     registrado normalmente — o modelo rodou.
   if (result.handoff) {
@@ -372,7 +396,7 @@ export async function processWhatsAppReply(
     return { id: sentId };
   }
 
-  // 14. Caminho normal: resposta da IA enviada e registrada.
+  // 15. Caminho normal: resposta da IA enviada e registrada.
   const sentId = await sendReplyAndPersist({
     accessToken,
     phoneNumberId: connection.phoneNumberId,
