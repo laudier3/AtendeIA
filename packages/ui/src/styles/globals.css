@@ -146,6 +146,27 @@
   color-scheme: dark;
 }
 
+/*
+ * Popup do <select> nativo: no Chromium/Linux o popup segue o tema do SO
+ * (prefers-color-scheme), IGNORANDO o color-scheme CSS da página — com o
+ * SO claro ele abre branco enquanto o texto dos <option> herda o branco
+ * do tema escuro (nomes invisíveis). Pintar os <option> explicitamente
+ * corrige o popup nos DOIS temas (a seleção destacada continua por conta
+ * do navegador, legível sobre qualquer um dos fundos).
+ */
+select option {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
+
+/* A linha selecionada no popup é pintada pelo acento do tema do SO
+ * (azul claro no escuro, azul vivo no claro) e o background de
+ * option:checked é ignorado pelo Chromium — só a cor do texto vale.
+ * Texto escuro mantém o contraste sobre os DOIS tons de azul. */
+select option:checked {
+  color: oklch(0.22 0.03 258);
+}
+
 /* Grade sutil para fundos tecnológicos */
 @utility bg-grid {
   background-image:
