@@ -51,10 +51,10 @@ async function markEmailVerified(email: string): Promise<void> {
 }
 
 /** Registra um tenant NOVO (nasce sem assinatura → modal no 1º login). */
-async function registerNewTenant(page: Page, email: string): Promise<void> {
+async function registerNewTenant(page: Page, email: string, tenantName: string): Promise<void> {
   await page.goto('/registrar');
   await page.getByLabel('Seu nome').fill('Ana Nova');
-  await page.getByLabel('Nome da empresa').fill(`Nova Clínica ${runId}`);
+  await page.getByLabel('Nome da empresa').fill(tenantName);
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha', { exact: true }).fill('Senha123');
   await page.getByRole('button', { name: 'Criar conta' }).click();
@@ -134,8 +134,8 @@ test('demo com assinatura ativa: seção de planos real, sem modal, banner de ch
   await expect(page.getByText('Starter', { exact: true })).toBeVisible();
   await expect(page.getByText('Pro', { exact: true })).toBeVisible();
   await expect(page.getByText('Business', { exact: true })).toBeVisible();
-  await expect(page.getByText(/R\$\s*99,00/)).toBeVisible();
-  await expect(page.getByText(/R\$\s*399,00/)).toBeVisible();
+  await expect(page.getByText(/R\$\s*49,00/)).toBeVisible();
+  await expect(page.getByText(/R\$\s*199,00/)).toBeVisible();
 
   // Status REAL da assinatura vem do banco (demo é ACTIVE no seed).
   await expect(page.getByText('Plano atual')).toBeVisible();
@@ -156,7 +156,7 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
   page,
 }) => {
   const email = `ana-${runId}@teste.smartatende.local`;
-  await registerNewTenant(page, email);
+  await registerNewTenant(page, email, `Nova Clínica ${runId}`);
 
   // Modal de planos aparece no 1º login com os planos reais.
   // (Escopo `dialog`: a seção de planos atrás do modal tem os mesmos
@@ -194,11 +194,62 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
   await expect(page.getByText('Ative um plano para continuar')).toBeVisible();
 });
 
+test('tenant em TRIALING: sem modal, badge de teste grátis e sem botões de assinar', async ({
+  page,
+}) => {
+  const email = `trial-${runId}@teste.smartatende.local`;
+  // Nome ÚNICO do tenant (os outros testes deste arquivo registram o mesmo
+  // runId — findFirstOrThrow pegaria o tenant de outro teste).
+  const trialTenantName = `Nova Clínica Trial ${runId}`;
+  await registerNewTenant(page, email, trialTenantName);
+
+  // Fecha o modal do 1º login (sem assinatura) para o fixture entrar.
+  await page.getByRole('button', { name: 'Agora não' }).click();
+
+  // Fixture: o webhook real da Stripe deixaria a assinatura em TRIALING
+  // (checkout com trial de 15 dias). Aqui o estado nasce no banco como a
+  // Stripe faria — o resto é 100% real (gate, badges, botões).
+  const { prisma } = await import('@smartatende/database');
+  const tenant = await prisma.tenant.findFirstOrThrow({
+    where: { name: trialTenantName },
+  });
+  const starter = await prisma.plan.findUniqueOrThrow({ where: { code: 'STARTER' } });
+  const trialEndsAt = new Date(Date.now() + 15 * 86_400 * 1000);
+
+  try {
+    await prisma.subscription.upsert({
+      where: { tenantId: tenant.id },
+      create: {
+        tenantId: tenant.id,
+        planId: starter.id,
+        status: 'TRIALING',
+        trialEndsAt,
+      },
+      update: { status: 'TRIALING', trialEndsAt },
+    });
+
+    await page.reload();
+
+    // Trial conta como assinatura ativa: modal NÃO aparece.
+    await expect(page.getByText('Ative um plano para continuar')).toHaveCount(0);
+
+    // Badge de teste grátis com a data real do banco.
+    await expect(page.getByText(/Teste grátis ativo até/)).toBeVisible();
+
+    // Sem botões de assinar durante o trial (1 linha por tenant — sem
+    // checkout duplicado; o pagamento começa sozinho ao fim dos 15 dias).
+    await expect(page.getByRole('button', { name: /^Assinar/ })).toHaveCount(0);
+  } finally {
+    await prisma.subscription.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.$disconnect();
+  }
+});
+
 test('tenant sem assinatura: WhatsApp e IA bloqueados com caminho para os planos', async ({
   page,
 }) => {
   const email = `bia-${runId}@teste.smartatende.local`;
-  await registerNewTenant(page, email);
+  await registerNewTenant(page, email, `Nova Clínica Bia ${runId}`);
 
   // Fecha o modal para navegar.
   await page.getByRole('button', { name: 'Agora não' }).click();

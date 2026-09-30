@@ -124,7 +124,7 @@ test('registro cria empresa real e cai no painel com dados do banco', async ({ p
   // Plano e preço reais do banco ficam em Configurações.
   await page.goto('/painel/configuracoes');
   await expect(page.getByText('Plano Starter')).toBeVisible();
-  await expect(page.getByText(/R\$\s*99,00/)).toBeVisible();
+  await expect(page.getByText(/R\$\s*49,00/)).toBeVisible();
 });
 
 test('login com senha errada mostra erro e não cria sessão', async ({ page }) => {

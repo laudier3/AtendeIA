@@ -25,10 +25,11 @@ export class NoActiveSubscriptionError extends Error {
 }
 
 export type TenantSubscription = {
-  status: 'ACTIVE' | 'PAST_DUE' | 'CANCELED';
+  status: 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'TRIALING';
   cancelAtPeriodEnd: boolean;
   currentPeriodStart: Date | null;
   currentPeriodEnd: Date | null;
+  trialEndsAt: Date | null;
   plan: { code: string; name: string };
 };
 
@@ -42,6 +43,7 @@ export const getSubscriptionForTenant = cache(
         cancelAtPeriodEnd: true,
         currentPeriodStart: true,
         currentPeriodEnd: true,
+        trialEndsAt: true,
         plan: { select: { code: true, name: true } },
       },
     });
@@ -95,6 +97,7 @@ export const getBillingOverview = cache(
             cancelAtPeriodEnd: true,
             currentPeriodStart: true,
             currentPeriodEnd: true,
+            trialEndsAt: true,
             plan: { select: { code: true, name: true } },
           },
         },

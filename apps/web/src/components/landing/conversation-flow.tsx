@@ -45,7 +45,7 @@ const STEPS: { icon: LucideIcon; title: string; description: string }[] = [
 /** Chat ilustrativo mostrando o fluxo completo em ação. */
 function FlowChat() {
   return (
-    <div className="relative mx-auto w-full max-w-md">
+    <div className="relative mx-auto w-full max-w-md overflow-hidden">
       <div
         aria-hidden="true"
         className="absolute -inset-6 animate-glow-pulse rounded-[2rem] bg-primary/15 blur-3xl"

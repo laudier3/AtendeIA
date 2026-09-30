@@ -32,6 +32,27 @@ export const CONTACT_TYPE_LABELS = {
 
 export type ContactTypeKey = keyof typeof CONTACT_TYPE_LABELS;
 
+/** Origem do contato no CRM (Fase 9). */
+export const CONTACT_SOURCE_LABELS = {
+  WHATSAPP: 'WhatsApp',
+  MANUAL: 'Manual',
+  IMPORT: 'Importado',
+} as const;
+
+export type ContactSourceKey = keyof typeof CONTACT_SOURCE_LABELS;
+
+/** Telefone do banco (só dígitos) → exibição "+55 (11) 99999-8888". */
+export function formatContactPhone(phone: string | null | undefined): string {
+  const digits = phone ?? '';
+  if (digits.length === 12 && digits.startsWith('55')) {
+    return `+${digits.slice(0, 2)} (${digits.slice(2, 4)}) ${digits.slice(4, 8)}-${digits.slice(8)}`;
+  }
+  if (digits.length === 13 && digits.startsWith('55')) {
+    return `+${digits.slice(0, 2)} (${digits.slice(2, 4)}) ${digits.slice(4, 9)}-${digits.slice(9)}`;
+  }
+  return digits;
+}
+
 /** Limites conhecidos dos planos (usado na seção de planos e configurações). */
 export const LIMIT_LABELS: Record<string, string> = {
   users: 'Usuários',

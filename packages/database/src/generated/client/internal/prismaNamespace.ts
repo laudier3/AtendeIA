@@ -3404,7 +3404,11 @@ export const ContactScalarFieldEnum = {
   tenantId: 'tenantId',
   name: 'name',
   phone: 'phone',
+  email: 'email',
   type: 'type',
+  source: 'source',
+  notes: 'notes',
+  profile: 'profile',
   preferences: 'preferences',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3473,6 +3477,7 @@ export const SubscriptionScalarFieldEnum = {
   stripeSubscriptionId: 'stripeSubscriptionId',
   currentPeriodStart: 'currentPeriodStart',
   currentPeriodEnd: 'currentPeriodEnd',
+  trialEndsAt: 'trialEndsAt',
   cancelAtPeriodEnd: 'cancelAtPeriodEnd',
   canceledAt: 'canceledAt',
   createdAt: 'createdAt',
@@ -4044,6 +4049,20 @@ export type EnumContactTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'ContactType[]'
  */
 export type ListEnumContactTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContactType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ContactSource'
+ */
+export type EnumContactSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContactSource'>
+    
+
+
+/**
+ * Reference to a field of type 'ContactSource[]'
+ */
+export type ListEnumContactSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContactSource[]'>
     
 
 

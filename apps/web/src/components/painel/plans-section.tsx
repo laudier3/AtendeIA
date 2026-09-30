@@ -41,6 +41,15 @@ function SubscriptionStatusBadge({
       </Badge>
     );
   }
+  if (overview.subscription?.status === 'TRIALING') {
+    const until = formatDate(overview.subscription.trialEndsAt);
+    return (
+      <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
+        <Sparkles data-icon="inline-start" className="size-3" aria-hidden="true" />
+        {until ? `Teste grátis ativo até ${until}` : 'Teste grátis ativo'}
+      </Badge>
+    );
+  }
   if (overview.subscription?.status === 'PAST_DUE') {
     return (
       <Badge variant="secondary">
@@ -99,6 +108,10 @@ export async function PlansSection({
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Planos</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Escolha o plano da {user.tenant.name} e ative o WhatsApp e a IA de atendimento.
+          </p>
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Sparkles className="size-3.5 shrink-0 text-fuchsia-400" aria-hidden="true" />
+            15 dias grátis em todos os planos — o cartão só é cobrado após o teste.
           </p>
         </div>
         <SubscriptionStatusBadge overview={overview} />

@@ -1,16 +1,17 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dialog } from '@base-ui/react/dialog';
-import { Button, cn } from '@smartatende/ui';
+import { cn } from '@smartatende/ui';
 import { Sparkles } from 'lucide-react';
 
-import { dismissPlansModalAction, subscribeAction, type BillingState } from '@/app/actions/billing';
-import { FormMessage } from '@/components/auth/fields';
+import { dismissPlansModalAction } from '@/app/actions/billing';
 import { formatPrice } from '@/lib/format';
+import { PLAN_MODAL_COOKIE, SESSION_TTL_SECONDS } from '@/lib/session-cookie';
 import type { PlanSummary } from '@/lib/subscription';
 import { LIMIT_LABELS } from './labels';
+import { SubscribeButton } from './subscribe-button';
 
 /**
  * Modal de planos exibido a cada login enquanto o tenant não tiver plano
@@ -37,12 +38,23 @@ export function PlansModal({
   tenantName: string;
 }) {
   const router = useRouter();
-  const [state, subscribe, isPending] = useActionState<BillingState, FormData>(subscribeAction, {});
+  const dismissedRef = useRef(false);
 
   function handleOpenChange(open: boolean) {
-    if (!open) {
-      // Esc, backdrop ou "Agora não": grava o dismiss e deixa o servidor
-      // re-renderizar o layout sem o modal.
+    if (!open && !dismissedRef.current) {
+      // Idempotente: o base-ui pode disparar onOpenChange mais de uma vez
+      // no mesmo fechamento (fechar + desmontar no refresh).
+      dismissedRef.current = true;
+      // Cookie no CLIENTE primeiro, síncrono: sob carga a action pode
+      // demorar e um reload/navegação logo após o clique chegaria ao
+      // servidor sem o cookie — o modal voltaria nesta mesma sessão.
+      // Sem httpOnly (impossível via JS); o logout apaga pelo mesmo
+      // nome+path, então o dismiss continua morrendo no logout.
+      document.cookie = `${PLAN_MODAL_COOKIE}=1; max-age=${SESSION_TTL_SECONDS}; path=/; samesite=lax${
+        location.protocol === 'https:' ? '; secure' : ''
+      }`;
+      // Esc, backdrop ou "Agora não": grava o dismiss httpOnly no servidor
+      // e re-renderiza o layout sem o modal.
       void dismissPlansModalAction().then(() => router.refresh());
     }
   }
@@ -94,12 +106,11 @@ export function PlansModal({
                   ))}
                 </ul>
                 {canSubscribe ? (
-                  <form action={subscribe} className="mt-4">
-                    <input type="hidden" name="planCode" value={plan.code} />
-                    <Button type="submit" className="w-full" disabled={isPending}>
-                      Assinar {plan.name}
-                    </Button>
-                  </form>
+                  <SubscribeButton
+                    planCode={plan.code}
+                    planName={plan.name}
+                    className="mt-4 w-full"
+                  />
                 ) : (
                   <p className="mt-4 text-xs text-muted-foreground">
                     Peça para o Dono, Admin ou Gerente assinar.
@@ -108,8 +119,6 @@ export function PlansModal({
               </div>
             ))}
           </div>
-
-          <FormMessage message={state.message} />
 
           <div className="mt-5 flex items-center justify-end gap-3">
             <Dialog.Close

@@ -126,6 +126,9 @@ ok ".env pronto — integrações opcionais (Stripe, Resend, WhatsApp…): copie
 
 log "5/8 Override de produção do compose (portas locais + URLs do domínio)"
 OVERRIDE="$APP_DIR/infra/docker/docker-compose.override.yml"
+# Chave publicável da Stripe (checkout embutido): NEXT_PUBLIC_* é inlinado
+# no BUILD do web — sem isso o botão de assinar aparece desabilitado.
+STRIPE_PK=$(grep -E '^NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=[^[:space:]]+' "$ENV_FILE" | tail -1 | cut -d= -f2- || true)
 cat > "$OVERRIDE" <<EOF
 # GERADO pelo deploy.sh — NÃO editar nem commitar (contém secrets).
 services:
@@ -142,6 +145,7 @@ services:
     build:
       args:
         NEXT_PUBLIC_APP_URL: ${APP_URL}
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${STRIPE_PK}
     environment:
       DATABASE_URL: postgresql://smartatende:${DB_PASSWORD}@postgres:5432/smartatende?schema=public
       APP_URL: ${APP_URL}

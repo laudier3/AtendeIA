@@ -20,6 +20,10 @@ FROM deps AS build
 WORKDIR /repo
 ARG NEXT_PUBLIC_APP_URL=http://localhost
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+# NEXT_PUBLIC_* é inlinado no BUILD — o checkout embutido da Stripe
+# precisa da chave publicável aqui (o env_file só vale no runtime).
+ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 RUN npm run build --workspace @smartatende/web
 RUN npm run worker:build --workspace @smartatende/web
 

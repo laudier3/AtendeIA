@@ -42,6 +42,7 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     subActive,
     subPastDue,
     subCanceled,
+    subTrialing,
     mrr,
     affiliatesTotal,
     affiliatesActive,
@@ -56,6 +57,7 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     prisma.subscription.count({ where: { status: 'ACTIVE' } }),
     prisma.subscription.count({ where: { status: 'PAST_DUE' } }),
     prisma.subscription.count({ where: { status: 'CANCELED' } }),
+    prisma.subscription.count({ where: { status: 'TRIALING' } }),
     // MRR: soma dos preços dos planos das assinaturas ativas.
     prisma.subscription.findMany({
       where: { status: 'ACTIVE' },
@@ -73,7 +75,7 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     subscriptions: {
       total: subTotal,
       active: subActive,
-      trialing: 0, // o sync do Stripe mapeia trialing→ACTIVE (histórico)
+      trialing: subTrialing,
       canceled: subCanceled,
       pastDue: subPastDue,
       mrrCents: mrr.reduce((acc, row) => acc + row.plan.priceCents, 0),
@@ -448,11 +450,28 @@ export async function adminUpdatePlan(input: {
 }): Promise<'ok' | 'not_found'> {
   const existing = await prisma.plan.findUnique({ where: { id: input.planId } });
   if (!existing) return 'not_found';
+
+  // Preços da Stripe são IMUTÁVEIS: mudou o valor → esquece o
+  // stripePriceId (o próximo checkout cria um Price novo via
+  // ensurePriceForPlan) e arquiva o antigo best-effort. Assinaturas
+  // existentes seguem no preço antigo até a próxima renovação/cobrança.
+  const priceChanged = input.priceCents !== undefined && input.priceCents !== existing.priceCents;
+  if (priceChanged && existing.stripePriceId) {
+    try {
+      const { getStripe } = await import('@/lib/billing/stripe');
+      const stripe = getStripe();
+      if (stripe) await stripe.prices.update(existing.stripePriceId, { active: false });
+    } catch (error) {
+      console.error('[admin] falha ao arquivar price antigo na Stripe:', error);
+    }
+  }
+
   await prisma.plan.update({
     where: { id: existing.id },
     data: {
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}),
+      ...(priceChanged ? { stripePriceId: null } : {}),
       ...(input.active !== undefined ? { active: input.active } : {}),
       ...(input.limits !== undefined ? { limits: input.limits } : {}),
     },

@@ -16,7 +16,7 @@ export function ThemeSync() {
     document.documentElement.classList.toggle('dark', isDark);
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', isDark ? '#060a14' : '#ffffff');
+      ?.setAttribute('content', isDark ? '#060a14' : '#f4f4f1'); // branco fosco do --background claro
     dispatchThemeChange(); // mantém o ícone do ThemeToggle coerente
   }, []);
   return null;

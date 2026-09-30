@@ -60,38 +60,47 @@
  * Tema claro (base shadcn + verde da marca) — ativado removendo a classe
  * `dark` do <html> (toggle de tema). O primário verde mantém a identidade
  * da marca nos botões/link em claro.
+ *
+ * "Branco fosco" (pedido do usuário): nada de branco puro — fundos com um
+ * cinza quente bem claro (oklch ~0.97-0.985, tom 90). Hierarquia mantida:
+ * background (mais fosco) < sidebar < card/popover (mais claros, leem como
+ * "branco" sobre o fundo). secondary/muted/accent descem junto para chips
+ * e hovers continuarem visíveis sobre o fundo novo.
  */
 :root {
   color-scheme: light;
-  --background: oklch(1 0 0);
+  --background: oklch(0.8 0.004 90);
   --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  --card: oklch(0.985 0.003 90);
   --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
+  --popover: oklch(0.985 0.003 90);
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.5 0.14 152);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.97 0 0);
+  --secondary: oklch(0.955 0.003 90);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --muted: oklch(0.955 0.003 90);
+  --muted-foreground: oklch(36.965% 0.00272 16.432);
+  --accent: oklch(0.955 0.003 90);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.5 0.14 152);
-  --chart-1: oklch(0.87 0 0);
+  /* Verde vivo no tema claro (mesmo chroma do neon do dark, escurecido
+     para contraste sobre fundo branco) — o gráfico de conversas fica
+     chamativo também de dia. */
+  --chart-1: oklch(0.58 0.19 152);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: oklch(0.974 0.004 90);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.5 0.14 152);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent: oklch(0.95 0.003 90);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.5 0.14 152);

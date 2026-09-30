@@ -12,18 +12,22 @@
     "worker:build": "esbuild src/worker/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=.worker/index.mjs --external:pg --external:@prisma/* --external:@node-rs/argon2 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\""
   },
   "dependencies": {
+    "@base-ui/react": "^1.7.0",
     "@smartatende/config": "*",
     "@smartatende/ui": "*",
     "@smartatende/validation": "*",
-    "@base-ui/react": "^1.7.0",
+    "@stripe/react-stripe-js": "^3.11.0",
+    "@stripe/stripe-js": "^7.10.0",
     "bullmq": "^5.81.0",
+    "csv-parse": "^7.0.3",
     "ioredis": "^5.11.1",
     "lucide-react": "^1.38.0",
     "next": "16.3.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",
-    "stripe": "^22.6.1"
+    "stripe": "^22.6.1",
+    "unpdf": "^1.8.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

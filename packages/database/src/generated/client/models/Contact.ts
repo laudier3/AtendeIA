@@ -29,7 +29,10 @@ export type ContactMinAggregateOutputType = {
   tenantId: string | null
   name: string | null
   phone: string | null
+  email: string | null
   type: $Enums.ContactType | null
+  source: $Enums.ContactSource | null
+  notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -39,7 +42,10 @@ export type ContactMaxAggregateOutputType = {
   tenantId: string | null
   name: string | null
   phone: string | null
+  email: string | null
   type: $Enums.ContactType | null
+  source: $Enums.ContactSource | null
+  notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -49,7 +55,11 @@ export type ContactCountAggregateOutputType = {
   tenantId: number
   name: number
   phone: number
+  email: number
   type: number
+  source: number
+  notes: number
+  profile: number
   preferences: number
   createdAt: number
   updatedAt: number
@@ -62,7 +72,10 @@ export type ContactMinAggregateInputType = {
   tenantId?: true
   name?: true
   phone?: true
+  email?: true
   type?: true
+  source?: true
+  notes?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,7 +85,10 @@ export type ContactMaxAggregateInputType = {
   tenantId?: true
   name?: true
   phone?: true
+  email?: true
   type?: true
+  source?: true
+  notes?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,7 +98,11 @@ export type ContactCountAggregateInputType = {
   tenantId?: true
   name?: true
   phone?: true
+  email?: true
   type?: true
+  source?: true
+  notes?: true
+  profile?: true
   preferences?: true
   createdAt?: true
   updatedAt?: true
@@ -166,7 +186,11 @@ export type ContactGroupByOutputType = {
   tenantId: string
   name: string
   phone: string | null
+  email: string | null
   type: $Enums.ContactType
+  source: $Enums.ContactSource
+  notes: string | null
+  profile: runtime.JsonValue | null
   preferences: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
@@ -198,7 +222,11 @@ export type ContactWhereInput = {
   tenantId?: Prisma.UuidFilter<"Contact"> | string
   name?: Prisma.StringFilter<"Contact"> | string
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
+  email?: Prisma.StringNullableFilter<"Contact"> | string | null
   type?: Prisma.EnumContactTypeFilter<"Contact"> | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFilter<"Contact"> | $Enums.ContactSource
+  notes?: Prisma.StringNullableFilter<"Contact"> | string | null
+  profile?: Prisma.JsonNullableFilter<"Contact">
   preferences?: Prisma.JsonNullableFilter<"Contact">
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
@@ -213,7 +241,11 @@ export type ContactOrderByWithRelationInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  profile?: Prisma.SortOrderInput | Prisma.SortOrder
   preferences?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -232,7 +264,11 @@ export type ContactWhereUniqueInput = Prisma.AtLeast<{
   tenantId?: Prisma.UuidFilter<"Contact"> | string
   name?: Prisma.StringFilter<"Contact"> | string
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
+  email?: Prisma.StringNullableFilter<"Contact"> | string | null
   type?: Prisma.EnumContactTypeFilter<"Contact"> | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFilter<"Contact"> | $Enums.ContactSource
+  notes?: Prisma.StringNullableFilter<"Contact"> | string | null
+  profile?: Prisma.JsonNullableFilter<"Contact">
   preferences?: Prisma.JsonNullableFilter<"Contact">
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
@@ -247,7 +283,11 @@ export type ContactOrderByWithAggregationInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  profile?: Prisma.SortOrderInput | Prisma.SortOrder
   preferences?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -264,7 +304,11 @@ export type ContactScalarWhereWithAggregatesInput = {
   tenantId?: Prisma.UuidWithAggregatesFilter<"Contact"> | string
   name?: Prisma.StringWithAggregatesFilter<"Contact"> | string
   phone?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
+  email?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
   type?: Prisma.EnumContactTypeWithAggregatesFilter<"Contact"> | $Enums.ContactType
+  source?: Prisma.EnumContactSourceWithAggregatesFilter<"Contact"> | $Enums.ContactSource
+  notes?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
+  profile?: Prisma.JsonNullableWithAggregatesFilter<"Contact">
   preferences?: Prisma.JsonNullableWithAggregatesFilter<"Contact">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Contact"> | Date | string
@@ -274,7 +318,11 @@ export type ContactCreateInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -289,7 +337,11 @@ export type ContactUncheckedCreateInput = {
   tenantId: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -302,7 +354,11 @@ export type ContactUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -317,7 +373,11 @@ export type ContactUncheckedUpdateInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -331,7 +391,11 @@ export type ContactCreateManyInput = {
   tenantId: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -341,7 +405,11 @@ export type ContactUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -352,7 +420,11 @@ export type ContactUncheckedUpdateManyInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -378,7 +450,11 @@ export type ContactCountOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
+  profile?: Prisma.SortOrder
   preferences?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -389,7 +465,10 @@ export type ContactMaxOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -399,7 +478,10 @@ export type ContactMinOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -460,6 +542,10 @@ export type EnumContactTypeFieldUpdateOperationsInput = {
   set?: $Enums.ContactType
 }
 
+export type EnumContactSourceFieldUpdateOperationsInput = {
+  set?: $Enums.ContactSource
+}
+
 export type ContactCreateNestedOneWithoutConversationsInput = {
   create?: Prisma.XOR<Prisma.ContactCreateWithoutConversationsInput, Prisma.ContactUncheckedCreateWithoutConversationsInput>
   connectOrCreate?: Prisma.ContactCreateOrConnectWithoutConversationsInput
@@ -510,7 +596,11 @@ export type ContactCreateWithoutTenantInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -523,7 +613,11 @@ export type ContactUncheckedCreateWithoutTenantInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -566,7 +660,11 @@ export type ContactScalarWhereInput = {
   tenantId?: Prisma.UuidFilter<"Contact"> | string
   name?: Prisma.StringFilter<"Contact"> | string
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
+  email?: Prisma.StringNullableFilter<"Contact"> | string | null
   type?: Prisma.EnumContactTypeFilter<"Contact"> | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFilter<"Contact"> | $Enums.ContactSource
+  notes?: Prisma.StringNullableFilter<"Contact"> | string | null
+  profile?: Prisma.JsonNullableFilter<"Contact">
   preferences?: Prisma.JsonNullableFilter<"Contact">
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
@@ -576,7 +674,11 @@ export type ContactCreateWithoutConversationsInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -590,7 +692,11 @@ export type ContactUncheckedCreateWithoutConversationsInput = {
   tenantId: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -618,7 +724,11 @@ export type ContactUpdateWithoutConversationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -632,7 +742,11 @@ export type ContactUncheckedUpdateWithoutConversationsInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -644,7 +758,11 @@ export type ContactCreateWithoutPaymentsInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -658,7 +776,11 @@ export type ContactUncheckedCreateWithoutPaymentsInput = {
   tenantId: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -686,7 +808,11 @@ export type ContactUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -700,7 +826,11 @@ export type ContactUncheckedUpdateWithoutPaymentsInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -712,7 +842,11 @@ export type ContactCreateWithoutAppointmentsInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -726,7 +860,11 @@ export type ContactUncheckedCreateWithoutAppointmentsInput = {
   tenantId: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -754,7 +892,11 @@ export type ContactUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -768,7 +910,11 @@ export type ContactUncheckedUpdateWithoutAppointmentsInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -780,7 +926,11 @@ export type ContactCreateManyTenantInput = {
   id?: string
   name: string
   phone?: string | null
+  email?: string | null
   type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -790,7 +940,11 @@ export type ContactUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -803,7 +957,11 @@ export type ContactUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -816,7 +974,11 @@ export type ContactUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -876,7 +1038,11 @@ export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   tenantId?: boolean
   name?: boolean
   phone?: boolean
+  email?: boolean
   type?: boolean
+  source?: boolean
+  notes?: boolean
+  profile?: boolean
   preferences?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -892,7 +1058,11 @@ export type ContactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   tenantId?: boolean
   name?: boolean
   phone?: boolean
+  email?: boolean
   type?: boolean
+  source?: boolean
+  notes?: boolean
+  profile?: boolean
   preferences?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -904,7 +1074,11 @@ export type ContactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   tenantId?: boolean
   name?: boolean
   phone?: boolean
+  email?: boolean
   type?: boolean
+  source?: boolean
+  notes?: boolean
+  profile?: boolean
   preferences?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -916,13 +1090,17 @@ export type ContactSelectScalar = {
   tenantId?: boolean
   name?: boolean
   phone?: boolean
+  email?: boolean
   type?: boolean
+  source?: boolean
+  notes?: boolean
+  profile?: boolean
   preferences?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "phone" | "type" | "preferences" | "createdAt" | "updatedAt", ExtArgs["result"]["contact"]>
+export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "phone" | "email" | "type" | "source" | "notes" | "profile" | "preferences" | "createdAt" | "updatedAt", ExtArgs["result"]["contact"]>
 export type ContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.Contact$conversationsArgs<ExtArgs>
@@ -950,7 +1128,19 @@ export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     tenantId: string
     name: string
     phone: string | null
+    email: string | null
     type: $Enums.ContactType
+    source: $Enums.ContactSource
+    /**
+     * Anotações manuais do dono/agente (editadas no painel).
+     */
+    notes: string | null
+    /**
+     * Perfil do cliente gerado por IA (Fase 9): { summary, interests,
+     * intent, generatedAt } — conteúdo originado de LLM, ler SEMPRE com
+     * parser defensivo.
+     */
+    profile: runtime.JsonValue | null
     /**
      * Memória determinística do cliente (Fase 6): extraída por regex das
      * mensagens, nunca por LLM. Shape estável { name?, sizes[], interests[],
@@ -1391,7 +1581,11 @@ export interface ContactFieldRefs {
   readonly tenantId: Prisma.FieldRef<"Contact", 'String'>
   readonly name: Prisma.FieldRef<"Contact", 'String'>
   readonly phone: Prisma.FieldRef<"Contact", 'String'>
+  readonly email: Prisma.FieldRef<"Contact", 'String'>
   readonly type: Prisma.FieldRef<"Contact", 'ContactType'>
+  readonly source: Prisma.FieldRef<"Contact", 'ContactSource'>
+  readonly notes: Prisma.FieldRef<"Contact", 'String'>
+  readonly profile: Prisma.FieldRef<"Contact", 'Json'>
   readonly preferences: Prisma.FieldRef<"Contact", 'Json'>
   readonly createdAt: Prisma.FieldRef<"Contact", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Contact", 'DateTime'>

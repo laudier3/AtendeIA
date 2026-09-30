@@ -12,12 +12,12 @@ test('landing renderiza hero e planos reais do banco em pt-BR', async ({ page })
 
   await expect(page.getByRole('heading', { name: 'Planos' })).toBeVisible();
 
-  // Planos vêm do seed no Postgres — o preço do STARTER (R$ 99,00) tem que
+  // Planos vêm do seed no Postgres — o preço do STARTER (R$ 49,00) tem que
   // aparecer. O \s cobre o no-break space do toLocaleString pt-BR.
-  await expect(page.getByText(/R\$\s*99,00/)).toBeVisible();
+  await expect(page.getByText(/R\$\s*49,00/)).toBeVisible();
 
-  // Fase 2: o cadastro existe de verdade — os CTAs levam a /registrar e o
-  // texto é honesto sobre o pagamento (chega na próxima fase).
-  await expect(page.getByText(/pagamento da assinatura chega na próxima fase/)).toBeVisible();
+  // O cadastro existe de verdade — os CTAs levam a /registrar e o texto
+  // divulga o teste grátis dos planos (Frente 4).
+  await expect(page.getByText(/15 dias de teste em todos os planos/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Escolher Starter' })).toBeVisible();
 });

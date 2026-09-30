@@ -223,7 +223,7 @@ const PLANS = [
   {
     code: 'STARTER',
     name: 'Starter',
-    priceCents: 9900,
+    priceCents: 4900,
     currency: 'BRL',
     limits: {
       users: 2,
@@ -236,7 +236,7 @@ const PLANS = [
   {
     code: 'PRO',
     name: 'Pro',
-    priceCents: 19900,
+    priceCents: 9900,
     currency: 'BRL',
     limits: {
       users: 5,
@@ -249,7 +249,7 @@ const PLANS = [
   {
     code: 'BUSINESS',
     name: 'Business',
-    priceCents: 39900,
+    priceCents: 19900,
     currency: 'BRL',
     limits: {
       users: 15,
@@ -263,9 +263,21 @@ const PLANS = [
 
 async function main(): Promise<void> {
   for (const plan of PLANS) {
+    // Preços da Stripe são IMUTÁVEIS: quando o valor muda, esquece o
+    // stripePriceId — o próximo checkout cria um Price novo via
+    // ensurePriceForPlan (assinaturas existentes seguem no preço antigo).
+    const existing = await prisma.plan.findUnique({
+      where: { code: plan.code },
+      select: { priceCents: true },
+    });
+    const priceChanged = existing !== null && existing.priceCents !== plan.priceCents;
     await prisma.plan.upsert({
       where: { code: plan.code },
-      update: { priceCents: plan.priceCents, limits: plan.limits },
+      update: {
+        priceCents: plan.priceCents,
+        limits: plan.limits,
+        ...(priceChanged ? { stripePriceId: null } : {}),
+      },
       create: { ...plan },
     });
   }

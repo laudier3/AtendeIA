@@ -13,6 +13,18 @@ import { prisma } from '@smartatende/database';
 
 export type WebhookSourceName = 'STRIPE' | 'WHATSAPP';
 
+/** Já recebido? (checagem de replay ANTES de processar). */
+export async function webhookEventExists(
+  source: WebhookSourceName,
+  externalId: string,
+): Promise<boolean> {
+  const existing = await prisma.webhookEvent.findUnique({
+    where: { source_externalId: { source, externalId } },
+    select: { id: true },
+  });
+  return existing !== null;
+}
+
 export async function recordWebhookEvent(
   source: WebhookSourceName,
   externalId: string,

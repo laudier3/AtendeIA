@@ -154,7 +154,7 @@ export default async function Home() {
               ))}
             </div>
             <p className="mt-8 text-center text-sm text-muted-foreground">
-              Crie sua conta grátis e comece hoje — o pagamento da assinatura chega na próxima fase.
+              Crie sua conta grátis e comece hoje — 15 dias de teste em todos os planos.
             </p>
           </div>
         </section>

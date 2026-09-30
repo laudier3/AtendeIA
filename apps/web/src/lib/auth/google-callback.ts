@@ -7,8 +7,9 @@
 //     (o dono comprovou o e-mail; Google verificou de novo) e loga;
 //   - e-mail cadastrado SEM confirmação local → conflito honesto (não
 //     vinculamos: pré-registro de terceiro não pode capturar o login);
-//   - nada encontrado → cria usuário + empresa (STARTER, OWNER) como
-//     no cadastro normal.
+//   - nada encontrado → cria usuário + empresa (plano vindo do state do
+//     OAuth quando o fluxo partiu do /registrar; fallback STARTER, OWNER)
+//     como no cadastro normal.
 
 import { prisma } from '@smartatende/database';
 
@@ -27,8 +28,15 @@ export type GoogleLoginOutcome =
   | { kind: 'email-conflict' }
   | { kind: 'blocked' };
 
-/** Login/cadastro via Google. Lança em falha de infra (rota → ?google=interno). */
-export async function loginWithGoogleUser(info: GoogleUserInfo): Promise<GoogleLoginOutcome> {
+/**
+ * Login/cadastro via Google. `planCode` (opcional, revalidado no banco)
+ * é usado SÓ na criação de conta nova — logins existentes ignoram.
+ * Lança em falha de infra (rota → ?google=interno).
+ */
+export async function loginWithGoogleUser(
+  info: GoogleUserInfo,
+  planCode?: string,
+): Promise<GoogleLoginOutcome> {
   const byGoogle = await prisma.user.findUnique({
     where: { googleId: info.sub },
     include: { tenants: { take: 1, orderBy: { joinedAt: 'asc' } } },
@@ -64,9 +72,12 @@ export async function loginWithGoogleUser(info: GoogleUserInfo): Promise<GoogleL
   }
 
   // Cadastro novo: usuário + empresa + papel OWNER numa transação. O
-  // e-mail vem verificado pelo Google (emailVerifiedAt = agora).
-  const starter = await prisma.plan.findUnique({ where: { code: 'STARTER' } });
-  if (!starter) throw new Error('Plano STARTER ausente no banco.');
+  // e-mail vem verificado pelo Google (emailVerifiedAt = agora). O plano
+  // é resolvido no banco como no cadastro por senha (nunca confiar na
+  // URL/state sem revalidar); sem código válido → STARTER.
+  const chosenPlan = planCode ? await prisma.plan.findUnique({ where: { code: planCode } }) : null;
+  const plan = chosenPlan ?? (await prisma.plan.findUnique({ where: { code: 'STARTER' } }));
+  if (!plan) throw new Error('Plano STARTER ausente no banco.');
 
   const displayName = info.name || info.email;
   const created = await prisma.$transaction(async (tx) => {
@@ -81,7 +92,7 @@ export async function loginWithGoogleUser(info: GoogleUserInfo): Promise<GoogleL
     const tenant = await createTenantWithUniqueSlug(
       tx,
       `Empresa de ${displayName}`.slice(0, 120),
-      starter.id,
+      plan.id,
     );
     await tx.userTenant.create({ data: { userId: user.id, tenantId: tenant.id, role: 'OWNER' } });
     return { userId: user.id, tenantId: tenant.id };

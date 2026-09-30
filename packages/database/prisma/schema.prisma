@@ -74,6 +74,13 @@ enum ContactType {
   CLIENT // já comprou / contratou
 }
 
+/// Origem do contato no CRM (Fase 9 — painel).
+enum ContactSource {
+  WHATSAPP // capturado automaticamente pelo webhook do WhatsApp
+  MANUAL // adicionado pelo painel
+  IMPORT // importado via CSV/PDF
+}
+
 /// Status de uma conversa (Fase 4 — painel).
 enum ConversationStatus {
   OPEN // Em andamento
@@ -119,6 +126,7 @@ enum SubscriptionStatus {
   ACTIVE // pagamento em dia — acesso liberado
   PAST_DUE // cobrança falhou — acesso mantido durante a regularização
   CANCELED // encerrada
+  TRIALING // teste grátis (15 dias) — acesso liberado até trialEndsAt
 }
 
 /// Status de uma conexão com a WhatsApp Cloud API (Fase 4).
@@ -363,7 +371,15 @@ model Contact {
   tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   name          String
   phone         String?
+  email         String? // sem unique: família pode compartilhar e-mail
   type          ContactType    @default(LEAD)
+  source        ContactSource  @default(WHATSAPP)
+  /// Anotações manuais do dono/agente (editadas no painel).
+  notes         String?
+  /// Perfil do cliente gerado por IA (Fase 9): { summary, interests,
+  /// intent, generatedAt } — conteúdo originado de LLM, ler SEMPRE com
+  /// parser defensivo.
+  profile       Json?
   /// Memória determinística do cliente (Fase 6): extraída por regex das
   /// mensagens, nunca por LLM. Shape estável { name?, sizes[], interests[],
   /// dislikes[], priceMin?, priceMax?, updatedAt } — ler SEMPRE com parser
@@ -479,6 +495,8 @@ model Subscription {
   stripeSubscriptionId String?            @unique
   currentPeriodStart   DateTime?
   currentPeriodEnd     DateTime?
+  /// Fim do teste grátis (só preenchido enquanto status = TRIALING).
+  trialEndsAt          DateTime?
   cancelAtPeriodEnd    Boolean            @default(false)
   canceledAt           DateTime?
   commissions          AffiliateCommission[]

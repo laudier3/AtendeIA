@@ -34,6 +34,10 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  // Chave PÚBLICA da Stripe (pk_...): vai ao client para o Embedded
+  // Checkout (@stripe/react-stripe-js). Sem ela o checkout embutido não
+  // renderiza — a action de assinar devolve o erro honesto.
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   // Remetente verificado no Resend ("smartatende <atendimento@dominio.com>").
   // Mailer só opera com KEY e FROM juntos (degradação honesta caso falte).

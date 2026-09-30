@@ -84,6 +84,15 @@ export const ContactType = {
 export type ContactType = (typeof ContactType)[keyof typeof ContactType]
 
 
+export const ContactSource = {
+  WHATSAPP: 'WHATSAPP',
+  MANUAL: 'MANUAL',
+  IMPORT: 'IMPORT'
+} as const
+
+export type ContactSource = (typeof ContactSource)[keyof typeof ContactSource]
+
+
 export const ConversationStatus = {
   OPEN: 'OPEN',
   UNREAD: 'UNREAD',
@@ -132,7 +141,8 @@ export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
 export const SubscriptionStatus = {
   ACTIVE: 'ACTIVE',
   PAST_DUE: 'PAST_DUE',
-  CANCELED: 'CANCELED'
+  CANCELED: 'CANCELED',
+  TRIALING: 'TRIALING'
 } as const
 
 export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]

@@ -349,37 +349,11 @@ export type ContactListItem = {
 
 export const getContacts = cache(
   async (tenantId: string, type: 'ALL' | 'LEAD' | 'CLIENT'): Promise<ContactListItem[]> => {
-    const where: Record<string, unknown> = { tenantId };
-    if (type !== 'ALL') where.type = type;
-    const contacts = await prisma.contact.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-      select: {
-        id: true,
-        name: true,
-        phone: true,
-        type: true,
-        createdAt: true,
-        _count: { select: { conversations: { where: { deletedAt: null } } } },
-        conversations: {
-          where: { deletedAt: null },
-          orderBy: { lastMessageAt: 'desc' },
-          take: 1,
-          select: { status: true, lastMessageAt: true },
-        },
-      },
-    });
-    return contacts.map((contact) => ({
-      id: contact.id,
-      name: contact.name,
-      phone: contact.phone,
-      type: contact.type,
-      createdAt: contact.createdAt,
-      conversationCount: contact._count.conversations,
-      lastStatus: contact.conversations[0]?.status ?? null,
-      lastMessageAt: contact.conversations[0]?.lastMessageAt ?? null,
-    }));
+    // Compat: devolve os itens (sem paginação). A página de leads usa
+    // getContactsPage (lib/contacts) — lista paginada com busca.
+    const { getContactsPage } = await import('@/lib/contacts');
+    const page = await getContactsPage(tenantId, { type, q: '', page: 1, pageSize: 50 });
+    return page.items;
   },
 );
 

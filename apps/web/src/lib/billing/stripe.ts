@@ -10,7 +10,7 @@ import {
 import { getBaseUrl } from '@/lib/email/config';
 import { sendEmail } from '@/lib/email/service';
 import type { EmailTemplateKey, TemplateDataMap } from '@/lib/email/templates';
-import { recordWebhookEvent } from '@/lib/webhook-events';
+import { recordWebhookEvent, webhookEventExists } from '@/lib/webhook-events';
 
 /**
  * Cobrança via Stripe (Fase 3). Regras:
@@ -35,6 +35,9 @@ export class BillingConfigError extends Error {
     this.name = 'BillingConfigError';
   }
 }
+
+/** Teste grátis de todas as assinaturas novas (dias). */
+export const TRIAL_PERIOD_DAYS = 15;
 
 let stripeClient: Stripe | null = null;
 
@@ -92,13 +95,18 @@ export type CreateCheckoutSessionInput = {
 };
 
 /**
- * Checkout de assinatura (mode subscription). Um customer por tenant
+ * Checkout de assinatura (mode subscription) EMBUTIDO na própria página
+ * (ui_mode embedded — o cliente nunca sai do site): devolve o client_secret
+ * para o `<EmbeddedCheckout/>` do @stripe/react-stripe-js. Trial de 15 dias
+ * + cartão obrigatório (payment_method_types card). Um customer por tenant
  * (metadata tenantId, persistido em Subscription.stripeCustomerId) —
  * `client_reference_id` + `subscription_data.metadata` levam o tenant ao
  * webhook. A linha Subscription nasce CANCELED (não dá acesso até o
  * webhook confirmar — o gate consulta só o status real).
  */
-export async function createCheckoutSession(input: CreateCheckoutSessionInput): Promise<string> {
+export async function createCheckoutSession(
+  input: CreateCheckoutSessionInput,
+): Promise<{ clientSecret: string }> {
   const stripe = getStripe();
   if (!stripe) throw new BillingConfigError();
 
@@ -134,17 +142,19 @@ export async function createCheckoutSession(input: CreateCheckoutSessionInput): 
   const baseUrl = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? '';
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
+    ui_mode: 'embedded',
     customer: customerId,
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: input.tenantId,
-    success_url: `${baseUrl}/painel?checkout=ok`,
-    cancel_url: `${baseUrl}/painel?checkout=cancelado`,
+    return_url: `${baseUrl}/painel?checkout=ok`,
+    payment_method_types: ['card'],
     subscription_data: {
       metadata: { tenantId: input.tenantId, planCode: input.planCode },
+      trial_period_days: TRIAL_PERIOD_DAYS,
     },
   });
-  if (!session.url) throw new Error('Stripe não retornou a URL de checkout.');
-  return session.url;
+  if (!session.client_secret) throw new Error('Stripe não retornou o client_secret do checkout.');
+  return { clientSecret: session.client_secret };
 }
 
 // ─── E-mails de pagamento (Fase 8) ───────────────────────────────
@@ -204,12 +214,15 @@ async function sendOwnerPaymentEmail<K extends EmailTemplateKey>(params: {
 
 // ─── Sincronização via webhook ───────────────────────────────────
 
+type InternalSubscriptionStatus = 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'TRIALING';
+
 /** Status Stripe → status interno (PAST_DUE = dunning, mantém acesso). */
-function mapStripeStatus(status: string): 'ACTIVE' | 'PAST_DUE' | 'CANCELED' {
+function mapStripeStatus(status: string): InternalSubscriptionStatus {
   switch (status) {
     case 'active':
-    case 'trialing':
       return 'ACTIVE';
+    case 'trialing':
+      return 'TRIALING';
     case 'past_due':
     case 'unpaid':
     case 'paused':
@@ -225,6 +238,7 @@ type StripeSubscriptionLike = {
   cancel_at_period_end: boolean;
   current_period_start: number | null;
   current_period_end: number | null;
+  trial_end: number | null;
   metadata?: Record<string, string> | null;
 };
 
@@ -242,7 +256,7 @@ async function applySubscriptionState(input: {
   subscription: StripeSubscriptionLike;
   planCode?: string | null;
   stripeCustomerId?: string | null;
-  statusOverride?: 'ACTIVE' | 'PAST_DUE' | 'CANCELED';
+  statusOverride?: InternalSubscriptionStatus;
 }): Promise<void> {
   const { tenantId, subscription: sub } = input;
   const status = input.statusOverride ?? mapStripeStatus(sub.status);
@@ -259,6 +273,9 @@ async function applySubscriptionState(input: {
   }
   if (!planId) throw new Error(`Sem plano mapeável para o evento do tenant ${tenantId}.`);
 
+  // trialEndsAt acompanha o STATUS (não o campo): o objeto mantém trial_end
+  // após o fim do trial — confiar nele reativaria o badge de teste.
+  const trialEndsAt = status === 'TRIALING' ? epochToDate(sub.trial_end) : null;
   const canceledAt = status === 'CANCELED' ? new Date() : null;
   await prisma.$transaction([
     prisma.subscription.upsert({
@@ -271,6 +288,7 @@ async function applySubscriptionState(input: {
         stripeSubscriptionId: sub.id,
         currentPeriodStart: epochToDate(sub.current_period_start),
         currentPeriodEnd: epochToDate(sub.current_period_end),
+        trialEndsAt,
         cancelAtPeriodEnd: sub.cancel_at_period_end,
         ...(canceledAt ? { canceledAt } : {}),
       },
@@ -281,6 +299,7 @@ async function applySubscriptionState(input: {
         stripeSubscriptionId: sub.id,
         currentPeriodStart: epochToDate(sub.current_period_start),
         currentPeriodEnd: epochToDate(sub.current_period_end),
+        trialEndsAt,
         cancelAtPeriodEnd: sub.cancel_at_period_end,
         ...(canceledAt ? { canceledAt } : {}),
       },
@@ -356,13 +375,21 @@ export type SubscriptionSyncResult = { handled: boolean; replayed: boolean };
 export async function syncSubscriptionFromStripeEvent(
   event: StripeWebhookEvent,
 ): Promise<SubscriptionSyncResult> {
-  const replayed = !(await recordWebhookEvent('STRIPE', event.id));
-  if (replayed) return { handled: true, replayed: true };
+  if (await webhookEventExists('STRIPE', event.id)) {
+    return { handled: true, replayed: true };
+  }
+
+  // Fim bem-sucedido de QUALQUER caminho: registra o evento para o
+  // reenvio da Stripe virar replay (nunca antes — ver doc acima).
+  const finishHandled = async (): Promise<SubscriptionSyncResult> => {
+    await recordWebhookEvent('STRIPE', event.id);
+    return { handled: true, replayed: false };
+  };
 
   switch (event.type) {
     case 'checkout.session.completed': {
       const session = event.data.object as Stripe.Checkout.Session;
-      if (session.mode !== 'subscription') return { handled: true, replayed: false };
+      if (session.mode !== 'subscription') return finishHandled();
       const tenantId = session.client_reference_id ?? session.metadata?.tenantId ?? null;
       const subscriptionId = typeof session.subscription === 'string' ? session.subscription : null;
       if (!tenantId || !subscriptionId) {
@@ -396,7 +423,7 @@ export async function syncSubscriptionFromStripeEvent(
         sourceEventId: event.id,
         paymentConfirmed: session.payment_status === 'paid',
       });
-      return { handled: true, replayed: false };
+      return finishHandled();
     }
 
     case 'customer.subscription.created':
@@ -414,7 +441,7 @@ export async function syncSubscriptionFromStripeEvent(
       if (mapStripeStatus(sub.status) === 'CANCELED') {
         await runAffiliateReversal(tenantId);
       }
-      return { handled: true, replayed: false };
+      return finishHandled();
     }
 
     case 'customer.subscription.deleted': {
@@ -436,7 +463,7 @@ export async function syncSubscriptionFromStripeEvent(
           data: { companyName: recipient.companyName, planName: recipient.planName },
         }),
       }).catch(() => {});
-      return { handled: true, replayed: false };
+      return finishHandled();
     }
 
     case 'charge.refunded': {
@@ -452,7 +479,7 @@ export async function syncSubscriptionFromStripeEvent(
         });
         if (subscription) await runAffiliateReversal(subscription.tenantId);
       }
-      return { handled: true, replayed: false };
+      return finishHandled();
     }
 
     case 'charge.dispute.created':
@@ -463,7 +490,7 @@ export async function syncSubscriptionFromStripeEvent(
       // Stripe re-tentam a reversão).
       const dispute = event.data.object as Stripe.Dispute;
       const chargeId = typeof dispute.charge === 'string' ? dispute.charge : null;
-      if (!chargeId) return { handled: true, replayed: false };
+      if (!chargeId) return finishHandled();
       try {
         const stripe = getStripe();
         const charge = stripe ? await stripe.charges.retrieve(chargeId) : null;
@@ -478,84 +505,90 @@ export async function syncSubscriptionFromStripeEvent(
       } catch (error) {
         console.error('[affiliate] falha ao tratar disputa de cobrança:', error);
       }
-      return { handled: true, replayed: false };
+      return finishHandled();
     }
 
     case 'invoice.payment_failed':
     case 'invoice.paid': {
       const invoice = event.data.object as Stripe.Invoice;
       const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
-      if (!customerId) return { handled: true, replayed: false };
+      if (!customerId) return finishHandled();
       const subscription = await prisma.subscription.findUnique({
         where: { stripeCustomerId: customerId },
         select: { tenantId: true, status: true },
       });
-      // Dunning: pagamento falhou → PAST_DUE (mantém acesso); pago → ACTIVE.
-      if (subscription) {
-        const status = event.type === 'invoice.payment_failed' ? 'PAST_DUE' : 'ACTIVE';
-        const previousStatus = subscription.status;
-        if (previousStatus !== status) {
-          await prisma.subscription.update({
-            where: { tenantId: subscription.tenantId },
-            data: { status },
-          });
-          await prisma.auditLog.create({
-            data: { action: 'subscription.webhook', tenantId: subscription.tenantId },
-          });
+      if (!subscription) return finishHandled();
 
-          // Fase 8: e-mails de pagamento apenas na TRANSIÇÃO real de status
-          // (a guarda acima também blinda invoice repetida/replay).
-          if (event.type === 'invoice.payment_failed') {
-            void sendOwnerPaymentEmail({
-              tenantId: subscription.tenantId,
-              build: (recipient) => ({
-                template: 'paymentFailed',
-                data: {
-                  companyName: recipient.companyName,
-                  planName: recipient.planName,
-                  manageLink: `${getBaseUrl()}/painel`,
-                },
-              }),
-            }).catch(() => {});
-          } else if (previousStatus === 'PAST_DUE') {
-            // Renovação paga: fatura quitada após dunning.
-            void sendOwnerPaymentEmail({
-              tenantId: subscription.tenantId,
-              build: (recipient) => ({
-                template: 'subscriptionRenewed',
-                data: { companyName: recipient.companyName, planName: recipient.planName },
-              }),
-            }).catch(() => {});
-          } else if (previousStatus === 'CANCELED') {
-            // Pagou sem checkout (ex.: retomada via fatura) — mesma mensagem
-            // de assinatura nova do checkout. ACTIVE → nada (o checkout já
-            // avisou — evita duplicar).
-            void sendOwnerPaymentEmail({
-              tenantId: subscription.tenantId,
-              build: (recipient) => ({
-                template: 'subscriptionCreated',
-                data: { companyName: recipient.companyName, planName: recipient.planName },
-              }),
-            }).catch(() => {});
-          }
+      // Guarda do trial: a fatura de US$0 do dia 0 dispara invoice.paid
+      // com a subscription em trialing — sem o guard viraria ACTIVE e
+      // confirmaria comissão de afiliado indevidamente. A transição
+      // trialing→active chega via customer.subscription.updated.
+      if (subscription.status === 'TRIALING') return finishHandled();
+
+      // Dunning: pagamento falhou → PAST_DUE (mantém acesso); pago → ACTIVE.
+      const status = event.type === 'invoice.payment_failed' ? 'PAST_DUE' : 'ACTIVE';
+      const previousStatus = subscription.status;
+      if (previousStatus !== status) {
+        await prisma.subscription.update({
+          where: { tenantId: subscription.tenantId },
+          data: { status },
+        });
+        await prisma.auditLog.create({
+          data: { action: 'subscription.webhook', tenantId: subscription.tenantId },
+        });
+
+        // Fase 8: e-mails de pagamento apenas na TRANSIÇÃO real de status
+        // (a guarda acima também blinda invoice repetida/replay).
+        if (event.type === 'invoice.payment_failed') {
+          void sendOwnerPaymentEmail({
+            tenantId: subscription.tenantId,
+            build: (recipient) => ({
+              template: 'paymentFailed',
+              data: {
+                companyName: recipient.companyName,
+                planName: recipient.planName,
+                manageLink: `${getBaseUrl()}/painel`,
+              },
+            }),
+          }).catch(() => {});
+        } else if (previousStatus === 'PAST_DUE') {
+          // Renovação paga: fatura quitada após dunning.
+          void sendOwnerPaymentEmail({
+            tenantId: subscription.tenantId,
+            build: (recipient) => ({
+              template: 'subscriptionRenewed',
+              data: { companyName: recipient.companyName, planName: recipient.planName },
+            }),
+          }).catch(() => {});
+        } else if (previousStatus === 'CANCELED') {
+          // Pagou sem checkout (ex.: retomada via fatura) — mesma mensagem
+          // de assinatura nova do checkout. ACTIVE → nada (o checkout já
+          // avisou — evita duplicar).
+          void sendOwnerPaymentEmail({
+            tenantId: subscription.tenantId,
+            build: (recipient) => ({
+              template: 'subscriptionCreated',
+              data: { companyName: recipient.companyName, planName: recipient.planName },
+            }),
+          }).catch(() => {});
         }
       }
 
       // Pagamento confirmado: comissão PENDING → AVAILABLE (ou nasce
       // AVAILABLE se o checkout não passou por aqui — retomada via
       // fatura). Idempotente por construção; nunca derruba o webhook.
-      if (subscription && event.type === 'invoice.paid') {
+      if (event.type === 'invoice.paid') {
         await runAffiliateCommissionHooks({
           tenantId: subscription.tenantId,
           sourceEventId: event.id,
           paymentConfirmed: true,
         });
       }
-      return { handled: true, replayed: false };
+      return finishHandled();
     }
 
     default:
       // Evento desconhecido: ack (registrado) — nunca falha o webhook.
-      return { handled: true, replayed: false };
+      return finishHandled();
   }
 }

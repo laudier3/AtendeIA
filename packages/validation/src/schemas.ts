@@ -523,3 +523,49 @@ export const humanReplySchema = z.object({
 });
 
 export type HumanReplyInput = z.infer<typeof humanReplySchema>;
+
+/**
+ * Telefone de contato (CRM): aceita formato livre — máscaras BR, DDI,
+ * espaços — porque o usuário digita solto; a action normaliza com
+ * onlyDigits e o banco guarda SÓ os dígitos (10-13). Vazio limpa.
+ */
+export const contactPhoneSchema = z
+  .string()
+  .trim()
+  .max(30, 'Telefone muito longo')
+  .refine((value) => value === '' || /^\+?[\d\s().-]{8,30}$/.test(value), {
+    message: 'Telefone inválido — use apenas números, espaços e sinais',
+  });
+
+/** Campos editáveis do contato (CRUD manual do painel — Fase 9). */
+export const contactFieldsSchema = z.object({
+  name: z.string().trim().min(2, 'Informe o nome').max(120, 'Nome muito longo'),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254)
+    .refine((value) => value === '' || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value), {
+      message: 'Email inválido',
+    }),
+  phone: contactPhoneSchema,
+  type: z.enum(['LEAD', 'CLIENT'], { message: 'Tipo inválido' }),
+  notes: z.string().trim().max(2000, 'Anotações muito longas').optional(),
+});
+
+export type ContactFieldsInput = z.infer<typeof contactFieldsSchema>;
+
+/** Criação manual de contato: mesmos campos + id do contato no update. */
+export const contactCreateSchema = contactFieldsSchema;
+export type ContactCreateInput = z.infer<typeof contactCreateSchema>;
+
+export const contactUpdateSchema = contactFieldsSchema.extend({
+  contactId: uuidSchema,
+});
+export type ContactUpdateInput = z.infer<typeof contactUpdateSchema>;
+
+/** Geração de perfil por IA: apenas o id (posse revalidada no servidor). */
+export const contactProfileSchema = z.object({
+  contactId: uuidSchema,
+});
+export type ContactProfileInput = z.infer<typeof contactProfileSchema>;

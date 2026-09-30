@@ -22,25 +22,64 @@ import { cn } from '@smartatende/ui';
 import type { SessionUser } from '@/lib/auth';
 import { UserAvatar } from './user-avatar';
 
+// Cada item tem sua cor fixa de ícone (mesma linha de cores do header do
+// painel) — o ícone fica colorido sempre, ativo ou não.
 const NAV_ITEMS = [
-  { href: '/painel', label: 'Visão geral', icon: LayoutDashboard, exact: true },
-  { href: '/painel/conversas', label: 'Conversas', icon: MessagesSquare, exact: false },
-  { href: '/painel/agenda', label: 'Agenda', icon: CalendarDays, exact: false },
-  { href: '/painel/leads', label: 'Leads', icon: Users, exact: false },
+  {
+    href: '/painel',
+    label: 'Visão geral',
+    icon: LayoutDashboard,
+    exact: true,
+    color: 'text-sky-400',
+  },
+  {
+    href: '/painel/conversas',
+    label: 'Conversas',
+    icon: MessagesSquare,
+    exact: false,
+    color: 'text-emerald-400',
+  },
+  {
+    href: '/painel/agenda',
+    label: 'Agenda',
+    icon: CalendarDays,
+    exact: false,
+    color: 'text-violet-400',
+  },
+  { href: '/painel/leads', label: 'Leads', icon: Users, exact: false, color: 'text-amber-400' },
   {
     href: '/painel/campanhas',
     label: 'Campanhas',
     icon: Megaphone,
     exact: false,
+    color: 'text-rose-400',
     // Fase 8 (spec §35): só papéis de gestão enviam e-mails de marketing.
     roles: ['OWNER', 'ADMIN', 'MANAGER'],
   },
-  { href: '/painel/relatorios', label: 'Relatórios', icon: BarChart3, exact: false },
-  { href: '/painel/ia', label: 'IA', icon: Sparkles, exact: false },
-  { href: '/painel/integracoes', label: 'Integrações', icon: Plug, exact: false },
-  { href: '/painel/configuracoes', label: 'Configurações', icon: Settings, exact: false },
+  {
+    href: '/painel/relatorios',
+    label: 'Relatórios',
+    icon: BarChart3,
+    exact: false,
+    color: 'text-cyan-400',
+  },
+  { href: '/painel/ia', label: 'IA', icon: Sparkles, exact: false, color: 'text-fuchsia-400' },
+  {
+    href: '/painel/integracoes',
+    label: 'Integrações',
+    icon: Plug,
+    exact: false,
+    color: 'text-indigo-400',
+  },
+  {
+    href: '/painel/configuracoes',
+    label: 'Configurações',
+    icon: Settings,
+    exact: false,
+    color: 'text-teal-400',
+  },
   // Programa de afiliados (spec §22): área própria fora de /painel.
-  { href: '/afiliado', label: 'Afiliados', icon: Handshake, exact: false },
+  { href: '/afiliado', label: 'Afiliados', icon: Handshake, exact: false, color: 'text-lime-400' },
 ] as const;
 
 type SidebarContentProps = {
@@ -137,7 +176,7 @@ export function SidebarContent({
                   : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
               )}
             >
-              <item.icon className="size-5 shrink-0" aria-hidden="true" />
+              <item.icon className={cn('size-5 shrink-0', item.color)} aria-hidden="true" />
               <span className={cn('min-w-0 flex-1 truncate', collapsed && 'sr-only')}>
                 {item.label}
               </span>

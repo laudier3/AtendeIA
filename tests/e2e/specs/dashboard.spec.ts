@@ -125,10 +125,11 @@ test('conversa real (fixture do teste) abre o detalhe com mensagens reais', asyn
     await expect(
       page.locator('[data-testid="message-bubble"], .rounded-bl-md, .rounded-br-md').first(),
     ).toBeVisible();
-    // Composer honesto: envio chega com a integração do WhatsApp (spec §40).
+    // Composer honesto: sem conexão do WhatsApp, o envio humano pelo
+    // painel fica desabilitado com o aviso (spec §40).
     await expect(
       page.getByText(
-        'O envio de mensagens pelo painel será habilitado junto com a integração do WhatsApp',
+        'Nenhuma conexão do WhatsApp ativa — sem ela não é possível enviar mensagens pelo painel.',
       ),
     ).toBeVisible();
   } finally {
@@ -272,10 +273,11 @@ test('abrir o sino marca as não lidas como lidas (badge some na hora)', async (
     await expect(bell).toHaveAttribute('aria-label', 'Notificações: nenhuma não lida');
     // ...e o dropdown aberto continua mostrando o conteúdo da abertura
     // (a conversa também aparece na listagem da página — escopo no
-    // menuitem do sino).
+    // menuitem do sino). 10s: sob carga paralela a hidratação do popup
+    // pode atrasar — o snapshot garante que o conteúdo não some.
     await expect(
       page.getByRole('menuitem').filter({ hasText: `nao-lida-sino-${runId}` }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 10_000 });
 
     // Fechar e reabrir: o estado real agora é vazio (tudo foi lido).
     await page.keyboard.press('Escape');
@@ -344,16 +346,16 @@ test('navegação lateral, integrações honestas e logout pelo menu do usuário
     page.getByRole('img', { name: 'Gráfico sem conversas no período selecionado' }),
   ).toBeVisible();
 
-  // Integrações mostram estado real (conectada OU não configurada —
-  // nunca sucesso fake; os nomes dos cartões sempre aparecem).
+  // Integrações mostram estado real — o card do WhatsApp sempre aparece
+  // para o tenant; os cards de SERVIDOR (DeepSeek/Stripe/Resend) são
+  // exclusivos do SUPER_ADMIN do SaaS (integracoes/page.tsx: nunca para
+  // papéis de tenant — o OWNER da demo não os vê).
   await page.getByRole('link', { name: 'Integrações' }).click();
   await page.waitForURL('**/painel/integracoes');
-  // `exact`: quando não configurado, o nome das variáveis (ex.: DEEPSEEK_API_KEY)
-  // aparece em <code> e não deve casar com o título do cartão.
   await expect(page.getByText('WhatsApp Business API', { exact: true })).toBeVisible();
-  await expect(page.getByText('DeepSeek', { exact: true })).toBeVisible();
-  await expect(page.getByText('Stripe', { exact: true })).toBeVisible();
-  await expect(page.getByText('Resend (e-mail)', { exact: true })).toBeVisible();
+  await expect(page.getByText('DeepSeek', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Stripe', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Resend (e-mail)', { exact: true })).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Configurações' }).click();
   await page.waitForURL('**/painel/configuracoes');

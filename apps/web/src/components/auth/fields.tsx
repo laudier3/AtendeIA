@@ -70,7 +70,7 @@ export function FormMessage({
 }: {
   message?: string | undefined;
   /** true = tom de sucesso (resposta genérica de reenvio etc.). */
-  ok?: boolean;
+  ok?: boolean | undefined;
 }) {
   if (!message) return null;
   return (

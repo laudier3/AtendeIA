@@ -35,6 +35,7 @@ export type SubscriptionMinAggregateOutputType = {
   stripeSubscriptionId: string | null
   currentPeriodStart: Date | null
   currentPeriodEnd: Date | null
+  trialEndsAt: Date | null
   cancelAtPeriodEnd: boolean | null
   canceledAt: Date | null
   createdAt: Date | null
@@ -50,6 +51,7 @@ export type SubscriptionMaxAggregateOutputType = {
   stripeSubscriptionId: string | null
   currentPeriodStart: Date | null
   currentPeriodEnd: Date | null
+  trialEndsAt: Date | null
   cancelAtPeriodEnd: boolean | null
   canceledAt: Date | null
   createdAt: Date | null
@@ -65,6 +67,7 @@ export type SubscriptionCountAggregateOutputType = {
   stripeSubscriptionId: number
   currentPeriodStart: number
   currentPeriodEnd: number
+  trialEndsAt: number
   cancelAtPeriodEnd: number
   canceledAt: number
   createdAt: number
@@ -82,6 +85,7 @@ export type SubscriptionMinAggregateInputType = {
   stripeSubscriptionId?: true
   currentPeriodStart?: true
   currentPeriodEnd?: true
+  trialEndsAt?: true
   cancelAtPeriodEnd?: true
   canceledAt?: true
   createdAt?: true
@@ -97,6 +101,7 @@ export type SubscriptionMaxAggregateInputType = {
   stripeSubscriptionId?: true
   currentPeriodStart?: true
   currentPeriodEnd?: true
+  trialEndsAt?: true
   cancelAtPeriodEnd?: true
   canceledAt?: true
   createdAt?: true
@@ -112,6 +117,7 @@ export type SubscriptionCountAggregateInputType = {
   stripeSubscriptionId?: true
   currentPeriodStart?: true
   currentPeriodEnd?: true
+  trialEndsAt?: true
   cancelAtPeriodEnd?: true
   canceledAt?: true
   createdAt?: true
@@ -200,6 +206,7 @@ export type SubscriptionGroupByOutputType = {
   stripeSubscriptionId: string | null
   currentPeriodStart: Date | null
   currentPeriodEnd: Date | null
+  trialEndsAt: Date | null
   cancelAtPeriodEnd: boolean
   canceledAt: Date | null
   createdAt: Date
@@ -236,6 +243,7 @@ export type SubscriptionWhereInput = {
   stripeSubscriptionId?: Prisma.StringNullableFilter<"Subscription"> | string | null
   currentPeriodStart?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   currentPeriodEnd?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
+  trialEndsAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFilter<"Subscription"> | boolean
   canceledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
@@ -254,6 +262,7 @@ export type SubscriptionOrderByWithRelationInput = {
   stripeSubscriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrderInput | Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrderInput | Prisma.SortOrder
+  trialEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelAtPeriodEnd?: Prisma.SortOrder
   canceledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -275,6 +284,7 @@ export type SubscriptionWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumSubscriptionStatusFilter<"Subscription"> | $Enums.SubscriptionStatus
   currentPeriodStart?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   currentPeriodEnd?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
+  trialEndsAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFilter<"Subscription"> | boolean
   canceledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
@@ -293,6 +303,7 @@ export type SubscriptionOrderByWithAggregationInput = {
   stripeSubscriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrderInput | Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrderInput | Prisma.SortOrder
+  trialEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelAtPeriodEnd?: Prisma.SortOrder
   canceledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -314,6 +325,7 @@ export type SubscriptionScalarWhereWithAggregatesInput = {
   stripeSubscriptionId?: Prisma.StringNullableWithAggregatesFilter<"Subscription"> | string | null
   currentPeriodStart?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
   currentPeriodEnd?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
+  trialEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolWithAggregatesFilter<"Subscription"> | boolean
   canceledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
@@ -327,6 +339,7 @@ export type SubscriptionCreateInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -345,6 +358,7 @@ export type SubscriptionUncheckedCreateInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -359,6 +373,7 @@ export type SubscriptionUpdateInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -377,6 +392,7 @@ export type SubscriptionUncheckedUpdateInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -393,6 +409,7 @@ export type SubscriptionCreateManyInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -406,6 +423,7 @@ export type SubscriptionUpdateManyMutationInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -421,6 +439,7 @@ export type SubscriptionUncheckedUpdateManyInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -451,6 +470,7 @@ export type SubscriptionCountOrderByAggregateInput = {
   stripeSubscriptionId?: Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrder
+  trialEndsAt?: Prisma.SortOrder
   cancelAtPeriodEnd?: Prisma.SortOrder
   canceledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -466,6 +486,7 @@ export type SubscriptionMaxOrderByAggregateInput = {
   stripeSubscriptionId?: Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrder
+  trialEndsAt?: Prisma.SortOrder
   cancelAtPeriodEnd?: Prisma.SortOrder
   canceledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -481,6 +502,7 @@ export type SubscriptionMinOrderByAggregateInput = {
   stripeSubscriptionId?: Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrder
+  trialEndsAt?: Prisma.SortOrder
   cancelAtPeriodEnd?: Prisma.SortOrder
   canceledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -588,6 +610,7 @@ export type SubscriptionCreateWithoutTenantInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -604,6 +627,7 @@ export type SubscriptionUncheckedCreateWithoutTenantInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -634,6 +658,7 @@ export type SubscriptionUpdateWithoutTenantInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -650,6 +675,7 @@ export type SubscriptionUncheckedUpdateWithoutTenantInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -664,6 +690,7 @@ export type SubscriptionCreateWithoutPlanInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -680,6 +707,7 @@ export type SubscriptionUncheckedCreateWithoutPlanInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -725,6 +753,7 @@ export type SubscriptionScalarWhereInput = {
   stripeSubscriptionId?: Prisma.StringNullableFilter<"Subscription"> | string | null
   currentPeriodStart?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   currentPeriodEnd?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
+  trialEndsAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFilter<"Subscription"> | boolean
   canceledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
@@ -738,6 +767,7 @@ export type SubscriptionCreateWithoutCommissionsInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -755,6 +785,7 @@ export type SubscriptionUncheckedCreateWithoutCommissionsInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -784,6 +815,7 @@ export type SubscriptionUpdateWithoutCommissionsInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -801,6 +833,7 @@ export type SubscriptionUncheckedUpdateWithoutCommissionsInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -815,6 +848,7 @@ export type SubscriptionCreateManyPlanInput = {
   stripeSubscriptionId?: string | null
   currentPeriodStart?: Date | string | null
   currentPeriodEnd?: Date | string | null
+  trialEndsAt?: Date | string | null
   cancelAtPeriodEnd?: boolean
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -828,6 +862,7 @@ export type SubscriptionUpdateWithoutPlanInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -844,6 +879,7 @@ export type SubscriptionUncheckedUpdateWithoutPlanInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -859,6 +895,7 @@ export type SubscriptionUncheckedUpdateManyWithoutPlanInput = {
   stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentPeriodStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -905,6 +942,7 @@ export type SubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   stripeSubscriptionId?: boolean
   currentPeriodStart?: boolean
   currentPeriodEnd?: boolean
+  trialEndsAt?: boolean
   cancelAtPeriodEnd?: boolean
   canceledAt?: boolean
   createdAt?: boolean
@@ -924,6 +962,7 @@ export type SubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   stripeSubscriptionId?: boolean
   currentPeriodStart?: boolean
   currentPeriodEnd?: boolean
+  trialEndsAt?: boolean
   cancelAtPeriodEnd?: boolean
   canceledAt?: boolean
   createdAt?: boolean
@@ -941,6 +980,7 @@ export type SubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   stripeSubscriptionId?: boolean
   currentPeriodStart?: boolean
   currentPeriodEnd?: boolean
+  trialEndsAt?: boolean
   cancelAtPeriodEnd?: boolean
   canceledAt?: boolean
   createdAt?: boolean
@@ -958,13 +998,14 @@ export type SubscriptionSelectScalar = {
   stripeSubscriptionId?: boolean
   currentPeriodStart?: boolean
   currentPeriodEnd?: boolean
+  trialEndsAt?: boolean
   cancelAtPeriodEnd?: boolean
   canceledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "planId" | "status" | "stripeCustomerId" | "stripeSubscriptionId" | "currentPeriodStart" | "currentPeriodEnd" | "cancelAtPeriodEnd" | "canceledAt" | "createdAt" | "updatedAt", ExtArgs["result"]["subscription"]>
+export type SubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "planId" | "status" | "stripeCustomerId" | "stripeSubscriptionId" | "currentPeriodStart" | "currentPeriodEnd" | "trialEndsAt" | "cancelAtPeriodEnd" | "canceledAt" | "createdAt" | "updatedAt", ExtArgs["result"]["subscription"]>
 export type SubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
@@ -996,6 +1037,10 @@ export type $SubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     stripeSubscriptionId: string | null
     currentPeriodStart: Date | null
     currentPeriodEnd: Date | null
+    /**
+     * Fim do teste grátis (só preenchido enquanto status = TRIALING).
+     */
+    trialEndsAt: Date | null
     cancelAtPeriodEnd: boolean
     canceledAt: Date | null
     createdAt: Date
@@ -1434,6 +1479,7 @@ export interface SubscriptionFieldRefs {
   readonly stripeSubscriptionId: Prisma.FieldRef<"Subscription", 'String'>
   readonly currentPeriodStart: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly currentPeriodEnd: Prisma.FieldRef<"Subscription", 'DateTime'>
+  readonly trialEndsAt: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly cancelAtPeriodEnd: Prisma.FieldRef<"Subscription", 'Boolean'>
   readonly canceledAt: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Subscription", 'DateTime'>

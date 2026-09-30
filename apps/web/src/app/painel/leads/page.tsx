@@ -1,20 +1,32 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Badge, cn } from '@smartatende/ui';
+import { Badge, Button, cn } from '@smartatende/ui';
+import { ChevronLeft, ChevronRight, Download, Search } from 'lucide-react';
 import {
+  CONTACT_SOURCE_LABELS,
   CONTACT_TYPE_LABELS,
   CONVERSATION_STATUS_LABELS,
+  formatContactPhone,
   initialsOf,
+  type ContactSourceKey,
   type ContactTypeKey,
   type ConversationStatusKey,
 } from '@/components/painel/labels';
-import { getContacts, requireTenantSession } from '@/lib/analytics';
+import { ContactFormDialog } from '@/components/painel/leads/contact-form-dialog';
+import { ImportDialog } from '@/components/painel/leads/import-dialog';
+import { requireTenantSession } from '@/lib/analytics';
 import { formatCount, formatRelativeTime } from '@/lib/analytics-core';
+import { getContactsPage } from '@/lib/contacts';
 
 export const metadata: Metadata = { title: 'Leads' };
+export const dynamic = 'force-dynamic';
 
-type SearchParams = Promise<{ tipo?: string | string[] }>;
+type SearchParams = Promise<{
+  tipo?: string | string[];
+  q?: string | string[];
+  page?: string | string[];
+}>;
 
 const TYPE_TABS: Array<{ value: 'ALL' | 'LEAD' | 'CLIENT'; label: string }> = [
   { value: 'ALL', label: 'Todos' },
@@ -22,11 +34,12 @@ const TYPE_TABS: Array<{ value: 'ALL' | 'LEAD' | 'CLIENT'; label: string }> = [
   { value: 'CLIENT', label: 'Clientes' },
 ];
 
+const PAGE_SIZE = 20;
+
 /** Valida ?tipo= com allowlist (nunca string livre no Prisma). */
-async function parseType(searchParams: SearchParams): Promise<'ALL' | 'LEAD' | 'CLIENT'> {
-  const params = await searchParams;
-  const raw = Array.isArray(params.tipo) ? params.tipo[0] : params.tipo;
-  if (raw === 'LEAD' || raw === 'CLIENT') return raw;
+function parseType(raw: string | string[] | undefined): 'ALL' | 'LEAD' | 'CLIENT' {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (value === 'LEAD' || value === 'CLIENT') return value;
   return 'ALL';
 }
 
@@ -37,48 +50,127 @@ const LAST_STATUS_BADGE: Record<ConversationStatusKey, 'default' | 'outline' | '
   AWAITING_HUMAN: 'default',
 };
 
+/** Link de aba preservando busca e página. */
+function tabHref(type: 'ALL' | 'LEAD' | 'CLIENT', q: string): string {
+  const params = new URLSearchParams();
+  if (type !== 'ALL') params.set('tipo', type);
+  if (q) params.set('q', q);
+  const suffix = params.toString();
+  return suffix ? `/painel/leads?${suffix}` : '/painel/leads';
+}
+
+/** Link de paginação preservando tipo e busca. */
+function pageHref(page: number, type: 'ALL' | 'LEAD' | 'CLIENT', q: string): string {
+  const params = new URLSearchParams();
+  if (type !== 'ALL') params.set('tipo', type);
+  if (q) params.set('q', q);
+  params.set('page', String(page));
+  return `/painel/leads?${params.toString()}`;
+}
+
 /**
- * Leads (Fase 4): contatos reais do tenant com contagem de conversas e
- * última atividade. Filtro por tipo via ?tipo= (allowlist).
+ * Leads (Fase 4) + CRM de contatos (Fase 9): contatos reais do tenant com
+ * busca, paginação, adição manual, importação CSV/PDF e exportação.
+ * Contatos do WhatsApp entram automaticamente via webhook.
  */
 export default async function LeadsPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireTenantSession();
-  const type = await parseType(searchParams);
-  const contacts = await getContacts(user.tenant.id, type);
+  const params = await searchParams;
+  const type = parseType(params.tipo);
+  const qRaw = Array.isArray(params.q) ? params.q[0] : params.q;
+  const pageRaw = Array.isArray(params.page) ? params.page[0] : params.page;
+  const q = (qRaw ?? '').slice(0, 100);
+  const requestedPage = Number.parseInt(pageRaw ?? '1', 10);
+  const page = Number.isInteger(requestedPage) && requestedPage >= 1 ? requestedPage : 1;
+
+  // Página além do total (ex.: URL velha) → volta para a 1ª em silêncio.
+  const requested = await getContactsPage(user.tenant.id, { type, q, page, pageSize: PAGE_SIZE });
+  const result =
+    page > requested.totalPages
+      ? await getContactsPage(user.tenant.id, { type, q, page: 1, pageSize: PAGE_SIZE })
+      : requested;
+  const currentPage = page > requested.totalPages ? 1 : page;
+  const contacts = result.items;
+
+  const exportParams = new URLSearchParams();
+  if (type !== 'ALL') exportParams.set('tipo', type);
+  if (q) exportParams.set('q', q);
+  const exportHref = `/api/painel/leads/export${exportParams.toString() ? `?${exportParams}` : ''}`;
 
   return (
     <div className="space-y-5">
       <section aria-label="Título e filtros">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Leads</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {formatCount(contacts.length)} {contacts.length === 1 ? 'contato' : 'contatos'} capturados
-          pelo seu atendimento.
+          {formatCount(result.total)} {result.total === 1 ? 'contato' : 'contatos'} capturados pelo
+          seu atendimento.
         </p>
 
-        <nav
-          aria-label="Filtrar por tipo de contato"
-          className="mt-4 flex flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-0.5 w-fit"
-        >
-          {TYPE_TABS.map((tab) => {
-            const active = tab.value === type;
-            return (
-              <Link
-                key={tab.value}
-                href={tab.value === 'ALL' ? '/painel/leads' : `/painel/leads?tipo=${tab.value}`}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors',
-                  'focus-visible:ring-3 focus-visible:ring-ring/50',
-                  active
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <nav
+            aria-label="Filtrar por tipo de contato"
+            className="flex flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-0.5 w-fit"
+          >
+            {TYPE_TABS.map((tab) => {
+              const active = tab.value === type;
+              return (
+                <Link
+                  key={tab.value}
+                  href={tabHref(tab.value, q)}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors',
+                    'focus-visible:ring-3 focus-visible:ring-ring/50',
+                    active
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <form
+            action="/painel/leads"
+            method="get"
+            className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-xs"
+          >
+            {type !== 'ALL' ? <input type="hidden" name="tipo" value={type} /> : null}
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Buscar contatos</span>
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                placeholder="Buscar nome, telefone ou e-mail…"
+                className="h-10 w-full rounded-lg border border-input bg-input/40 pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              />
+            </label>
+            <Button type="submit" variant="outline" className="h-10">
+              Buscar
+            </Button>
+          </form>
+
+          <div className="ml-auto flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              render={
+                <Link href={exportHref} prefetch={false}>
+                  <Download data-icon="inline-start" aria-hidden="true" />
+                  Exportar
+                </Link>
+              }
+            />
+            <ImportDialog />
+            <ContactFormDialog />
+          </div>
+        </div>
       </section>
 
       <section aria-label="Lista de contatos">
@@ -92,9 +184,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
         ) : (
           <div className="divide-y divide-border/50 rounded-2xl border border-border/60 bg-card/60 px-2 py-1">
             {contacts.map((contact) => (
-              <div
+              <Link
                 key={contact.id}
-                className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3"
+                href={`/painel/leads/${contact.id}`}
+                className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-sm font-semibold text-primary ring-1 ring-primary/20">
                   <span aria-hidden="true">{initialsOf(contact.name)}</span>
@@ -110,9 +203,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
                         {CONVERSATION_STATUS_LABELS[contact.lastStatus]}
                       </Badge>
                     )}
+                    {contact.source !== 'WHATSAPP' && (
+                      <Badge variant="secondary">
+                        {CONTACT_SOURCE_LABELS[contact.source as ContactSourceKey]}
+                      </Badge>
+                    )}
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                    {contact.phone ?? 'Sem telefone'} ·{' '}
+                    {formatContactPhone(contact.phone)} ·{' '}
                     {contact.conversationCount === 1
                       ? '1 conversa'
                       : `${contact.conversationCount} conversas`}
@@ -128,9 +226,44 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
                     'Sem conversas'
                   )}
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
+        )}
+
+        {result.totalPages > 1 && (
+          <nav
+            aria-label="Paginação de contatos"
+            className="mt-4 flex items-center justify-between gap-2 text-sm"
+          >
+            <span className="text-muted-foreground">
+              Página {currentPage} de {result.totalPages}
+            </span>
+            <div className="flex gap-2">
+              {currentPage > 1 ? (
+                <Button
+                  variant="outline"
+                  render={
+                    <Link href={pageHref(currentPage - 1, type, q)}>
+                      <ChevronLeft data-icon="inline-start" aria-hidden="true" />
+                      Anterior
+                    </Link>
+                  }
+                />
+              ) : null}
+              {currentPage < result.totalPages ? (
+                <Button
+                  variant="outline"
+                  render={
+                    <Link href={pageHref(currentPage + 1, type, q)}>
+                      Próxima
+                      <ChevronRight data-icon="inline-end" aria-hidden="true" />
+                    </Link>
+                  }
+                />
+              ) : null}
+            </div>
+          </nav>
         )}
       </section>
     </div>
