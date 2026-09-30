@@ -27,16 +27,18 @@ export async function GET(request: Request) {
     where: { optOutTokenHash: hashToken(token) },
     select: { id: true, email: true, campaign: { select: { tenantId: true } } },
   });
-  if (!recipient) return redirectTo('invalido');
+  if (!recipient || !recipient.email) return redirectTo('invalido');
   const tenantId = recipient.campaign.tenantId;
+  // Cópia local: o narrowing não atravessa o callback da transação.
+  const email = recipient.email;
 
   await prisma.$transaction(async (tx) => {
     await tx.marketingOptOut.upsert({
       where: {
-        tenantId_emailHash: { tenantId, emailHash: emailHash(recipient.email) },
+        tenantId_emailHash: { tenantId, emailHash: emailHash(email) },
       },
       update: {},
-      create: { tenantId, emailHash: emailHash(recipient.email) },
+      create: { tenantId, emailHash: emailHash(email) },
     });
     await tx.campaignRecipient.updateMany({
       where: { id: recipient.id, status: 'PENDING' },

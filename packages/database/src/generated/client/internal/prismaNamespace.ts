@@ -428,6 +428,8 @@ export const ModelName = {
   CampaignRecipient: 'CampaignRecipient',
   MarketingOptOut: 'MarketingOptOut',
   EmailUsage: 'EmailUsage',
+  Site: 'Site',
+  SiteOffer: 'SiteOffer',
   Affiliate: 'Affiliate',
   AffiliatePixKeyHistory: 'AffiliatePixKeyHistory',
   AffiliateClick: 'AffiliateClick',
@@ -450,7 +452,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "webhookEvent" | "aIAgent" | "agentCommand" | "service" | "faqItem" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
+    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "webhookEvent" | "aIAgent" | "agentCommand" | "service" | "faqItem" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2748,6 +2750,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Site: {
+      payload: Prisma.$SitePayload<ExtArgs>
+      fields: Prisma.SiteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SiteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SiteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>
+        }
+        findFirst: {
+          args: Prisma.SiteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SiteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>
+        }
+        findMany: {
+          args: Prisma.SiteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>[]
+        }
+        create: {
+          args: Prisma.SiteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>
+        }
+        createMany: {
+          args: Prisma.SiteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SiteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>[]
+        }
+        delete: {
+          args: Prisma.SiteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>
+        }
+        update: {
+          args: Prisma.SiteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>
+        }
+        deleteMany: {
+          args: Prisma.SiteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SiteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SiteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>[]
+        }
+        upsert: {
+          args: Prisma.SiteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SitePayload>
+        }
+        aggregate: {
+          args: Prisma.SiteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSite>
+        }
+        groupBy: {
+          args: Prisma.SiteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SiteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteCountAggregateOutputType> | number
+        }
+      }
+    }
+    SiteOffer: {
+      payload: Prisma.$SiteOfferPayload<ExtArgs>
+      fields: Prisma.SiteOfferFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SiteOfferFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SiteOfferFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>
+        }
+        findFirst: {
+          args: Prisma.SiteOfferFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SiteOfferFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>
+        }
+        findMany: {
+          args: Prisma.SiteOfferFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>[]
+        }
+        create: {
+          args: Prisma.SiteOfferCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>
+        }
+        createMany: {
+          args: Prisma.SiteOfferCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SiteOfferCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>[]
+        }
+        delete: {
+          args: Prisma.SiteOfferDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>
+        }
+        update: {
+          args: Prisma.SiteOfferUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>
+        }
+        deleteMany: {
+          args: Prisma.SiteOfferDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SiteOfferUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SiteOfferUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>[]
+        }
+        upsert: {
+          args: Prisma.SiteOfferUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteOfferPayload>
+        }
+        aggregate: {
+          args: Prisma.SiteOfferAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSiteOffer>
+        }
+        groupBy: {
+          args: Prisma.SiteOfferGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteOfferGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SiteOfferCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteOfferCountAggregateOutputType> | number
+        }
+      }
+    }
     Affiliate: {
       payload: Prisma.$AffiliatePayload<ExtArgs>
       fields: Prisma.AffiliateFieldRefs
@@ -3723,10 +3873,20 @@ export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalar
 export const CampaignScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
+  channel: 'channel',
   subject: 'subject',
   content: 'content',
   status: 'status',
   sentAt: 'sentAt',
+  scheduledAt: 'scheduledAt',
+  templateName: 'templateName',
+  templateLanguage: 'templateLanguage',
+  offerId: 'offerId',
+  offerKind: 'offerKind',
+  offerTitle: 'offerTitle',
+  offerImageUrl: 'offerImageUrl',
+  offerPriceLabel: 'offerPriceLabel',
+  offerUrl: 'offerUrl',
   sentBy: 'sentBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3739,10 +3899,13 @@ export const CampaignRecipientScalarFieldEnum = {
   id: 'id',
   campaignId: 'campaignId',
   email: 'email',
+  contactId: 'contactId',
+  phone: 'phone',
   consentedAt: 'consentedAt',
   optOutTokenHash: 'optOutTokenHash',
   status: 'status',
   error: 'error',
+  sentAt: 'sentAt',
   createdAt: 'createdAt'
 } as const
 
@@ -3753,6 +3916,7 @@ export const MarketingOptOutScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   emailHash: 'emailHash',
+  phoneHash: 'phoneHash',
   optedOutAt: 'optedOutAt',
   createdAt: 'createdAt'
 } as const
@@ -3770,6 +3934,37 @@ export const EmailUsageScalarFieldEnum = {
 } as const
 
 export type EmailUsageScalarFieldEnum = (typeof EmailUsageScalarFieldEnum)[keyof typeof EmailUsageScalarFieldEnum]
+
+
+export const SiteScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  url: 'url',
+  kind: 'kind',
+  platform: 'platform',
+  title: 'title',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SiteScalarFieldEnum = (typeof SiteScalarFieldEnum)[keyof typeof SiteScalarFieldEnum]
+
+
+export const SiteOfferScalarFieldEnum = {
+  id: 'id',
+  siteId: 'siteId',
+  kind: 'kind',
+  name: 'name',
+  url: 'url',
+  imageUrl: 'imageUrl',
+  priceLabel: 'priceLabel',
+  isChosen: 'isChosen',
+  createdAt: 'createdAt'
+} as const
+
+export type SiteOfferScalarFieldEnum = (typeof SiteOfferScalarFieldEnum)[keyof typeof SiteOfferScalarFieldEnum]
 
 
 export const AffiliateScalarFieldEnum = {
@@ -4249,6 +4444,20 @@ export type ListEnumEmailStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
 
 
 /**
+ * Reference to a field of type 'CampaignChannel'
+ */
+export type EnumCampaignChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignChannel'>
+    
+
+
+/**
+ * Reference to a field of type 'CampaignChannel[]'
+ */
+export type ListEnumCampaignChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignChannel[]'>
+    
+
+
+/**
  * Reference to a field of type 'CampaignStatus'
  */
 export type EnumCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignStatus'>
@@ -4273,6 +4482,34 @@ export type EnumCampaignRecipientStatusFieldRefInput<$PrismaModel> = FieldRefInp
  * Reference to a field of type 'CampaignRecipientStatus[]'
  */
 export type ListEnumCampaignRecipientStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignRecipientStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SiteKind'
+ */
+export type EnumSiteKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SiteKind'>
+    
+
+
+/**
+ * Reference to a field of type 'SiteKind[]'
+ */
+export type ListEnumSiteKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SiteKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SiteOfferKind'
+ */
+export type EnumSiteOfferKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SiteOfferKind'>
+    
+
+
+/**
+ * Reference to a field of type 'SiteOfferKind[]'
+ */
+export type ListEnumSiteOfferKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SiteOfferKind[]'>
     
 
 
@@ -4527,6 +4764,8 @@ export type GlobalOmitConfig = {
   campaignRecipient?: Prisma.CampaignRecipientOmit
   marketingOptOut?: Prisma.MarketingOptOutOmit
   emailUsage?: Prisma.EmailUsageOmit
+  site?: Prisma.SiteOmit
+  siteOffer?: Prisma.SiteOfferOmit
   affiliate?: Prisma.AffiliateOmit
   affiliatePixKeyHistory?: Prisma.AffiliatePixKeyHistoryOmit
   affiliateClick?: Prisma.AffiliateClickOmit

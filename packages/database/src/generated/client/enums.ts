@@ -93,6 +93,22 @@ export const ContactSource = {
 export type ContactSource = (typeof ContactSource)[keyof typeof ContactSource]
 
 
+export const SiteKind = {
+  ECOMMERCE: 'ECOMMERCE',
+  COMPANY: 'COMPANY'
+} as const
+
+export type SiteKind = (typeof SiteKind)[keyof typeof SiteKind]
+
+
+export const SiteOfferKind = {
+  PRODUCT: 'PRODUCT',
+  PAGE: 'PAGE'
+} as const
+
+export type SiteOfferKind = (typeof SiteOfferKind)[keyof typeof SiteOfferKind]
+
+
 export const ConversationStatus = {
   OPEN: 'OPEN',
   UNREAD: 'UNREAD',
@@ -213,9 +229,21 @@ export const EmailStatus = {
 export type EmailStatus = (typeof EmailStatus)[keyof typeof EmailStatus]
 
 
+export const CampaignChannel = {
+  EMAIL: 'EMAIL',
+  WHATSAPP: 'WHATSAPP'
+} as const
+
+export type CampaignChannel = (typeof CampaignChannel)[keyof typeof CampaignChannel]
+
+
 export const CampaignStatus = {
   DRAFT: 'DRAFT',
-  SENT: 'SENT'
+  SENT: 'SENT',
+  SCHEDULED: 'SCHEDULED',
+  SENDING: 'SENDING',
+  CANCELLED: 'CANCELLED',
+  FAILED: 'FAILED'
 } as const
 
 export type CampaignStatus = (typeof CampaignStatus)[keyof typeof CampaignStatus]

@@ -30,6 +30,7 @@ export type MarketingOptOutMinAggregateOutputType = {
   id: string | null
   tenantId: string | null
   emailHash: string | null
+  phoneHash: string | null
   optedOutAt: Date | null
   createdAt: Date | null
 }
@@ -38,6 +39,7 @@ export type MarketingOptOutMaxAggregateOutputType = {
   id: string | null
   tenantId: string | null
   emailHash: string | null
+  phoneHash: string | null
   optedOutAt: Date | null
   createdAt: Date | null
 }
@@ -46,6 +48,7 @@ export type MarketingOptOutCountAggregateOutputType = {
   id: number
   tenantId: number
   emailHash: number
+  phoneHash: number
   optedOutAt: number
   createdAt: number
   _all: number
@@ -56,6 +59,7 @@ export type MarketingOptOutMinAggregateInputType = {
   id?: true
   tenantId?: true
   emailHash?: true
+  phoneHash?: true
   optedOutAt?: true
   createdAt?: true
 }
@@ -64,6 +68,7 @@ export type MarketingOptOutMaxAggregateInputType = {
   id?: true
   tenantId?: true
   emailHash?: true
+  phoneHash?: true
   optedOutAt?: true
   createdAt?: true
 }
@@ -72,6 +77,7 @@ export type MarketingOptOutCountAggregateInputType = {
   id?: true
   tenantId?: true
   emailHash?: true
+  phoneHash?: true
   optedOutAt?: true
   createdAt?: true
   _all?: true
@@ -153,6 +159,7 @@ export type MarketingOptOutGroupByOutputType = {
   id: string
   tenantId: string
   emailHash: string
+  phoneHash: string | null
   optedOutAt: Date
   createdAt: Date
   _count: MarketingOptOutCountAggregateOutputType | null
@@ -182,6 +189,7 @@ export type MarketingOptOutWhereInput = {
   id?: Prisma.UuidFilter<"MarketingOptOut"> | string
   tenantId?: Prisma.UuidFilter<"MarketingOptOut"> | string
   emailHash?: Prisma.StringFilter<"MarketingOptOut"> | string
+  phoneHash?: Prisma.StringNullableFilter<"MarketingOptOut"> | string | null
   optedOutAt?: Prisma.DateTimeFilter<"MarketingOptOut"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"MarketingOptOut"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
@@ -191,6 +199,7 @@ export type MarketingOptOutOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   emailHash?: Prisma.SortOrder
+  phoneHash?: Prisma.SortOrderInput | Prisma.SortOrder
   optedOutAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
@@ -199,20 +208,23 @@ export type MarketingOptOutOrderByWithRelationInput = {
 export type MarketingOptOutWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   tenantId_emailHash?: Prisma.MarketingOptOutTenantIdEmailHashCompoundUniqueInput
+  tenantId_phoneHash?: Prisma.MarketingOptOutTenantIdPhoneHashCompoundUniqueInput
   AND?: Prisma.MarketingOptOutWhereInput | Prisma.MarketingOptOutWhereInput[]
   OR?: Prisma.MarketingOptOutWhereInput[]
   NOT?: Prisma.MarketingOptOutWhereInput | Prisma.MarketingOptOutWhereInput[]
   tenantId?: Prisma.UuidFilter<"MarketingOptOut"> | string
   emailHash?: Prisma.StringFilter<"MarketingOptOut"> | string
+  phoneHash?: Prisma.StringNullableFilter<"MarketingOptOut"> | string | null
   optedOutAt?: Prisma.DateTimeFilter<"MarketingOptOut"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"MarketingOptOut"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
-}, "id" | "tenantId_emailHash">
+}, "id" | "tenantId_emailHash" | "tenantId_phoneHash">
 
 export type MarketingOptOutOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   emailHash?: Prisma.SortOrder
+  phoneHash?: Prisma.SortOrderInput | Prisma.SortOrder
   optedOutAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MarketingOptOutCountOrderByAggregateInput
@@ -227,6 +239,7 @@ export type MarketingOptOutScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"MarketingOptOut"> | string
   tenantId?: Prisma.UuidWithAggregatesFilter<"MarketingOptOut"> | string
   emailHash?: Prisma.StringWithAggregatesFilter<"MarketingOptOut"> | string
+  phoneHash?: Prisma.StringNullableWithAggregatesFilter<"MarketingOptOut"> | string | null
   optedOutAt?: Prisma.DateTimeWithAggregatesFilter<"MarketingOptOut"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MarketingOptOut"> | Date | string
 }
@@ -234,6 +247,7 @@ export type MarketingOptOutScalarWhereWithAggregatesInput = {
 export type MarketingOptOutCreateInput = {
   id?: string
   emailHash: string
+  phoneHash?: string | null
   optedOutAt?: Date | string
   createdAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutMarketingOptOutsInput
@@ -243,6 +257,7 @@ export type MarketingOptOutUncheckedCreateInput = {
   id?: string
   tenantId: string
   emailHash: string
+  phoneHash?: string | null
   optedOutAt?: Date | string
   createdAt?: Date | string
 }
@@ -250,6 +265,7 @@ export type MarketingOptOutUncheckedCreateInput = {
 export type MarketingOptOutUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   optedOutAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutMarketingOptOutsNestedInput
@@ -259,6 +275,7 @@ export type MarketingOptOutUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   emailHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   optedOutAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -267,6 +284,7 @@ export type MarketingOptOutCreateManyInput = {
   id?: string
   tenantId: string
   emailHash: string
+  phoneHash?: string | null
   optedOutAt?: Date | string
   createdAt?: Date | string
 }
@@ -274,6 +292,7 @@ export type MarketingOptOutCreateManyInput = {
 export type MarketingOptOutUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   optedOutAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -282,6 +301,7 @@ export type MarketingOptOutUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   emailHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   optedOutAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -301,10 +321,16 @@ export type MarketingOptOutTenantIdEmailHashCompoundUniqueInput = {
   emailHash: string
 }
 
+export type MarketingOptOutTenantIdPhoneHashCompoundUniqueInput = {
+  tenantId: string
+  phoneHash: string
+}
+
 export type MarketingOptOutCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   emailHash?: Prisma.SortOrder
+  phoneHash?: Prisma.SortOrder
   optedOutAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -313,6 +339,7 @@ export type MarketingOptOutMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   emailHash?: Prisma.SortOrder
+  phoneHash?: Prisma.SortOrder
   optedOutAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -321,6 +348,7 @@ export type MarketingOptOutMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   emailHash?: Prisma.SortOrder
+  phoneHash?: Prisma.SortOrder
   optedOutAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -370,6 +398,7 @@ export type MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput = {
 export type MarketingOptOutCreateWithoutTenantInput = {
   id?: string
   emailHash: string
+  phoneHash?: string | null
   optedOutAt?: Date | string
   createdAt?: Date | string
 }
@@ -377,6 +406,7 @@ export type MarketingOptOutCreateWithoutTenantInput = {
 export type MarketingOptOutUncheckedCreateWithoutTenantInput = {
   id?: string
   emailHash: string
+  phoneHash?: string | null
   optedOutAt?: Date | string
   createdAt?: Date | string
 }
@@ -414,6 +444,7 @@ export type MarketingOptOutScalarWhereInput = {
   id?: Prisma.UuidFilter<"MarketingOptOut"> | string
   tenantId?: Prisma.UuidFilter<"MarketingOptOut"> | string
   emailHash?: Prisma.StringFilter<"MarketingOptOut"> | string
+  phoneHash?: Prisma.StringNullableFilter<"MarketingOptOut"> | string | null
   optedOutAt?: Prisma.DateTimeFilter<"MarketingOptOut"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"MarketingOptOut"> | Date | string
 }
@@ -421,6 +452,7 @@ export type MarketingOptOutScalarWhereInput = {
 export type MarketingOptOutCreateManyTenantInput = {
   id?: string
   emailHash: string
+  phoneHash?: string | null
   optedOutAt?: Date | string
   createdAt?: Date | string
 }
@@ -428,6 +460,7 @@ export type MarketingOptOutCreateManyTenantInput = {
 export type MarketingOptOutUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   optedOutAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -435,6 +468,7 @@ export type MarketingOptOutUpdateWithoutTenantInput = {
 export type MarketingOptOutUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   optedOutAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -442,6 +476,7 @@ export type MarketingOptOutUncheckedUpdateWithoutTenantInput = {
 export type MarketingOptOutUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   optedOutAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -452,6 +487,7 @@ export type MarketingOptOutSelect<ExtArgs extends runtime.Types.Extensions.Inter
   id?: boolean
   tenantId?: boolean
   emailHash?: boolean
+  phoneHash?: boolean
   optedOutAt?: boolean
   createdAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -461,6 +497,7 @@ export type MarketingOptOutSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   id?: boolean
   tenantId?: boolean
   emailHash?: boolean
+  phoneHash?: boolean
   optedOutAt?: boolean
   createdAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -470,6 +507,7 @@ export type MarketingOptOutSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   id?: boolean
   tenantId?: boolean
   emailHash?: boolean
+  phoneHash?: boolean
   optedOutAt?: boolean
   createdAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -479,11 +517,12 @@ export type MarketingOptOutSelectScalar = {
   id?: boolean
   tenantId?: boolean
   emailHash?: boolean
+  phoneHash?: boolean
   optedOutAt?: boolean
   createdAt?: boolean
 }
 
-export type MarketingOptOutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "emailHash" | "optedOutAt" | "createdAt", ExtArgs["result"]["marketingOptOut"]>
+export type MarketingOptOutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "emailHash" | "phoneHash" | "optedOutAt" | "createdAt", ExtArgs["result"]["marketingOptOut"]>
 export type MarketingOptOutInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }
@@ -503,6 +542,7 @@ export type $MarketingOptOutPayload<ExtArgs extends runtime.Types.Extensions.Int
     id: string
     tenantId: string
     emailHash: string
+    phoneHash: string | null
     optedOutAt: Date
     createdAt: Date
   }, ExtArgs["result"]["marketingOptOut"]>
@@ -932,6 +972,7 @@ export interface MarketingOptOutFieldRefs {
   readonly id: Prisma.FieldRef<"MarketingOptOut", 'String'>
   readonly tenantId: Prisma.FieldRef<"MarketingOptOut", 'String'>
   readonly emailHash: Prisma.FieldRef<"MarketingOptOut", 'String'>
+  readonly phoneHash: Prisma.FieldRef<"MarketingOptOut", 'String'>
   readonly optedOutAt: Prisma.FieldRef<"MarketingOptOut", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"MarketingOptOut", 'DateTime'>
 }

@@ -81,6 +81,18 @@ enum ContactSource {
   IMPORT // importado via CSV/PDF
 }
 
+/// Tipo de site cadastrado na biblioteca de sites (Fase 9).
+enum SiteKind {
+  ECOMMERCE // loja — oferta do dia = produto
+  COMPANY // empresa institucional — oferta = página de anúncio
+}
+
+/// Tipo de oferta dentro de um site da biblioteca (Fase 9).
+enum SiteOfferKind {
+  PRODUCT // produto do ecommerce
+  PAGE // página de anúncio da empresa
+}
+
 /// Status de uma conversa (Fase 4 — painel).
 enum ConversationStatus {
   OPEN // Em andamento
@@ -184,11 +196,23 @@ enum EmailStatus {
   OPTED_OUT // destinatário de marketing descadastrado
 }
 
-/// Estágio de uma campanha de marketing. DRAFT fica reservado para
-/// agendamento (Fase 9) — nesta fase toda campanha nasce SENT.
+/// Canal de uma campanha de marketing. EMAIL = fluxo da Fase 8
+/// (Resend); WHATSAPP = campanhas agendadas da Fase 9 (oferta do dia).
+enum CampaignChannel {
+  EMAIL
+  WHATSAPP
+}
+
+/// Estágio de uma campanha de marketing. EMAIL nasce SENT (como sempre);
+/// WHATSAPP nasce SCHEDULED. SENDING = worker assumiu o envio; FAILED =
+/// retries do job esgotados; CANCELLED = cancelada antes do envio.
 enum CampaignStatus {
   DRAFT
   SENT
+  SCHEDULED
+  SENDING
+  CANCELLED
+  FAILED
 }
 
 /// Estado por destinatário da campanha (progresso real do envio).
@@ -233,6 +257,7 @@ model Tenant {
   campaigns     Campaign[]
   marketingOptOuts MarketingOptOut[]
   emailUsages   EmailUsage[]
+  sites         Site[]
   referrals     Referral[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -388,6 +413,7 @@ model Contact {
   conversations Conversation[]
   payments      Payment[]
   appointments  Appointment[]
+  campaignRecipients CampaignRecipient[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -810,17 +836,31 @@ model PasswordResetToken {
   @@index([expiresAt])
 }
 
-/// Campanha de marketing (Fase 8 — versão simples real; segmentação e
-/// agendamento ficam na Fase 9). Destinatários digitados manualmente com
-/// consentimento explícito por destinatário (LGPD §12).
+/// Campanha de marketing (Fase 8 — e-mail; Fase 9 — WhatsApp agendado).
+/// Destinatários digitados manualmente com consentimento explícito por
+/// destinatário (LGPD §12). WHATSAPP: destinatários são contatos do CRM.
 model Campaign {
   id         String              @id @default(uuid()) @db.Uuid
   tenantId   String              @db.Uuid
   tenant     Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  subject    String
-  content    String // texto puro; o template escapa HTML ao renderizar
+  channel    CampaignChannel     @default(EMAIL)
+  subject    String? // EMAIL: assunto; WHATSAPP: null
+  content    String // EMAIL: corpo; WHATSAPP: texto custom (≤900)
   status     CampaignStatus      @default(SENT)
-  sentAt     DateTime?
+  sentAt     DateTime? // EMAIL: envio; WHATSAPP: início real do envio (claim)
+  scheduledAt DateTime? // WHATSAPP: agendamento (UTC, convertido de Brasília)
+  /// Template aprovado na Meta (business-initiated SEM janela de 24h).
+  /// Sem template, o envio só alcança contatos com inbound recente.
+  templateName     String?
+  templateLanguage String?
+  /// Snapshot da oferta escolhida (sobrevive a rescan/delete do site).
+  offerId         String?              @db.Uuid
+  offer           SiteOffer?           @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  offerKind       String? // 'PRODUCT' | 'PAGE'
+  offerTitle      String?
+  offerImageUrl   String?
+  offerPriceLabel String?
+  offerUrl        String?
   sentBy     String?             @db.Uuid
   sender     User?               @relation(fields: [sentBy], references: [id], onDelete: SetNull)
   recipients CampaignRecipient[]
@@ -828,19 +868,25 @@ model Campaign {
   updatedAt  DateTime            @updatedAt
 
   @@index([tenantId, createdAt])
+  @@index([tenantId, status, scheduledAt])
 }
 
 /// Destinatário de campanha. Consentimento por destinatário (LGPD §12):
 /// a digitação manual + checkbox do dono preenchem consentedAt em cada linha.
+/// EMAIL usa email + optOutTokenHash; WHATSAPP usa contactId + phone (snapshot).
 model CampaignRecipient {
   id              String                  @id @default(uuid()) @db.Uuid
   campaignId      String                  @db.Uuid
   campaign        Campaign                @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  email           String
+  email           String?
+  contactId       String?                 @db.Uuid
+  contact         Contact?                @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  phone           String? // snapshot dos dígitos com DDI (WhatsApp)
   consentedAt     DateTime?
-  optOutTokenHash String                  @unique // sha256 do token do link de descadastro
+  optOutTokenHash String?                 @unique // sha256 do token do link de descadastro (EMAIL)
   status          CampaignRecipientStatus @default(PENDING)
-  error           String?
+  error           String? // códigos: FORA_DA_JANELA_24H, SEM_CONEXAO_DISPONIVEL, ASSINATURA_INATIVA, FALHA_INTERNA…
+  sentAt          DateTime?
   createdAt       DateTime                @default(now())
 
   @@index([campaignId, status])
@@ -853,11 +899,13 @@ model MarketingOptOut {
   id         String   @id @default(uuid()) @db.Uuid
   tenantId   String   @db.Uuid
   tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  emailHash  String // sha256 do e-mail em minúsculas
+  emailHash  String // sha256 do e-mail em minúsculas (campanhas EMAIL)
+  phoneHash  String? // sha256 dos dígitos do telefone (campanhas WHATSAPP)
   optedOutAt DateTime @default(now())
   createdAt  DateTime @default(now())
 
   @@unique([tenantId, emailHash])
+  @@unique([tenantId, phoneHash])
   @@index([tenantId])
 }
 
@@ -873,6 +921,47 @@ model EmailUsage {
   updatedAt DateTime @updatedAt
 
   @@unique([tenantId, yearMonth])
+}
+
+/// ── Biblioteca de sites (Fase 9 — oferta do dia / página de anúncio) ──
+
+/// Site cadastrado pelo tenant para campanhas de WhatsApp. URL única por
+/// tenant. kind é a classificação automática (override manual na UI).
+model Site {
+  id          String      @id @default(uuid()) @db.Uuid
+  tenantId    String      @db.Uuid
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  url         String
+  kind        SiteKind
+  platform    String? // 'shopify'|'nuvemshop'|'tray'|'vtex'|'woocommerce'|'loja-integrada'|'wix'|null
+  title       String?
+  description String?
+  imageUrl    String?
+  offers      SiteOffer[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([tenantId, url])
+  @@index([tenantId, createdAt])
+}
+
+/// Oferta candidata de um site (produto OU página de anúncio). UMA por
+/// site com isChosen=true — garantido no service layer (Prisma não tem
+/// unique parcial). O snapshot da oferta usada viaja para a Campaign.
+model SiteOffer {
+  id         String        @id @default(uuid()) @db.Uuid
+  siteId     String        @db.Uuid
+  site       Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  kind       SiteOfferKind
+  name       String
+  url        String
+  imageUrl   String?
+  priceLabel String?
+  isChosen   Boolean       @default(false)
+  campaigns  Campaign[]
+  createdAt  DateTime      @default(now())
+
+  @@index([siteId])
 }
 
 /// ── Programa de afiliados (admin + indicações) ──────────────────────────

@@ -186,15 +186,16 @@ export type EmailVerificationToken = Prisma.EmailVerificationTokenModel
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
 /**
  * Model Campaign
- * Campanha de marketing (Fase 8 — versão simples real; segmentação e
- * agendamento ficam na Fase 9). Destinatários digitados manualmente com
- * consentimento explícito por destinatário (LGPD §12).
+ * Campanha de marketing (Fase 8 — e-mail; Fase 9 — WhatsApp agendado).
+ * Destinatários digitados manualmente com consentimento explícito por
+ * destinatário (LGPD §12). WHATSAPP: destinatários são contatos do CRM.
  */
 export type Campaign = Prisma.CampaignModel
 /**
  * Model CampaignRecipient
  * Destinatário de campanha. Consentimento por destinatário (LGPD §12):
  * a digitação manual + checkbox do dono preenchem consentedAt em cada linha.
+ * EMAIL usa email + optOutTokenHash; WHATSAPP usa contactId + phone (snapshot).
  */
 export type CampaignRecipient = Prisma.CampaignRecipientModel
 /**
@@ -210,6 +211,19 @@ export type MarketingOptOut = Prisma.MarketingOptOutModel
  * Contador próprio (não soma de EmailLog): sobrevive a poda de logs.
  */
 export type EmailUsage = Prisma.EmailUsageModel
+/**
+ * Model Site
+ * Site cadastrado pelo tenant para campanhas de WhatsApp. URL única por
+ * tenant. kind é a classificação automática (override manual na UI).
+ */
+export type Site = Prisma.SiteModel
+/**
+ * Model SiteOffer
+ * Oferta candidata de um site (produto OU página de anúncio). UMA por
+ * site com isChosen=true — garantido no service layer (Prisma não tem
+ * unique parcial). O snapshot da oferta usada viaja para a Campaign.
+ */
+export type SiteOffer = Prisma.SiteOfferModel
 /**
  * Model Affiliate
  * Afiliado: um usuário global que indica o SaaS. `code` é o identificador

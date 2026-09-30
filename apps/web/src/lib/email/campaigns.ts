@@ -148,20 +148,23 @@ export async function dispatchCampaign(
   });
 
   await Promise.all(
-    recipients.map((recipient) =>
-      sendEmail({
+    recipients.map((recipient, index) => {
+      // Promise.all preserva a ordem: pairs[index] é o par deste recipient
+      // (o campo email ficou nullable no schema por causa do WhatsApp).
+      const email = pairs[index]?.email ?? recipient.email ?? '';
+      return sendEmail({
         template: 'marketing',
         data: {
           subject: params.subject,
           content: params.content,
-          optOutLink: buildOptOutLink(rawTokens.get(recipient.email) ?? ''),
+          optOutLink: buildOptOutLink(rawTokens.get(email) ?? ''),
         },
-        to: recipient.email,
+        to: email,
         tenantId: params.tenantId,
         userId: params.userId,
         recipientId: recipient.id,
-      }),
-    ),
+      });
+    }),
   );
 
   return { sent: recipients.length, optedOut: params.emails.length - recipients.length };

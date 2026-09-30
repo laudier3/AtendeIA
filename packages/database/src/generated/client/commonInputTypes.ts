@@ -674,11 +674,28 @@ export type EnumEmailStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumEmailStatusFilter<$PrismaModel>
 }
 
+export type EnumCampaignChannelFilter<$PrismaModel = never> = {
+  equals?: $Enums.CampaignChannel | Prisma.EnumCampaignChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.CampaignChannel[] | Prisma.ListEnumCampaignChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CampaignChannel[] | Prisma.ListEnumCampaignChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCampaignChannelFilter<$PrismaModel> | $Enums.CampaignChannel
+}
+
 export type EnumCampaignStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.CampaignStatus | Prisma.EnumCampaignStatusFieldRefInput<$PrismaModel>
   in?: $Enums.CampaignStatus[] | Prisma.ListEnumCampaignStatusFieldRefInput<$PrismaModel>
   notIn?: $Enums.CampaignStatus[] | Prisma.ListEnumCampaignStatusFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumCampaignStatusFilter<$PrismaModel> | $Enums.CampaignStatus
+}
+
+export type EnumCampaignChannelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CampaignChannel | Prisma.EnumCampaignChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.CampaignChannel[] | Prisma.ListEnumCampaignChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CampaignChannel[] | Prisma.ListEnumCampaignChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCampaignChannelWithAggregatesFilter<$PrismaModel> | $Enums.CampaignChannel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCampaignChannelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCampaignChannelFilter<$PrismaModel>
 }
 
 export type EnumCampaignStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -706,6 +723,40 @@ export type EnumCampaignRecipientStatusWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCampaignRecipientStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCampaignRecipientStatusFilter<$PrismaModel>
+}
+
+export type EnumSiteKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SiteKind | Prisma.EnumSiteKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SiteKind[] | Prisma.ListEnumSiteKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SiteKind[] | Prisma.ListEnumSiteKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSiteKindFilter<$PrismaModel> | $Enums.SiteKind
+}
+
+export type EnumSiteKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SiteKind | Prisma.EnumSiteKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SiteKind[] | Prisma.ListEnumSiteKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SiteKind[] | Prisma.ListEnumSiteKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSiteKindWithAggregatesFilter<$PrismaModel> | $Enums.SiteKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSiteKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSiteKindFilter<$PrismaModel>
+}
+
+export type EnumSiteOfferKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SiteOfferKind | Prisma.EnumSiteOfferKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SiteOfferKind[] | Prisma.ListEnumSiteOfferKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SiteOfferKind[] | Prisma.ListEnumSiteOfferKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSiteOfferKindFilter<$PrismaModel> | $Enums.SiteOfferKind
+}
+
+export type EnumSiteOfferKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SiteOfferKind | Prisma.EnumSiteOfferKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SiteOfferKind[] | Prisma.ListEnumSiteOfferKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SiteOfferKind[] | Prisma.ListEnumSiteOfferKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSiteOfferKindWithAggregatesFilter<$PrismaModel> | $Enums.SiteOfferKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSiteOfferKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSiteOfferKindFilter<$PrismaModel>
 }
 
 export type EnumAffiliateStatusFilter<$PrismaModel = never> = {
@@ -1414,11 +1465,28 @@ export type NestedEnumEmailStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumEmailStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumCampaignChannelFilter<$PrismaModel = never> = {
+  equals?: $Enums.CampaignChannel | Prisma.EnumCampaignChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.CampaignChannel[] | Prisma.ListEnumCampaignChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CampaignChannel[] | Prisma.ListEnumCampaignChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCampaignChannelFilter<$PrismaModel> | $Enums.CampaignChannel
+}
+
 export type NestedEnumCampaignStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.CampaignStatus | Prisma.EnumCampaignStatusFieldRefInput<$PrismaModel>
   in?: $Enums.CampaignStatus[] | Prisma.ListEnumCampaignStatusFieldRefInput<$PrismaModel>
   notIn?: $Enums.CampaignStatus[] | Prisma.ListEnumCampaignStatusFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumCampaignStatusFilter<$PrismaModel> | $Enums.CampaignStatus
+}
+
+export type NestedEnumCampaignChannelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CampaignChannel | Prisma.EnumCampaignChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.CampaignChannel[] | Prisma.ListEnumCampaignChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CampaignChannel[] | Prisma.ListEnumCampaignChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCampaignChannelWithAggregatesFilter<$PrismaModel> | $Enums.CampaignChannel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCampaignChannelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCampaignChannelFilter<$PrismaModel>
 }
 
 export type NestedEnumCampaignStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -1446,6 +1514,40 @@ export type NestedEnumCampaignRecipientStatusWithAggregatesFilter<$PrismaModel =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCampaignRecipientStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCampaignRecipientStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSiteKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SiteKind | Prisma.EnumSiteKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SiteKind[] | Prisma.ListEnumSiteKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SiteKind[] | Prisma.ListEnumSiteKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSiteKindFilter<$PrismaModel> | $Enums.SiteKind
+}
+
+export type NestedEnumSiteKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SiteKind | Prisma.EnumSiteKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SiteKind[] | Prisma.ListEnumSiteKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SiteKind[] | Prisma.ListEnumSiteKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSiteKindWithAggregatesFilter<$PrismaModel> | $Enums.SiteKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSiteKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSiteKindFilter<$PrismaModel>
+}
+
+export type NestedEnumSiteOfferKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SiteOfferKind | Prisma.EnumSiteOfferKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SiteOfferKind[] | Prisma.ListEnumSiteOfferKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SiteOfferKind[] | Prisma.ListEnumSiteOfferKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSiteOfferKindFilter<$PrismaModel> | $Enums.SiteOfferKind
+}
+
+export type NestedEnumSiteOfferKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SiteOfferKind | Prisma.EnumSiteOfferKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SiteOfferKind[] | Prisma.ListEnumSiteOfferKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SiteOfferKind[] | Prisma.ListEnumSiteOfferKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSiteOfferKindWithAggregatesFilter<$PrismaModel> | $Enums.SiteOfferKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSiteOfferKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSiteOfferKindFilter<$PrismaModel>
 }
 
 export type NestedEnumAffiliateStatusFilter<$PrismaModel = never> = {

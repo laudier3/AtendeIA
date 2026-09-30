@@ -300,7 +300,9 @@ describe('recuperação de senha (fluxo completo)', () => {
     });
 
     const sendsBefore = capturedSends.length;
-    const tokensBefore = await prisma.passwordResetToken.count();
+    // Escopado ao usuário do teste: outros arquivos do projeto integration
+    // rodam em paralelo no mesmo banco e também criam tokens.
+    const tokensBefore = await prisma.passwordResetToken.count({ where: { userId: user.id } });
 
     const result = await requestPasswordReset(RESET_EMAIL);
     expect(result).toBe('sent');
@@ -326,7 +328,9 @@ describe('recuperação de senha (fluxo completo)', () => {
     expect(await prisma.passwordResetToken.count({ where: { tokenHash: hashToken(token) } })).toBe(
       1,
     );
-    expect(await prisma.passwordResetToken.count()).toBe(tokensBefore + 1);
+    expect(await prisma.passwordResetToken.count({ where: { userId: user.id } })).toBe(
+      tokensBefore + 1,
+    );
 
     // Validação de exibição não consome o token.
     expect(await validateResetToken(token)).toBe(true);

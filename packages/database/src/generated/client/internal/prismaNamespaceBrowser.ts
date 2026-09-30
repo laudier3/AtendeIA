@@ -82,6 +82,8 @@ export const ModelName = {
   CampaignRecipient: 'CampaignRecipient',
   MarketingOptOut: 'MarketingOptOut',
   EmailUsage: 'EmailUsage',
+  Site: 'Site',
+  SiteOffer: 'SiteOffer',
   Affiliate: 'Affiliate',
   AffiliatePixKeyHistory: 'AffiliatePixKeyHistory',
   AffiliateClick: 'AffiliateClick',
@@ -525,10 +527,20 @@ export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalar
 export const CampaignScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
+  channel: 'channel',
   subject: 'subject',
   content: 'content',
   status: 'status',
   sentAt: 'sentAt',
+  scheduledAt: 'scheduledAt',
+  templateName: 'templateName',
+  templateLanguage: 'templateLanguage',
+  offerId: 'offerId',
+  offerKind: 'offerKind',
+  offerTitle: 'offerTitle',
+  offerImageUrl: 'offerImageUrl',
+  offerPriceLabel: 'offerPriceLabel',
+  offerUrl: 'offerUrl',
   sentBy: 'sentBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -541,10 +553,13 @@ export const CampaignRecipientScalarFieldEnum = {
   id: 'id',
   campaignId: 'campaignId',
   email: 'email',
+  contactId: 'contactId',
+  phone: 'phone',
   consentedAt: 'consentedAt',
   optOutTokenHash: 'optOutTokenHash',
   status: 'status',
   error: 'error',
+  sentAt: 'sentAt',
   createdAt: 'createdAt'
 } as const
 
@@ -555,6 +570,7 @@ export const MarketingOptOutScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   emailHash: 'emailHash',
+  phoneHash: 'phoneHash',
   optedOutAt: 'optedOutAt',
   createdAt: 'createdAt'
 } as const
@@ -572,6 +588,37 @@ export const EmailUsageScalarFieldEnum = {
 } as const
 
 export type EmailUsageScalarFieldEnum = (typeof EmailUsageScalarFieldEnum)[keyof typeof EmailUsageScalarFieldEnum]
+
+
+export const SiteScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  url: 'url',
+  kind: 'kind',
+  platform: 'platform',
+  title: 'title',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SiteScalarFieldEnum = (typeof SiteScalarFieldEnum)[keyof typeof SiteScalarFieldEnum]
+
+
+export const SiteOfferScalarFieldEnum = {
+  id: 'id',
+  siteId: 'siteId',
+  kind: 'kind',
+  name: 'name',
+  url: 'url',
+  imageUrl: 'imageUrl',
+  priceLabel: 'priceLabel',
+  isChosen: 'isChosen',
+  createdAt: 'createdAt'
+} as const
+
+export type SiteOfferScalarFieldEnum = (typeof SiteOfferScalarFieldEnum)[keyof typeof SiteOfferScalarFieldEnum]
 
 
 export const AffiliateScalarFieldEnum = {
