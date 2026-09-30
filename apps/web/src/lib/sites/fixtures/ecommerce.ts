@@ -12,6 +12,7 @@ export const ECOMMERCE_FIXTURE_HTML = `<!doctype html>
 <title>Loja do Teste — Tênis e Camisetas</title>
 <meta property="og:type" content="product">
 <meta property="og:title" content="Tênis Runner Pro">
+<meta property="og:url" content="/products/tenis-runner-pro">
 <meta property="og:image" content="/images/tenis-runner.jpg">
 <meta property="og:product:price:amount" content="249.90">
 <meta property="og:product:price:currency" content="BRL">

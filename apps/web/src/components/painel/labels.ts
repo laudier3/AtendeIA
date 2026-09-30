@@ -61,3 +61,30 @@ export const LIMIT_LABELS: Record<string, string> = {
   messagesPerMonth: 'Mensagens por mês',
   campaignsPerMonth: 'Campanhas por mês',
 };
+
+/** Tipo de site da biblioteca (Fase 9). */
+export const SITE_KIND_LABELS = {
+  ECOMMERCE: 'Ecommerce',
+  COMPANY: 'Empresa',
+} as const;
+
+export type SiteKindKey = keyof typeof SITE_KIND_LABELS;
+
+/** Plataforma detectada (heuristicamente) — exibida como badge. */
+export const SITE_PLATFORM_LABELS = {
+  shopify: 'Shopify',
+  nuvemshop: 'Nuvemshop',
+  tray: 'Tray',
+  vtex: 'VTEX',
+  woocommerce: 'WooCommerce',
+  'loja-integrada': 'Loja Integrada',
+  wix: 'Wix',
+} as const;
+
+export type SitePlatformKey = keyof typeof SITE_PLATFORM_LABELS;
+
+/** Tipo de oferta na campanha (produto × página de anúncio). */
+export const SITE_OFFER_KIND_LABELS = {
+  PRODUCT: 'Produto',
+  PAGE: 'Página',
+} as const;

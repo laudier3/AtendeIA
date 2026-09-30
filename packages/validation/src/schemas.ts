@@ -569,3 +569,25 @@ export const contactProfileSchema = z.object({
   contactId: uuidSchema,
 });
 export type ContactProfileInput = z.infer<typeof contactProfileSchema>;
+
+/** URL completa de um site (http/https), até 2000 chars. */
+export const siteUrlSchema = z
+  .string()
+  .trim()
+  .max(2000, 'URL muito longa')
+  .pipe(z.string().url('Informe uma URL válida (ex.: https://minhaloja.com.br)'))
+  .refine(
+    (value) => value.startsWith('https://') || value.startsWith('http://'),
+    'A URL deve começar com http:// ou https://',
+  );
+
+/** Análise de site: só a URL (o servidor baixa a página). */
+export const siteAnalyzeSchema = z.object({ url: siteUrlSchema });
+
+/** Criação do site na biblioteca: url + kind + oferta escolhida. */
+export const siteCreateSchema = z.object({
+  url: siteUrlSchema,
+  kind: z.enum(['ECOMMERCE', 'COMPANY'], { message: 'Tipo inválido' }),
+  /** URL da oferta escolhida — revalidada contra a análise no servidor. */
+  offerUrl: z.string().trim().max(2000).optional(),
+});

@@ -15,14 +15,17 @@ import {
 } from '@/components/painel/labels';
 import { ContactFormDialog } from '@/components/painel/leads/contact-form-dialog';
 import { ImportDialog } from '@/components/painel/leads/import-dialog';
+import { SitesSection, type SiteCardData } from '@/components/painel/leads/sites-section';
 import { requireTenantSession } from '@/lib/analytics';
 import { formatCount, formatRelativeTime } from '@/lib/analytics-core';
 import { getContactsPage } from '@/lib/contacts';
+import { listSitesWithChosenOffer } from '@/lib/sites/store';
 
 export const metadata: Metadata = { title: 'Leads' };
 export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<{
+  aba?: string | string[];
   tipo?: string | string[];
   q?: string | string[];
   page?: string | string[];
@@ -41,6 +44,12 @@ function parseType(raw: string | string[] | undefined): 'ALL' | 'LEAD' | 'CLIENT
   const value = Array.isArray(raw) ? raw[0] : raw;
   if (value === 'LEAD' || value === 'CLIENT') return value;
   return 'ALL';
+}
+
+/** Valida ?aba= com allowlist — só 'sites' existe além da lista padrão. */
+function parseAba(raw: string | string[] | undefined): 'contatos' | 'sites' {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value === 'sites' ? 'sites' : 'contatos';
 }
 
 const LAST_STATUS_BADGE: Record<ConversationStatusKey, 'default' | 'outline' | 'secondary'> = {
@@ -73,9 +82,71 @@ function pageHref(page: number, type: 'ALL' | 'LEAD' | 'CLIENT', q: string): str
  * busca, paginação, adição manual, importação CSV/PDF e exportação.
  * Contatos do WhatsApp entram automaticamente via webhook.
  */
+/** Abas de seção da página: contatos (padrão) e biblioteca de sites. */
+function LeadsTabs({ aba }: { aba: 'contatos' | 'sites' }) {
+  return (
+    <nav
+      aria-label="Seções de leads"
+      className="flex w-fit gap-1 rounded-lg border border-border bg-muted/40 p-0.5"
+    >
+      <Link
+        href="/painel/leads"
+        aria-current={aba === 'contatos' ? 'page' : undefined}
+        className={cn(
+          'rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors',
+          'focus-visible:ring-3 focus-visible:ring-ring/50',
+          aba === 'contatos'
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+      >
+        Contatos
+      </Link>
+      <Link
+        href="/painel/leads?aba=sites"
+        aria-current={aba === 'sites' ? 'page' : undefined}
+        className={cn(
+          'rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors',
+          'focus-visible:ring-3 focus-visible:ring-ring/50',
+          aba === 'sites'
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+      >
+        Sites
+      </Link>
+    </nav>
+  );
+}
+
 export default async function LeadsPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireTenantSession();
   const params = await searchParams;
+  const aba = parseAba(params.aba);
+
+  // Aba Sites: biblioteca de sites para as campanhas (Fase 9). A lista
+  // de contatos nem é consultada aqui — cada aba tem seu próprio custo.
+  if (aba === 'sites') {
+    const sites = await listSitesWithChosenOffer(user.tenant.id);
+    const serialized: SiteCardData[] = sites.map((site) => ({
+      id: site.id,
+      url: site.url,
+      kind: site.kind,
+      platform: site.platform,
+      title: site.title,
+      description: site.description,
+      imageUrl: site.imageUrl,
+      createdAt: site.createdAt.toISOString(),
+      offers: site.offers,
+    }));
+    return (
+      <div className="space-y-5">
+        <LeadsTabs aba="sites" />
+        <SitesSection sites={serialized} />
+      </div>
+    );
+  }
+
   const type = parseType(params.tipo);
   const qRaw = Array.isArray(params.q) ? params.q[0] : params.q;
   const pageRaw = Array.isArray(params.page) ? params.page[0] : params.page;
@@ -100,7 +171,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
   return (
     <div className="space-y-5">
       <section aria-label="Título e filtros">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Leads</h2>
+        <LeadsTabs aba="contatos" />
+        <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Leads</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {formatCount(result.total)} {result.total === 1 ? 'contato' : 'contatos'} capturados pelo
           seu atendimento.
