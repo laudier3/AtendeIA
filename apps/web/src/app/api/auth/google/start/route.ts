@@ -33,6 +33,18 @@ function redirectTo(path: string): NextResponse {
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  // Prefetch do Next (Link com RSC: _rsc na URL ou header de prefetch do
+  // router): não é o clique do usuário — responde vazio, sem criar state
+  // nem redirecionar (o redirect para o Google seria bloqueado pela CSP
+  // e poluiria o console). O botão já usa prefetch={false}; isto é
+  // defesa em profundidade caso outro link aponte para cá.
+  if (
+    request.nextUrl.searchParams.has('_rsc') ||
+    request.headers.get('next-router-prefetch') === '1'
+  ) {
+    return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }
+
   const credentials = googleOAuthCredentials();
   const authSecret = process.env.AUTH_SECRET;
 

@@ -37,6 +37,7 @@ export function RegisterForm({
         <>
           <Link
             href={googleSignupHref ?? '/api/auth/google/start?fluxo=registrar'}
+            prefetch={false}
             className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-input bg-input/40 text-sm font-medium text-foreground outline-none transition-colors hover:bg-input/60 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <GoogleLogo />
