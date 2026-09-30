@@ -12,7 +12,9 @@ import { SESSION_COOKIE } from './lib/session-cookie';
  * React precisa de eval() para callstacks de debug (o next dev quebra sem
  * 'unsafe-eval'); o build de produção NUNCA carrega esse valor. Apenas
  * assets do Next ficam fora do matcher; /api/health e /api/ready RECEBEM
- * os headers (o E2E os verifica).
+ * os headers (o E2E os verifica). O Cloudflare Web Analytics injeta um
+ * beacon (beacon.min.js) nas páginas atrás do proxy — sem a allowlist, o
+ * navegador bloqueia o script e enche o console de erros de CSP.
  */
 const DEV_ONLY_EVAL = process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : '';
 
@@ -24,11 +26,11 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'X-DNS-Prefetch-Control': 'off',
   'Content-Security-Policy': [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${DEV_ONLY_EVAL}`,
+    `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${DEV_ONLY_EVAL}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
