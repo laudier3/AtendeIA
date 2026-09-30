@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   debugAccessToken,
+  sendWhatsAppImageMessage,
+  sendWhatsAppTemplateMessage,
   sendWhatsAppTextMessage,
   WhatsAppGraphApiError,
   WHATSAPP_GRAPH_VERSION,
@@ -173,6 +175,122 @@ describe('debugAccessToken (Fase 9 — expiração do token)', () => {
     await expect(debugAccessToken(INPUT_TOKEN, INSPECT_TOKEN)).rejects.toMatchObject({
       status: 0,
       message: 'Falha de rede ao consultar o token na Meta.',
+    });
+  });
+});
+
+describe('sendWhatsAppImageMessage', () => {
+  it('envia type image com link e caption (body exato)', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      expect(JSON.parse(String(init?.body))).toEqual({
+        messaging_product: 'whatsapp',
+        to: INPUT.to,
+        type: 'image',
+        image: { link: 'https://cdn.loja.invalid/tenis.jpg', caption: '🔥 Oferta' },
+      });
+      return jsonResponse({ messages: [{ id: 'wamid_img_1' }] });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      sendWhatsAppImageMessage({
+        accessToken: TOKEN,
+        phoneNumberId: INPUT.phoneNumberId,
+        to: INPUT.to,
+        imageUrl: 'https://cdn.loja.invalid/tenis.jpg',
+        caption: '🔥 Oferta',
+      }),
+    ).resolves.toEqual({ messageId: 'wamid_img_1' });
+  });
+
+  it('sem caption → image sem o campo caption', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      expect(JSON.parse(String(init?.body))).toEqual({
+        messaging_product: 'whatsapp',
+        to: INPUT.to,
+        type: 'image',
+        image: { link: 'https://cdn.loja.invalid/tenis.jpg' },
+      });
+      return jsonResponse({ messages: [{ id: 'wamid_img_2' }] });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      sendWhatsAppImageMessage({
+        accessToken: TOKEN,
+        phoneNumberId: INPUT.phoneNumberId,
+        to: INPUT.to,
+        imageUrl: 'https://cdn.loja.invalid/tenis.jpg',
+      }),
+    ).resolves.toEqual({ messageId: 'wamid_img_2' });
+  });
+
+  it('erro da Meta → status preservado com detalhe sanitizado', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ error: { message: 'URL inválida' } }, 400)),
+    );
+
+    await expect(
+      sendWhatsAppImageMessage({
+        accessToken: TOKEN,
+        phoneNumberId: INPUT.phoneNumberId,
+        to: INPUT.to,
+        imageUrl: 'https://cdn.loja.invalid/tenis.jpg',
+      }),
+    ).rejects.toMatchObject({ status: 400, message: 'Falha no envio do WhatsApp. (URL inválida)' });
+  });
+});
+
+describe('sendWhatsAppTemplateMessage', () => {
+  it('envia template com body param único {{1}} e language code (body exato)', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      expect(JSON.parse(String(init?.body))).toEqual({
+        messaging_product: 'whatsapp',
+        to: INPUT.to,
+        type: 'template',
+        template: {
+          name: 'oferta_do_dia',
+          language: { code: 'pt_BR' },
+          components: [{ type: 'body', parameters: [{ type: 'text', text: 'Texto completo' }] }],
+        },
+      });
+      return jsonResponse({ messages: [{ id: 'wamid_tpl_1' }] });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      sendWhatsAppTemplateMessage({
+        accessToken: TOKEN,
+        phoneNumberId: INPUT.phoneNumberId,
+        to: INPUT.to,
+        templateName: 'oferta_do_dia',
+        languageCode: 'pt_BR',
+        bodyText: 'Texto completo',
+      }),
+    ).resolves.toEqual({ messageId: 'wamid_tpl_1' });
+  });
+
+  it('template não aprovado (400) → erro honesto com o detalhe da Meta', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({ error: { message: 'Template name is not available' } }, 400),
+      ),
+    );
+
+    await expect(
+      sendWhatsAppTemplateMessage({
+        accessToken: TOKEN,
+        phoneNumberId: INPUT.phoneNumberId,
+        to: INPUT.to,
+        templateName: 'oferta_do_dia',
+        languageCode: 'pt_BR',
+        bodyText: 'Texto',
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: 'Falha no envio do WhatsApp. (Template name is not available)',
     });
   });
 });

@@ -209,13 +209,23 @@ function extractGraphMessageId(payload: unknown): string {
   return id;
 }
 
+type SendWhatsAppMessageBase = {
+  accessToken: string;
+  phoneNumberId: string;
+  /** wa_id do destinatário (número com código do país, sem +). */
+  to: string;
+  timeoutMs?: number;
+};
+
 /**
- * Envia uma mensagem de texto e devolve o id da mensagem na Meta (usado
- * como `Message.externalId` do OUTBOUND — idempotência contra duplo envio).
+ * POST compartilhado em /messages (texto, imagem e template usam a mesma
+ * rota/contrato de erro). Devolve o id da mensagem na Meta (usado como
+ * `Message.externalId` do OUTBOUND — idempotência contra duplo envio).
  * Lança WhatsAppGraphApiError em qualquer falha (o worker decide retry).
  */
-export async function sendWhatsAppTextMessage(
-  input: SendWhatsAppTextInput,
+async function postMessage(
+  input: SendWhatsAppMessageBase,
+  message: Record<string, unknown>,
 ): Promise<{ messageId: string }> {
   const timeoutMs = input.timeoutMs ?? 10_000;
   const controller = new AbortController();
@@ -233,8 +243,7 @@ export async function sendWhatsAppTextMessage(
         body: JSON.stringify({
           messaging_product: 'whatsapp',
           to: input.to,
-          type: 'text',
-          text: { body: input.body },
+          ...message,
         }),
         signal: controller.signal,
       },
@@ -260,4 +269,62 @@ export async function sendWhatsAppTextMessage(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Envia uma mensagem de texto. */
+export async function sendWhatsAppTextMessage(
+  input: SendWhatsAppTextInput,
+): Promise<{ messageId: string }> {
+  return postMessage(input, { type: 'text', text: { body: input.body } });
+}
+
+export type SendWhatsAppImageInput = SendWhatsAppMessageBase & {
+  /** URL pública da imagem (a Meta baixa; precisa ser https e durável). */
+  imageUrl: string;
+  /** Legenda da imagem — Meta limita a 1024 caracteres. */
+  caption?: string;
+};
+
+/**
+ * Envia uma imagem com legenda opcional (a oferta do dia das campanhas).
+ * A Meta baixa a imagem da URL — sem upload prévio de mídia necessário
+ * para envios em tempo real.
+ */
+export async function sendWhatsAppImageMessage(
+  input: SendWhatsAppImageInput,
+): Promise<{ messageId: string }> {
+  return postMessage(input, {
+    type: 'image',
+    image: input.caption
+      ? { link: input.imageUrl, caption: input.caption }
+      : { link: input.imageUrl },
+  });
+}
+
+export type SendWhatsAppTemplateInput = SendWhatsAppMessageBase & {
+  /** Nome do template aprovado na Meta (ex.: "oferta_do_dia"). */
+  templateName: string;
+  /** Código de idioma aprovado, ex.: "pt_BR" — precisa casar com a Meta. */
+  languageCode: string;
+  /** Texto do parâmetro único {{1}} do body (o restante é fixo na Meta). */
+  bodyText: string;
+};
+
+/**
+ * Envia mensagem de TEMPLATE aprovado (categoria Marketing) — único canal
+ * fora da janela de 24h. O template deve ter um único parâmetro de body
+ * ({{1}}) que recebe o texto completo da oferta; a Meta rejeita qualquer
+ * template que não esteja aprovado com esse formato exato.
+ */
+export async function sendWhatsAppTemplateMessage(
+  input: SendWhatsAppTemplateInput,
+): Promise<{ messageId: string }> {
+  return postMessage(input, {
+    type: 'template',
+    template: {
+      name: input.templateName,
+      language: { code: input.languageCode },
+      components: [{ type: 'body', parameters: [{ type: 'text', text: input.bodyText }] }],
+    },
+  });
 }

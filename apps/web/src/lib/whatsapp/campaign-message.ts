@@ -1,0 +1,91 @@
+// ─── Texto das campanhas de WhatsApp — Fase 9 ─────────────────────
+// Builders puros (worker-safe, sem next/server-only): montam a mensagem
+// da oferta dentro dos limites da Meta — caption de imagem = 1024,
+// body de template = 4096. O mesmo texto alimenta o relatório
+// (pré-visualização) e o envio, então o que o painel mostra é o que sai.
+
+export type CampaignOffer = {
+  /** Título do produto ou da página (snapshot da oferta escolhida). */
+  title: string;
+  /** Preço formatado ("R$ 249,90") ou null para páginas de empresa. */
+  priceLabel: string | null;
+  /** URL da oferta — a Meta gera o preview do link. */
+  url: string;
+};
+
+export type CampaignMessageText = {
+  /** Texto pronto para envio (caption ou corpo do template). */
+  body: string;
+  /** true quando algo foi cortado para caber no limite. */
+  truncated: boolean;
+};
+
+/** Limite da Meta para caption de imagem. */
+export const MAX_IMAGE_CAPTION = 1024;
+/** Limite da Meta para o parâmetro de body de template. */
+export const MAX_TEMPLATE_BODY = 4096;
+
+/**
+ * Junta o texto base com o texto custom do usuário e corta para caber
+ * no limite: primeiro o custom (o menos importante), só depois o base.
+ */
+function joinWithCustom(
+  baseLines: string[],
+  customText: string | null | undefined,
+  cap: number,
+): CampaignMessageText {
+  const base = baseLines.join('\n');
+  const custom = (customText ?? '').trim();
+  const combined = custom ? `${base}\n\n${custom}` : base;
+  if (combined.length <= cap) return { body: combined, truncated: false };
+
+  const budget = cap - base.length - 2;
+  const body =
+    custom && budget > 0
+      ? `${base}\n\n${custom.slice(0, budget)}`.slice(0, cap)
+      : base.slice(0, cap);
+  return { body, truncated: true };
+}
+
+/** Linhas da oferta (título + preço quando houver + link). */
+function offerLines(offer: CampaignOffer): string[] {
+  const lines = [`🔥 Oferta do dia: ${offer.title}`];
+  if (offer.priceLabel) lines.push(`💰 ${offer.priceLabel}`);
+  lines.push(`👉 ${offer.url}`);
+  return lines;
+}
+
+/**
+ * Caption da imagem do produto (envio `type image`): emoji de oferta,
+ * preço e link — a Meta limita a 1024. Sem preço (página de empresa),
+ * a linha 💰 é omitida.
+ */
+export function buildOfferCaption(
+  offer: CampaignOffer,
+  customText?: string | null,
+): CampaignMessageText {
+  return joinWithCustom(offerLines(offer), customText, MAX_IMAGE_CAPTION);
+}
+
+/**
+ * Texto puro (envio `type text`, quando a oferta não tem imagem): o
+ * título vira o texto e o link gera o preview da Meta no app.
+ */
+export function buildCompanyPageText(
+  offer: CampaignOffer,
+  customText?: string | null,
+): CampaignMessageText {
+  return joinWithCustom([offer.title, `👉 ${offer.url}`], customText, MAX_TEMPLATE_BODY);
+}
+
+/**
+ * Corpo do parâmetro único {{1}} do template aprovado (envio
+ * `type template`): mesmo formato da caption, mas com o limite maior
+ * do body (4096) — o template em si já tem o cabeçalho na Meta.
+ */
+export function buildTemplateBody(
+  offer: CampaignOffer,
+  customText?: string | null,
+): CampaignMessageText {
+  return joinWithCustom(offerLines(offer), customText, MAX_TEMPLATE_BODY);
+}
