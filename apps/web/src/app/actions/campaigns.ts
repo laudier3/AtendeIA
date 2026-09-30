@@ -2,18 +2,33 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { campaignSchema, emailSchema } from '@smartatende/validation';
+import {
+  campaignSchema,
+  cancelCampaignSchema,
+  emailSchema,
+  uuidSchema,
+  whatsappCampaignScheduleSchema,
+} from '@smartatende/validation';
 import { canManageTenant } from '@/lib/analytics';
 import { getClientIp, getCurrentUser } from '@/lib/auth';
-import { CampaignMonthlyLimitError, dispatchCampaign } from '@/lib/email/campaigns';
+import { formatBrazilDateTime } from '@/lib/agenda/scheduling-core';
+import {
+  CampaignMonthlyLimitError as CampaignEmailMonthlyLimitError,
+  dispatchCampaign,
+} from '@/lib/email/campaigns';
 import { MailerNotConfiguredError } from '@/lib/email/config';
 import { FixedWindowRateLimitError } from '@/lib/rate-limit';
+import {
+  CampaignMonthlyLimitError,
+  CampaignScheduleError,
+  cancelWhatsAppCampaign,
+  scheduleWhatsAppCampaign,
+} from '@/lib/whatsapp/campaigns-server';
 
 /**
- * Server Action de campanhas (Fase 8, spec §35): só papéis de gestão
- * (OWNER/ADMIN/MANAGER), zod na borda e parse dos destinatários com erro
- * de campo preciso (separadores linha/vírgula/ponto-e-vírgula, minúsculas,
- * dedupe, máx. 500). Rate limit e limite mensal vivem no dispatchCampaign
+ * Server Actions de campanhas (Fase 8 e-mail, Fase 9 WhatsApp): só papéis
+ * de gestão (OWNER/ADMIN/MANAGER), zod na borda e parse dos destinatários
+ * com erro de campo preciso. Rate limit e limite mensal vivem nas libs
  * (contagem única — nunca dupla na action + lib).
  */
 
@@ -101,7 +116,7 @@ export async function sendCampaignAction(
       };
     }
     if (error instanceof FixedWindowRateLimitError) return { message: error.message };
-    if (error instanceof CampaignMonthlyLimitError) return { message: error.message };
+    if (error instanceof CampaignEmailMonthlyLimitError) return { message: error.message };
     throw error;
   }
 
@@ -114,4 +129,116 @@ export async function sendCampaignAction(
     );
   }
   return { message: parts.join(' '), ok: true };
+}
+
+export type ScheduleCampaignFormState = {
+  errors?: {
+    contactIds?: string[];
+    offerId?: string[];
+    content?: string[];
+    templateName?: string[];
+    scheduleDate?: string[];
+    scheduleTime?: string[];
+    consent?: string[];
+  };
+  message?: string;
+  ok?: boolean;
+};
+
+const MAX_CONTACT_IDS = 500;
+
+/**
+ * Agenda uma campanha de WhatsApp (Fase 9). O form manda CSV de uuids dos
+ * contatos marcados na página de Leads — cada id é validado como uuid e a
+ * POSSE é revalidada tenant-scoped na lib (ids alheios descartados).
+ */
+export async function scheduleWhatsAppCampaignAction(
+  _prevState: ScheduleCampaignFormState,
+  formData: FormData,
+): Promise<ScheduleCampaignFormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/entrar');
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Você não tem permissão para agendar campanhas.' };
+  }
+
+  const parsed = whatsappCampaignScheduleSchema.safeParse({
+    contactIds: formData.get('contactIds'),
+    offerId: formData.get('offerId'),
+    content: formData.get('content'),
+    templateName: formData.get('templateName'),
+    templateLanguage: formData.get('templateLanguage'),
+    scheduleDate: formData.get('scheduleDate'),
+    scheduleTime: formData.get('scheduleTime'),
+    consent: formData.get('consent'),
+  });
+  if (!parsed.success) {
+    return { errors: parsed.error.flatten().fieldErrors };
+  }
+
+  // CSV de uuids: valida cada um, dedupe, cap 500.
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of parsed.data.contactIds.split(',')) {
+    const id = raw.trim();
+    if (!id) continue;
+    if (!uuidSchema.safeParse(id).success) {
+      return { errors: { contactIds: ['Seleção de contatos inválida — recarregue a página.'] } };
+    }
+    if (!seen.has(id)) {
+      seen.add(id);
+      ids.push(id);
+    }
+  }
+  if (ids.length > MAX_CONTACT_IDS) {
+    return { errors: { contactIds: [`Máximo de ${MAX_CONTACT_IDS} contatos por campanha`] } };
+  }
+
+  let result;
+  try {
+    result = await scheduleWhatsAppCampaign(
+      user.tenant.id,
+      user.id,
+      {
+        contactIds: ids,
+        offerId: parsed.data.offerId,
+        content: parsed.data.content,
+        templateName: parsed.data.templateName || undefined,
+        templateLanguage: parsed.data.templateLanguage,
+        scheduleDate: parsed.data.scheduleDate,
+        scheduleTime: parsed.data.scheduleTime,
+      },
+      new Date(),
+    );
+  } catch (error) {
+    // Erros conhecidos viram mensagem honesta; o resto propaga.
+    if (error instanceof FixedWindowRateLimitError) return { message: error.message };
+    if (error instanceof CampaignMonthlyLimitError) return { message: error.message };
+    if (error instanceof CampaignScheduleError) return { message: error.message };
+    throw error;
+  }
+
+  revalidatePath('/painel/campanhas');
+  return {
+    message: `Campanha agendada para ${formatBrazilDateTime(result.scheduledAt)} com ${result.recipientCount} contato(s).`,
+    ok: true,
+  };
+}
+
+export type CancelCampaignFormState = { message?: string; ok?: boolean };
+
+/** Cancela uma campanha AGENDADA (ação bound no client). */
+export async function cancelCampaignAction(campaignId: string): Promise<CancelCampaignFormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/entrar');
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Você não tem permissão para cancelar campanhas.' };
+  }
+
+  const parsed = cancelCampaignSchema.safeParse({ campaignId });
+  if (!parsed.success) return { message: 'Campanha inválida.' };
+
+  const result = await cancelWhatsAppCampaign(user.tenant.id, user.id, parsed.data.campaignId);
+  if (result.ok) revalidatePath('/painel/campanhas');
+  return { message: result.message, ok: result.ok };
 }

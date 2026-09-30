@@ -88,3 +88,43 @@ export const SITE_OFFER_KIND_LABELS = {
   PRODUCT: 'Produto',
   PAGE: 'Página',
 } as const;
+
+/** Canal da campanha (unificada na lista — Fase 9). */
+export const CAMPAIGN_CHANNEL_LABELS = {
+  EMAIL: 'E-mail',
+  WHATSAPP: 'WhatsApp',
+} as const;
+
+export type CampaignChannelKey = keyof typeof CAMPAIGN_CHANNEL_LABELS;
+
+/** Status da campanha (unificado; WHATSAPP ganhou agendamento — Fase 9). */
+export const CAMPAIGN_STATUS_LABELS = {
+  DRAFT: 'Rascunho',
+  SENT: 'Enviada',
+  SCHEDULED: 'Agendada',
+  SENDING: 'Enviando…',
+  CANCELLED: 'Cancelada',
+  FAILED: 'Falhou',
+} as const;
+
+export type CampaignStatusKey = keyof typeof CAMPAIGN_STATUS_LABELS;
+
+/** Motivo de falha por destinatário (relatório da campanha — Fase 9). */
+export const RECIPIENT_ERROR_LABELS = {
+  FORA_DA_JANELA_24H: 'Fora da janela de 24h (sem template aprovado)',
+  SEM_CONEXAO_DISPONIVEL: 'Nenhuma conexão ativa alcança este número',
+  ASSINATURA_INATIVA: 'Assinatura inativa na hora do envio',
+  FALHA_INTERNA: 'Falha interna no envio',
+} as const;
+
+export type RecipientErrorKey = keyof typeof RECIPIENT_ERROR_LABELS;
+
+/** Status por destinatário no relatório. */
+export const RECIPIENT_STATUS_LABELS = {
+  PENDING: 'Pendente',
+  SENT: 'Enviada',
+  FAILED: 'Falhou',
+  OPTED_OUT: 'Opt-out',
+} as const;
+
+export type RecipientStatusKey = keyof typeof RECIPIENT_STATUS_LABELS;

@@ -357,6 +357,33 @@ export async function cancelAppointment(tenantId: string, appointmentId: string)
   return true;
 }
 
+// ─── Agendamento de campanhas de WhatsApp (Fase 9) ─────────────────
+// BRT FIXO (UTC-3, sem DST desde 2019): a conversão é aritmética pura e
+// a exibição é sempre Brasília — o container roda em UTC.
+
+/** Antecedência mínima do agendamento (o painel exige data/hora futura). */
+export const MIN_SCHEDULE_AHEAD_MS = 5 * 60 * 1000;
+/** Horizonte máximo do agendamento (o BullMQ nem aceita delay maior). */
+export const MAX_SCHEDULE_AHEAD_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** 'YYYY-MM-DD' + 'HH:MM' (Brasília) → Date UTC (UTC = BRT + 3h). */
+export function brazilDateTimeToUtc(dateStr: string, timeLabel: string): Date {
+  const [year = 0, month = 1, day = 1] = dateStr.split('-').map(Number);
+  const [hour = 0, minute = 0] = timeLabel.split(':').map(Number);
+  return new Date(Date.UTC(year, month - 1, day, hour + 3, minute));
+}
+
+/** Date UTC → 'dd/mm/aaaa HH:MM' em Brasília (UTC-3 fixo). */
+export function formatBrazilDateTime(utc: Date): string {
+  const shifted = new Date(utc.getTime() - 3 * 60 * 60 * 1000);
+  const day = String(shifted.getUTCDate()).padStart(2, '0');
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const year = shifted.getUTCFullYear();
+  const hour = String(shifted.getUTCHours()).padStart(2, '0');
+  const minute = String(shifted.getUTCMinutes()).padStart(2, '0');
+  return `${day}/${month}/${year} ${hour}:${minute}`;
+}
+
 export type UpcomingAppointmentView = {
   id: string;
   date: string;

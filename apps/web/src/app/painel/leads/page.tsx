@@ -15,6 +15,12 @@ import {
 } from '@/components/painel/labels';
 import { ContactFormDialog } from '@/components/painel/leads/contact-form-dialog';
 import { ImportDialog } from '@/components/painel/leads/import-dialog';
+import {
+  ContactCheckbox,
+  ContactSelectionBar,
+  ContactSelectionProvider,
+  SelectAllPageCheckbox,
+} from '@/components/painel/leads/contact-selection';
 import { SitesSection, type SiteCardData } from '@/components/painel/leads/sites-section';
 import { requireTenantSession } from '@/lib/analytics';
 import { formatCount, formatRelativeTime } from '@/lib/analytics-core';
@@ -245,99 +251,111 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
         </div>
       </section>
 
-      <section aria-label="Lista de contatos">
-        {contacts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/40 px-4 py-16 text-center">
-            <p className="text-sm font-medium text-foreground">Nenhum contato encontrado</p>
-            <p className="text-xs text-muted-foreground">
-              Contatos capturados pelo WhatsApp aparecem aqui automaticamente.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-border/50 rounded-2xl border border-border/60 bg-card/60 px-2 py-1">
-            {contacts.map((contact) => (
-              <Link
-                key={contact.id}
-                href={`/painel/leads/${contact.id}`}
-                className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-sm font-semibold text-primary ring-1 ring-primary/20">
-                  <span aria-hidden="true">{initialsOf(contact.name)}</span>
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-sm font-medium">{contact.name}</span>
-                    <Badge variant={contact.type === 'LEAD' ? 'default' : 'outline'}>
-                      {CONTACT_TYPE_LABELS[contact.type as ContactTypeKey]}
-                    </Badge>
-                    {contact.lastStatus && (
-                      <Badge variant={LAST_STATUS_BADGE[contact.lastStatus]}>
-                        {CONVERSATION_STATUS_LABELS[contact.lastStatus]}
-                      </Badge>
-                    )}
-                    {contact.source !== 'WHATSAPP' && (
-                      <Badge variant="secondary">
-                        {CONTACT_SOURCE_LABELS[contact.source as ContactSourceKey]}
-                      </Badge>
-                    )}
-                  </span>
-                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                    {formatContactPhone(contact.phone)} ·{' '}
-                    {contact.conversationCount === 1
-                      ? '1 conversa'
-                      : `${contact.conversationCount} conversas`}
-                  </span>
-                </span>
-                <span className="shrink-0 text-right text-xs text-muted-foreground">
-                  {contact.lastMessageAt ? (
-                    <>
-                      <span className="block">Última atividade</span>
-                      {formatRelativeTime(contact.lastMessageAt)}
-                    </>
-                  ) : (
-                    'Sem conversas'
-                  )}
-                </span>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {result.totalPages > 1 && (
-          <nav
-            aria-label="Paginação de contatos"
-            className="mt-4 flex items-center justify-between gap-2 text-sm"
-          >
-            <span className="text-muted-foreground">
-              Página {currentPage} de {result.totalPages}
-            </span>
-            <div className="flex gap-2">
-              {currentPage > 1 ? (
-                <Button
-                  variant="outline"
-                  render={
-                    <Link href={pageHref(currentPage - 1, type, q)}>
-                      <ChevronLeft data-icon="inline-start" aria-hidden="true" />
-                      Anterior
-                    </Link>
-                  }
-                />
-              ) : null}
-              {currentPage < result.totalPages ? (
-                <Button
-                  variant="outline"
-                  render={
-                    <Link href={pageHref(currentPage + 1, type, q)}>
-                      Próxima
-                      <ChevronRight data-icon="inline-end" aria-hidden="true" />
-                    </Link>
-                  }
-                />
-              ) : null}
+      <ContactSelectionProvider>
+        <section aria-label="Lista de contatos">
+          {contacts.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/40 px-4 py-16 text-center">
+              <p className="text-sm font-medium text-foreground">Nenhum contato encontrado</p>
+              <p className="text-xs text-muted-foreground">
+                Contatos capturados pelo WhatsApp aparecem aqui automaticamente.
+              </p>
             </div>
-          </nav>
-        )}
-      </section>
+          ) : (
+            <>
+              <div className="flex items-center justify-between px-2 pb-2">
+                <span className="text-xs text-muted-foreground">
+                  Selecione contatos para criar uma campanha de WhatsApp.
+                </span>
+                <SelectAllPageCheckbox ids={contacts.map((contact) => contact.id)} />
+              </div>
+              <div className="divide-y divide-border/50 rounded-2xl border border-border/60 bg-card/60 px-2 py-1">
+                {contacts.map((contact) => (
+                  <Link
+                    key={contact.id}
+                    href={`/painel/leads/${contact.id}`}
+                    className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <ContactCheckbox contactId={contact.id} name={contact.name} />
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-sm font-semibold text-primary ring-1 ring-primary/20">
+                      <span aria-hidden="true">{initialsOf(contact.name)}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="truncate text-sm font-medium">{contact.name}</span>
+                        <Badge variant={contact.type === 'LEAD' ? 'default' : 'outline'}>
+                          {CONTACT_TYPE_LABELS[contact.type as ContactTypeKey]}
+                        </Badge>
+                        {contact.lastStatus && (
+                          <Badge variant={LAST_STATUS_BADGE[contact.lastStatus]}>
+                            {CONVERSATION_STATUS_LABELS[contact.lastStatus]}
+                          </Badge>
+                        )}
+                        {contact.source !== 'WHATSAPP' && (
+                          <Badge variant="secondary">
+                            {CONTACT_SOURCE_LABELS[contact.source as ContactSourceKey]}
+                          </Badge>
+                        )}
+                      </span>
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        {formatContactPhone(contact.phone)} ·{' '}
+                        {contact.conversationCount === 1
+                          ? '1 conversa'
+                          : `${contact.conversationCount} conversas`}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right text-xs text-muted-foreground">
+                      {contact.lastMessageAt ? (
+                        <>
+                          <span className="block">Última atividade</span>
+                          {formatRelativeTime(contact.lastMessageAt)}
+                        </>
+                      ) : (
+                        'Sem conversas'
+                      )}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+
+          {result.totalPages > 1 && (
+            <nav
+              aria-label="Paginação de contatos"
+              className="mt-4 flex items-center justify-between gap-2 text-sm"
+            >
+              <span className="text-muted-foreground">
+                Página {currentPage} de {result.totalPages}
+              </span>
+              <div className="flex gap-2">
+                {currentPage > 1 ? (
+                  <Button
+                    variant="outline"
+                    render={
+                      <Link href={pageHref(currentPage - 1, type, q)}>
+                        <ChevronLeft data-icon="inline-start" aria-hidden="true" />
+                        Anterior
+                      </Link>
+                    }
+                  />
+                ) : null}
+                {currentPage < result.totalPages ? (
+                  <Button
+                    variant="outline"
+                    render={
+                      <Link href={pageHref(currentPage + 1, type, q)}>
+                        Próxima
+                        <ChevronRight data-icon="inline-end" aria-hidden="true" />
+                      </Link>
+                    }
+                  />
+                ) : null}
+              </div>
+            </nav>
+          )}
+        </section>
+        <ContactSelectionBar />
+      </ContactSelectionProvider>
     </div>
   );
 }

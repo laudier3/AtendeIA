@@ -591,3 +591,35 @@ export const siteCreateSchema = z.object({
   /** URL da oferta escolhida — revalidada contra a análise no servidor. */
   offerUrl: z.string().trim().max(2000).optional(),
 });
+
+/** Nome de template aprovado na Meta (lowercase_underscore — o formato
+ * exigido pela própria Meta na criação). */
+export const whatsappTemplateNameSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-z][a-z0-9_]{0,511}$/, 'Nome de template inválido (ex.: oferta_do_dia)');
+
+/** Agendamento de campanha de WhatsApp (Fase 9). */
+export const whatsappCampaignScheduleSchema = z.object({
+  /** CSV de uuids dos contatos selecionados — posse revalidada
+   * tenant-scoped no servidor (ids de outro tenant são descartados). */
+  contactIds: z.string().trim().min(1, 'Selecione ao menos um contato'),
+  /** Oferta escolhida (SiteOffer do tenant — revalidada no servidor). */
+  offerId: uuidSchema,
+  content: z
+    .string()
+    .trim()
+    .min(1, 'Escreva o texto da mensagem')
+    .max(900, 'Texto muito longo (máx. 900 caracteres)'),
+  templateName: whatsappTemplateNameSchema.optional().or(z.literal('')),
+  templateLanguage: z.enum(['pt_BR', 'en_US', 'es_ES']).optional(),
+  /** 'YYYY-MM-DD' e 'HH:MM' em Brasília — validados no servidor. */
+  scheduleDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida'),
+  scheduleTime: z.string().regex(/^\d{2}:\d{2}$/, 'Horário inválido'),
+  consent: z.literal('on', {
+    message: 'É preciso confirmar o consentimento dos contatos (LGPD)',
+  }),
+});
+
+/** Cancelamento de campanha (só SCHEDULED). */
+export const cancelCampaignSchema = z.object({ campaignId: uuidSchema });
