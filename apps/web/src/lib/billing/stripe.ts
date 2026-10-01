@@ -94,10 +94,9 @@ export type CreateCheckoutSessionInput = {
 /**
  * Checkout de assinatura (mode subscription) EMBUTIDO na própria página
  * (ui_mode embedded_page — o cliente nunca sai do site): devolve o client_secret
- * para o `<EmbeddedCheckout/>` do @stripe/react-stripe-js. SEM trial: a
- * primeira mensalidade é cobrada AGORA, então o banco valida o cartão (CVC
- * incluído) no próprio checkout — cartão inválido nunca conclui a sessão
- * (com trial a Stripe não cobrava nem validava nada). Cartão obrigatório
+ * para o `<EmbeddedCheckout/>` do @stripe/react-stripe-js. COM trial de 15
+ * dias: o plano libera na hora (status trialing) e a Stripe só cobra o
+ * cartão cadastrado no checkout quando o teste acaba. Cartão obrigatório
  * (payment_method_types card). Um customer por tenant (metadata tenantId,
  * persistido em Subscription.stripeCustomerId) — `client_reference_id` +
  * `subscription_data.metadata` levam o tenant ao webhook. A linha
@@ -158,6 +157,9 @@ export async function createCheckoutSession(
     payment_method_data: { allow_redisplay: 'always' },
     subscription_data: {
       metadata: { tenantId: input.tenantId, planCode: input.planCode },
+      // Trial de 15 dias: nada é cobrado agora — a 1ª fatura real nasce
+      // automaticamente no fim do teste, cobrando o cartão do checkout.
+      trial_period_days: 15,
     },
   });
   if (!session.client_secret) throw new Error('Stripe não retornou o client_secret do checkout.');
@@ -404,11 +406,12 @@ export async function syncSubscriptionFromStripeEvent(
           `checkout.session.completed sem tenant/subscription mapeáveis (${event.id}).`,
         );
       }
-      // Gate de pagamento: só ativa quando o pagamento foi confirmado
-      // (paid). SEM trial, uma sessão concluída que não foi paga (ex.:
-      // unpaid ou no_payment_required) NÃO libera acesso — nunca fingir
-      // sucesso (spec §40).
-      if (session.payment_status !== 'paid') {
+      // Gate de pagamento: ativa com pagamento confirmado (paid) OU com
+      // trial (no_payment_required — a sessão conclui sem cobrança e a
+      // subscription nasce trialing). Qualquer outro status (ex.: unpaid)
+      // NÃO libera acesso — nunca fingir sucesso (spec §40).
+      const isTrial = session.payment_status === 'no_payment_required';
+      if (session.payment_status !== 'paid' && !isTrial) {
         console.warn(
           `[billing] checkout.session.completed com payment_status=${String(session.payment_status)} — ativação ignorada (${event.id}).`,
         );
@@ -424,16 +427,22 @@ export async function syncSubscriptionFromStripeEvent(
         stripeCustomerId: typeof session.customer === 'string' ? session.customer : null,
       });
       // Fase 8: confirmação de assinatura nova (após o estado persistir).
-      void sendOwnerPaymentEmail({
-        tenantId,
-        build: (recipient) => ({
-          template: 'subscriptionCreated',
-          data: { companyName: recipient.companyName, planName: recipient.planName },
-        }),
-      }).catch(() => {});
-      // Comissão nasce de pagamento VALIDADO — o checkout agora cobra na
-      // hora (sem trial), então o pagamento confirmado a torna AVAILABLE
-      // direto (spec §27).
+      // No trial nada foi cobrado — o e-mail só sai quando a 1ª fatura
+      // real for paga (invoice.paid com o banco ainda TRIALING, ver
+      // abaixo), para não anunciar "Pagamento confirmado" sem pagamento.
+      if (!isTrial) {
+        void sendOwnerPaymentEmail({
+          tenantId,
+          build: (recipient) => ({
+            template: 'subscriptionCreated',
+            data: { companyName: recipient.companyName, planName: recipient.planName },
+          }),
+        }).catch(() => {});
+      }
+      // Comissão nasce de pagamento VALIDADO — no trial ainda não houve
+      // pagamento, então nasce PENDING e vira AVAILABLE na 1ª invoice.paid
+      // real (spec §27/§32). Cobrança imediata (upgrade sem trial pago na
+      // hora) confirma direto.
       await runAffiliateCommissionHooks({
         tenantId,
         sourceEventId: event.id,
@@ -537,17 +546,22 @@ export async function syncSubscriptionFromStripeEvent(
 
       // Guarda do trial: a fatura de US$0 do dia 0 dispara invoice.paid
       // com a subscription em trialing — sem o guard viraria ACTIVE e
-      // confirmaria comissão de afiliado indevidamente. A transição
-      // trialing→active chega via customer.subscription.updated.
-      if (subscription.status === 'TRIALING') return finishHandled();
+      // confirmaria comissão de afiliado indevidamente. O guard é o VALOR
+      // da fatura (nunca o status): a 1ª fatura REAL do pós-trial pode
+      // chegar ANTES do customer.subscription.updated (banco ainda
+      // TRIALING) e precisa processar do mesmo jeito.
+      if (invoice.amount_due === 0) return finishHandled();
 
       // Dunning: pagamento falhou → PAST_DUE (mantém acesso); pago → ACTIVE.
+      // A transição também zera trialEndsAt — fatura de valor real só
+      // existe depois do fim do trial (o update da subscription pode
+      // chegar depois; confiar no valor, nunca no campo trial_end).
       const status = event.type === 'invoice.payment_failed' ? 'PAST_DUE' : 'ACTIVE';
       const previousStatus = subscription.status;
       if (previousStatus !== status) {
         await prisma.subscription.update({
           where: { tenantId: subscription.tenantId },
-          data: { status },
+          data: { status, trialEndsAt: null },
         });
         await prisma.auditLog.create({
           data: { action: 'subscription.webhook', tenantId: subscription.tenantId },
@@ -573,6 +587,16 @@ export async function syncSubscriptionFromStripeEvent(
             tenantId: subscription.tenantId,
             build: (recipient) => ({
               template: 'subscriptionRenewed',
+              data: { companyName: recipient.companyName, planName: recipient.planName },
+            }),
+          }).catch(() => {});
+        } else if (previousStatus === 'TRIALING') {
+          // 1ª cobrança real pós-trial: é a confirmação de pagamento da
+          // assinatura — o checkout com trial não cobrou nada na hora.
+          void sendOwnerPaymentEmail({
+            tenantId: subscription.tenantId,
+            build: (recipient) => ({
+              template: 'subscriptionCreated',
               data: { companyName: recipient.companyName, planName: recipient.planName },
             }),
           }).catch(() => {});

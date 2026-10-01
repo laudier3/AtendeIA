@@ -215,7 +215,7 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
     expect(stripeMock.products.create).toHaveBeenCalledTimes(1);
   });
 
-  it('cria checkout EMBUTIDO com cobrança imediata (SEM trial), customer por tenant e Subscription nasce CANCELED', async () => {
+  it('cria checkout EMBUTIDO com trial de 15 dias, customer por tenant e Subscription nasce CANCELED', async () => {
     stripeMock.customers.create.mockResolvedValue({ id: 'cus_teste_1' });
     stripeMock.checkout.sessions.create.mockResolvedValue({
       id: 'cs_teste_1',
@@ -246,11 +246,11 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
     // Cartão digitado no checkout nasce salvo com allow_redisplay 'always'
     // (aparece na página Cartões e em checkouts futuros).
     expect(sessionArgs.payment_method_data).toEqual({ allow_redisplay: 'always' });
-    // SEM trial: a primeira mensalidade é cobrada agora — o banco valida o
-    // cartão (CVC incluído) no checkout; com trial a Stripe não validava
-    // nada e um CVC errado concluía a sessão.
+    // Trial de 15 dias: nada é cobrado no checkout — a 1ª fatura real
+    // nasce automaticamente no fim do teste, cobrando o cartão cadastrado.
     expect(sessionArgs.subscription_data).toEqual({
       metadata: { tenantId, planCode: 'STARTER' },
+      trial_period_days: 15,
     });
 
     // Linha criada com customer, mas SEM acesso (o gate é o status real).
@@ -299,34 +299,51 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
     expect(count).toBe(1);
   });
 
-  it('checkout.session.completed com payment_status não pago → NÃO ativa (gate Fase 11)', async () => {
+  it('checkout.session.completed: unpaid NÃO ativa; no_payment_required ativa TRIALING (trial de 15 dias)', async () => {
     // Estado de partida sem acesso: o gate precisa provar que não muda.
     await prisma.subscription.update({
       where: { tenantId },
       data: { status: 'CANCELED', stripeSubscriptionId: null },
     });
 
-    // SEM trial, o único status que libera é `paid` — unpaid E o antigo
-    // no_payment_required (trial) são ignorados do mesmo jeito.
-    for (const payment_status of ['unpaid', 'no_payment_required']) {
-      const event = makeEvent('checkout.session.completed', {
-        mode: 'subscription',
-        client_reference_id: tenantId,
-        metadata: { planCode: 'STARTER' },
-        customer: 'cus_teste_1',
-        subscription: 'sub_teste_1',
-        payment_status,
-      });
-
-      const result = await syncSubscriptionFromStripeEvent(event);
-      expect(result).toEqual({ handled: true, replayed: false });
-    }
-
-    // Nenhuma consulta à Stripe e NENHUMA ativação — nunca fingir sucesso.
+    // unpaid: não há pagamento nem trial — nunca fingir sucesso (spec §40).
+    const unpaidEvent = makeEvent('checkout.session.completed', {
+      mode: 'subscription',
+      client_reference_id: tenantId,
+      metadata: { planCode: 'STARTER' },
+      customer: 'cus_teste_1',
+      subscription: 'sub_teste_1',
+      payment_status: 'unpaid',
+    });
+    await syncSubscriptionFromStripeEvent(unpaidEvent);
     expect(stripeMock.subscriptions.retrieve).not.toHaveBeenCalled();
-    const subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    let subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
     expect(subscription.status).toBe('CANCELED');
     expect(subscription.stripeSubscriptionId).toBeNull();
+
+    // no_payment_required: sessão de trial concluída sem cobrança — a
+    // subscription nasce trialing na Stripe e o acesso libera AGORA (a 1ª
+    // cobrança vem no fim dos 15 dias).
+    stripeMock.subscriptions.retrieve.mockResolvedValue(
+      makeSubscription({
+        status: 'trialing',
+        trial_end: NOW_SECONDS + 15 * 86_400,
+        metadata: { tenantId, planCode: 'STARTER' },
+      }),
+    );
+    const trialEvent = makeEvent('checkout.session.completed', {
+      mode: 'subscription',
+      client_reference_id: tenantId,
+      metadata: { planCode: 'STARTER' },
+      customer: 'cus_teste_1',
+      subscription: 'sub_teste_1',
+      payment_status: 'no_payment_required',
+    });
+    await syncSubscriptionFromStripeEvent(trialEvent);
+    subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(subscription.status).toBe('TRIALING');
+    expect(subscription.trialEndsAt).toEqual(new Date((NOW_SECONDS + 15 * 86_400) * 1000));
+    expect(subscription.stripeSubscriptionId).toBe('sub_teste_1');
   });
 
   it('customer.subscription.deleted → CANCELED com canceledAt', async () => {
@@ -378,9 +395,10 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
     expect(subscription.status).toBe('TRIALING');
     expect(subscription.trialEndsAt).toEqual(new Date((NOW_SECONDS + 15 * 86_400) * 1000));
 
-    // A fatura de US$0 do dia 0 dispara invoice.paid — sem o guard viraria
-    // ACTIVE e confirmaria comissão indevidamente. Fica TRIALING.
-    const trialInvoice = makeEvent('invoice.paid', { customer: 'cus_teste_1' });
+    // A fatura de US$0 do dia 0 dispara invoice.paid — sem o guard (por
+    // VALOR da fatura) viraria ACTIVE e confirmaria comissão indevidamente.
+    // Fica TRIALING.
+    const trialInvoice = makeEvent('invoice.paid', { customer: 'cus_teste_1', amount_due: 0 });
     await syncSubscriptionFromStripeEvent(trialInvoice);
     subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
     expect(subscription.status).toBe('TRIALING');
@@ -398,6 +416,32 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
     );
     await syncSubscriptionFromStripeEvent(activeEvent);
     subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(subscription.status).toBe('ACTIVE');
+    expect(subscription.trialEndsAt).toBeNull();
+  });
+
+  it('invoice.paid da 1ª cobrança REAL com o banco ainda TRIALING (race do fim do trial) → ACTIVE', async () => {
+    // Estado como o webhook deixa no checkout com trial: TRIALING + trial
+    // ativo. A fatura de valor real pode chegar ANTES do
+    // customer.subscription.updated — o guard por valor processa do mesmo
+    // jeito: transiciona, zera o trialEndsAt e confirma a comissão.
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: {
+        status: 'TRIALING',
+        stripeSubscriptionId: 'sub_teste_1',
+        stripeCustomerId: 'cus_teste_1',
+        trialEndsAt: new Date((NOW_SECONDS + 15 * 86_400) * 1000),
+      },
+    });
+
+    const firstRealInvoice = makeEvent('invoice.paid', {
+      customer: 'cus_teste_1',
+      amount_due: 4900,
+    });
+    await syncSubscriptionFromStripeEvent(firstRealInvoice);
+
+    const subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
     expect(subscription.status).toBe('ACTIVE');
     expect(subscription.trialEndsAt).toBeNull();
   });
@@ -473,8 +517,10 @@ describe('e-mails de pagamento (Fase 8)', () => {
 
   it('checkout.session.completed → SUBSCRIPTION_CREATED para o owner (replay não reenvia)', async () => {
     // Baseline: os checkouts dos describes anteriores (mesmo tenant) já
-    // enviaram 2 (o 1º checkout + o replay real do teste de idempotência).
-    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 2);
+    // enviaram 3 — o checkout pago (1º teste), o retry do teste de
+    // idempotência e a 1ª fatura real do race pós-trial (invoice.paid com
+    // o banco ainda TRIALING). O checkout com trial não envia nada na hora.
+    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 3);
 
     stripeMock.subscriptions.retrieve.mockResolvedValue(
       makeSubscription({ metadata: { tenantId, planCode: 'STARTER' } }),
@@ -490,7 +536,7 @@ describe('e-mails de pagamento (Fase 8)', () => {
     });
 
     await syncSubscriptionFromStripeEvent(event);
-    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 3);
+    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 4);
 
     const log = await lastEmailLog('SUBSCRIPTION_CREATED');
     expect(log.to).toBe(OWNER_EMAIL);
@@ -502,7 +548,7 @@ describe('e-mails de pagamento (Fase 8)', () => {
     // Replay do MESMO evento → ack sem novo e-mail (nada a esperar: o
     // replay não dispara helper algum, então a contagem fica estável).
     await syncSubscriptionFromStripeEvent(event);
-    expect(await emailLogCount('SUBSCRIPTION_CREATED')).toBe(3);
+    expect(await emailLogCount('SUBSCRIPTION_CREATED')).toBe(4);
   });
 
   it('customer.subscription.deleted → SUBSCRIPTION_CANCELED para o owner', async () => {
@@ -548,10 +594,11 @@ describe('e-mails de pagamento (Fase 8)', () => {
   });
 
   it('invoice.paid: PAST_DUE → RENEWED, CANCELED → CREATED, ACTIVE → nada', async () => {
-    // Baselines: 1 RENEWED (describe anterior) e 3 CREATED (os três
-    // checkouts do arquivo). Estado atual: PAST_DUE (teste anterior).
+    // Baselines: 1 RENEWED (describe anterior) e 4 CREATED (os checkouts
+    // do arquivo + o race pós-trial). Estado atual: PAST_DUE (teste
+    // anterior).
     await waitForEmailLogCount('SUBSCRIPTION_RENEWED', 1);
-    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 3);
+    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 4);
 
     // PAST_DUE → renovação paga.
     const paidAfterDunning = makeEvent('invoice.paid', { customer: 'cus_teste_1' });
@@ -569,13 +616,13 @@ describe('e-mails de pagamento (Fase 8)', () => {
     await prisma.subscription.update({ where: { tenantId }, data: { status: 'CANCELED' } });
     const paidAfterCancel = makeEvent('invoice.paid', { customer: 'cus_teste_1' });
     await syncSubscriptionFromStripeEvent(paidAfterCancel);
-    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 4);
+    await waitForEmailLogCount('SUBSCRIPTION_CREATED', 5);
 
     // ACTIVE → pago repetido: NENHUM e-mail novo (o checkout já avisou).
     const paidAgain = makeEvent('invoice.paid', { customer: 'cus_teste_1' });
     await syncSubscriptionFromStripeEvent(paidAgain);
     expect(await emailLogCount('SUBSCRIPTION_RENEWED')).toBe(2);
-    expect(await emailLogCount('SUBSCRIPTION_CREATED')).toBe(4);
+    expect(await emailLogCount('SUBSCRIPTION_CREATED')).toBe(5);
   });
 });
 

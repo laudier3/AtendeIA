@@ -21,12 +21,11 @@ type SearchParams = Promise<{ plano?: string | string[]; session_id?: string | s
  *
  * 1. Prova forte: ?session_id → retrieve da sessão na Stripe, exigindo que
  *    ela pertença ao tenant (client_reference_id), esteja `complete` e com
- *    payment_status `paid`. SEM trial o checkout cobra na hora — o banco
- *    valida o cartão (CVC incluído) e a sessão só conclui paga; qualquer
- *    outro status não é prova de nada.
+ *    payment_status `paid` (cobrança imediata) ou `no_payment_required`
+ *    (trial de 15 dias — nada cobrado agora, a 1ª mensalidade vem no fim
+ *    do teste). Qualquer outro status não é prova de nada.
  * 2. Fallback do banco: assinatura do tenant já virada para ACTIVE/TRIALING
- *    pelo webhook (race do webhook vs. redirect do cliente; TRIALING cobre
- *    trials antigos criados antes da cobrança imediata).
+ *    pelo webhook (race do webhook vs. redirect do cliente).
  *
  * Sem nenhuma das duas provas a tela mostra "Pagamento não confirmado" —
  * com "Verificar novamente" (poll do status) e "Tentar novamente" — e NÃO
@@ -44,24 +43,22 @@ export default async function CheckoutSuccessPage({
   const rawSessionId = Array.isArray(params.session_id) ? params.session_id[0] : params.session_id;
   const sessionId = (rawSessionId ?? '').trim().slice(0, 200);
 
-  // Prova forte: a sessão do checkout existe, é DO tenant e concluiu PAGA
-  // (o único status válido — sem trial não há "nada devido"). Qualquer
-  // falha aqui NÃO derruba a tela: cai no fallback.
-  let sessionPaid: boolean | null = null; // true = paid; null = sem prova
+  // Prova forte: a sessão do checkout existe, é DO tenant e concluiu —
+  // paga (paid) ou em trial (no_payment_required, a 1ª cobrança vem no
+  // fim dos 15 dias). Qualquer falha aqui NÃO derruba a tela: cai no
+  // fallback do banco.
+  let sessionProof: 'paid' | 'trial' | null = null; // null = sem prova
   if (sessionId) {
     const stripe = getStripe();
     if (stripe) {
       try {
         const session = await stripe.checkout.sessions.retrieve(sessionId);
-        if (
-          session.client_reference_id === user.tenant.id &&
-          session.status === 'complete' &&
-          session.payment_status === 'paid'
-        ) {
-          sessionPaid = true;
+        if (session.client_reference_id === user.tenant.id && session.status === 'complete') {
+          if (session.payment_status === 'paid') sessionProof = 'paid';
+          else if (session.payment_status === 'no_payment_required') sessionProof = 'trial';
         }
       } catch {
-        sessionPaid = null;
+        sessionProof = null;
       }
     }
   }
@@ -79,8 +76,8 @@ export default async function CheckoutSuccessPage({
     (subscription?.status === 'ACTIVE' || subscription?.status === 'TRIALING') &&
     (!planCode || subscription.plan.code === planCode);
 
-  const verified = sessionPaid !== null || dbOk;
-  const paid = sessionPaid !== null ? sessionPaid : subscription?.status === 'ACTIVE';
+  const verified = sessionProof !== null || dbOk;
+  const paid = sessionProof !== null ? sessionProof === 'paid' : subscription?.status === 'ACTIVE';
 
   const plan = planCode ? await prisma.plan.findUnique({ where: { code: planCode } }) : null;
   const planName = subscription?.plan.name ?? plan?.name ?? null;

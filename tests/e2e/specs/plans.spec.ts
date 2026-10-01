@@ -13,7 +13,7 @@ import { acceptCookieConsent } from '../helpers/consent';
  * responde no demo — a resposta vem do provider real OU do fallback
  * honesto, nunca de mock).
  *
- * REGRA: o botão "Pagar" NUNCA é clicado — criaria o checkout real da
+ * REGRA: o botão "Assinar" NUNCA é clicado — criaria o checkout real da
  * Stripe (checkout.stripe.com), testado em vitest com SDK mockado. Navegar
  * pelo link "Assinar" até a página dedicada de checkout é seguro.
  */
@@ -153,10 +153,10 @@ test('demo com assinatura ativa: seção de planos real, sem modal, banner de ch
   await expect(page.getByText('Checkout concluído!')).toBeVisible();
 
   // Página dedicada de checkout renderiza (demo já assina → estado honesto
-  // sem formulário de pagamento; o botão "Pagar" nunca é clicado).
+  // sem formulário de pagamento; o botão "Assinar" nunca é clicado).
   await page.goto('/painel/planos/checkout?plano=STARTER');
   await expect(page.getByRole('heading', { name: 'Assinar Starter' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Assinar|Pagar/ })).toHaveCount(0);
 
   // Tela pós-checkout: o demo é ACTIVE no banco (fallback verificado no
   // SERVIDOR — não há session_id na URL direta) → sucesso + redirect para
@@ -196,12 +196,12 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
   await expect(page.getByRole('link', { name: 'Assinar Business' })).toBeVisible();
 
   // Navegar pela página dedicada é seguro: o checkout SÓ é criado ao
-  // clicar em "Pagar" (que leva ao checkout.stripe.com real — nunca
-  // clicado nos testes, coberto por vitest com SDK mockado).
+  // clicar no botão "Assinar" (que leva ao checkout.stripe.com real —
+  // nunca clicado nos testes, coberto por vitest com SDK mockado).
   await page.getByRole('link', { name: 'Assinar Starter' }).click();
   await page.waitForURL('**/painel/planos/checkout?plano=STARTER');
   await expect(page.getByRole('heading', { name: 'Assinar Starter' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Pagar Starter/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Assinar Starter/ })).toBeVisible();
   await page.goBack();
 
   // Logout limpa o dismiss → novo login mostra o modal de novo.
@@ -244,7 +244,7 @@ test('tenant sem assinatura: página de cartões redireciona para os planos', as
 
   // …mas sem assinatura (e sem customer Stripe) não há nada para
   // gerenciar: a página volta para a seção de planos, sem chamar a
-  // Stripe. Nenhum clique em "Adicionar cartão"/"Pagar" acontece aqui.
+  // Stripe. Nenhum clique em "Adicionar cartão"/"Assinar" acontece aqui.
   // O redirect é feito pelo client no dev (o HTML é streamado com 200) —
   // waitForURL com goto em paralelo cobre 307 E redirect client-side.
   await Promise.all([
@@ -281,9 +281,9 @@ test('tenant em TRIALING: sem modal, badge de teste grátis e sem botões de ass
   // Fecha o modal do 1º login (sem assinatura) para o fixture entrar.
   await page.getByRole('button', { name: 'Agora não' }).click();
 
-  // Fixture: trials só existem em tenants antigos (o checkout agora cobra
-  // na hora). Aqui o estado nasce no banco como a Stripe deixaria num
-  // trial legado — o resto é 100% real (gate, badges, botões).
+  // Fixture: o estado nasce no banco como o webhook da Stripe deixaria
+  // num checkout com trial de 15 dias — o resto é 100% real (gate,
+  // badges, botões). O checkout real (Stripe) não roda no e2e.
   const { prisma } = await import('@smartatende/database');
   const tenant = await prisma.tenant.findFirstOrThrow({
     where: { name: trialTenantName },
