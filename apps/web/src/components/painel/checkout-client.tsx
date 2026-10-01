@@ -76,7 +76,7 @@ export function CheckoutClient({
         {isPending ? 'Preparando pagamento…' : `Pagar ${planName} — ${priceLabel}/mês`}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
-        15 dias grátis. O cartão é cobrado automaticamente após o teste — cancele quando quiser.
+        Pagamento imediato — o cartão é cobrado agora e renova mensalmente. Cancele quando quiser.
       </p>
       <FormMessage message={state.message} />
     </form>

@@ -111,7 +111,7 @@ export async function PlansSection({
           </p>
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Sparkles className="size-3.5 shrink-0 text-fuchsia-400" aria-hidden="true" />
-            15 dias grátis em todos os planos — o cartão só é cobrado após o teste.
+            Pagamento mensal no cartão — a primeira cobrança acontece na hora da assinatura.
           </p>
         </div>
         <SubscriptionStatusBadge overview={overview} />

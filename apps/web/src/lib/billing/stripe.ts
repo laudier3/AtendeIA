@@ -36,9 +36,6 @@ export class BillingConfigError extends Error {
   }
 }
 
-/** Teste grátis de todas as assinaturas novas (dias). */
-export const TRIAL_PERIOD_DAYS = 15;
-
 let stripeClient: Stripe | null = null;
 
 /** Cliente Stripe lazy — null (falha-fechada) sem chave no servidor. */
@@ -97,12 +94,15 @@ export type CreateCheckoutSessionInput = {
 /**
  * Checkout de assinatura (mode subscription) EMBUTIDO na própria página
  * (ui_mode embedded_page — o cliente nunca sai do site): devolve o client_secret
- * para o `<EmbeddedCheckout/>` do @stripe/react-stripe-js. Trial de 15 dias
- * + cartão obrigatório (payment_method_types card). Um customer por tenant
- * (metadata tenantId, persistido em Subscription.stripeCustomerId) —
- * `client_reference_id` + `subscription_data.metadata` levam o tenant ao
- * webhook. A linha Subscription nasce CANCELED (não dá acesso até o
- * webhook confirmar — o gate consulta só o status real).
+ * para o `<EmbeddedCheckout/>` do @stripe/react-stripe-js. SEM trial: a
+ * primeira mensalidade é cobrada AGORA, então o banco valida o cartão (CVC
+ * incluído) no próprio checkout — cartão inválido nunca conclui a sessão
+ * (com trial a Stripe não cobrava nem validava nada). Cartão obrigatório
+ * (payment_method_types card). Um customer por tenant (metadata tenantId,
+ * persistido em Subscription.stripeCustomerId) — `client_reference_id` +
+ * `subscription_data.metadata` levam o tenant ao webhook. A linha
+ * Subscription nasce CANCELED (não dá acesso até o webhook confirmar — o
+ * gate consulta só o status real).
  */
 export async function createCheckoutSession(
   input: CreateCheckoutSessionInput,
@@ -158,7 +158,6 @@ export async function createCheckoutSession(
     payment_method_data: { allow_redisplay: 'always' },
     subscription_data: {
       metadata: { tenantId: input.tenantId, planCode: input.planCode },
-      trial_period_days: TRIAL_PERIOD_DAYS,
     },
   });
   if (!session.client_secret) throw new Error('Stripe não retornou o client_secret do checkout.');
@@ -406,10 +405,10 @@ export async function syncSubscriptionFromStripeEvent(
         );
       }
       // Gate de pagamento: só ativa quando o pagamento foi confirmado
-      // (paid) ou nada é devido (trial — no_payment_required). Sessão
-      // concluída com outro payment_status (ex.: unpaid) NÃO libera
-      // acesso — nunca fingir sucesso (spec §40).
-      if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
+      // (paid). SEM trial, uma sessão concluída que não foi paga (ex.:
+      // unpaid ou no_payment_required) NÃO libera acesso — nunca fingir
+      // sucesso (spec §40).
+      if (session.payment_status !== 'paid') {
         console.warn(
           `[billing] checkout.session.completed com payment_status=${String(session.payment_status)} — ativação ignorada (${event.id}).`,
         );
@@ -432,10 +431,9 @@ export async function syncSubscriptionFromStripeEvent(
           data: { companyName: recipient.companyName, planName: recipient.planName },
         }),
       }).catch(() => {});
-      // Comissão nasce PENDING no checkout/trial — só o pagamento
-      // confirmado a torna AVAILABLE (spec §27). Checkout JÁ pago
-      // (payment_status=paid) nasce AVAILABLE direto: evita comissão
-      // PENDING órfã se o invoice.paid chegar antes deste evento.
+      // Comissão nasce de pagamento VALIDADO — o checkout agora cobra na
+      // hora (sem trial), então o pagamento confirmado a torna AVAILABLE
+      // direto (spec §27).
       await runAffiliateCommissionHooks({
         tenantId,
         sourceEventId: event.id,

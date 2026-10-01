@@ -76,7 +76,8 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
         </p>
         <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-          15 dias grátis — o cartão fica salvo com segurança para as cobranças automáticas.
+          Pagamento imediato — o cartão é validado pelo banco agora e fica salvo com segurança para
+          as renovações mensais.
         </p>
         <p className="mt-1.5 text-xs text-muted-foreground">
           Cartões salvos (página{' '}

@@ -21,11 +21,12 @@ type SearchParams = Promise<{ plano?: string | string[]; session_id?: string | s
  *
  * 1. Prova forte: ?session_id → retrieve da sessão na Stripe, exigindo que
  *    ela pertença ao tenant (client_reference_id), esteja `complete` e com
- *    payment_status paid ou no_payment_required (trial — com o teste grátis
- *    a Stripe não cobra nem valida o cartão no checkout; a validação real
- *    acontece na 1ª cobrança, ao fim dos 15 dias).
+ *    payment_status `paid`. SEM trial o checkout cobra na hora — o banco
+ *    valida o cartão (CVC incluído) e a sessão só conclui paga; qualquer
+ *    outro status não é prova de nada.
  * 2. Fallback do banco: assinatura do tenant já virada para ACTIVE/TRIALING
- *    pelo webhook (race do webhook vs. redirect do cliente).
+ *    pelo webhook (race do webhook vs. redirect do cliente; TRIALING cobre
+ *    trials antigos criados antes da cobrança imediata).
  *
  * Sem nenhuma das duas provas a tela mostra "Pagamento não confirmado" —
  * com "Verificar novamente" (poll do status) e "Tentar novamente" — e NÃO
@@ -43,10 +44,10 @@ export default async function CheckoutSuccessPage({
   const rawSessionId = Array.isArray(params.session_id) ? params.session_id[0] : params.session_id;
   const sessionId = (rawSessionId ?? '').trim().slice(0, 200);
 
-  // Prova forte: a sessão do checkout existe, é DO tenant e concluiu com
-  // pagamento confirmado (paid) ou nada devido (no_payment_required —
-  // trial). Qualquer falha aqui NÃO derruba a tela: cai no fallback.
-  let sessionPaid: boolean | null = null; // true = paid; false = trial; null = sem prova
+  // Prova forte: a sessão do checkout existe, é DO tenant e concluiu PAGA
+  // (o único status válido — sem trial não há "nada devido"). Qualquer
+  // falha aqui NÃO derruba a tela: cai no fallback.
+  let sessionPaid: boolean | null = null; // true = paid; null = sem prova
   if (sessionId) {
     const stripe = getStripe();
     if (stripe) {
@@ -55,9 +56,9 @@ export default async function CheckoutSuccessPage({
         if (
           session.client_reference_id === user.tenant.id &&
           session.status === 'complete' &&
-          (session.payment_status === 'paid' || session.payment_status === 'no_payment_required')
+          session.payment_status === 'paid'
         ) {
-          sessionPaid = session.payment_status === 'paid';
+          sessionPaid = true;
         }
       } catch {
         sessionPaid = null;

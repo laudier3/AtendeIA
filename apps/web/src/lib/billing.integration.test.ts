@@ -215,7 +215,7 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
     expect(stripeMock.products.create).toHaveBeenCalledTimes(1);
   });
 
-  it('cria checkout EMBUTIDO com trial de 15 dias, customer por tenant e Subscription nasce CANCELED', async () => {
+  it('cria checkout EMBUTIDO com cobrança imediata (SEM trial), customer por tenant e Subscription nasce CANCELED', async () => {
     stripeMock.customers.create.mockResolvedValue({ id: 'cus_teste_1' });
     stripeMock.checkout.sessions.create.mockResolvedValue({
       id: 'cs_teste_1',
@@ -246,9 +246,11 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
     // Cartão digitado no checkout nasce salvo com allow_redisplay 'always'
     // (aparece na página Cartões e em checkouts futuros).
     expect(sessionArgs.payment_method_data).toEqual({ allow_redisplay: 'always' });
+    // SEM trial: a primeira mensalidade é cobrada agora — o banco valida o
+    // cartão (CVC incluído) no checkout; com trial a Stripe não validava
+    // nada e um CVC errado concluía a sessão.
     expect(sessionArgs.subscription_data).toEqual({
       metadata: { tenantId, planCode: 'STARTER' },
-      trial_period_days: 15,
     });
 
     // Linha criada com customer, mas SEM acesso (o gate é o status real).
@@ -304,17 +306,21 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
       data: { status: 'CANCELED', stripeSubscriptionId: null },
     });
 
-    const event = makeEvent('checkout.session.completed', {
-      mode: 'subscription',
-      client_reference_id: tenantId,
-      metadata: { planCode: 'STARTER' },
-      customer: 'cus_teste_1',
-      subscription: 'sub_teste_1',
-      payment_status: 'unpaid',
-    });
+    // SEM trial, o único status que libera é `paid` — unpaid E o antigo
+    // no_payment_required (trial) são ignorados do mesmo jeito.
+    for (const payment_status of ['unpaid', 'no_payment_required']) {
+      const event = makeEvent('checkout.session.completed', {
+        mode: 'subscription',
+        client_reference_id: tenantId,
+        metadata: { planCode: 'STARTER' },
+        customer: 'cus_teste_1',
+        subscription: 'sub_teste_1',
+        payment_status,
+      });
 
-    const result = await syncSubscriptionFromStripeEvent(event);
-    expect(result).toEqual({ handled: true, replayed: false });
+      const result = await syncSubscriptionFromStripeEvent(event);
+      expect(result).toEqual({ handled: true, replayed: false });
+    }
 
     // Nenhuma consulta à Stripe e NENHUMA ativação — nunca fingir sucesso.
     expect(stripeMock.subscriptions.retrieve).not.toHaveBeenCalled();

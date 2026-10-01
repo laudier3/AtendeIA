@@ -281,9 +281,9 @@ test('tenant em TRIALING: sem modal, badge de teste grátis e sem botões de ass
   // Fecha o modal do 1º login (sem assinatura) para o fixture entrar.
   await page.getByRole('button', { name: 'Agora não' }).click();
 
-  // Fixture: o webhook real da Stripe deixaria a assinatura em TRIALING
-  // (checkout com trial de 15 dias). Aqui o estado nasce no banco como a
-  // Stripe faria — o resto é 100% real (gate, badges, botões).
+  // Fixture: trials só existem em tenants antigos (o checkout agora cobra
+  // na hora). Aqui o estado nasce no banco como a Stripe deixaria num
+  // trial legado — o resto é 100% real (gate, badges, botões).
   const { prisma } = await import('@smartatende/database');
   const tenant = await prisma.tenant.findFirstOrThrow({
     where: { name: trialTenantName },
