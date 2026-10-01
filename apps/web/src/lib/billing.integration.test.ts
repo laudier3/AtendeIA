@@ -14,19 +14,35 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 vi.mock('server-only', () => ({}));
 
 const stripeMock = vi.hoisted(() => ({
-  subscriptions: { retrieve: vi.fn() },
+  subscriptions: { retrieve: vi.fn(), update: vi.fn() },
   products: { create: vi.fn() },
   prices: { create: vi.fn() },
-  customers: { create: vi.fn() },
+  customers: { create: vi.fn(), retrieve: vi.fn(), update: vi.fn() },
   checkout: { sessions: { create: vi.fn() } },
+  setupIntents: { create: vi.fn(), retrieve: vi.fn() },
+  paymentMethods: { list: vi.fn(), retrieve: vi.fn(), detach: vi.fn() },
+  invoices: { list: vi.fn(), retrieve: vi.fn(), pay: vi.fn() },
+  // Classes de erro reais da Stripe (a lib checa instanceof no catch).
+  StripeCardError: class extends Error {
+    code?: string;
+    decline_code?: string;
+  },
+  StripeInvalidRequestError: class extends Error {},
 }));
 vi.mock('stripe', () => ({
   default: class {
+    static errors = {
+      StripeCardError: stripeMock.StripeCardError,
+      StripeInvalidRequestError: stripeMock.StripeInvalidRequestError,
+    };
     subscriptions = stripeMock.subscriptions;
     products = stripeMock.products;
     prices = stripeMock.prices;
     customers = stripeMock.customers;
     checkout = stripeMock.checkout;
+    setupIntents = stripeMock.setupIntents;
+    paymentMethods = stripeMock.paymentMethods;
+    invoices = stripeMock.invoices;
   },
 }));
 
@@ -38,6 +54,16 @@ import {
   ensurePriceForPlan,
   syncSubscriptionFromStripeEvent,
 } from '@/lib/billing/stripe';
+import {
+  CardSetupError,
+  createSetupIntent,
+  DefaultCardBlockedError,
+  detachCard,
+  finalizeCardSetup,
+  listTenantCards,
+  payNowWithCard,
+  setDefaultCard,
+} from '@/lib/billing/payment-methods';
 
 const runId = randomUUID().slice(0, 8);
 const WEBHOOK_SECRET = `whsec_teste_${runId}`;
@@ -116,10 +142,21 @@ beforeAll(async () => {
 
 beforeEach(() => {
   stripeMock.subscriptions.retrieve.mockReset();
+  stripeMock.subscriptions.update.mockReset();
   stripeMock.products.create.mockReset();
   stripeMock.prices.create.mockReset();
   stripeMock.customers.create.mockReset();
+  stripeMock.customers.retrieve.mockReset();
+  stripeMock.customers.update.mockReset();
   stripeMock.checkout.sessions.create.mockReset();
+  stripeMock.setupIntents.create.mockReset();
+  stripeMock.setupIntents.retrieve.mockReset();
+  stripeMock.paymentMethods.list.mockReset();
+  stripeMock.paymentMethods.retrieve.mockReset();
+  stripeMock.paymentMethods.detach.mockReset();
+  stripeMock.invoices.list.mockReset();
+  stripeMock.invoices.retrieve.mockReset();
+  stripeMock.invoices.pay.mockReset();
 });
 
 afterAll(async () => {
@@ -201,6 +238,11 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
     expect(sessionArgs.ui_mode).toBe('embedded_page');
     expect(sessionArgs.payment_method_types).toEqual(['card']);
     expect(sessionArgs.client_reference_id).toBe(tenantId);
+    // Fase 11: o return_url carrega {CHECKOUT_SESSION_ID} — a tela de
+    // sucesso PROVA a sessão no servidor (nunca confia só no client).
+    expect(sessionArgs.return_url).toContain(
+      '/painel/planos/checkout/sucesso?plano=STARTER&session_id={CHECKOUT_SESSION_ID}',
+    );
     expect(sessionArgs.subscription_data).toEqual({
       metadata: { tenantId, planCode: 'STARTER' },
       trial_period_days: 15,
@@ -226,6 +268,7 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
       metadata: { planCode: 'PRO' },
       customer: 'cus_teste_1',
       subscription: 'sub_teste_1',
+      payment_status: 'paid',
     });
 
     const first = await syncSubscriptionFromStripeEvent(event);
@@ -249,6 +292,32 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
       where: { source: 'STRIPE', externalId: event.id },
     });
     expect(count).toBe(1);
+  });
+
+  it('checkout.session.completed com payment_status não pago → NÃO ativa (gate Fase 11)', async () => {
+    // Estado de partida sem acesso: o gate precisa provar que não muda.
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'CANCELED', stripeSubscriptionId: null },
+    });
+
+    const event = makeEvent('checkout.session.completed', {
+      mode: 'subscription',
+      client_reference_id: tenantId,
+      metadata: { planCode: 'STARTER' },
+      customer: 'cus_teste_1',
+      subscription: 'sub_teste_1',
+      payment_status: 'unpaid',
+    });
+
+    const result = await syncSubscriptionFromStripeEvent(event);
+    expect(result).toEqual({ handled: true, replayed: false });
+
+    // Nenhuma consulta à Stripe e NENHUMA ativação — nunca fingir sucesso.
+    expect(stripeMock.subscriptions.retrieve).not.toHaveBeenCalled();
+    const subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(subscription.status).toBe('CANCELED');
+    expect(subscription.stripeSubscriptionId).toBeNull();
   });
 
   it('customer.subscription.deleted → CANCELED com canceledAt', async () => {
@@ -335,6 +404,7 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
       metadata: { planCode: 'STARTER' },
       customer: 'cus_teste_1',
       subscription: 'sub_teste_1',
+      payment_status: 'paid',
     });
 
     await expect(syncSubscriptionFromStripeEvent(event)).rejects.toThrow('Stripe API fora do ar');
@@ -407,6 +477,7 @@ describe('e-mails de pagamento (Fase 8)', () => {
       metadata: { planCode: 'STARTER' },
       customer: 'cus_teste_1',
       subscription: 'sub_teste_1',
+      payment_status: 'paid',
     });
 
     await syncSubscriptionFromStripeEvent(event);
@@ -569,5 +640,293 @@ describe('POST /api/stripe/webhook (handler com Request real)', () => {
       body: 'não é json',
     });
     expect((await POST(request)).status).toBe(400);
+  });
+});
+
+describe('cartões salvos e pagar agora (Fase 11)', () => {
+  const CUSTOMER_ID = 'cus_teste_1';
+
+  function makeCard(id = 'pm_teste_1', customer = CUSTOMER_ID) {
+    return {
+      id,
+      customer,
+      type: 'card',
+      card: { brand: 'visa', last4: '4242', exp_month: 12, exp_year: 2030 },
+    };
+  }
+
+  function makeCustomer(defaultPm: string | null = null) {
+    return { id: CUSTOMER_ID, invoice_settings: { default_payment_method: defaultPm } };
+  }
+
+  it('listTenantCards: bandeira/últimos dígitos e padrão do customer', async () => {
+    stripeMock.paymentMethods.list.mockResolvedValue({
+      data: [makeCard('pm_1'), makeCard('pm_2')],
+    });
+    stripeMock.customers.retrieve.mockResolvedValue(makeCustomer('pm_1'));
+
+    const cards = await listTenantCards(CUSTOMER_ID);
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toEqual({
+      id: 'pm_1',
+      brand: 'visa',
+      last4: '4242',
+      expMonth: 12,
+      expYear: 2030,
+      isDefault: true,
+    });
+    expect(cards[1]!.isDefault).toBe(false);
+  });
+
+  it('createSetupIntent: off-session para o customer do tenant', async () => {
+    stripeMock.setupIntents.create.mockResolvedValue({ client_secret: 'seti_secret_1' });
+    const result = await createSetupIntent(CUSTOMER_ID);
+    expect(result).toEqual({ clientSecret: 'seti_secret_1' });
+    expect(stripeMock.setupIntents.create).toHaveBeenCalledWith({
+      customer: CUSTOMER_ID,
+      payment_method_types: ['card'],
+      usage: 'off_session',
+    });
+  });
+
+  it('finalizeCardSetup: SetupIntent de OUTRO customer → erro honesto, nada muda', async () => {
+    stripeMock.setupIntents.retrieve.mockResolvedValue({
+      customer: 'cus_outro',
+      status: 'succeeded',
+      payment_method: 'pm_1',
+    });
+
+    await expect(finalizeCardSetup(CUSTOMER_ID, 'seti_1')).rejects.toThrow(CardSetupError);
+    expect(stripeMock.customers.retrieve).not.toHaveBeenCalled();
+    expect(stripeMock.customers.update).not.toHaveBeenCalled();
+  });
+
+  it('finalizeCardSetup: primeiro cartão vira o padrão do customer', async () => {
+    stripeMock.setupIntents.retrieve.mockResolvedValue({
+      customer: CUSTOMER_ID,
+      status: 'succeeded',
+      payment_method: 'pm_1',
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    stripeMock.customers.retrieve.mockResolvedValue(makeCustomer(null));
+    stripeMock.customers.update.mockResolvedValue(makeCustomer('pm_1'));
+
+    const result = await finalizeCardSetup(CUSTOMER_ID, 'seti_1');
+    expect(result.becameDefault).toBe(true);
+    expect(result.card.id).toBe('pm_1');
+    expect(stripeMock.customers.update).toHaveBeenCalledWith(CUSTOMER_ID, {
+      invoice_settings: { default_payment_method: 'pm_1' },
+    });
+  });
+
+  it('setDefaultCard: atualiza o customer E a assinatura da Stripe', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_2'));
+    stripeMock.customers.update.mockResolvedValue(makeCustomer('pm_2'));
+
+    await setDefaultCard(CUSTOMER_ID, 'pm_2');
+    expect(stripeMock.customers.update).toHaveBeenCalledWith(CUSTOMER_ID, {
+      invoice_settings: { default_payment_method: 'pm_2' },
+    });
+    // Sem este update, a renovação seguiria cobrando o cartão do checkout.
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith('sub_teste_1', {
+      default_payment_method: 'pm_2',
+    });
+  });
+
+  it('detachCard: BLOQUEIA remover o padrão de uma assinatura ativa', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    stripeMock.customers.retrieve.mockResolvedValue(makeCustomer('pm_1'));
+
+    await expect(detachCard(CUSTOMER_ID, 'pm_1')).rejects.toThrow(DefaultCardBlockedError);
+    expect(stripeMock.paymentMethods.detach).not.toHaveBeenCalled();
+  });
+
+  it('detachCard: cartão não-padrão é removido; padrão órfão limpa o apontador', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'CANCELED', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_2'));
+    stripeMock.customers.retrieve.mockResolvedValue(makeCustomer('pm_1'));
+    stripeMock.paymentMethods.detach.mockResolvedValue({ id: 'pm_2' });
+
+    await detachCard(CUSTOMER_ID, 'pm_2');
+    expect(stripeMock.paymentMethods.detach).toHaveBeenCalledWith('pm_2');
+    expect(stripeMock.customers.update).not.toHaveBeenCalled();
+
+    // Padrão removido sem assinatura ativa: apontador vira vazio.
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    await detachCard(CUSTOMER_ID, 'pm_1');
+    expect(stripeMock.customers.update).toHaveBeenCalledWith(CUSTOMER_ID, {
+      invoice_settings: { default_payment_method: '' },
+    });
+  });
+
+  it('payNowWithCard: sem assinatura na Stripe → NO_SUBSCRIPTION', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { stripeSubscriptionId: null },
+    });
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({ ok: false, code: 'NO_SUBSCRIPTION', message: expect.any(String) });
+    expect(stripeMock.paymentMethods.retrieve).not.toHaveBeenCalled();
+  });
+
+  it('payNowWithCard: cartão de outro customer → FOREIGN_CARD', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'TRIALING', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1', 'cus_outro'));
+
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({ ok: false, code: 'FOREIGN_CARD', message: expect.any(String) });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('payNowWithCard: TRIALING encerra o trial e a fatura paga confirma', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'TRIALING', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    stripeMock.subscriptions.update.mockResolvedValue({ latest_invoice: 'in_teste_1' });
+    stripeMock.invoices.retrieve.mockResolvedValue({ id: 'in_teste_1', status: 'paid' });
+
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({ ok: true });
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith('sub_teste_1', {
+      trial_end: 'now',
+      proration_behavior: 'none',
+      default_payment_method: 'pm_1',
+    });
+  });
+
+  it('payNowWithCard: TRIALING com cobrança recusada → DECLINED em pt-BR', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'TRIALING', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    stripeMock.subscriptions.update.mockResolvedValue({ latest_invoice: 'in_teste_1' });
+    stripeMock.invoices.retrieve.mockResolvedValue({
+      id: 'in_teste_1',
+      status: 'open',
+      payments: {
+        data: [
+          {
+            is_default: true,
+            status: 'open',
+            payment: {
+              type: 'payment_intent',
+              payment_intent: {
+                last_payment_error: { code: 'card_declined', decline_code: 'insufficient_funds' },
+              },
+            },
+          },
+        ],
+      },
+    });
+
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({
+      ok: false,
+      code: 'DECLINED',
+      message: 'Saldo insuficiente neste cartão.',
+    });
+  });
+
+  it('payNowWithCard: StripeCardError no update do trial → DECLINED mapeado', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'TRIALING', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    const cardError = new stripeMock.StripeCardError('declined');
+    cardError.decline_code = 'expired_card';
+    stripeMock.subscriptions.update.mockRejectedValue(cardError);
+
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({ ok: false, code: 'DECLINED', message: 'Este cartão está vencido.' });
+  });
+
+  it('payNowWithCard: trial já encerrado (race) → quita a fatura aberta', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'PAST_DUE', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    stripeMock.subscriptions.update.mockRejectedValue(
+      new stripeMock.StripeInvalidRequestError('trial already ended'),
+    );
+    stripeMock.invoices.list.mockResolvedValue({
+      data: [{ id: 'in_aberta', status: 'open' }],
+    });
+    stripeMock.invoices.pay.mockResolvedValue({ id: 'in_aberta', status: 'paid' });
+
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({ ok: true });
+    expect(stripeMock.invoices.pay).toHaveBeenCalledWith('in_aberta', {
+      payment_method: 'pm_1',
+      off_session: true,
+    });
+  });
+
+  it('payNowWithCard: fatura recusada no invoices.pay → DECLINED em pt-BR', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'PAST_DUE', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    stripeMock.invoices.list.mockResolvedValue({
+      data: [{ id: 'in_aberta', status: 'open' }],
+    });
+    const cardError = new stripeMock.StripeCardError('declined');
+    cardError.code = 'incorrect_cvc';
+    stripeMock.invoices.pay.mockRejectedValue(cardError);
+
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({
+      ok: false,
+      code: 'DECLINED',
+      message: 'Código de segurança (CVC) incorreto.',
+    });
+  });
+
+  it('payNowWithCard: clique duplo — pay erra, mas a fatura já está paga (idempotente)', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'PAST_DUE', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    stripeMock.invoices.list.mockResolvedValue({
+      data: [{ id: 'in_aberta', status: 'open' }],
+    });
+    stripeMock.invoices.pay.mockRejectedValue(new Error('invoice already paid'));
+    stripeMock.invoices.retrieve.mockResolvedValue({ id: 'in_aberta', status: 'paid' });
+
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({ ok: true });
+  });
+
+  it('payNowWithCard: sem fatura aberta → NOTHING_TO_PAY (nunca inventa cobrança)', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: 'sub_teste_1' },
+    });
+    stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
+    stripeMock.invoices.list.mockResolvedValue({ data: [] });
+
+    const result = await payNowWithCard(tenantId, 'pm_1');
+    expect(result).toEqual({ ok: false, code: 'NOTHING_TO_PAY', message: expect.any(String) });
+    expect(stripeMock.invoices.pay).not.toHaveBeenCalled();
   });
 });

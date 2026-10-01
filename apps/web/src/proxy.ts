@@ -19,6 +19,10 @@ import { SESSION_COOKIE } from './lib/session-cookie';
  * script-src (o loadStripe injeta o script na página) e no frame-src (o
  * formulário de pagamento vive num iframe desse domínio) — sem essas
  * allowlists o botão de assinar abre o dialog mas o cartão nunca aparece.
+ * A gestão de cartões (Fase 11, PaymentElement + SetupIntent) fala com
+ * api.stripe.com no connect-src (m/r.stripe.com são telemetria/risco do
+ * stripe.js — mantém o console limpo) e o 3DS pode abrir iframe de
+ * hooks.stripe.com.
  */
 const DEV_ONLY_EVAL = process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : '';
 
@@ -34,11 +38,11 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
-    "connect-src 'self' https://cloudflareinsights.com",
+    "connect-src 'self' https://cloudflareinsights.com https://api.stripe.com https://m.stripe.network https://r.stripe.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-src 'self' https://js.stripe.com https://checkout.stripe.com",
+    "frame-src 'self' https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com",
     "frame-ancestors 'none'",
   ].join('; '),
 };

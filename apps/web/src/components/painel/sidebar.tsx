@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ChevronsLeft,
   ChevronsRight,
+  CreditCard,
   Handshake,
   LayoutDashboard,
   Megaphone,
@@ -70,6 +71,15 @@ const NAV_ITEMS = [
     icon: Plug,
     exact: false,
     color: 'text-indigo-400',
+  },
+  {
+    href: '/painel/planos/cartoes',
+    label: 'Cartões',
+    icon: CreditCard,
+    exact: false,
+    color: 'text-orange-400',
+    // Fase 11: só papéis de gestão gerenciam cartões e cobranças.
+    roles: ['OWNER', 'ADMIN', 'MANAGER'],
   },
   {
     href: '/painel/configuracoes',

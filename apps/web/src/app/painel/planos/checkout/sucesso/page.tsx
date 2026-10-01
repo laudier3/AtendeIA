@@ -2,22 +2,34 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prisma } from '@smartatende/database';
 import { buttonVariants } from '@smartatende/ui';
-import { CheckCircle2, CreditCard, MessageCircle } from 'lucide-react';
+import { CheckCircle2, CreditCard, MessageCircle, XCircle } from 'lucide-react';
 
 import { SuccessRedirect } from '@/components/painel/success-redirect';
+import { VerifyPaymentStatus } from '@/components/painel/verify-payment-status';
 import { requireTenantSession } from '@/lib/analytics';
 import { getStripe } from '@/lib/billing/stripe';
 
-export const metadata: Metadata = { title: 'Pagamento realizado' };
+export const metadata: Metadata = { title: 'Confirmação de pagamento' };
 
-type SearchParams = Promise<{ plano?: string | string[] }>;
+type SearchParams = Promise<{ plano?: string | string[]; session_id?: string | string[] }>;
 
 /**
- * Tela de agradecimento pós-pagamento (Fase 10): chega via onComplete do
- * checkout embutido (ou return_url da Stripe). Mostra a confirmação, o
- * cartão salvo (bandeira + 4 dígitos, best-effort direto da Stripe — o
- * cartão é guardado automaticamente pela assinatura para as cobranças) e
- * redireciona sozinha para a integração do WhatsApp após a contagem.
+ * Tela pós-checkout (Fase 10, endurecida na Fase 11): chega via onComplete
+ * do checkout embutido ou pelo return_url da Stripe (que agora carrega o
+ * session_id). NADA aqui é renderizado sem verificação no SERVIDOR —
+ * nunca fingir sucesso (spec §40):
+ *
+ * 1. Prova forte: ?session_id → retrieve da sessão na Stripe, exigindo que
+ *    ela pertença ao tenant (client_reference_id), esteja `complete` e com
+ *    payment_status paid ou no_payment_required (trial — com o teste grátis
+ *    a Stripe não cobra nem valida o cartão no checkout; a validação real
+ *    acontece na 1ª cobrança, ao fim dos 15 dias).
+ * 2. Fallback do banco: assinatura do tenant já virada para ACTIVE/TRIALING
+ *    pelo webhook (race do webhook vs. redirect do cliente).
+ *
+ * Sem nenhuma das duas provas a tela mostra "Pagamento não confirmado" —
+ * com "Verificar novamente" (poll do status) e "Tentar novamente" — e NÃO
+ * redireciona para o WhatsApp.
  */
 export default async function CheckoutSuccessPage({
   searchParams,
@@ -28,41 +40,120 @@ export default async function CheckoutSuccessPage({
   const params = await searchParams;
   const rawPlan = Array.isArray(params.plano) ? params.plano[0] : params.plano;
   const planCode = (rawPlan ?? '').trim().slice(0, 40);
+  const rawSessionId = Array.isArray(params.session_id) ? params.session_id[0] : params.session_id;
+  const sessionId = (rawSessionId ?? '').trim().slice(0, 200);
+
+  // Prova forte: a sessão do checkout existe, é DO tenant e concluiu com
+  // pagamento confirmado (paid) ou nada devido (no_payment_required —
+  // trial). Qualquer falha aqui NÃO derruba a tela: cai no fallback.
+  let sessionPaid: boolean | null = null; // true = paid; false = trial; null = sem prova
+  if (sessionId) {
+    const stripe = getStripe();
+    if (stripe) {
+      try {
+        const session = await stripe.checkout.sessions.retrieve(sessionId);
+        if (
+          session.client_reference_id === user.tenant.id &&
+          session.status === 'complete' &&
+          (session.payment_status === 'paid' || session.payment_status === 'no_payment_required')
+        ) {
+          sessionPaid = session.payment_status === 'paid';
+        }
+      } catch {
+        sessionPaid = null;
+      }
+    }
+  }
+
+  // Fallback: o webhook já confirmou a assinatura deste tenant no banco.
+  const subscription = await prisma.subscription.findUnique({
+    where: { tenantId: user.tenant.id },
+    select: {
+      status: true,
+      stripeCustomerId: true,
+      plan: { select: { code: true, name: true } },
+    },
+  });
+  const dbOk =
+    (subscription?.status === 'ACTIVE' || subscription?.status === 'TRIALING') &&
+    (!planCode || subscription.plan.code === planCode);
+
+  const verified = sessionPaid !== null || dbOk;
+  const paid = sessionPaid !== null ? sessionPaid : subscription?.status === 'ACTIVE';
+
   const plan = planCode ? await prisma.plan.findUnique({ where: { code: planCode } }) : null;
+  const planName = subscription?.plan.name ?? plan?.name ?? null;
 
   // Cartão salvo (best-effort): a Stripe guarda o cartão do cliente para
   // as cobranças automáticas da assinatura; aqui só exibimos a bandeira e
-  // os 4 últimos dígitos. Qualquer falha cai no texto genérico — a tela
-  // de agradecimento nunca quebra por causa disso.
+  // os 4 últimos dígitos — e apenas no ramo de SUCESSO (a tela de falha
+  // não consulta a Stripe).
   let cardLabel: string | null = null;
-  try {
-    // stripeCustomerId fica na linha Subscription (guardada ANTES do
-    // checkout — ver lib/billing/stripe.ts); o cartão é listado da Stripe.
-    const subscription = await prisma.subscription.findUnique({
-      where: { tenantId: user.tenant.id },
-      select: { stripeCustomerId: true },
-    });
-    const stripe = getStripe();
-    if (subscription?.stripeCustomerId && stripe) {
-      const methods = await stripe.paymentMethods.list({
-        customer: subscription.stripeCustomerId,
-        type: 'card',
-        limit: 1,
-      });
-      const card = methods.data[0]?.card;
-      if (card?.brand && card.last4) cardLabel = `${card.brand} •••• ${card.last4}`;
+  if (verified) {
+    try {
+      // stripeCustomerId fica na linha Subscription (guardada ANTES do
+      // checkout — ver lib/billing/stripe.ts); o cartão é listado da Stripe.
+      const stripe = getStripe();
+      if (subscription?.stripeCustomerId && stripe) {
+        const methods = await stripe.paymentMethods.list({
+          customer: subscription.stripeCustomerId,
+          type: 'card',
+          limit: 1,
+        });
+        const card = methods.data[0]?.card;
+        if (card?.brand && card.last4) cardLabel = `${card.brand} •••• ${card.last4}`;
+      }
+    } catch {
+      cardLabel = null;
     }
-  } catch {
-    cardLabel = null;
+  }
+
+  if (!verified) {
+    return (
+      <div className="mx-auto w-full max-w-xl py-10 text-center sm:py-16">
+        <XCircle className="mx-auto size-14 text-destructive" aria-hidden="true" />
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">Pagamento não confirmado</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Não encontramos um pagamento confirmado para esta assinatura. Se você acabou de pagar,
+          aguarde alguns instantes e verifique novamente.
+        </p>
+
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <VerifyPaymentStatus />
+          {planCode && (
+            <Link
+              href={`/painel/planos/checkout?plano=${encodeURIComponent(planCode)}`}
+              className={buttonVariants({ size: 'lg' })}
+            >
+              Tentar novamente
+            </Link>
+          )}
+          <Link href="/painel" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+            Ir para o painel
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="mx-auto w-full max-w-xl py-10 text-center sm:py-16">
       <CheckCircle2 className="mx-auto size-14 text-primary" aria-hidden="true" />
-      <h1 className="mt-4 text-2xl font-bold tracking-tight">Pagamento realizado!</h1>
+      <h1 className="mt-4 text-2xl font-bold tracking-tight">
+        {paid ? 'Pagamento realizado!' : 'Teste grátis iniciado!'}
+      </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Obrigado pela compra{plan ? ` do plano ${plan.name}` : ''}. Em instantes seu acesso é
-        liberado automaticamente.
+        {paid ? (
+          <>
+            Obrigado pela compra{planName ? ` do plano ${planName}` : ''}. Em instantes seu acesso é
+            liberado automaticamente.
+          </>
+        ) : (
+          <>
+            Seu teste grátis de 15 dias começou{planName ? ` no plano ${planName}` : ''}. O cartão
+            será cobrado automaticamente após o período de teste.
+          </>
+        )}
       </p>
 
       <div className="mt-6 rounded-xl border border-border/60 bg-card/40 p-4 text-left">

@@ -108,6 +108,42 @@ export const subscribePlanSchema = z.object({
 
 export type SubscribePlanInput = z.infer<typeof subscribePlanSchema>;
 
+// ─── Cartões e pagamento (Fase 11) ─────────────────────────────
+// IDs da Stripe chegam do client só como referência (nunca como fonte de
+// preço/customer — o customer sempre vem do banco no servidor).
+
+/** ID de objeto da Stripe com prefixo fixo (pm_, seti_, cs_…). */
+function stripeIdSchema(prefix: string) {
+  return z
+    .string()
+    .trim()
+    .regex(new RegExp(`^${prefix}_[A-Za-z0-9]+$`), 'Identificador inválido')
+    .max(200);
+}
+
+/** PaymentMethod de cartão salvo (pm_…). */
+export const stripePaymentMethodIdSchema = stripeIdSchema('pm');
+
+/** SetupIntent do cadastro de cartão (seti_…). */
+export const stripeSetupIntentIdSchema = stripeIdSchema('seti');
+
+/** Checkout Session (cs_…) — prova do pagamento na tela de sucesso. */
+export const stripeSessionIdSchema = stripeIdSchema('cs');
+
+/** Confirmação do cadastro de cartão após o confirmSetup no client. */
+export const completeCardSetupSchema = z.object({
+  setupIntentId: stripeSetupIntentIdSchema,
+});
+
+export type CompleteCardSetupInput = z.infer<typeof completeCardSetupSchema>;
+
+/** Pagamento imediato com cartão salvo (o valor vem do servidor). */
+export const payNowSchema = z.object({
+  paymentMethodId: stripePaymentMethodIdSchema,
+});
+
+export type PayNowInput = z.infer<typeof payNowSchema>;
+
 /** Conexão com a WhatsApp Cloud API: ids numéricos da Meta + access token.
  * O token de verificação é GERADO no servidor (Fase 7) — não há mais campo. */
 export const whatsAppConnectionSchema = z.object({

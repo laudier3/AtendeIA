@@ -146,7 +146,9 @@ export async function createCheckoutSession(
     customer: customerId,
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: input.tenantId,
-    return_url: `${baseUrl}/painel/planos/checkout/sucesso?plano=${input.planCode}`,
+    // {CHECKOUT_SESSION_ID} é substituído pela Stripe no redirect — a tela
+    // de sucesso usa o id para PROVAR a sessão no servidor (spec §40).
+    return_url: `${baseUrl}/painel/planos/checkout/sucesso?plano=${encodeURIComponent(input.planCode)}&session_id={CHECKOUT_SESSION_ID}`,
     payment_method_types: ['card'],
     subscription_data: {
       metadata: { tenantId: input.tenantId, planCode: input.planCode },
@@ -396,6 +398,16 @@ export async function syncSubscriptionFromStripeEvent(
         throw new Error(
           `checkout.session.completed sem tenant/subscription mapeáveis (${event.id}).`,
         );
+      }
+      // Gate de pagamento: só ativa quando o pagamento foi confirmado
+      // (paid) ou nada é devido (trial — no_payment_required). Sessão
+      // concluída com outro payment_status (ex.: unpaid) NÃO libera
+      // acesso — nunca fingir sucesso (spec §40).
+      if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
+        console.warn(
+          `[billing] checkout.session.completed com payment_status=${String(session.payment_status)} — ativação ignorada (${event.id}).`,
+        );
+        return finishHandled();
       }
       const stripe = getStripe();
       if (!stripe) throw new BillingConfigError();

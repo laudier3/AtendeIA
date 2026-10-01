@@ -158,7 +158,9 @@ test('demo com assinatura ativa: seção de planos real, sem modal, banner de ch
   await expect(page.getByRole('heading', { name: 'Assinar Starter' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
 
-  // Tela de agradecimento com cartão salvo e redirect para o WhatsApp.
+  // Tela pós-checkout: o demo é ACTIVE no banco (fallback verificado no
+  // SERVIDOR — não há session_id na URL direta) → sucesso + redirect para
+  // o WhatsApp. A tela nunca confirma por URL direta sem prova real.
   await page.goto('/painel/planos/checkout/sucesso?plano=STARTER');
   await expect(page.getByText('Pagamento realizado!')).toBeVisible();
   await expect(page.getByText(/Redirecionando para a integração do WhatsApp em/)).toBeVisible();
@@ -212,6 +214,59 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/painel');
   await expect(page.getByText('Ative um plano para continuar')).toBeVisible();
+});
+
+test('tenant sem pagamento: tela de sucesso por URL direta mostra estado honesto', async ({
+  page,
+}) => {
+  const email = `carla-${runId}@teste.smartatende.local`;
+  await registerNewTenant(page, email, `Nova Clínica Carla ${runId}`);
+
+  // Fecha o modal do 1º login para navegar.
+  await page.getByRole('button', { name: 'Agora não' }).click();
+
+  // A tela pós-checkout NÃO confirma por URL direta: sem sessão de
+  // checkout verificada e sem assinatura no banco, o estado honesto é
+  // "Pagamento não confirmado" — e NÃO há redirect para o WhatsApp.
+  await page.goto('/painel/planos/checkout/sucesso?plano=STARTER');
+  await expect(page.getByRole('heading', { name: 'Pagamento não confirmado' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tentar novamente' })).toBeVisible();
+  await expect(page.getByText(/Redirecionando para a integração do WhatsApp em/)).toHaveCount(0);
+});
+
+test('tenant sem assinatura: página de cartões redireciona para os planos', async ({ page }) => {
+  const email = `dora-${runId}@teste.smartatende.local`;
+  await registerNewTenant(page, email, `Nova Clínica Dora ${runId}`);
+  await page.getByRole('button', { name: 'Agora não' }).click();
+
+  // Menu lateral mostra "Cartões" para papéis de gestão (Fase 11)…
+  await expect(page.getByRole('link', { name: 'Cartões' })).toBeVisible();
+
+  // …mas sem assinatura (e sem customer Stripe) não há nada para
+  // gerenciar: a página volta para a seção de planos, sem chamar a
+  // Stripe. Nenhum clique em "Adicionar cartão"/"Pagar" acontece aqui.
+  // O redirect é feito pelo client no dev (o HTML é streamado com 200) —
+  // waitForURL com goto em paralelo cobre 307 E redirect client-side.
+  await Promise.all([
+    page.waitForURL(/\/painel#planos$/, { timeout: 15_000 }),
+    page.goto('/painel/planos/cartoes'),
+  ]);
+  await expect(page.getByRole('heading', { name: 'Planos' })).toBeVisible();
+});
+
+test('demo: menu lateral com Cartões e página redireciona (sem customer Stripe)', async ({
+  page,
+}) => {
+  await loginDemo(page);
+  await expect(page.getByRole('link', { name: 'Cartões' })).toBeVisible();
+
+  // O demo assina (ACTIVE) mas nunca fez checkout: stripeCustomerId é
+  // NULL — nada para listar na Stripe, volta para os planos.
+  await Promise.all([
+    page.waitForURL(/\/painel#planos$/, { timeout: 15_000 }),
+    page.goto('/painel/planos/cartoes'),
+  ]);
+  await expect(page.getByRole('heading', { name: 'Planos' })).toBeVisible();
 });
 
 test('tenant em TRIALING: sem modal, badge de teste grátis e sem botões de assinar', async ({
