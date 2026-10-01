@@ -124,6 +124,9 @@ export async function createSetupIntent(customerId: string): Promise<{ clientSec
     customer: customerId,
     payment_method_types: ['card'],
     usage: 'off_session',
+    // allow_redisplay 'always' faz o cartão aparecer para seleção em
+    // checkouts futuros (filtro padrão do Checkout é justamente 'always').
+    payment_method_data: { type: 'card', allow_redisplay: 'always' },
   });
   if (!setupIntent.client_secret) {
     throw new Error('Stripe não retornou o client_secret do SetupIntent.');

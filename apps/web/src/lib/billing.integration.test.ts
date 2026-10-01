@@ -243,6 +243,9 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
     expect(sessionArgs.return_url).toContain(
       '/painel/planos/checkout/sucesso?plano=STARTER&session_id={CHECKOUT_SESSION_ID}',
     );
+    // Cartão digitado no checkout nasce salvo com allow_redisplay 'always'
+    // (aparece na página Cartões e em checkouts futuros).
+    expect(sessionArgs.payment_method_data).toEqual({ allow_redisplay: 'always' });
     expect(sessionArgs.subscription_data).toEqual({
       metadata: { tenantId, planCode: 'STARTER' },
       trial_period_days: 15,
@@ -686,6 +689,8 @@ describe('cartões salvos e pagar agora (Fase 11)', () => {
       customer: CUSTOMER_ID,
       payment_method_types: ['card'],
       usage: 'off_session',
+      // allow_redisplay 'always': o cartão salvo aparece no Checkout.
+      payment_method_data: { type: 'card', allow_redisplay: 'always' },
     });
   });
 

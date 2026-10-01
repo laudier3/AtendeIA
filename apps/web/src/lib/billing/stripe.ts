@@ -150,6 +150,12 @@ export async function createCheckoutSession(
     // de sucesso usa o id para PROVAR a sessão no servidor (spec §40).
     return_url: `${baseUrl}/painel/planos/checkout/sucesso?plano=${encodeURIComponent(input.planCode)}&session_id={CHECKOUT_SESSION_ID}`,
     payment_method_types: ['card'],
+    // Cartões salvos do customer (ex.: os da página Cartões) aparecem no
+    // topo do Checkout para seleção — filtro padrão allow_redisplay
+    // 'always'. O cartão NOVO digitado aqui nasce com allow_redisplay
+    // 'always' (fica salvo no customer, visível na página Cartões e em
+    // próximos checkouts) e vira o método de cobrança da assinatura.
+    payment_method_data: { allow_redisplay: 'always' },
     subscription_data: {
       metadata: { tenantId: input.tenantId, planCode: input.planCode },
       trial_period_days: TRIAL_PERIOD_DAYS,

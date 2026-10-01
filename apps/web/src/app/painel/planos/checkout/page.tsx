@@ -78,6 +78,16 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
           <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
           15 dias grátis — o cartão fica salvo com segurança para as cobranças automáticas.
         </p>
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          Cartões salvos (página{' '}
+          <Link
+            href="/painel/planos/cartoes"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            Cartões
+          </Link>
+          ) aparecem para seleção no formulário abaixo; um cartão novo fica salvo automaticamente.
+        </p>
       </div>
       <CheckoutClient
         planCode={plan.code}
