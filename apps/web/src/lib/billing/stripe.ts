@@ -244,6 +244,7 @@ function mapStripeStatus(status: string): InternalSubscriptionStatus {
 type StripeSubscriptionLike = {
   id: string;
   status: string;
+  created?: number | null;
   cancel_at_period_end: boolean;
   current_period_start: number | null;
   current_period_end: number | null;
@@ -266,9 +267,32 @@ async function applySubscriptionState(input: {
   planCode?: string | null;
   stripeCustomerId?: string | null;
   statusOverride?: InternalSubscriptionStatus;
-}): Promise<void> {
+}): Promise<boolean> {
   const { tenantId, subscription: sub } = input;
   const status = input.statusOverride ?? mapStripeStatus(sub.status);
+
+  // Eventos fora de ordem (reenvios da Stripe em paralelo): uma
+  // subscription ANTIGA não pode sobrescrever o estado de uma mais nova
+  // (ex.: reenvio do checkout de uma assinatura duplicada depois de a
+  // atual já ter sido ativada/cancelada). Compara a criação na Stripe.
+  const row = await prisma.subscription.findUnique({
+    where: { tenantId },
+    select: { stripeSubscriptionId: true },
+  });
+  if (row?.stripeSubscriptionId && row.stripeSubscriptionId !== sub.id) {
+    const stripe = getStripe();
+    // Fail-open: se a comparação não for possível (erro de rede, mock sem
+    // retorno), o evento aplica mesmo assim — o guard só descarta quando
+    // PROVA que a subscription corrente é mais nova que a do evento.
+    const current = stripe
+      ? await Promise.resolve(stripe.subscriptions.retrieve(row.stripeSubscriptionId)).catch(
+          () => null,
+        )
+      : null;
+    if (current && (sub.created ?? 0) < (current.created ?? 0)) {
+      return false; // evento obsoleto — o estado corrente é de uma subscription mais nova
+    }
+  }
 
   const existing = await prisma.subscription.findUnique({
     where: { tenantId },
@@ -320,6 +344,7 @@ async function applySubscriptionState(input: {
 
   // Auditoria sem payload: só o tipo do evento entra na ação (spec §31).
   await prisma.auditLog.create({ data: { action: 'subscription.webhook', tenantId } });
+  return true;
 }
 
 /**
@@ -410,7 +435,10 @@ export async function syncSubscriptionFromStripeEvent(
       // trial (no_payment_required — a sessão conclui sem cobrança e a
       // subscription nasce trialing). Qualquer outro status (ex.: unpaid)
       // NÃO libera acesso — nunca fingir sucesso (spec §40).
-      const isTrial = session.payment_status === 'no_payment_required';
+      // Atenção: com o trial a API atual reporta 'paid' até para a fatura
+      // de US$0 do dia 0 — trial real é "nenhum centavo cobrado".
+      const isTrial =
+        session.payment_status === 'no_payment_required' || session.amount_total === 0;
       if (session.payment_status !== 'paid' && !isTrial) {
         console.warn(
           `[billing] checkout.session.completed com payment_status=${String(session.payment_status)} — ativação ignorada (${event.id}).`,
@@ -420,12 +448,13 @@ export async function syncSubscriptionFromStripeEvent(
       const stripe = getStripe();
       if (!stripe) throw new BillingConfigError();
       const sub = await stripe.subscriptions.retrieve(subscriptionId);
-      await applySubscriptionState({
+      const applied = await applySubscriptionState({
         tenantId,
         subscription: sub as unknown as StripeSubscriptionLike,
         planCode: session.metadata?.planCode ?? sub.metadata?.planCode ?? null,
         stripeCustomerId: typeof session.customer === 'string' ? session.customer : null,
       });
+      if (!applied) return finishHandled();
       // Fase 8: confirmação de assinatura nova (após o estado persistir).
       // No trial nada foi cobrado — o e-mail só sai quando a 1ª fatura
       // real for paga (invoice.paid com o banco ainda TRIALING, ver
@@ -446,7 +475,7 @@ export async function syncSubscriptionFromStripeEvent(
       await runAffiliateCommissionHooks({
         tenantId,
         sourceEventId: event.id,
-        paymentConfirmed: session.payment_status === 'paid',
+        paymentConfirmed: session.payment_status === 'paid' && (session.amount_total ?? 0) > 0,
       });
       return finishHandled();
     }
@@ -456,11 +485,12 @@ export async function syncSubscriptionFromStripeEvent(
       const sub = event.data.object as StripeSubscriptionLike;
       const tenantId = sub.metadata?.tenantId ?? null;
       if (!tenantId) throw new Error(`${event.type} sem metadata.tenantId (${event.id}).`);
-      await applySubscriptionState({
+      const applied = await applySubscriptionState({
         tenantId,
         subscription: sub,
         planCode: sub.metadata?.planCode ?? null,
       });
+      if (!applied) return finishHandled();
       // Assinatura chegou a CANCELADO pelo evento de update → reverte as
       // comissões ainda não pagas (regra central, spec §32).
       if (mapStripeStatus(sub.status) === 'CANCELED') {
@@ -473,11 +503,12 @@ export async function syncSubscriptionFromStripeEvent(
       const sub = event.data.object as StripeSubscriptionLike;
       const tenantId = sub.metadata?.tenantId ?? null;
       if (!tenantId) throw new Error(`${event.type} sem metadata.tenantId (${event.id}).`);
-      await applySubscriptionState({
+      const applied = await applySubscriptionState({
         tenantId,
         subscription: sub,
         statusOverride: 'CANCELED',
       });
+      if (!applied) return finishHandled();
       // Cancelamento definitivo reverte comissões ainda não pagas.
       await runAffiliateReversal(tenantId);
       // Fase 8: aviso de cancelamento (acesso segue até o fim do período).
