@@ -30,6 +30,8 @@ export type TenantSubscription = {
   currentPeriodStart: Date | null;
   currentPeriodEnd: Date | null;
   trialEndsAt: Date | null;
+  /** Null na demo/seed (não se inventam IDs) — UI de cancelamento usa como gate. */
+  stripeSubscriptionId: string | null;
   plan: { code: string; name: string };
 };
 
@@ -44,6 +46,7 @@ export const getSubscriptionForTenant = cache(
         currentPeriodStart: true,
         currentPeriodEnd: true,
         trialEndsAt: true,
+        stripeSubscriptionId: true,
         plan: { select: { code: true, name: true } },
       },
     });
@@ -98,6 +101,7 @@ export const getBillingOverview = cache(
             currentPeriodStart: true,
             currentPeriodEnd: true,
             trialEndsAt: true,
+            stripeSubscriptionId: true,
             plan: { select: { code: true, name: true } },
           },
         },

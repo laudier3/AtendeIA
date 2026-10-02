@@ -7,7 +7,8 @@ import { BillingConfigError, getStripe } from '@/lib/billing/stripe';
 import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/subscription-core';
 
 /**
- * Cartões salvos e pagamento imediato (Fase 11). Regras:
+ * Cartões salvos, pagamento imediato e cancelamento no fim do período
+ * (Fase 11). Regras:
  * - O customer Stripe é UM por tenant e vem SEMPRE do banco
  *   (Subscription.stripeCustomerId) — nunca de parâmetro do client.
  * - Cartão de outro customer nunca é tocado (verificação de posse em toda
@@ -16,6 +17,9 @@ import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/subscription-core';
  *   real de fatura da Stripe: o webhook existente (invoice.paid /
  *   customer.subscription.updated) é quem vira o status — a lib nunca
  *   inventa estado (spec §40: nunca fingir sucesso).
+ * - Cancelar = cancel_at_period_end na Stripe; o flag é persistido aqui na
+ *   hora e o webhook (customer.subscription.updated) grava o mesmo valor
+ *   depois — idempotente por construção.
  */
 
 export type TenantCard = {
@@ -371,4 +375,85 @@ export async function payNowWithCard(tenantId: string, pmId: string): Promise<Pa
     if (current.status === 'paid') return { ok: true };
     throw error;
   }
+}
+
+export type SubscriptionCancellationCode =
+  'NO_SUBSCRIPTION' | 'NOT_ACTIVE' | 'ALREADY_SCHEDULED' | 'NOT_SCHEDULED';
+
+export type SubscriptionCancellationResult =
+  | { ok: true; cancelAtPeriodEnd: boolean }
+  | { ok: false; code: SubscriptionCancellationCode; message: string };
+
+/**
+ * Agenda (cancel = true) ou desfaz (cancel = false) o cancelamento da
+ * assinatura no fim do período. O acesso continua até o fim do período
+ * (trial incluso) e nada mais é cobrado — a Stripe envia o
+ * `customer.subscription.deleted` só no fim, e o webhook é quem vira o
+ * status para CANCELED. O flag vai para o banco NA HORA (sem esperar o
+ * webhook, que grava o mesmo valor depois — idempotente por valor).
+ */
+export async function setSubscriptionCancellationAtPeriodEnd(
+  tenantId: string,
+  cancel: boolean,
+): Promise<SubscriptionCancellationResult> {
+  const stripe = getStripe();
+  if (!stripe) throw new BillingConfigError();
+
+  const subscription = await prisma.subscription.findUnique({
+    where: { tenantId },
+    select: { stripeSubscriptionId: true, status: true, cancelAtPeriodEnd: true },
+  });
+  if (!subscription?.stripeSubscriptionId) {
+    return {
+      ok: false,
+      code: 'NO_SUBSCRIPTION',
+      message: 'Nenhuma assinatura para cancelar. Assine um plano primeiro.',
+    };
+  }
+  if (!ACTIVE_SUBSCRIPTION_STATUSES.includes(subscription.status)) {
+    return {
+      ok: false,
+      code: 'NOT_ACTIVE',
+      message: 'Esta assinatura não está mais ativa.',
+    };
+  }
+  if (cancel && subscription.cancelAtPeriodEnd) {
+    return {
+      ok: false,
+      code: 'ALREADY_SCHEDULED',
+      message: 'Esta assinatura já está agendada para cancelar no fim do período.',
+    };
+  }
+  if (!cancel && !subscription.cancelAtPeriodEnd) {
+    return {
+      ok: false,
+      code: 'NOT_SCHEDULED',
+      message: 'Este cancelamento já foi desfeito.',
+    };
+  }
+
+  try {
+    await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
+      cancel_at_period_end: cancel,
+    });
+  } catch (error) {
+    if (error instanceof Stripe.errors.StripeInvalidRequestError) {
+      // Race com customer.subscription.deleted: a sub já foi encerrada —
+      // o webhook já (ou vai) marcar o banco como CANCELED.
+      return {
+        ok: false,
+        code: 'NOT_ACTIVE',
+        message: 'Esta assinatura já foi encerrada.',
+      };
+    }
+    throw error;
+  }
+
+  // Stripe primeiro, banco depois: se o banco falhar, o webhook
+  // (customer.subscription.updated) reconcilia o flag em segundos.
+  await prisma.subscription.update({
+    where: { tenantId },
+    data: { cancelAtPeriodEnd: cancel },
+  });
+  return { ok: true, cancelAtPeriodEnd: cancel };
 }

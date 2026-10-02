@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
 import { CheckCircle2, CircleDashed, Sparkles } from 'lucide-react';
 
@@ -32,30 +33,44 @@ function SubscriptionStatusBadge({
 }: {
   overview: NonNullable<Awaited<ReturnType<typeof getBillingOverview>>>;
 }) {
+  const cancelScheduled = overview.subscription?.cancelAtPeriodEnd === true;
+  const withCancelNote = (badge: ReactNode) =>
+    cancelScheduled ? (
+      <span className="flex items-center gap-2">
+        {badge}
+        <Badge variant="secondary">
+          <CircleDashed data-icon="inline-start" className="size-3" aria-hidden="true" />
+          Cancela no fim do período
+        </Badge>
+      </span>
+    ) : (
+      badge
+    );
+
   if (overview.subscription?.status === 'ACTIVE') {
     const until = formatDate(overview.subscription.currentPeriodEnd);
-    return (
+    return withCancelNote(
       <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
         <CheckCircle2 data-icon="inline-start" className="size-3" aria-hidden="true" />
         {until ? `Assinatura ativa até ${until}` : 'Assinatura ativa'}
-      </Badge>
+      </Badge>,
     );
   }
   if (overview.subscription?.status === 'TRIALING') {
     const until = formatDate(overview.subscription.trialEndsAt);
-    return (
+    return withCancelNote(
       <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
         <Sparkles data-icon="inline-start" className="size-3" aria-hidden="true" />
         {until ? `Teste grátis ativo até ${until}` : 'Teste grátis ativo'}
-      </Badge>
+      </Badge>,
     );
   }
   if (overview.subscription?.status === 'PAST_DUE') {
-    return (
+    return withCancelNote(
       <Badge variant="secondary">
         <CircleDashed data-icon="inline-start" className="size-3" aria-hidden="true" />
         Pagamento pendente — acesso mantido
-      </Badge>
+      </Badge>,
     );
   }
   return (

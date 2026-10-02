@@ -63,6 +63,7 @@ import {
   listTenantCards,
   payNowWithCard,
   setDefaultCard,
+  setSubscriptionCancellationAtPeriodEnd,
 } from '@/lib/billing/payment-methods';
 
 const runId = randomUUID().slice(0, 8);
@@ -986,5 +987,128 @@ describe('cartões salvos e pagar agora (Fase 11)', () => {
     const result = await payNowWithCard(tenantId, 'pm_1');
     expect(result).toEqual({ ok: false, code: 'NOTHING_TO_PAY', message: expect.any(String) });
     expect(stripeMock.invoices.pay).not.toHaveBeenCalled();
+  });
+});
+
+describe('cancelamento no fim do período (Configurações)', () => {
+  it('sem stripeSubscriptionId → NO_SUBSCRIPTION (sem chamada à Stripe)', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: null, cancelAtPeriodEnd: false },
+    });
+    const result = await setSubscriptionCancellationAtPeriodEnd(tenantId, true);
+    expect(result).toEqual({ ok: false, code: 'NO_SUBSCRIPTION', message: expect.any(String) });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('agenda o cancelamento: update na Stripe + flag persistido no banco na hora', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: 'sub_teste_1', cancelAtPeriodEnd: false },
+    });
+    stripeMock.subscriptions.update.mockResolvedValue(
+      makeSubscription({ cancel_at_period_end: true }),
+    );
+
+    const result = await setSubscriptionCancellationAtPeriodEnd(tenantId, true);
+    expect(result).toEqual({ ok: true, cancelAtPeriodEnd: true });
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith('sub_teste_1', {
+      cancel_at_period_end: true,
+    });
+    // Coração do requisito: o flag não espera o webhook.
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.cancelAtPeriodEnd).toBe(true);
+  });
+
+  it('desfaz o cancelamento: flag volta a false na Stripe e no banco', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: 'sub_teste_1', cancelAtPeriodEnd: true },
+    });
+    stripeMock.subscriptions.update.mockResolvedValue(
+      makeSubscription({ cancel_at_period_end: false }),
+    );
+
+    const result = await setSubscriptionCancellationAtPeriodEnd(tenantId, false);
+    expect(result).toEqual({ ok: true, cancelAtPeriodEnd: false });
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith('sub_teste_1', {
+      cancel_at_period_end: false,
+    });
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.cancelAtPeriodEnd).toBe(false);
+  });
+
+  it('status CANCELED → NOT_ACTIVE (sem chamada à Stripe)', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'CANCELED', stripeSubscriptionId: 'sub_teste_1', cancelAtPeriodEnd: false },
+    });
+    const result = await setSubscriptionCancellationAtPeriodEnd(tenantId, true);
+    expect(result).toEqual({ ok: false, code: 'NOT_ACTIVE', message: expect.any(String) });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('já agendado → ALREADY_SCHEDULED (duplo clique, idempotente)', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'TRIALING', stripeSubscriptionId: 'sub_teste_1', cancelAtPeriodEnd: true },
+    });
+    const result = await setSubscriptionCancellationAtPeriodEnd(tenantId, true);
+    expect(result).toEqual({ ok: false, code: 'ALREADY_SCHEDULED', message: expect.any(String) });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('desfazer sem agendamento → NOT_SCHEDULED', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: 'sub_teste_1', cancelAtPeriodEnd: false },
+    });
+    const result = await setSubscriptionCancellationAtPeriodEnd(tenantId, false);
+    expect(result).toEqual({ ok: false, code: 'NOT_SCHEDULED', message: expect.any(String) });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('subscription já encerrada na Stripe (race com deleted) → NOT_ACTIVE', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: 'sub_teste_1', cancelAtPeriodEnd: false },
+    });
+    stripeMock.subscriptions.update.mockRejectedValue(
+      new stripeMock.StripeInvalidRequestError('No such subscription'),
+    );
+
+    const result = await setSubscriptionCancellationAtPeriodEnd(tenantId, true);
+    expect(result).toEqual({ ok: false, code: 'NOT_ACTIVE', message: expect.any(String) });
+  });
+
+  it('erro genérico da Stripe → propaga (a action devolve a mensagem genérica)', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: 'sub_teste_1', cancelAtPeriodEnd: false },
+    });
+    stripeMock.subscriptions.update.mockRejectedValue(new Error('stripe down'));
+
+    await expect(setSubscriptionCancellationAtPeriodEnd(tenantId, true)).rejects.toThrow(
+      'stripe down',
+    );
+  });
+
+  it('webhook updated com cancel_at_period_end persiste o flag (idempotência pós-action)', async () => {
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: { status: 'ACTIVE', stripeSubscriptionId: 'sub_teste_1', cancelAtPeriodEnd: false },
+    });
+    const event = makeEvent(
+      'customer.subscription.updated',
+      makeSubscription({
+        id: 'sub_teste_1',
+        status: 'active',
+        cancel_at_period_end: true,
+        metadata: { tenantId, planCode: 'STARTER' },
+      }),
+    );
+    await syncSubscriptionFromStripeEvent(event);
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.cancelAtPeriodEnd).toBe(true);
   });
 });

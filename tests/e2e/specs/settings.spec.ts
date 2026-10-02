@@ -144,3 +144,19 @@ test('número do WhatsApp salva, persiste e aparece em Conversas', async ({ page
   await expect(page.getByText('Atendimento pelo número:')).toBeVisible();
   await expect(page.getByText('+5511987654321')).toBeVisible();
 });
+
+test('card Plano: controle de cancelamento não renderiza para a demo (assinatura fictícia sem Stripe)', async ({
+  page,
+}) => {
+  // A demo tem linha de assinatura ACTIVE SEM stripeSubscriptionId (seed:
+  // não se inventam IDs) — o gate anti-botão-morto deve esconder o
+  // controle. REGRA do projeto: nunca clicar em botão que dispara API
+  // live da Stripe; este teste só verifica visibilidade/ausência.
+  await loginDemo(page);
+  await page.goto('/painel/configuracoes');
+
+  await expect(page.getByText(/^Plano /).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Gerenciar planos' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancelar assinatura' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Desfazer cancelamento' })).toHaveCount(0);
+});

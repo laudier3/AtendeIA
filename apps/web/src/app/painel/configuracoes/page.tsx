@@ -5,6 +5,7 @@ import { Building2, Lock, Sparkles, UserRound } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
 import { Banner } from '@/components/auth/fields';
 import { ProfileForm } from '@/components/painel/profile-form';
+import { SubscriptionCancelControl } from '@/components/painel/subscription-cancel-control';
 import { TenantNameForm } from '@/components/painel/tenant-name-form';
 import { TenantWhatsAppForm } from '@/components/painel/tenant-whatsapp-form';
 import { LIMIT_LABELS } from '@/components/painel/labels';
@@ -12,7 +13,7 @@ import { canManageTenant, getTenantSettings, requireTenantSession } from '@/lib/
 import { formatPrice } from '@/lib/format';
 import { googleOAuthCredentials } from '@/lib/auth/google';
 import { getProfileView } from '@/lib/profile-core';
-import { getBillingOverview } from '@/lib/subscription';
+import { getBillingOverview, ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/subscription';
 
 export const metadata: Metadata = { title: 'Configurações' };
 
@@ -199,9 +200,13 @@ export default async function ConfiguracoesPage({
                 ? overview.subscription.currentPeriodEnd
                   ? `Assinatura ativa até ${formatDate(overview.subscription.currentPeriodEnd)}.`
                   : 'Assinatura ativa.'
-                : overview?.subscription?.status === 'PAST_DUE'
-                  ? 'Pagamento pendente — seu acesso continua ativo enquanto a cobrança é reenviada.'
-                  : 'Sua conta ainda não tem um plano assinado.'}{' '}
+                : overview?.subscription?.status === 'TRIALING'
+                  ? overview.subscription.trialEndsAt
+                    ? `Teste grátis ativo até ${formatDate(overview.subscription.trialEndsAt)}.`
+                    : 'Teste grátis ativo.'
+                  : overview?.subscription?.status === 'PAST_DUE'
+                    ? 'Pagamento pendente — seu acesso continua ativo enquanto a cobrança é reenviada.'
+                    : 'Sua conta ainda não tem um plano assinado.'}{' '}
               <Link
                 href="/painel#planos"
                 className="text-primary underline-offset-4 hover:underline"
@@ -209,6 +214,11 @@ export default async function ConfiguracoesPage({
                 Gerenciar planos
               </Link>
             </p>
+            {canEdit &&
+            overview?.subscription &&
+            ACTIVE_SUBSCRIPTION_STATUSES.includes(overview.subscription.status) ? (
+              <SubscriptionCancelControl subscription={overview.subscription} />
+            ) : null}
           </CardContent>
         </Card>
       </div>
