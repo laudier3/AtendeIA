@@ -62,7 +62,7 @@ export async function subscribeAction(
   if (current && current.status === 'TRIALING') {
     return {
       message:
-        'Você já está no teste grátis deste plano. O pagamento começa automaticamente ao fim dos 15 dias.',
+        'Você já está no teste grátis deste plano. O pagamento começa automaticamente ao fim dos 7 dias.',
     };
   }
 

@@ -94,7 +94,7 @@ export type CreateCheckoutSessionInput = {
 /**
  * Checkout de assinatura (mode subscription) EMBUTIDO na própria página
  * (ui_mode embedded_page — o cliente nunca sai do site): devolve o client_secret
- * para o `<EmbeddedCheckout/>` do @stripe/react-stripe-js. COM trial de 15
+ * para o `<EmbeddedCheckout/>` do @stripe/react-stripe-js. COM trial de 7
  * dias: o plano libera na hora (status trialing) e a Stripe só cobra o
  * cartão cadastrado no checkout quando o teste acaba. Cartão obrigatório
  * (payment_method_types card). Um customer por tenant (metadata tenantId,
@@ -157,9 +157,9 @@ export async function createCheckoutSession(
     payment_method_data: { allow_redisplay: 'always' },
     subscription_data: {
       metadata: { tenantId: input.tenantId, planCode: input.planCode },
-      // Trial de 15 dias: nada é cobrado agora — a 1ª fatura real nasce
+      // Trial de 7 dias: nada é cobrado agora — a 1ª fatura real nasce
       // automaticamente no fim do teste, cobrando o cartão do checkout.
-      trial_period_days: 15,
+      trial_period_days: 7,
     },
   });
   if (!session.client_secret) throw new Error('Stripe não retornou o client_secret do checkout.');

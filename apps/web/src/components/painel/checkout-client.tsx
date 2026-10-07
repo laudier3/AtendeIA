@@ -14,7 +14,7 @@ import { FormMessage } from '@/components/auth/fields';
  * Pagamento da PÁGINA de checkout (Fase 10): a action cria a sessão no
  * SERVIDOR (preço e plano nunca vêm do client) e devolve o client_secret;
  * com ele o iframe embutido da Stripe renderiza no lugar do botão. Ao
- * concluir o cadastro do cartão (trial de 15 dias — nada é cobrado agora,
+ * concluir o cadastro do cartão (trial de 7 dias — nada é cobrado agora,
  * a 1ª mensalidade vem automaticamente no fim do teste) o cliente vai para
  * a tela de agradecimento, que redireciona à integração do WhatsApp. Sem
  * NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY o servidor responde o erro honesto
@@ -77,7 +77,7 @@ export function CheckoutClient({
         {isPending ? 'Preparando checkout…' : `Assinar ${planName} — ${priceLabel}/mês`}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
-        15 dias grátis — o cartão é cadastrado agora (sem cobrança) e a mensalidade é cobrada
+        7 dias grátis — o cartão é cadastrado agora (sem cobrança) e a mensalidade é cobrada
         automaticamente ao fim do teste. Cancele quando quiser.
       </p>
       <FormMessage message={state.message} />

@@ -10,7 +10,7 @@ import { prisma } from '@smartatende/database';
 /**
  * Status de Subscription que contam como "plano assinado". PAST_DUE é
  * dunning: o Stripe ainda está cobrando, o acesso continua. TRIALING é o
- * teste grátis de 15 dias: acesso liberado até trialEndsAt.
+ * teste grátis de 7 dias: acesso liberado até trialEndsAt.
  */
 export const ACTIVE_SUBSCRIPTION_STATUSES: readonly string[] = ['ACTIVE', 'PAST_DUE', 'TRIALING'];
 

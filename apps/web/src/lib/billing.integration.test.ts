@@ -216,7 +216,7 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
     expect(stripeMock.products.create).toHaveBeenCalledTimes(1);
   });
 
-  it('cria checkout EMBUTIDO com trial de 15 dias, customer por tenant e Subscription nasce CANCELED', async () => {
+  it('cria checkout EMBUTIDO com trial de 7 dias, customer por tenant e Subscription nasce CANCELED', async () => {
     stripeMock.customers.create.mockResolvedValue({ id: 'cus_teste_1' });
     stripeMock.checkout.sessions.create.mockResolvedValue({
       id: 'cs_teste_1',
@@ -247,11 +247,11 @@ describe('ensurePriceForPlan + createCheckoutSession (sem rede)', () => {
     // Cartão digitado no checkout nasce salvo com allow_redisplay 'always'
     // (aparece na página Cartões e em checkouts futuros).
     expect(sessionArgs.payment_method_data).toEqual({ allow_redisplay: 'always' });
-    // Trial de 15 dias: nada é cobrado no checkout — a 1ª fatura real
+    // Trial de 7 dias: nada é cobrado no checkout — a 1ª fatura real
     // nasce automaticamente no fim do teste, cobrando o cartão cadastrado.
     expect(sessionArgs.subscription_data).toEqual({
       metadata: { tenantId, planCode: 'STARTER' },
-      trial_period_days: 15,
+      trial_period_days: 7,
     });
 
     // Linha criada com customer, mas SEM acesso (o gate é o status real).
@@ -300,7 +300,7 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
     expect(count).toBe(1);
   });
 
-  it('checkout.session.completed: unpaid NÃO ativa; no_payment_required ativa TRIALING (trial de 15 dias)', async () => {
+  it('checkout.session.completed: unpaid NÃO ativa; no_payment_required ativa TRIALING (trial de 7 dias)', async () => {
     // Estado de partida sem acesso: o gate precisa provar que não muda.
     await prisma.subscription.update({
       where: { tenantId },
@@ -324,11 +324,11 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
 
     // no_payment_required: sessão de trial concluída sem cobrança — a
     // subscription nasce trialing na Stripe e o acesso libera AGORA (a 1ª
-    // cobrança vem no fim dos 15 dias).
+    // cobrança vem no fim dos 7 dias).
     stripeMock.subscriptions.retrieve.mockResolvedValue(
       makeSubscription({
         status: 'trialing',
-        trial_end: NOW_SECONDS + 15 * 86_400,
+        trial_end: NOW_SECONDS + 7 * 86_400,
         metadata: { tenantId, planCode: 'STARTER' },
       }),
     );
@@ -343,7 +343,7 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
     await syncSubscriptionFromStripeEvent(trialEvent);
     subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
     expect(subscription.status).toBe('TRIALING');
-    expect(subscription.trialEndsAt).toEqual(new Date((NOW_SECONDS + 15 * 86_400) * 1000));
+    expect(subscription.trialEndsAt).toEqual(new Date((NOW_SECONDS + 7 * 86_400) * 1000));
     expect(subscription.stripeSubscriptionId).toBe('sub_teste_1');
   });
 
@@ -381,20 +381,20 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
   });
 
   it('trialing → TRIALING com trialEndsAt; invoice.paid do trial NÃO vira ACTIVE; update active encerra o trial', async () => {
-    // subscription criada em trialing (checkout com trial de 15 dias).
+    // subscription criada em trialing (checkout com trial de 7 dias).
     const trialingEvent = makeEvent(
       'customer.subscription.updated',
       makeSubscription({
         id: 'sub_teste_trial',
         status: 'trialing',
         metadata: { tenantId, planCode: 'STARTER' },
-        trial_end: NOW_SECONDS + 15 * 86_400,
+        trial_end: NOW_SECONDS + 7 * 86_400,
       }),
     );
     await syncSubscriptionFromStripeEvent(trialingEvent);
     let subscription = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
     expect(subscription.status).toBe('TRIALING');
-    expect(subscription.trialEndsAt).toEqual(new Date((NOW_SECONDS + 15 * 86_400) * 1000));
+    expect(subscription.trialEndsAt).toEqual(new Date((NOW_SECONDS + 7 * 86_400) * 1000));
 
     // A fatura de US$0 do dia 0 dispara invoice.paid — sem o guard (por
     // VALOR da fatura) viraria ACTIVE e confirmaria comissão indevidamente.
@@ -412,7 +412,7 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
         id: 'sub_teste_trial',
         status: 'active',
         metadata: { tenantId, planCode: 'STARTER' },
-        trial_end: NOW_SECONDS + 15 * 86_400, // o objeto mantém o valor antigo
+        trial_end: NOW_SECONDS + 7 * 86_400, // o objeto mantém o valor antigo
       }),
     );
     await syncSubscriptionFromStripeEvent(activeEvent);
@@ -432,7 +432,7 @@ describe('syncSubscriptionFromStripeEvent (webhook real, SDK mockada)', () => {
         status: 'TRIALING',
         stripeSubscriptionId: 'sub_teste_1',
         stripeCustomerId: 'cus_teste_1',
-        trialEndsAt: new Date((NOW_SECONDS + 15 * 86_400) * 1000),
+        trialEndsAt: new Date((NOW_SECONDS + 7 * 86_400) * 1000),
       },
     });
 

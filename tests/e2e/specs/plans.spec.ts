@@ -282,14 +282,14 @@ test('tenant em TRIALING: sem modal, badge de teste grátis e sem botões de ass
   await page.getByRole('button', { name: 'Agora não' }).click();
 
   // Fixture: o estado nasce no banco como o webhook da Stripe deixaria
-  // num checkout com trial de 15 dias — o resto é 100% real (gate,
+  // num checkout com trial de 7 dias — o resto é 100% real (gate,
   // badges, botões). O checkout real (Stripe) não roda no e2e.
   const { prisma } = await import('@smartatende/database');
   const tenant = await prisma.tenant.findFirstOrThrow({
     where: { name: trialTenantName },
   });
   const starter = await prisma.plan.findUniqueOrThrow({ where: { code: 'STARTER' } });
-  const trialEndsAt = new Date(Date.now() + 15 * 86_400 * 1000);
+  const trialEndsAt = new Date(Date.now() + 7 * 86_400 * 1000);
 
   try {
     await prisma.subscription.upsert({
@@ -312,7 +312,7 @@ test('tenant em TRIALING: sem modal, badge de teste grátis e sem botões de ass
     await expect(page.getByText(/Teste grátis ativo até/)).toBeVisible();
 
     // Sem botões de assinar durante o trial (1 linha por tenant — sem
-    // checkout duplicado; o pagamento começa sozinho ao fim dos 15 dias).
+    // checkout duplicado; o pagamento começa sozinho ao fim dos 7 dias).
     await expect(page.getByRole('link', { name: /^Assinar/ })).toHaveCount(0);
   } finally {
     await prisma.subscription.deleteMany({ where: { tenantId: tenant.id } });

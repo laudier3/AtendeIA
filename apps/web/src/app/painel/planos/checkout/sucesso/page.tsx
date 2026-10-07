@@ -22,7 +22,7 @@ type SearchParams = Promise<{ plano?: string | string[]; session_id?: string | s
  * 1. Prova forte: ?session_id → retrieve da sessão na Stripe, exigindo que
  *    ela pertença ao tenant (client_reference_id), esteja `complete` e com
  *    payment_status `paid` (cobrança imediata) ou `no_payment_required`
- *    (trial de 15 dias — nada cobrado agora, a 1ª mensalidade vem no fim
+ *    (trial de 7 dias — nada cobrado agora, a 1ª mensalidade vem no fim
  *    do teste). Qualquer outro status não é prova de nada.
  * 2. Fallback do banco: assinatura do tenant já virada para ACTIVE/TRIALING
  *    pelo webhook (race do webhook vs. redirect do cliente).
@@ -45,7 +45,7 @@ export default async function CheckoutSuccessPage({
 
   // Prova forte: a sessão do checkout existe, é DO tenant e concluiu —
   // paga (paid) ou em trial (no_payment_required, a 1ª cobrança vem no
-  // fim dos 15 dias). Qualquer falha aqui NÃO derruba a tela: cai no
+  // fim dos 7 dias). Qualquer falha aqui NÃO derruba a tela: cai no
   // fallback do banco.
   let sessionProof: 'paid' | 'trial' | null = null; // null = sem prova
   if (sessionId) {
@@ -148,7 +148,7 @@ export default async function CheckoutSuccessPage({
           </>
         ) : (
           <>
-            Seu teste grátis de 15 dias começou{planName ? ` no plano ${planName}` : ''}. O cartão
+            Seu teste grátis de 7 dias começou{planName ? ` no plano ${planName}` : ''}. O cartão
             será cobrado automaticamente após o período de teste.
           </>
         )}

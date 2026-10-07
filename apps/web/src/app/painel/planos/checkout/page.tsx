@@ -75,9 +75,9 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
           <span className="text-sm text-muted-foreground">/mês</span>
         </p>
         <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-          15 dias grátis — você cadastra o cartão agora (sem cobrança imediata) e a primeira
-          mensalidade é cobrada automaticamente ao fim do teste.
+          <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />7 dias grátis
+          — você cadastra o cartão agora (sem cobrança imediata) e a primeira mensalidade é cobrada
+          automaticamente ao fim do teste.
         </p>
         <p className="mt-1.5 text-xs text-muted-foreground">
           Cartões salvos (página{' '}
@@ -105,7 +105,7 @@ function CheckoutShell({ title, children }: { title: string; children: ReactNode
     <div className="mx-auto w-full max-w-xl py-6 sm:py-10">
       <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Assinar {title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Você está a um passo de liberar o plano — comece agora com 15 dias grátis.
+        Você está a um passo de liberar o plano — comece agora com 7 dias grátis.
       </p>
       <div className="mt-6 space-y-4">{children}</div>
       <BackToPlans />
