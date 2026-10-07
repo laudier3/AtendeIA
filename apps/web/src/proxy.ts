@@ -22,7 +22,9 @@ import { SESSION_COOKIE } from './lib/session-cookie';
  * A gestão de cartões (Fase 11, PaymentElement + SetupIntent) fala com
  * api.stripe.com no connect-src (m/r.stripe.com são telemetria/risco do
  * stripe.js — mantém o console limpo) e o 3DS pode abrir iframe de
- * hooks.stripe.com.
+ * hooks.stripe.com. O vídeo de integração do WhatsApp (aba Integrações)
+ * embute um vídeo oficial da Meta via youtube-nocookie.com — sem o
+ * domínio no frame-src o iframe nunca carrega.
  */
 const DEV_ONLY_EVAL = process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : '';
 
@@ -42,7 +44,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-src 'self' https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com",
+    "frame-src 'self' https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://www.youtube-nocookie.com",
     "frame-ancestors 'none'",
   ].join('; '),
 };

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Badge, buttonVariants } from '@smartatende/ui';
-import { CheckCircle2, CircleDashed, Lock, LogIn } from 'lucide-react';
+import { CheckCircle2, CircleDashed, ExternalLink, Lock, LogIn } from 'lucide-react';
 
 import { CopyButton } from '@/components/painel/copy-button';
 import { DeleteConnectionButton } from '@/components/painel/delete-connection-button';
@@ -332,6 +332,80 @@ export default async function IntegracoesPage({
               )}
             </>
           )}
+        </div>
+      </section>
+
+      {/* Como integrar a API do WhatsApp — vídeo oficial da Meta e links
+          úteis. Visível para TODOS os usuários do tenant (material de
+          apoio ao passo a passo, não dado do SaaS). O iframe usa o domínio
+          privacy-enhanced (youtube-nocookie), liberado no frame-src do
+          proxy; os links abrem em nova aba (rel=noopener). */}
+      <section aria-label="Como integrar a API do WhatsApp">
+        <div className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-card/60 p-5">
+          <div className="max-w-xl">
+            <h3 className="text-base font-semibold tracking-tight">
+              Como integrar a API do WhatsApp
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Assista ao vídeo oficial da Meta explicando a plataforma do WhatsApp Business e use os
+              links abaixo para preparar sua conta antes de conectar.
+            </p>
+          </div>
+
+          <div className="overflow-hidden rounded-xl border border-border/60 bg-background/40">
+            <iframe
+              className="aspect-video w-full"
+              src="https://www.youtube-nocookie.com/embed/CEt_KMMv3V8"
+              title="Vídeo: Get Started with the New WhatsApp Business Platform (Meta Developers)"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              loading="lazy"
+            />
+          </div>
+
+          <div className="space-y-2.5">
+            <h4 className="text-sm font-semibold tracking-tight">Links úteis</h4>
+            <ul className="grid gap-2 sm:grid-cols-3">
+              <li>
+                <a
+                  href="https://facebook.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-full items-start gap-2 rounded-xl border border-border/60 bg-background/40 px-3 py-2.5 text-sm font-medium text-primary transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <ExternalLink className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  Facebook
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://developers.facebook.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-full items-start gap-2 rounded-xl border border-border/60 bg-background/40 px-3 py-2.5 text-sm font-medium text-primary transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <ExternalLink className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  Meta Developers
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://business.facebook.com/latest/settings/business_users/?nav_ref=bm_settings_redirect_migration&bm_redirect_migration=true&business_id=4485792748328298"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-full items-start gap-2 rounded-xl border border-border/60 bg-background/40 px-3 py-2.5 text-sm font-medium text-primary transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <ExternalLink className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  Meta Business
+                </a>
+              </li>
+            </ul>
+            <p className="text-xs text-muted-foreground">
+              No Facebook você gerencia sua conta; no Meta Developers cria o app e configura o
+              WhatsApp Business Platform; no Meta Business gerencia o portfólio empresarial
+              (Business Manager). Os links abrem em uma nova aba.
+            </p>
+          </div>
         </div>
       </section>
 

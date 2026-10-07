@@ -35,6 +35,13 @@ describe('headers de segurança do proxy', () => {
     expect(csp).toMatch(/frame-src[^;]*https:\/\/js\.stripe\.com/);
   });
 
+  test('CSP permite o vídeo de integração do WhatsApp (iframe do YouTube)', () => {
+    // Regressão real: sem youtube-nocookie.com no frame-src o vídeo
+    // embutido na aba Integrações nunca carrega (iframe bloqueado).
+    const csp = SECURITY_HEADERS['Content-Security-Policy'];
+    expect(csp).toMatch(/frame-src[^;]*https:\/\/www\.youtube-nocookie\.com/);
+  });
+
   test('applySecurityHeaders aplica todos os headers numa resposta vazia', () => {
     const response = applySecurityHeaders(new Response('ok'));
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {

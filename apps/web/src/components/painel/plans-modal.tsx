@@ -63,7 +63,9 @@ export function PlansModal({
     <Dialog.Root defaultOpen onOpenChange={handleOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,44rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border/70 bg-background p-6 shadow-2xl outline-none">
+        {/* max-h + overflow: no mobile os 3 cards empilhados são mais altos
+            que a tela — sem isso o rodapé (Agora não) fica inacessível. */}
+        <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(92vw,44rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border/70 bg-background p-4 shadow-2xl outline-none sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-xl font-bold tracking-tight">

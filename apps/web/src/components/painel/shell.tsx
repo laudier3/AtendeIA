@@ -10,6 +10,7 @@ import type { UnreadNotification } from '@/lib/analytics';
 import type { UnreadAppNotification } from '@/lib/notifications-core';
 import { PainelHeader } from './header';
 import { SidebarContent } from './sidebar';
+import { TourModal } from './tour-modal';
 
 const SIDEBAR_STORAGE_KEY = 'smartatende.sidebar';
 
@@ -170,6 +171,10 @@ export function PainelShell({ user, unread, appNotifications, children }: Painel
           onNavigate={closeMobile}
         />
       </MobileDrawer>
+
+      {/* Onboarding: primeira visita ao painel neste navegador. O próprio
+          componente decide se mostra (localStorage) — aqui é só a montagem. */}
+      <TourModal />
     </div>
   );
 }

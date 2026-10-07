@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react';
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  cn,
+} from '@smartatende/ui';
 import { CheckCircle2, CircleDashed, Sparkles } from 'lucide-react';
 
 import { canManageTenant } from '@/lib/analytics';
@@ -134,7 +142,11 @@ export async function PlansSection({
 
       <CheckoutBanner status={checkoutStatus} />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      {/* Mobile: carrossel com snap (cada card ocupa ~78% da tela e o
+          próximo fica à mostra — todos os planos acessíveis deslizando);
+          md+: grid de 3 colunas, layout desktop inalterado. O overflow-x
+          é CONTIDO (o documento não rola na horizontal — spec de mobile). */}
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
         {overview.plans.map((plan) => {
           const isCurrent = hasActive && overview.subscription?.plan.code === plan.code;
           const showSubscribe = !hasActive;
@@ -145,11 +157,12 @@ export async function PlansSection({
           return (
             <Card
               key={plan.code}
-              className={
+              className={cn(
+                'w-[78vw] max-w-[21rem] shrink-0 snap-start md:w-auto md:max-w-none',
                 isCurrent
                   ? 'border-primary/40 bg-card/60 shadow-[0_0_40px_-18px_var(--color-primary)]'
-                  : 'border-border/60 bg-card/60'
-              }
+                  : 'border-border/60 bg-card/60',
+              )}
             >
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">

@@ -17,7 +17,11 @@ test('landing renderiza hero e planos reais do banco em pt-BR', async ({ page })
   await expect(page.getByText(/R\$\s*49,00/)).toBeVisible();
 
   // O cadastro existe de verdade — os CTAs levam a /registrar e o texto
-  // divulga o teste grátis dos planos (Frente 4).
-  await expect(page.getByText(/15 dias de teste em todos os planos/)).toBeVisible();
+  // divulga a conta grátis (o trial de 15 dias é detalhado no checkout,
+  // Fases 10–11: o texto antigo "15 dias de teste em todos os planos"
+  // saiu da landing junto com a mudança de cobrança).
+  await expect(
+    page.getByText(/Crie sua conta grátis e comece hoje — assine um plano quando quiser/),
+  ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Escolher Starter' })).toBeVisible();
 });
