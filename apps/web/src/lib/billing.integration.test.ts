@@ -51,6 +51,7 @@ import { POST } from '@/app/api/stripe/webhook/route';
 import { adminCancelSubscription, adminUpdatePlan, listAdminPlans } from '@/lib/admin/admin-core';
 import {
   BillingConfigError,
+  applyCheckoutSessionState,
   createCheckoutSession,
   ensurePriceForPlan,
   refreshSubscriptionFromStripe,
@@ -1371,6 +1372,78 @@ describe('cancelamento pausa a integração WhatsApp (cascata)', () => {
     expect(
       (await prisma.whatsAppConnection.findUniqueOrThrow({ where: { id: unverified.id } })).status,
     ).toBe('PENDING_VERIFICATION');
+  });
+});
+
+describe('recompra: tela de sucesso sincroniza mesmo com o webhook fora do ar', () => {
+  it('linha CANCELED + conexões pausadas → sessão completa religa acesso E conexões', async () => {
+    // Estado pós-cancelamento: linha CANCELED com vínculo antigo e
+    // conexões pausadas — o cenário real de quem cancelou e recomprou.
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: {
+        status: 'CANCELED',
+        canceledAt: new Date(),
+        cancelAtPeriodEnd: false,
+        trialEndsAt: null,
+      },
+    });
+    await prisma.$executeRawUnsafe(
+      `UPDATE "Subscription" SET "updatedAt" = now() - interval '15 minutes' WHERE "tenantId" = '${tenantId}'`,
+    );
+    const connections = await prisma.whatsAppConnection.findMany({ where: { tenantId } });
+    expect(connections.length).toBeGreaterThan(0);
+    for (const c of connections) {
+      if (c.status !== 'PAUSED') {
+        await prisma.whatsAppConnection.update({
+          where: { id: c.id },
+          data: { status: 'PAUSED' },
+        });
+      }
+    }
+
+    const session = {
+      id: 'cs_resub_1',
+      mode: 'subscription',
+      status: 'complete',
+      payment_status: 'no_payment_required',
+      client_reference_id: tenantId,
+      subscription: 'sub_resub_1',
+      customer: 'cus_resub_1',
+      metadata: {},
+    } as unknown as Parameters<typeof applyCheckoutSessionState>[0];
+    stripeMock.subscriptions.retrieve.mockResolvedValue(
+      makeSubscription({ id: 'sub_resub_1', status: 'trialing' }),
+    );
+
+    const applied = await applyCheckoutSessionState(session);
+
+    expect(applied).toBe(true);
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.status).toBe('TRIALING');
+    expect(row.stripeSubscriptionId).toBe('sub_resub_1');
+    const after = await prisma.whatsAppConnection.findMany({ where: { tenantId } });
+    for (const c of after) {
+      if (c.webhookVerifiedAt) expect(c.status).toBe('ACTIVE');
+      else expect(c.status).toBe('PENDING_VERIFICATION');
+    }
+  });
+
+  it('sessão sem tenant/subscription mapeáveis não mexe em nada', async () => {
+    const session = {
+      id: 'cs_resub_2',
+      mode: 'subscription',
+      status: 'complete',
+      payment_status: 'paid',
+      client_reference_id: null,
+      subscription: null,
+      metadata: {},
+    } as unknown as Parameters<typeof applyCheckoutSessionState>[0];
+
+    const applied = await applyCheckoutSessionState(session);
+
+    expect(applied).toBe(false);
+    expect(stripeMock.subscriptions.retrieve).not.toHaveBeenCalled();
   });
 });
 

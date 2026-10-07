@@ -7,7 +7,7 @@ import { CheckCircle2, CreditCard, MessageCircle, XCircle } from 'lucide-react';
 import { SuccessRedirect } from '@/components/painel/success-redirect';
 import { VerifyPaymentStatus } from '@/components/painel/verify-payment-status';
 import { requireTenantSession } from '@/lib/analytics';
-import { getStripe } from '@/lib/billing/stripe';
+import { applyCheckoutSessionState, getStripe } from '@/lib/billing/stripe';
 
 export const metadata: Metadata = { title: 'Confirmação de pagamento' };
 
@@ -23,7 +23,9 @@ type SearchParams = Promise<{ plano?: string | string[]; session_id?: string | s
  *    ela pertença ao tenant (client_reference_id), esteja `complete` e com
  *    payment_status `paid` (cobrança imediata) ou `no_payment_required`
  *    (trial de 7 dias — nada cobrado agora, a 1ª mensalidade vem no fim
- *    do teste). Qualquer outro status não é prova de nada.
+ *    do teste). Qualquer outro status não é prova de nada. A prova forte
+ *    também SINCRONIZA o estado da assinatura no banco (recompra religa
+ *    acesso + conexões WhatsApp pausadas mesmo com o webhook fora do ar).
  * 2. Fallback do banco: assinatura do tenant já virada para ACTIVE/TRIALING
  *    pelo webhook (race do webhook vs. redirect do cliente).
  *
@@ -48,6 +50,7 @@ export default async function CheckoutSuccessPage({
   // fim dos 7 dias). Qualquer falha aqui NÃO derruba a tela: cai no
   // fallback do banco.
   let sessionProof: 'paid' | 'trial' | null = null; // null = sem prova
+  let provenSession: Parameters<typeof applyCheckoutSessionState>[0] | null = null;
   if (sessionId) {
     const stripe = getStripe();
     if (stripe) {
@@ -56,9 +59,35 @@ export default async function CheckoutSuccessPage({
         if (session.client_reference_id === user.tenant.id && session.status === 'complete') {
           if (session.payment_status === 'paid') sessionProof = 'paid';
           else if (session.payment_status === 'no_payment_required') sessionProof = 'trial';
+          if (sessionProof !== null) provenSession = session;
         }
       } catch {
         sessionProof = null;
+      }
+    }
+  }
+
+  // Webhook fora do ar? A prova forte da sessão também SINCRONIZA o
+  // estado: recompra com a linha CANCELED (ou sem vínculo com esta
+  // subscription) libera o acesso E religa as conexões WhatsApp pausadas
+  // na hora — o webhook só reaplica por cima quando voltar.
+  if (provenSession && typeof provenSession.subscription === 'string') {
+    const row = await prisma.subscription.findUnique({
+      where: { tenantId: user.tenant.id },
+      select: { stripeSubscriptionId: true, status: true },
+    });
+    const needsSync =
+      !row || row.stripeSubscriptionId !== provenSession.subscription || row.status === 'CANCELED';
+    if (needsSync) {
+      try {
+        await applyCheckoutSessionState(provenSession);
+      } catch (error) {
+        // Fail-open: o webhook/auto-cura reconciliam quando voltarem a
+        // chegar — a tela NUNCA deve derrubar por causa da sincronização.
+        console.error(
+          '[billing] falha ao sincronizar sessão do checkout na tela de sucesso:',
+          error,
+        );
       }
     }
   }

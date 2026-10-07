@@ -485,6 +485,32 @@ export type SubscriptionSyncResult = { handled: boolean; replayed: boolean };
  * 3. registra o evento DEPOIS do sucesso — falha no meio não registra,
  *    então o reenvio da Stripe reprocessa em vez de ser engolido.
  */
+
+/**
+ * Aplica ao banco o estado de uma sessão de checkout COMPLETA (caminho da
+ * tela de sucesso — prova forte que funciona mesmo com o webhook fora do
+ * ar). Só o ESTADO da assinatura (acesso + religa conexões WhatsApp
+ * pausadas): e-mails e comissões continuam exclusivos do webhook, para
+ * nunca duplicar efeitos colaterais fora do evento.
+ */
+export async function applyCheckoutSessionState(
+  session: Stripe.Checkout.Session,
+): Promise<boolean> {
+  const tenantId = session.client_reference_id ?? session.metadata?.tenantId ?? null;
+  const subscriptionId = typeof session.subscription === 'string' ? session.subscription : null;
+  if (!tenantId || !subscriptionId) return false;
+  const stripe = getStripe();
+  if (!stripe) throw new BillingConfigError();
+  const sub = await stripe.subscriptions.retrieve(subscriptionId);
+  return applySubscriptionState({
+    tenantId,
+    subscription: sub as unknown as StripeSubscriptionLike,
+    planCode: session.metadata?.planCode ?? sub.metadata?.planCode ?? null,
+    stripeCustomerId: typeof session.customer === 'string' ? session.customer : null,
+    auditAction: 'subscription.checkout_success',
+  });
+}
+
 export async function syncSubscriptionFromStripeEvent(
   event: StripeWebhookEvent,
 ): Promise<SubscriptionSyncResult> {
@@ -524,15 +550,7 @@ export async function syncSubscriptionFromStripeEvent(
         );
         return finishHandled();
       }
-      const stripe = getStripe();
-      if (!stripe) throw new BillingConfigError();
-      const sub = await stripe.subscriptions.retrieve(subscriptionId);
-      const applied = await applySubscriptionState({
-        tenantId,
-        subscription: sub as unknown as StripeSubscriptionLike,
-        planCode: session.metadata?.planCode ?? sub.metadata?.planCode ?? null,
-        stripeCustomerId: typeof session.customer === 'string' ? session.customer : null,
-      });
+      const applied = await applyCheckoutSessionState(session);
       if (!applied) return finishHandled();
       // Fase 8: confirmação de assinatura nova (após o estado persistir).
       // No trial nada foi cobrado — o e-mail só sai quando a 1ª fatura
