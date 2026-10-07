@@ -56,7 +56,7 @@ export type WhatsAppConnectionView = {
   displayName: string | null;
   /** Telefone amigável do número — null se ausente. */
   phone: string | null;
-  status: 'PENDING_VERIFICATION' | 'ACTIVE';
+  status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'PAUSED';
   webhookVerifiedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -120,7 +120,7 @@ export type WhatsAppWebhookConnection = {
   id: string;
   tenantId: string;
   phoneNumberId: string;
-  status: 'PENDING_VERIFICATION' | 'ACTIVE';
+  status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'PAUSED';
 };
 
 /**

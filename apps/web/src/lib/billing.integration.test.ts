@@ -48,7 +48,7 @@ vi.mock('stripe', () => ({
 
 import { prisma } from '@smartatende/database';
 import { POST } from '@/app/api/stripe/webhook/route';
-import { adminUpdatePlan, listAdminPlans } from '@/lib/admin/admin-core';
+import { adminCancelSubscription, adminUpdatePlan, listAdminPlans } from '@/lib/admin/admin-core';
 import {
   BillingConfigError,
   createCheckoutSession,
@@ -168,6 +168,7 @@ afterAll(async () => {
   // limpa o stripePriceId de teste e remove tenant/assinatura/eventos.
   await prisma.auditLog.deleteMany({ where: { tenantId } });
   await prisma.webhookEvent.deleteMany({ where: { externalId: { in: eventIds } } });
+  await prisma.whatsAppConnection.deleteMany({ where: { tenantId } });
   await prisma.subscription.deleteMany({ where: { tenantId } });
   await prisma.emailLog.deleteMany({ where: { tenantId } });
   await prisma.userTenant.deleteMany({ where: { userId: ownerUserId } });
@@ -1282,5 +1283,233 @@ describe('admin: desativar plano cancela assinaturas ativas', () => {
     expect(second).toEqual({ status: 'ok', cancelledSubscriptions: 0 });
     const plan = await prisma.plan.findUniqueOrThrow({ where: { id: adminPlanId } });
     expect(plan.active).toBe(true);
+  });
+});
+
+/** Conexão WhatsApp de teste (phoneNumberId é @unique no banco). */
+async function createTestConnection(
+  tId: string,
+  opts: { phone: string; status: 'ACTIVE' | 'PENDING_VERIFICATION'; verified: boolean },
+): Promise<string> {
+  const connection = await prisma.whatsAppConnection.create({
+    data: {
+      tenantId: tId,
+      phoneNumberId: opts.phone,
+      businessAccountId: 'waba_test',
+      accessTokenEncrypted: 'enc',
+      verifyTokenHash: 'hash',
+      status: opts.status,
+      ...(opts.verified ? { webhookVerifiedAt: new Date() } : {}),
+    },
+  });
+  return connection.id;
+}
+
+describe('cancelamento pausa a integração WhatsApp (cascata)', () => {
+  it('auto-cura: retrieve cancelado pausa conexões ACTIVE e PENDING do tenant', async () => {
+    await prisma.subscription.upsert({
+      where: { tenantId },
+      create: {
+        tenantId,
+        planId: starterId,
+        status: 'ACTIVE',
+        stripeSubscriptionId: 'sub_pause_1',
+      },
+      update: {
+        planId: starterId,
+        status: 'ACTIVE',
+        stripeSubscriptionId: 'sub_pause_1',
+        canceledAt: null,
+      },
+    });
+    await prisma.$executeRawUnsafe(
+      `UPDATE "Subscription" SET "updatedAt" = now() - interval '15 minutes' WHERE "tenantId" = '${tenantId}'`,
+    );
+    const activeConn = await createTestConnection(tenantId, {
+      phone: `55${runId.replace(/-/g, '')}01`,
+      status: 'ACTIVE',
+      verified: true,
+    });
+    const pendingConn = await createTestConnection(tenantId, {
+      phone: `55${runId.replace(/-/g, '')}02`,
+      status: 'PENDING_VERIFICATION',
+      verified: false,
+    });
+    stripeMock.subscriptions.retrieve.mockResolvedValue(
+      makeSubscription({ id: 'sub_pause_1', status: 'canceled' }),
+    );
+
+    await refreshSubscriptionFromStripe(tenantId);
+
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.status).toBe('CANCELED');
+    const connections = await prisma.whatsAppConnection.findMany({
+      where: { id: { in: [activeConn, pendingConn] } },
+    });
+    expect(connections.every((c) => c.status === 'PAUSED')).toBe(true);
+  });
+
+  it('reativação (evento de update) religa no estado anterior: verificada → ACTIVE, pendente → PENDING', async () => {
+    // Linha CANCELED do teste anterior; conexões pausadas nele.
+    const verified = await prisma.whatsAppConnection.findFirstOrThrow({
+      where: { tenantId, status: 'PAUSED', webhookVerifiedAt: { not: null } },
+    });
+    const unverified = await prisma.whatsAppConnection.findFirstOrThrow({
+      where: { tenantId, status: 'PAUSED', webhookVerifiedAt: null },
+    });
+
+    const event = makeEvent('customer.subscription.updated', {
+      ...makeSubscription({ id: 'sub_pause_2', status: 'active' }),
+      metadata: { tenantId },
+    });
+    const result = await syncSubscriptionFromStripeEvent(event);
+
+    expect(result).toEqual({ handled: true, replayed: false });
+    expect(
+      (await prisma.whatsAppConnection.findUniqueOrThrow({ where: { id: verified.id } })).status,
+    ).toBe('ACTIVE');
+    expect(
+      (await prisma.whatsAppConnection.findUniqueOrThrow({ where: { id: unverified.id } })).status,
+    ).toBe('PENDING_VERIFICATION');
+  });
+});
+
+describe('admin: desativar plano pausa a integração WhatsApp', () => {
+  let adminPlanId = '';
+  let adminTenantId = '';
+
+  beforeEach(async () => {
+    const plan = await prisma.plan.create({
+      data: { code: `TEMP2-${runId}`, name: 'Plano Temp 2', priceCents: 100, limits: {} },
+    });
+    adminPlanId = plan.id;
+    const tenant = await prisma.tenant.create({
+      data: { slug: `adm2-${runId}`, name: 'Admin Tenant 2', planId: adminPlanId },
+    });
+    adminTenantId = tenant.id;
+  });
+
+  afterEach(async () => {
+    await prisma.whatsAppConnection.deleteMany({ where: { tenantId: adminTenantId } });
+    await prisma.subscription.deleteMany({ where: { tenantId: adminTenantId } });
+    await prisma.auditLog.deleteMany({
+      where: {
+        action: { in: ['admin.plan_deactivated', 'admin.plan_updated'] },
+        metadata: { path: ['planId'], equals: adminPlanId },
+      },
+    });
+    await prisma.tenant.deleteMany({ where: { id: adminTenantId } });
+    await prisma.plan.deleteMany({ where: { id: adminPlanId } });
+  });
+
+  it('desativar plano pausa a conexão WhatsApp do tenant junto com o corte', async () => {
+    await prisma.subscription.create({
+      data: { tenantId: adminTenantId, planId: adminPlanId, status: 'ACTIVE' },
+    });
+    const connId = await createTestConnection(adminTenantId, {
+      phone: `55${runId.replace(/-/g, '')}03`,
+      status: 'ACTIVE',
+      verified: true,
+    });
+
+    const result = await adminUpdatePlan({
+      planId: adminPlanId,
+      active: false,
+      adminUserId: ownerUserId,
+    });
+
+    expect(result).toEqual({ status: 'ok', cancelledSubscriptions: 1 });
+    const connection = await prisma.whatsAppConnection.findUniqueOrThrow({ where: { id: connId } });
+    expect(connection.status).toBe('PAUSED');
+  });
+});
+
+describe('admin: cancelar assinatura individual (adminCancelSubscription)', () => {
+  let cancelTenantId = '';
+  let cancelSubId = '';
+
+  beforeEach(async () => {
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'STARTER' } });
+    const tenant = await prisma.tenant.create({
+      data: { slug: `cancel-${runId}`, name: 'Cancel Tenant', planId: plan.id },
+    });
+    cancelTenantId = tenant.id;
+    const sub = await prisma.subscription.create({
+      data: {
+        tenantId: tenant.id,
+        planId: plan.id,
+        status: 'ACTIVE',
+        stripeSubscriptionId: 'sub_cancel_1',
+      },
+    });
+    cancelSubId = sub.id;
+  });
+
+  afterEach(async () => {
+    await prisma.whatsAppConnection.deleteMany({ where: { tenantId: cancelTenantId } });
+    await prisma.auditLog.deleteMany({ where: { tenantId: cancelTenantId } });
+    await prisma.subscription.deleteMany({ where: { tenantId: cancelTenantId } });
+    await prisma.tenant.deleteMany({ where: { id: cancelTenantId } });
+  });
+
+  it('cancela na Stripe, marca CANCELED, pausa a conexão e audita', async () => {
+    const connId = await createTestConnection(cancelTenantId, {
+      phone: `55${runId.replace(/-/g, '')}04`,
+      status: 'ACTIVE',
+      verified: true,
+    });
+    stripeMock.subscriptions.cancel.mockResolvedValue({ id: 'sub_cancel_1' });
+
+    const result = await adminCancelSubscription({
+      subscriptionId: cancelSubId,
+      adminUserId: ownerUserId,
+    });
+
+    expect(result).toEqual({ status: 'ok', pausedConnections: 1, stripeCancelled: true });
+    expect(stripeMock.subscriptions.cancel).toHaveBeenCalledWith('sub_cancel_1');
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { id: cancelSubId } });
+    expect(row.status).toBe('CANCELED');
+    expect(row.canceledAt).not.toBeNull();
+    expect(row.cancelAtPeriodEnd).toBe(false);
+    const connection = await prisma.whatsAppConnection.findUniqueOrThrow({ where: { id: connId } });
+    expect(connection.status).toBe('PAUSED');
+    const audit = await prisma.auditLog.findFirst({
+      where: { action: 'admin.subscription_cancelled', tenantId: cancelTenantId },
+    });
+    expect(audit).not.toBeNull();
+  });
+
+  it('falha no cancelamento da Stripe NÃO impede o corte local nem a pausa', async () => {
+    stripeMock.subscriptions.cancel.mockRejectedValue(new Error('rede caiu'));
+
+    const result = await adminCancelSubscription({
+      subscriptionId: cancelSubId,
+      adminUserId: ownerUserId,
+    });
+
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') throw new Error('esperava status ok');
+    expect(result.stripeCancelled).toBe(false);
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { id: cancelSubId } });
+    expect(row.status).toBe('CANCELED');
+  });
+
+  it('inexistente → not_found; já cancelada → not_cancellable', async () => {
+    const missing = await adminCancelSubscription({
+      subscriptionId: '00000000-0000-4000-8000-000000000000',
+      adminUserId: ownerUserId,
+    });
+    expect(missing).toEqual({ status: 'not_found' });
+
+    await prisma.subscription.update({
+      where: { id: cancelSubId },
+      data: { status: 'CANCELED' },
+    });
+    const already = await adminCancelSubscription({
+      subscriptionId: cancelSubId,
+      adminUserId: ownerUserId,
+    });
+    expect(already).toEqual({ status: 'not_cancellable' });
+    expect(stripeMock.subscriptions.cancel).not.toHaveBeenCalled();
   });
 });

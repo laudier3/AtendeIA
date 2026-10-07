@@ -145,6 +145,7 @@ enum SubscriptionStatus {
 enum WhatsAppConnectionStatus {
   PENDING_VERIFICATION // criada; aguarda verificação do webhook pela Meta
   ACTIVE // webhook verificado (hub.challenge respondido)
+  PAUSED // assinatura cancelada — desligada até o plano voltar (religa sozinha)
 }
 
 /// Origem de um evento de webhook recebido (idempotência).

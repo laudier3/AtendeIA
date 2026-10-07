@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Badge, buttonVariants } from '@smartatende/ui';
-import { CheckCircle2, CircleDashed, ExternalLink, Lock, LogIn } from 'lucide-react';
+import { CheckCircle2, CircleDashed, ExternalLink, Lock, LogIn, PauseCircle } from 'lucide-react';
 
 import { CopyButton } from '@/components/painel/copy-button';
 import { DeleteConnectionButton } from '@/components/painel/delete-connection-button';
@@ -257,6 +257,15 @@ export default async function IntegracoesPage({
                                 />
                                 Conectada
                               </Badge>
+                            ) : connection.status === 'PAUSED' ? (
+                              <Badge variant="secondary">
+                                <PauseCircle
+                                  data-icon="inline-start"
+                                  className="size-3"
+                                  aria-hidden="true"
+                                />
+                                Pausada
+                              </Badge>
                             ) : (
                               <Badge variant="secondary">
                                 <CircleDashed
@@ -274,7 +283,15 @@ export default async function IntegracoesPage({
                           </div>
                         </div>
 
-                        {expiry === 'expired' ? (
+                        {connection.status === 'PAUSED' ? (
+                          <p
+                            role="status"
+                            className="mt-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2 text-sm text-muted-foreground"
+                          >
+                            Integração pausada porque a assinatura foi cancelada. Reative um plano
+                            para religar automaticamente — o número e a configuração ficam salvos.
+                          </p>
+                        ) : expiry === 'expired' ? (
                           <p
                             role="alert"
                             className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"

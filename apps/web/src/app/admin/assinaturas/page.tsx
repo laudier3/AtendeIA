@@ -8,6 +8,7 @@ import {
   AdminPagination,
   AdminSearchForm,
 } from '@/components/admin/admin-ui';
+import { CancelSubscriptionButton } from '@/components/admin/admin-actions';
 import { listAdminSubscriptions } from '@/lib/admin/admin-core';
 import { formatDate } from '@/lib/admin/admin-format';
 import { formatPrice } from '@/lib/format';
@@ -118,6 +119,9 @@ export default async function AdminSubscriptionsPage({
                     </Link>
                     <AdminBadge variant="outline">{sub.plan.code}</AdminBadge>
                     {sub.status === 'ACTIVE' && <AdminBadge variant="default">Ativa</AdminBadge>}
+                    {sub.status === 'TRIALING' && (
+                      <AdminBadge variant="outline">Teste grátis</AdminBadge>
+                    )}
                     {sub.status === 'PAST_DUE' && (
                       <AdminBadge variant="destructive">Em atraso</AdminBadge>
                     )}
@@ -134,6 +138,7 @@ export default async function AdminSubscriptionsPage({
                     {sub.canceledAt && ` · cancelada em ${formatDate(sub.canceledAt)}`}
                   </span>
                 </span>
+                {sub.status !== 'CANCELED' && <CancelSubscriptionButton subscriptionId={sub.id} />}
               </div>
             );
           })}

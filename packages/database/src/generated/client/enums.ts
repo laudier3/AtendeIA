@@ -166,7 +166,8 @@ export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof Subscr
 
 export const WhatsAppConnectionStatus = {
   PENDING_VERIFICATION: 'PENDING_VERIFICATION',
-  ACTIVE: 'ACTIVE'
+  ACTIVE: 'ACTIVE',
+  PAUSED: 'PAUSED'
 } as const
 
 export type WhatsAppConnectionStatus = (typeof WhatsAppConnectionStatus)[keyof typeof WhatsAppConnectionStatus]

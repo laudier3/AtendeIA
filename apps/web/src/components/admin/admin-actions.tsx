@@ -71,6 +71,52 @@ export function UserBlockButton({ userId, blocked }: { userId: string; blocked: 
   );
 }
 
+/** Cancelar assinatura na hora (admin → Assinaturas). Corte imediato:
+ *  pausa a integração WhatsApp do tenant e cancela na Stripe. */
+export function CancelSubscriptionButton({ subscriptionId }: { subscriptionId: string }) {
+  const { pending, message, run } = useAdminAction();
+  // Cancelar é irreversível no painel (reassinar é do lado do cliente) —
+  // segundo clique confirma, ou "Voltar" desfaz a intenção.
+  const [confirming, setConfirming] = useState(false);
+
+  return (
+    <span className="flex items-center gap-2">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => {
+          if (!confirming) {
+            setConfirming(true);
+            return;
+          }
+          setConfirming(false);
+          run(`/api/admin/subscriptions/${subscriptionId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ cancel: true }),
+          });
+        }}
+        className={cn(
+          BTN,
+          confirming && 'border-rose-500/60 bg-rose-500/10 text-rose-600 hover:bg-rose-500/15',
+        )}
+      >
+        {pending ? '…' : confirming ? 'Confirmar cancelamento' : 'Cancelar'}
+      </button>
+      {confirming && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => setConfirming(false)}
+          className={BTN}
+        >
+          Voltar
+        </button>
+      )}
+      {message && <span className="text-xs text-muted-foreground">{message}</span>}
+    </span>
+  );
+}
+
 /** Ativar/desativar afiliado (spec §29). */
 export function AffiliateStatusButton({
   affiliateId,

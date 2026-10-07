@@ -11,6 +11,7 @@ import { getBaseUrl } from '@/lib/email/config';
 import { sendEmail } from '@/lib/email/service';
 import type { EmailTemplateKey, TemplateDataMap } from '@/lib/email/templates';
 import { recordWebhookEvent, webhookEventExists } from '@/lib/webhook-events';
+import { pauseTenantConnections, resumeTenantConnections } from '@/lib/whatsapp/connection-pause';
 
 /**
  * Cobrança via Stripe (Fase 3). Regras:
@@ -279,7 +280,7 @@ async function applySubscriptionState(input: {
   // atual já ter sido ativada/cancelada). Compara a criação na Stripe.
   const row = await prisma.subscription.findUnique({
     where: { tenantId },
-    select: { stripeSubscriptionId: true },
+    select: { stripeSubscriptionId: true, status: true },
   });
   if (row?.stripeSubscriptionId && row.stripeSubscriptionId !== sub.id) {
     const stripe = getStripe();
@@ -348,6 +349,14 @@ async function applySubscriptionState(input: {
   await prisma.auditLog.create({
     data: { action: input.auditAction ?? 'subscription.webhook', tenantId },
   });
+
+  // Transição de status → integração WhatsApp acompanha na hora: cancelou
+  // → pausa as conexões; voltou a ter plano → religa no estado anterior.
+  if (status === 'CANCELED' && row?.status && row.status !== 'CANCELED') {
+    await pauseTenantConnections(tenantId);
+  } else if (status !== 'CANCELED' && row?.status === 'CANCELED') {
+    await resumeTenantConnections(tenantId);
+  }
   return true;
 }
 

@@ -6,6 +6,7 @@ import { createAffiliate } from '@/lib/affiliate/affiliate-core';
 import { AFFILIATE_DEFAULTS } from '@/lib/affiliate/settings';
 import { formatPrice } from '@/lib/format';
 import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/subscription-core';
+import { pauseTenantConnections } from '@/lib/whatsapp/connection-pause';
 
 /**
  * Camada de dados e operações da área /admin — SERVER-ONLY. Toda ação
@@ -393,6 +394,77 @@ export async function listAdminSubscriptions(input: {
   return { total, rows };
 }
 
+/**
+ * Cancela UMA assinatura na hora (admin → Assinaturas): cancel imediato
+ * na Stripe (best-effort) + CANCELED local + integração WhatsApp pausada.
+ * O cancelamento de fim de período em Configurações é outro fluxo — aqui
+ * o corte é IMEDIATO, sem esperar a renovação.
+ */
+export async function adminCancelSubscription(input: {
+  subscriptionId: string;
+  adminUserId: string;
+}): Promise<
+  | { status: 'ok'; pausedConnections: number; stripeCancelled: boolean }
+  | { status: 'not_found' }
+  | { status: 'not_cancellable' }
+> {
+  const sub = await prisma.subscription.findUnique({
+    where: { id: input.subscriptionId },
+    select: { id: true, tenantId: true, status: true, stripeSubscriptionId: true },
+  });
+  if (!sub) return { status: 'not_found' };
+  if (sub.status === 'CANCELED') return { status: 'not_cancellable' };
+
+  // Stripe best-effort ANTES do banco (mesmo padrão do desativar plano):
+  // se a chamada falhar, o corte local abaixo já tira o acesso.
+  let stripeCancelled = false;
+  if (sub.stripeSubscriptionId) {
+    try {
+      const { getStripe } = await import('@/lib/billing/stripe');
+      const stripe = getStripe();
+      if (stripe) {
+        await stripe.subscriptions.cancel(sub.stripeSubscriptionId);
+        stripeCancelled = true;
+      }
+    } catch (error) {
+      console.error(
+        `[admin] falha ao cancelar subscription ${sub.stripeSubscriptionId} na Stripe:`,
+        error,
+      );
+    }
+  }
+
+  await prisma.$transaction([
+    prisma.subscription.update({
+      where: { id: sub.id },
+      data: {
+        status: 'CANCELED',
+        canceledAt: new Date(),
+        cancelAtPeriodEnd: false,
+        trialEndsAt: null,
+      },
+    }),
+    prisma.auditLog.create({
+      data: {
+        action: 'admin.subscription_cancelled',
+        userId: input.adminUserId,
+        tenantId: sub.tenantId,
+        metadata: { subscriptionId: sub.id },
+      },
+    }),
+  ]);
+
+  // Pausa DEPOIS do corte persistido: se pausar falhar, o gate de
+  // assinatura já bloqueia o acesso mesmo assim (fail-open no log).
+  let pausedConnections = 0;
+  try {
+    pausedConnections = await pauseTenantConnections(sub.tenantId);
+  } catch (error) {
+    console.error(`[admin] falha ao pausar conexões do tenant ${sub.tenantId}:`, error);
+  }
+  return { status: 'ok', pausedConnections, stripeCancelled };
+}
+
 // ─── Planos ──────────────────────────────────────────────────────────────
 
 export async function listAdminPlans() {
@@ -543,6 +615,10 @@ export async function adminUpdatePlan(input: {
           trialEndsAt: null,
         },
       });
+      // Integração WhatsApp acompanha o corte na hora (fica pausada).
+      for (const sub of activeSubs) {
+        await pauseTenantConnections(sub.tenantId);
+      }
     }
     await prisma.auditLog.create({
       data: {
