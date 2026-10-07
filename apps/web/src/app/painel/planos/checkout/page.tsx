@@ -29,7 +29,9 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
   const rawPlan = Array.isArray(params.plano) ? params.plano[0] : params.plano;
   const planCode = (rawPlan ?? '').trim().slice(0, 40);
   const plan = planCode ? await prisma.plan.findUnique({ where: { code: planCode } }) : null;
-  if (!plan) notFound();
+  // Plano inexistente OU desativado no admin não tem checkout (404 —
+  // a URL direta não contorna o catálogo).
+  if (!plan || !plan.active) notFound();
 
   if (!canManageTenant(user.tenant.role)) {
     return (
@@ -59,7 +61,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
     return (
       <CheckoutShell title={plan.name}>
         <p className="text-sm text-muted-foreground">
-          Você já está no teste grátis deste plano. O pagamento começa automaticamente ao fim dos 15
+          Você já está no teste grátis deste plano. O pagamento começa automaticamente ao fim dos 7
           dias.
         </p>
         <BackToPlans />

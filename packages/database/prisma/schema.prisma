@@ -138,7 +138,7 @@ enum SubscriptionStatus {
   ACTIVE // pagamento em dia — acesso liberado
   PAST_DUE // cobrança falhou — acesso mantido durante a regularização
   CANCELED // encerrada
-  TRIALING // teste grátis (15 dias) — acesso liberado até trialEndsAt
+  TRIALING // teste grátis (7 dias) — acesso liberado até trialEndsAt
 }
 
 /// Status de uma conexão com a WhatsApp Cloud API (Fase 4).

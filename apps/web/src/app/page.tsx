@@ -42,7 +42,11 @@ function limitLabel(limits: unknown, key: string, label: string): string {
 }
 
 export default async function Home() {
-  const plans = await prisma.plan.findMany({ orderBy: { priceCents: 'asc' } });
+  // Só planos ATIVOS — desativado no admin sai da landing na hora.
+  const plans = await prisma.plan.findMany({
+    where: { active: true },
+    orderBy: { priceCents: 'asc' },
+  });
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { prisma } from '@smartatende/database';
+import { prisma, SubscriptionStatus } from '@smartatende/database';
 
 /**
  * Núcleo da assinatura SEM `server-only` nem `cache()` — usado pelo
@@ -12,7 +12,11 @@ import { prisma } from '@smartatende/database';
  * dunning: o Stripe ainda está cobrando, o acesso continua. TRIALING é o
  * teste grátis de 7 dias: acesso liberado até trialEndsAt.
  */
-export const ACTIVE_SUBSCRIPTION_STATUSES: readonly string[] = ['ACTIVE', 'PAST_DUE', 'TRIALING'];
+export const ACTIVE_SUBSCRIPTION_STATUSES: readonly SubscriptionStatus[] = [
+  'ACTIVE',
+  'PAST_DUE',
+  'TRIALING',
+];
 
 /** Gate de assinatura ativa com query direta (sem memoização). */
 export async function tenantHasActiveSubscription(tenantId: string): Promise<boolean> {

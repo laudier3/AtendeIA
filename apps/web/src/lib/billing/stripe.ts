@@ -267,6 +267,8 @@ async function applySubscriptionState(input: {
   planCode?: string | null;
   stripeCustomerId?: string | null;
   statusOverride?: InternalSubscriptionStatus;
+  /** Ação gravada no AuditLog (webhook real vs. auto-cura por leitura). */
+  auditAction?: string;
 }): Promise<boolean> {
   const { tenantId, subscription: sub } = input;
   const status = input.statusOverride ?? mapStripeStatus(sub.status);
@@ -343,8 +345,76 @@ async function applySubscriptionState(input: {
   ]);
 
   // Auditoria sem payload: só o tipo do evento entra na ação (spec §31).
-  await prisma.auditLog.create({ data: { action: 'subscription.webhook', tenantId } });
+  await prisma.auditLog.create({
+    data: { action: input.auditAction ?? 'subscription.webhook', tenantId },
+  });
   return true;
+}
+
+/** Intervalo mínimo entre auto-curas da MESMA assinatura (por linha). */
+const SUBSCRIPTION_REFRESH_THROTTLE_MS = 5 * 60_000;
+
+/**
+ * Auto-cura da assinatura (independente do webhook): confere o estado
+ * real na Stripe e aplica ao banco. Os gates chamam antes de responder —
+ * um cancelamento feito direto no Dashboard da Stripe reflete no app em
+ * minutos MESMO com o webhook atrasado ou com o endpoint errado. Regras:
+ * - Só age quando a linha local ainda dá acesso (ACTIVE/TRIALING/PAST_DUE)
+ *   e tem stripeSubscriptionId; CANCELED local não "ressuscita".
+ * - Throttle pelo updatedAt da linha: no máximo 1 retrieve a cada 5 min.
+ * - Retrieve 404 (subscription apagada na Stripe sem evento) = cancelado.
+ * - Nenhuma falha derruba o gate: sem Stripe configurada ou com erro de
+ *   rede, responde com o estado local (fail-open para leitura).
+ * - Só mexe no ESTADO (sem e-mail de cancelamento nem reversão de
+ *   comissão — isso pertence ao evento deleted, que reconcilia depois).
+ */
+export async function refreshSubscriptionFromStripe(tenantId: string): Promise<void> {
+  try {
+    const row = await prisma.subscription.findUnique({
+      where: { tenantId },
+      select: { stripeSubscriptionId: true, status: true, updatedAt: true },
+    });
+    if (!row?.stripeSubscriptionId) return; // demo/seed: sem vínculo Stripe
+    if (row.status === 'CANCELED') return; // já sem acesso — nada a ganhar
+    if (Date.now() - row.updatedAt.getTime() < SUBSCRIPTION_REFRESH_THROTTLE_MS) return;
+
+    const stripe = getStripe();
+    if (!stripe) return;
+    const sub = await stripe.subscriptions
+      .retrieve(row.stripeSubscriptionId)
+      .then((subscription) => subscription as unknown as StripeSubscriptionLike | null)
+      .catch((error: unknown) => {
+        if ((error as { statusCode?: number } | null)?.statusCode === 404) return 'deleted';
+        console.warn(
+          `[billing] auto-cura: retrieve de ${row.stripeSubscriptionId} falhou (estado local mantido):`,
+          error,
+        );
+        return null;
+      });
+    if (sub === null) return;
+
+    if (sub === 'deleted') {
+      // A subscription sumiu na Stripe sem evento → é cancelamento.
+      await applySubscriptionState({
+        tenantId,
+        subscription: {
+          id: row.stripeSubscriptionId,
+          status: 'canceled',
+          cancel_at_period_end: false,
+          current_period_start: null,
+          current_period_end: null,
+          trial_end: null,
+        },
+        statusOverride: 'CANCELED',
+        auditAction: 'subscription.sync',
+      });
+      return;
+    }
+
+    await applySubscriptionState({ tenantId, subscription: sub, auditAction: 'subscription.sync' });
+  } catch (error) {
+    console.error('[billing] auto-cura da assinatura falhou:', error);
+  }
 }
 
 /**

@@ -3,6 +3,8 @@ import 'server-only';
 import { cache } from 'react';
 import { prisma } from '@smartatende/database';
 
+import { refreshSubscriptionFromStripe } from '@/lib/billing/stripe';
+
 /**
  * Camada de dados da assinatura (Fase 3 de monetização). Toda leitura é
  * escopada pelo tenantId da sessão validada — nunca por parâmetro do
@@ -38,6 +40,9 @@ export type TenantSubscription = {
 /** Assinatura do tenant (com o plano ASSINADO — pode diferir do exibido). */
 export const getSubscriptionForTenant = cache(
   async (tenantId: string): Promise<TenantSubscription | null> => {
+    // Auto-cura: estado real na Stripe antes de responder (webhook pode
+    // estar atrasado — cancelamento no Dashboard reflete em minutos).
+    await refreshSubscriptionFromStripe(tenantId);
     const subscription = await prisma.subscription.findUnique({
       where: { tenantId },
       select: {
@@ -56,6 +61,7 @@ export const getSubscriptionForTenant = cache(
 
 /** Gate de acesso a recursos pagos (WhatsApp, chat de IA). */
 export const hasActiveSubscription = cache(async (tenantId: string): Promise<boolean> => {
+  await refreshSubscriptionFromStripe(tenantId); // ver getSubscriptionForTenant
   const subscription = await prisma.subscription.findUnique({
     where: { tenantId },
     select: { status: true },
@@ -72,9 +78,16 @@ export type PlanSummary = {
   limits: Record<string, number>;
 };
 
-/** Planos reais do banco, ordenados por preço (spec §34: preço no servidor). */
+/**
+ * Planos reais do banco, ordenados por preço (spec §34: preço no servidor).
+ * Só os ATIVOS — plano desativado no admin sai do catálogo inteiro
+ * (landing, modal do painel e checkout).
+ */
 export const getPlans = cache(async (): Promise<PlanSummary[]> => {
-  const plans = await prisma.plan.findMany({ orderBy: { priceCents: 'asc' } });
+  const plans = await prisma.plan.findMany({
+    where: { active: true },
+    orderBy: { priceCents: 'asc' },
+  });
   return plans.map((plan) => ({ ...plan, limits: plan.limits as Record<string, number> }));
 });
 
@@ -90,6 +103,7 @@ export type BillingOverview = {
 /** Visão completa da seção "Planos": plano atual + assinatura + catálogo. */
 export const getBillingOverview = cache(
   async (tenantId: string): Promise<BillingOverview | null> => {
+    await refreshSubscriptionFromStripe(tenantId); // ver getSubscriptionForTenant
     const tenant = await prisma.tenant.findUnique({
       where: { id: tenantId },
       include: {

@@ -24,12 +24,15 @@ function useAdminAction() {
           ...init,
           headers: { 'Content-Type': 'application/json', ...init.headers },
         });
-        const body = (await response.json().catch(() => ({}))) as { error?: string };
+        const body = (await response.json().catch(() => ({}))) as {
+          error?: string;
+          message?: string;
+        };
         if (!response.ok) {
           setMessage(body.error ?? 'Não foi possível concluir a ação.');
           return;
         }
-        setMessage('Ação concluída.');
+        setMessage(body.message ?? 'Ação concluída.');
         router.refresh();
       } catch {
         setMessage('Falha de rede. Tente novamente.');
@@ -323,8 +326,65 @@ export function CreatePlanForm() {
 }
 
 /** Toggle de ativo + preço para plano existente (nunca mexe em assinaturas). */
-export function PlanRowActions({ planId, active }: { planId: string; active: boolean }) {
+export function PlanRowActions({
+  planId,
+  active,
+  activeSubscriptions,
+}: {
+  planId: string;
+  active: boolean;
+  /** Assinaturas do plano que ainda dão acesso (confirmar antes de cortar). */
+  activeSubscriptions: number;
+}) {
   const { pending, message, run } = useAdminAction();
+  // Desativar com assinaturas ativas exige confirmação explícita (o corte
+  // é imediato e cancela na Stripe) — segundo clique confirma, ou "Voltar".
+  const [confirming, setConfirming] = useState(false);
+
+  if (active) {
+    const needsConfirmation = activeSubscriptions > 0 && !confirming;
+    return (
+      <span className="flex items-center gap-2">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            if (needsConfirmation) {
+              setConfirming(true);
+              return;
+            }
+            setConfirming(false);
+            run(`/api/admin/plans/${planId}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ active: false }),
+            });
+          }}
+          className={cn(
+            BTN,
+            confirming && 'border-rose-500/60 bg-rose-500/10 text-rose-600 hover:bg-rose-500/15',
+          )}
+        >
+          {pending
+            ? '…'
+            : confirming
+              ? `Confirmar — cancela ${activeSubscriptions} assinatura${activeSubscriptions === 1 ? '' : 's'}`
+              : 'Desativar'}
+        </button>
+        {confirming && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setConfirming(false)}
+            className={BTN}
+          >
+            Voltar
+          </button>
+        )}
+        {message && <span className="text-xs text-muted-foreground">{message}</span>}
+      </span>
+    );
+  }
+
   return (
     <span className="flex items-center gap-2">
       <button
@@ -333,12 +393,12 @@ export function PlanRowActions({ planId, active }: { planId: string; active: boo
         onClick={() =>
           run(`/api/admin/plans/${planId}`, {
             method: 'PATCH',
-            body: JSON.stringify({ active: !active }),
+            body: JSON.stringify({ active: true }),
           })
         }
         className={BTN}
       >
-        {pending ? '…' : active ? 'Desativar' : 'Ativar'}
+        {pending ? '…' : 'Ativar'}
       </button>
       {message && <span className="text-xs text-muted-foreground">{message}</span>}
     </span>

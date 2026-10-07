@@ -45,8 +45,16 @@ export async function PATCH(
     limits: Object.keys(limits).length > 0 ? limits : undefined,
     adminUserId: auth.id,
   });
-  if (result === 'not_found') {
+  if (result.status === 'not_found') {
     return NextResponse.json({ error: 'Plano não encontrado.' }, { status: 404 });
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true,
+    // Desativar plano cancela as assinaturas ativas dele — o admin vê
+    // quantas foram cortadas (o componente também confirma antes).
+    message:
+      result.cancelledSubscriptions > 0
+        ? `Plano desativado — ${result.cancelledSubscriptions} assinatura(s) cancelada(s).`
+        : undefined,
+  });
 }

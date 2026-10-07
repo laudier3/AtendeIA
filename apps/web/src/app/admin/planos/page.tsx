@@ -13,7 +13,7 @@ export default async function AdminPlansPage() {
     <div className="space-y-5">
       <AdminPageHeader
         title="Planos"
-        description="Preços e limites vivem no banco — editar um plano não altera assinaturas existentes."
+        description="Preços e limites vivem no banco — editar um plano não altera assinaturas existentes. Desativar um plano o tira do catálogo e CANCELA as assinaturas ativas dele (com confirmação)."
       />
 
       <CreatePlanForm />
@@ -37,7 +37,11 @@ export default async function AdminPlansPage() {
               </span>
             </span>
             <span className="shrink-0">
-              <PlanRowActions planId={plan.id} active={plan.active} />
+              <PlanRowActions
+                planId={plan.id}
+                active={plan.active}
+                activeSubscriptions={plan._count.subscriptions}
+              />
             </span>
           </div>
         ))}

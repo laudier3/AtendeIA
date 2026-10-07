@@ -49,7 +49,8 @@ export async function subscribeAction(
   if (!parsed.success) return { message: 'Plano inválido.' };
 
   const plan = await prisma.plan.findUnique({ where: { code: parsed.data.planCode } });
-  if (!plan) return { message: 'Plano não encontrado.' };
+  // Plano inexistente ou DESATIVADO no admin não inicia checkout.
+  if (!plan || !plan.active) return { message: 'Plano não encontrado.' };
 
   const current = await getSubscriptionForTenant(user.tenant.id);
   if (

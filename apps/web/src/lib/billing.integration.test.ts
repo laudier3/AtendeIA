@@ -9,12 +9,12 @@
  * o handler é exercitado com Request reais e o banco é o de verdade.
  */
 import { createHmac, randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
 const stripeMock = vi.hoisted(() => ({
-  subscriptions: { retrieve: vi.fn(), update: vi.fn() },
+  subscriptions: { retrieve: vi.fn(), update: vi.fn(), cancel: vi.fn() },
   products: { create: vi.fn() },
   prices: { create: vi.fn() },
   customers: { create: vi.fn(), retrieve: vi.fn(), update: vi.fn() },
@@ -48,10 +48,12 @@ vi.mock('stripe', () => ({
 
 import { prisma } from '@smartatende/database';
 import { POST } from '@/app/api/stripe/webhook/route';
+import { adminUpdatePlan, listAdminPlans } from '@/lib/admin/admin-core';
 import {
   BillingConfigError,
   createCheckoutSession,
   ensurePriceForPlan,
+  refreshSubscriptionFromStripe,
   syncSubscriptionFromStripeEvent,
 } from '@/lib/billing/stripe';
 import {
@@ -144,6 +146,7 @@ beforeAll(async () => {
 beforeEach(() => {
   stripeMock.subscriptions.retrieve.mockReset();
   stripeMock.subscriptions.update.mockReset();
+  stripeMock.subscriptions.cancel.mockReset();
   stripeMock.products.create.mockReset();
   stripeMock.prices.create.mockReset();
   stripeMock.customers.create.mockReset();
@@ -1110,5 +1113,174 @@ describe('cancelamento no fim do período (Configurações)', () => {
     await syncSubscriptionFromStripeEvent(event);
     const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
     expect(row.cancelAtPeriodEnd).toBe(true);
+  });
+});
+
+describe('refreshSubscriptionFromStripe (auto-cura sem webhook)', () => {
+  /** Linha com vínculo Stripe, ACTIVE e com updatedAt ENVELHECIDO. */
+  async function seedStaleActiveRow(subscriptionId: string): Promise<void> {
+    await prisma.subscription.upsert({
+      where: { tenantId },
+      create: {
+        tenantId,
+        planId: starterId,
+        status: 'ACTIVE',
+        stripeSubscriptionId: subscriptionId,
+      },
+      update: {
+        planId: starterId,
+        status: 'ACTIVE',
+        stripeSubscriptionId: subscriptionId,
+        canceledAt: null,
+        trialEndsAt: null,
+      },
+    });
+    // @updatedAt impede setar o passado via update normal — SQL direto.
+    await prisma.$executeRawUnsafe(
+      `UPDATE "Subscription" SET "updatedAt" = now() - interval '15 minutes' WHERE "tenantId" = '${tenantId}'`,
+    );
+  }
+
+  it('linha velha: retrieve cancelado na Stripe vira CANCELED no banco', async () => {
+    await seedStaleActiveRow('sub_sync_1');
+    stripeMock.subscriptions.retrieve.mockResolvedValue(
+      makeSubscription({ id: 'sub_sync_1', status: 'canceled' }),
+    );
+
+    await refreshSubscriptionFromStripe(tenantId);
+
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.status).toBe('CANCELED');
+    expect(row.canceledAt).not.toBeNull();
+    expect(stripeMock.subscriptions.retrieve).toHaveBeenCalledWith('sub_sync_1');
+  });
+
+  it('linha recém-atualizada: throttle impede o retrieve (economia de API)', async () => {
+    await seedStaleActiveRow('sub_sync_2');
+    stripeMock.subscriptions.retrieve.mockResolvedValue(
+      makeSubscription({ id: 'sub_sync_2', status: 'active' }),
+    );
+    await refreshSubscriptionFromStripe(tenantId); // sincroniza E re-atualiza updatedAt
+    stripeMock.subscriptions.retrieve.mockClear();
+
+    await refreshSubscriptionFromStripe(tenantId); // 2ª chamada: dentro do throttle
+
+    expect(stripeMock.subscriptions.retrieve).not.toHaveBeenCalled();
+  });
+
+  it('retrieve 404 (subscription apagada sem evento) conta como cancelamento', async () => {
+    await seedStaleActiveRow('sub_sync_3');
+    stripeMock.subscriptions.retrieve.mockRejectedValueOnce(
+      Object.assign(new Error('No such subscription'), { statusCode: 404 }),
+    );
+
+    await refreshSubscriptionFromStripe(tenantId);
+
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.status).toBe('CANCELED');
+  });
+
+  it('sem stripeSubscriptionId (demo/seed) não consulta a Stripe', async () => {
+    await prisma.subscription.upsert({
+      where: { tenantId },
+      create: { tenantId, planId: starterId, status: 'ACTIVE', stripeSubscriptionId: null },
+      update: { planId: starterId, status: 'ACTIVE', stripeSubscriptionId: null },
+    });
+
+    await refreshSubscriptionFromStripe(tenantId);
+
+    expect(stripeMock.subscriptions.retrieve).not.toHaveBeenCalled();
+  });
+});
+
+describe('admin: desativar plano cancela assinaturas ativas', () => {
+  let adminPlanId = '';
+  let adminTenantId = '';
+
+  beforeEach(async () => {
+    const plan = await prisma.plan.create({
+      data: { code: `TEMP-${runId}`, name: 'Plano Temp', priceCents: 100, limits: {} },
+    });
+    adminPlanId = plan.id;
+    const tenant = await prisma.tenant.create({
+      data: { slug: `adm-${runId}`, name: 'Admin Tenant', planId: adminPlanId },
+    });
+    adminTenantId = tenant.id;
+  });
+
+  afterEach(async () => {
+    await prisma.subscription.deleteMany({ where: { tenantId: adminTenantId } });
+    await prisma.auditLog.deleteMany({
+      where: {
+        action: { in: ['admin.plan_deactivated', 'admin.plan_updated'] },
+        metadata: { path: ['planId'], equals: adminPlanId },
+      },
+    });
+    await prisma.tenant.deleteMany({ where: { id: adminTenantId } });
+    await prisma.plan.deleteMany({ where: { id: adminPlanId } });
+  });
+
+  it('ativo → inativo: cancela na Stripe, marca CANCELED no banco e conta no retorno', async () => {
+    await prisma.subscription.create({
+      data: {
+        tenantId: adminTenantId,
+        planId: adminPlanId,
+        status: 'ACTIVE',
+        stripeSubscriptionId: 'sub_admin_1',
+      },
+    });
+    stripeMock.subscriptions.cancel.mockResolvedValue({ id: 'sub_admin_1' });
+
+    const result = await adminUpdatePlan({
+      planId: adminPlanId,
+      active: false,
+      adminUserId: ownerUserId,
+    });
+
+    expect(result).toEqual({ status: 'ok', cancelledSubscriptions: 1 });
+    expect(stripeMock.subscriptions.cancel).toHaveBeenCalledWith('sub_admin_1');
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId: adminTenantId } });
+    expect(row.status).toBe('CANCELED');
+    expect(row.canceledAt).not.toBeNull();
+    // A contagem da listagem reflete o corte (0 assinaturas ativas agora).
+    const listed = await listAdminPlans();
+    expect(listed.find((plan) => plan.id === adminPlanId)?._count.subscriptions).toBe(0);
+  });
+
+  it('falha no cancelamento da Stripe NÃO impede o corte local (banco manda no gate)', async () => {
+    await prisma.subscription.create({
+      data: { tenantId: adminTenantId, planId: adminPlanId, status: 'TRIALING' },
+    });
+    stripeMock.subscriptions.cancel.mockRejectedValue(new Error('rede caiu'));
+
+    const result = await adminUpdatePlan({
+      planId: adminPlanId,
+      active: false,
+      adminUserId: ownerUserId,
+    });
+
+    expect(result).toEqual({ status: 'ok', cancelledSubscriptions: 1 });
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { tenantId: adminTenantId } });
+    expect(row.status).toBe('CANCELED');
+  });
+
+  it('plano sem assinaturas ativas: nada a cancelar; reativar NÃO ressuscita assinatura cancelada', async () => {
+    const first = await adminUpdatePlan({
+      planId: adminPlanId,
+      active: false,
+      adminUserId: ownerUserId,
+    });
+    expect(first).toEqual({ status: 'ok', cancelledSubscriptions: 0 });
+    expect(stripeMock.subscriptions.cancel).not.toHaveBeenCalled();
+
+    // Reativar devolve o plano ao catálogo; assinaturas seguem como estão.
+    const second = await adminUpdatePlan({
+      planId: adminPlanId,
+      active: true,
+      adminUserId: ownerUserId,
+    });
+    expect(second).toEqual({ status: 'ok', cancelledSubscriptions: 0 });
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { id: adminPlanId } });
+    expect(plan.active).toBe(true);
   });
 });

@@ -5,6 +5,7 @@ import type { AffiliateStatus, CommissionStatus, PayoutStatus } from './admin-ty
 import { createAffiliate } from '@/lib/affiliate/affiliate-core';
 import { AFFILIATE_DEFAULTS } from '@/lib/affiliate/settings';
 import { formatPrice } from '@/lib/format';
+import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/subscription-core';
 
 /**
  * Camada de dados e operações da área /admin — SERVER-ONLY. Toda ação
@@ -405,7 +406,14 @@ export async function listAdminPlans() {
       active: true,
       limits: true,
       createdAt: true,
-      _count: { select: { tenants: true } },
+      _count: {
+        select: {
+          tenants: true,
+          // Contagem FILTRADA: só as assinaturas que ainda dão acesso —
+          // o botão Desativar confirma o corte quando houver alguma.
+          subscriptions: { where: { status: { in: [...ACTIVE_SUBSCRIPTION_STATUSES] } } },
+        },
+      },
     },
   });
   return plans;
@@ -439,7 +447,15 @@ export async function adminCreatePlan(input: {
   return 'ok';
 }
 
-/** Edita plano: preço/limites/ativo. Assinaturas existentes NÃO mudam. */
+/**
+ * Edita plano: preço/limites/ativo. DESATIVAR um plano ativo também
+ * cancela as assinaturas que ainda dão acesso nele — o dono espera que
+ * "desativar" corte o acesso na hora. Cancelamento local imediato (o
+ * gate responde ao banco) + cancelamento na Stripe best-effort (se
+ * falhar, o webhook `deleted` reconcilia quando chegar). Reativar NÃO
+ * devolve o acesso: assinaturas seguem CANCELED — o cliente reassina se
+ * quiser. Edições de preço/limites continuam sem tocar em assinaturas.
+ */
 export async function adminUpdatePlan(input: {
   planId: string;
   name?: string | undefined;
@@ -447,9 +463,9 @@ export async function adminUpdatePlan(input: {
   active?: boolean | undefined;
   limits?: Record<string, number> | undefined;
   adminUserId: string;
-}): Promise<'ok' | 'not_found'> {
+}): Promise<{ status: 'ok'; cancelledSubscriptions: number } | { status: 'not_found' }> {
   const existing = await prisma.plan.findUnique({ where: { id: input.planId } });
-  if (!existing) return 'not_found';
+  if (!existing) return { status: 'not_found' };
 
   // Preços da Stripe são IMUTÁVEIS: mudou o valor → esquece o
   // stripePriceId (o próximo checkout cria um Price novo via
@@ -491,7 +507,52 @@ export async function adminUpdatePlan(input: {
       },
     },
   });
-  return 'ok';
+
+  // Desativação (ativo → inativo): corta o acesso das assinaturas do plano.
+  let cancelledSubscriptions = 0;
+  if (input.active === false && existing.active) {
+    const activeSubs = await prisma.subscription.findMany({
+      where: { planId: existing.id, status: { in: [...ACTIVE_SUBSCRIPTION_STATUSES] } },
+      select: { tenantId: true, stripeSubscriptionId: true },
+    });
+    cancelledSubscriptions = activeSubs.length;
+
+    // Stripe best-effort ANTES do banco: cancelar lá dispara o webhook
+    // `deleted`; se a chamada falhar, o estado local CANCELED abaixo já
+    // corta o acesso e o webhook reconcilia quando voltar a chegar.
+    for (const sub of activeSubs) {
+      if (!sub.stripeSubscriptionId) continue;
+      try {
+        const { getStripe } = await import('@/lib/billing/stripe');
+        const stripe = getStripe();
+        if (stripe) await stripe.subscriptions.cancel(sub.stripeSubscriptionId);
+      } catch (error) {
+        console.error(
+          `[admin] falha ao cancelar subscription ${sub.stripeSubscriptionId} na Stripe:`,
+          error,
+        );
+      }
+    }
+    if (cancelledSubscriptions > 0) {
+      await prisma.subscription.updateMany({
+        where: { planId: existing.id, status: { in: [...ACTIVE_SUBSCRIPTION_STATUSES] } },
+        data: {
+          status: 'CANCELED',
+          canceledAt: new Date(),
+          cancelAtPeriodEnd: false,
+          trialEndsAt: null,
+        },
+      });
+    }
+    await prisma.auditLog.create({
+      data: {
+        action: 'admin.plan_deactivated',
+        userId: input.adminUserId,
+        metadata: { planId: existing.id, cancelledSubscriptions },
+      },
+    });
+  }
+  return { status: 'ok', cancelledSubscriptions };
 }
 
 // ─── Afiliados (admin) ───────────────────────────────────────────────────

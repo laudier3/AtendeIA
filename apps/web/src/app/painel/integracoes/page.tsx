@@ -365,7 +365,7 @@ export default async function IntegracoesPage({
 
           <div className="space-y-2.5">
             <h4 className="text-sm font-semibold tracking-tight">Links úteis</h4>
-            <ul className="grid gap-2 sm:grid-cols-3">
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               <li>
                 <a
                   href="https://facebook.com/"
@@ -399,11 +399,23 @@ export default async function IntegracoesPage({
                   Meta Business
                 </a>
               </li>
+              <li>
+                <a
+                  href="https://chipsms.com.br/cadastro/?indicacao=onshopsstore@gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-full items-start gap-2 rounded-xl border border-border/60 bg-background/40 px-3 py-2.5 text-sm font-medium text-primary transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <ExternalLink className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  ChipSMS — número virtual
+                </a>
+              </li>
             </ul>
             <p className="text-xs text-muted-foreground">
               No Facebook você gerencia sua conta; no Meta Developers cria o app e configura o
               WhatsApp Business Platform; no Meta Business gerencia o portfólio empresarial
-              (Business Manager). Os links abrem em uma nova aba.
+              (Business Manager); no ChipSMS você cria um número virtual para o WhatsApp. Os links
+              abrem em uma nova aba.
             </p>
           </div>
         </div>
