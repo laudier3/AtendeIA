@@ -1,11 +1,12 @@
 /**
- * Rota POST /api/suporte/chat (chat de suporte do SaaS): sessão exigida
- * (401), validação Zod (400), SEM gate de assinatura — suporte é para
- * TODOS (200 até para usuário de tenant sem assinatura), system prompt
+ * Rota POST /api/suporte/chat (chat de suporte do SaaS): SEM gate de
+ * assinatura — suporte é para TODOS (200 até para usuário de tenant sem
+ * assinatura E para visitantes sem sessão da home, com rate limit por IP
+ * e nada de AIUsage para anônimo), validação Zod (400), system prompt
  * montado SÓ com a FAQ ativa do banco (a inativa nunca viaja), custo
- * contabilizado em AIUsage (conversationId null — nada de conversa é
- * persistido) e rate limit por usuário (429). Provider de IA mockado
- * (sem rede) e getCurrentUser mockado com fixtures por teste.
+ * contabilizado em AIUsage para logados (conversationId null — nada de
+ * conversa é persistido) e rate limit por usuário (429). Provider de IA
+ * mockado (sem rede) e getCurrentUser/getClientIp mockados por teste.
  *
  * Projeto `integration` do Vitest (globalSetup exige Postgres).
  */
@@ -14,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const authMock = vi.hoisted(() => ({ getCurrentUser: vi.fn() }));
+const authMock = vi.hoisted(() => ({ getCurrentUser: vi.fn(), getClientIp: vi.fn() }));
 vi.mock('@/lib/auth', () => authMock);
 
 const providerMock = vi.hoisted(() => ({ chatCompletion: vi.fn() }));
@@ -127,10 +128,37 @@ afterAll(async () => {
 });
 
 describe('POST /api/suporte/chat', () => {
-  it('sem sessão → 401', async () => {
+  it('visitante sem sessão → 200 (IA da home responde também) e NADA vai para o AIUsage', async () => {
     authMock.getCurrentUser.mockResolvedValue(null);
-    const response = await POST(supportRequest([{ role: 'user', content: 'Oi' }]));
-    expect(response.status).toBe(401);
+    authMock.getClientIp.mockResolvedValue('203.0.113.10');
+    providerMock.chatCompletion.mockResolvedValue({
+      content: 'Resposta para o visitante da home.',
+      usage: { promptTokens: 8, completionTokens: 4, totalTokens: 12 },
+    });
+
+    const usageBefore = await prisma.aIUsage.count({ where: { tenantId: tenantActiveId } });
+    const response = await POST(
+      supportRequest([{ role: 'user', content: 'Como funciona o teste grátis?' }]),
+    );
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { content: string; degraded: boolean };
+    expect(body.content).toContain('Resposta para o visitante da home.');
+    expect(body.degraded).toBe(false);
+
+    const system = lastSystemPrompt();
+    expect(system).toContain('Responda SOMENTE com base na FAQ oficial');
+    expect(system).toContain(ACTIVE_QUESTION);
+
+    // Anônimo não tem tenant para atribuir: o uso fica FORA do AIUsage
+    // (o custo é limitado pelo rate limit por IP).
+    expect(await prisma.aIUsage.count({ where: { tenantId: tenantActiveId } })).toBe(usageBefore);
+  });
+
+  it('visitante: corpo inválido → 400', async () => {
+    authMock.getCurrentUser.mockResolvedValue(null);
+    authMock.getClientIp.mockResolvedValue('203.0.113.11');
+    const onlyAssistant = supportRequest([{ role: 'assistant', content: 'só eu' }]);
+    expect((await POST(onlyAssistant)).status).toBe(400);
   });
 
   it('corpo inválido → 400 (última mensagem não é do usuário; JSON inválido)', async () => {
@@ -240,5 +268,25 @@ describe('POST /api/suporte/chat', () => {
       status = (await POST(supportRequest([{ role: 'user', content: 'oi' }]))).status;
     }
     expect(status).toBe(429);
+  }, 30000);
+
+  it('rate limit por IP para visitantes → 429 após o limite da janela, sem AIUsage', async () => {
+    authMock.getCurrentUser.mockResolvedValue(null);
+    // IP FRESCO (os testes anônimos acima usaram 203.0.113.10/11 — a chave
+    // do rate limit anônimo é por IP).
+    authMock.getClientIp.mockResolvedValue('10.99.0.1');
+    providerMock.chatCompletion.mockResolvedValue({
+      content: 'ok',
+      usage: { promptTokens: 1, completionTokens: 1, totalTokens: 2 },
+    });
+    const usageBefore = await prisma.aIUsage.count({ where: { tenantId: tenantActiveId } });
+
+    let status = 200;
+    for (let i = 0; i < 35 && status !== 429; i++) {
+      status = (await POST(supportRequest([{ role: 'user', content: 'oi' }]))).status;
+    }
+    expect(status).toBe(429);
+    // As 30 chamadas 200 do loop eram anônimas: nada entra no AIUsage.
+    expect(await prisma.aIUsage.count({ where: { tenantId: tenantActiveId } })).toBe(usageBefore);
   }, 30000);
 });

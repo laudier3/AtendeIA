@@ -17,7 +17,9 @@ import { ConversationFlow } from '@/components/landing/conversation-flow';
 import { Footer } from '@/components/landing/footer';
 import { SectionHeading } from '@/components/landing/section-heading';
 import { BackgroundFx } from '@/components/shared/background-fx';
+import { SupportChatWidget } from '@/components/shared/support-chat-widget';
 import { formatPrice } from '@/lib/format';
+import { listSupportFaqItems } from '@/lib/support-faq';
 
 /**
  * Landing — toda em pt-BR.
@@ -43,10 +45,15 @@ function limitLabel(limits: unknown, key: string, label: string): string {
 
 export default async function Home() {
   // Só planos ATIVOS — desativado no admin sai da landing na hora.
-  const plans = await prisma.plan.findMany({
-    where: { active: true },
-    orderBy: { priceCents: 'asc' },
-  });
+  // A FAQ do suporte alimenta os chips do chat da home (a mesma tabela do
+  // painel; visitantes conversam com a IA sem login — rate limit por IP).
+  const [plans, supportFaq] = await Promise.all([
+    prisma.plan.findMany({
+      where: { active: true },
+      orderBy: { priceCents: 'asc' },
+    }),
+    listSupportFaqItems(),
+  ]);
 
   return (
     <>
@@ -191,6 +198,12 @@ export default async function Home() {
       </main>
 
       <Footer />
+
+      {/* Chat de suporte do SaaS — na home os visitantes também tiram
+          dúvidas com a IA (FAQ oficial, sem adivinhações). */}
+      <SupportChatWidget
+        faq={supportFaq.map((item) => ({ id: item.id, question: item.question }))}
+      />
     </>
   );
 }

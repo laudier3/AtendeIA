@@ -9,7 +9,8 @@ import { acceptCookieConsent } from '../helpers/consent';
  * é coberto pelo integration com provider mockado; aqui NENHUMA requisição
  * ao LLM é disparada, nem clicamos nos chips, que enviariam a pergunta):
  * a bolha flutuante aparece em todas as páginas do painel (montada no
- * layout), abre/fecha (Escape), lista as perguntas frequentes seedadas
+ * layout) e na HOME pública (visitantes sem login — a rota aceita sessão
+ * anônima), abre/fecha (Escape), lista as perguntas frequentes seedadas
  * (tabela SupportFaqItem) e expõe o canal humano (mailto).
  */
 
@@ -74,5 +75,33 @@ test('a bolha acompanha a navegação do painel (vive no layout, não na rota)',
 
   await page.getByRole('link', { name: 'Configurações' }).click();
   await page.waitForURL('**/painel/configuracoes');
+  await expect(page.getByRole('button', { name: 'Abrir suporte' })).toBeVisible();
+});
+
+test('na home visitantes SEM login também abrem o chat (FAQ via server props)', async ({
+  page,
+}) => {
+  // Home pública — nada de login (a rota aceita sessão anônima).
+  await page.goto('/');
+
+  const bubble = page.getByRole('button', { name: 'Abrir suporte' });
+  await expect(bubble).toBeVisible();
+
+  await bubble.click();
+  const dialog = page.getByRole('dialog', { name: 'Suporte smartatende' });
+  await expect(dialog).toBeVisible();
+
+  // Chips = FAQ seedada entregue pelo server na landing. Só conferimos a
+  // lista — clicar enviaria a pergunta à IA (fluxo coberto pelo
+  // integration, que prova o 200 anônimo + rate limit por IP).
+  await expect(dialog.getByRole('button', { name: 'Como funciona o teste grátis?' })).toBeVisible();
+
+  // Canal humano disponível também para visitantes.
+  const mailto = dialog.getByRole('link', { name: 'suporte@smartatende.com' });
+  await expect(mailto).toBeVisible();
+  await expect(mailto).toHaveAttribute('href', 'mailto:suporte@smartatende.com');
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Abrir suporte' })).toBeVisible();
 });

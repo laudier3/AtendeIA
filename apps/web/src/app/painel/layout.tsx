@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { PlansModal } from '@/components/painel/plans-modal';
 import { PainelShell } from '@/components/painel/shell';
-import { SupportChatWidget } from '@/components/painel/support-chat-widget';
+import { SupportChatWidget } from '@/components/shared/support-chat-widget';
 import { canManageTenant, getUnreadConversations, requireTenantSession } from '@/lib/analytics';
 import { getUnreadNotifications } from '@/lib/notifications-core';
 import { isPlansModalDismissed } from '@/lib/plan-modal';

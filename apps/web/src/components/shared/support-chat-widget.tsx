@@ -6,12 +6,13 @@ import { Loader2, MessageCircleQuestion, SendHorizontal, X } from 'lucide-react'
 
 /**
  * Chat de suporte do SaaS (tira-dúvidas dos clientes da smartatende) —
- * bolha flutuante em todas as páginas do painel (montada no layout, o
- * estado da conversa sobrevive à navegação). Turno SEM streaming via
- * POST /api/suporte/chat: a IA responde SÓ com a FAQ oficial do produto;
- * fora dela, orienta o e-mail de suporte. Conversa EFÊMERA — nada é
- * gravado no servidor. FAQ chega pronta do server (props), atualizada a
- * cada navegação.
+ * bolha flutuante no painel (montada no layout, o estado da conversa
+ * sobrevive à navegação) e na home (visitantes também conversam com a
+ * IA — a rota aceita sessão anônima com rate limit por IP). Turno SEM
+ * streaming via POST /api/suporte/chat: a IA responde SÓ com a FAQ
+ * oficial do produto; fora dela, orienta o e-mail de suporte. Conversa
+ * EFÊMERA — nada é gravado no servidor. FAQ chega pronta do server
+ * (props), atualizada a cada navegação.
  */
 
 type UiMessage = { id: string; role: 'user' | 'assistant'; content: string };

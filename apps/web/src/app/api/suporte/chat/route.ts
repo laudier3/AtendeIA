@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supportChatRequestSchema } from '@smartatende/validation';
 
-import { getCurrentUser } from '@/lib/auth';
+import { getClientIp, getCurrentUser } from '@/lib/auth';
 import { runAgentTurn } from '@/lib/ai/agent-core';
 import { logAiUsage } from '@/lib/ai/agent-store';
 import { buildSupportSystemPrompt, SUPPORT_EMAIL } from '@/lib/ai/support-prompt';
@@ -12,12 +12,15 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Chat de SUPORTE do SaaS (tira-dúvidas dos clientes da smartatende) —
- * conversa efêmera: nada é persistido (o estado vive no widget do painel).
- * Sem gate de assinatura de propósito: o suporte é para TODOS os usuários
- * do painel. A IA responde só com a FAQ oficial (SupportFaqItem, editada
- * em /admin/faq) via systemPromptOverride; fora dela, o próprio prompt
- * orienta o canal humano (suporte@smartatende.com). Rate limit por usuário
- * e custo contabilizado em AIUsage (conversationId null).
+ * conversa efêmera: nada é persistido (o estado vive no widget). Sem gate
+ * de assinatura de propósito: o suporte é para TODOS os usuários do
+ * painel E para visitantes da home (sem sessão — a IA responde do mesmo
+ * jeito, com rate limit por IP). A IA responde só com a FAQ oficial
+ * (SupportFaqItem, editada em /admin/faq) via systemPromptOverride; fora
+ * dela, o próprio prompt orienta o canal humano (suporte@smartatende.com).
+ * Custo contabilizado em AIUsage só para usuários logados (conversationId
+ * null) — o uso anônimo não tem tenant para atribuir e é limitado pelo
+ * rate limit por IP.
  */
 
 const SUPPORT_CHAT_LIMIT = 30; // requisições por janela
@@ -41,13 +44,13 @@ const DEGRADED_MESSAGE = `Desculpe, estou temporariamente sem conexão para resp
 
 export async function POST(request: Request): Promise<Response> {
   const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: 'Sessão expirada. Entre novamente.' }, { status: 401 });
-  }
 
+  // Rate limit: por usuário quando logado; por IP para visitantes da home
+  // (getClientIp só é chamado no branch anônimo — anti-spoof de XFF).
+  const rateLimitKey = user ? `suporte-chat:${user.id}` : `suporte-chat-ip:${await getClientIp()}`;
   try {
     await enforceFixedWindowRateLimit(
-      `suporte-chat:${user.id}`,
+      rateLimitKey,
       SUPPORT_CHAT_LIMIT,
       SUPPORT_CHAT_WINDOW_SECONDS,
     );
@@ -82,8 +85,10 @@ export async function POST(request: Request): Promise<Response> {
   const content = result.degraded ? DEGRADED_MESSAGE : result.content;
 
   // Uso da IA contabilizado por tenant (spec §35) — o dono acompanha o
-  // custo do suporte pelo mesmo caminho do chat de atendimento.
-  if (result.usage && result.model) {
+  // custo do suporte pelo mesmo caminho do chat de atendimento. Anônimo
+  // (visitante da home) não tem tenant para atribuir: fica fora do
+  // AIUsage, com o custo limitado pelo rate limit por IP.
+  if (user && result.usage && result.model) {
     await logAiUsage({
       tenantId: user.tenant.id,
       userId: user.id,
