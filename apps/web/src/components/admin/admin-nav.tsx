@@ -12,6 +12,7 @@ export const ADMIN_NAV_ITEMS = [
   { href: '/admin/tenants', label: 'Tenants' },
   { href: '/admin/assinaturas', label: 'Assinaturas' },
   { href: '/admin/planos', label: 'Planos' },
+  { href: '/admin/faq', label: 'FAQ Suporte' },
   { href: '/admin/afiliados', label: 'Afiliados' },
   { href: '/admin/indicacoes', label: 'Indicações' },
   { href: '/admin/comissoes', label: 'Comissões' },

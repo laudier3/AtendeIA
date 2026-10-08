@@ -1,9 +1,17 @@
 'use client';
 
-import { useTransition, useState } from 'react';
+import { useActionState, useTransition, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { cn } from '@smartatende/ui';
+
+import {
+  createSupportFaqAction,
+  deleteSupportFaqAction,
+  toggleSupportFaqActiveAction,
+  updateSupportFaqAction,
+  type SupportFaqAdminState,
+} from '@/app/actions/support-faq';
 
 /**
  * Ações administrativas (mutations via API + auditoria no servidor).
@@ -581,5 +589,192 @@ export function AffiliateSettingsForm({
         {message && <span className="text-xs text-muted-foreground">{message}</span>}
       </div>
     </form>
+  );
+}
+
+/** Banner inline do estado das server actions da FAQ de suporte. */
+function SupportFaqStateMessage({ state }: { state: SupportFaqAdminState }) {
+  if (!state?.message) return null;
+  return (
+    <span className="text-xs text-muted-foreground" role="status">
+      {state.message}
+    </span>
+  );
+}
+
+const SUPPORT_FAQ_INPUT = cn(
+  'w-full rounded-lg border border-border bg-background px-2 text-sm outline-none',
+  'focus-visible:ring-3 focus-visible:ring-ring/50',
+);
+
+/** Formulário de criação de item da FAQ de suporte do SaaS (/admin/faq). */
+export function CreateSupportFaqForm() {
+  const [state, formAction, pending] = useActionState<SupportFaqAdminState, FormData>(
+    createSupportFaqAction,
+    {},
+  );
+  return (
+    <form
+      action={formAction}
+      className="space-y-3 rounded-2xl border border-border/60 bg-card/60 p-4"
+    >
+      <p className="text-sm font-medium">Adicionar pergunta frequente</p>
+      <label className="block text-xs">
+        <span className="mb-1 block text-muted-foreground">Pergunta (3–300 caracteres)</span>
+        <textarea
+          name="question"
+          required
+          minLength={3}
+          maxLength={300}
+          rows={1}
+          placeholder="Ex.: Como funciona o teste grátis?"
+          className={SUPPORT_FAQ_INPUT}
+        />
+      </label>
+      <label className="block text-xs">
+        <span className="mb-1 block text-muted-foreground">Resposta (3–2000 caracteres)</span>
+        <textarea
+          name="answer"
+          required
+          minLength={3}
+          maxLength={2000}
+          rows={3}
+          placeholder="A resposta que a IA de suporte vai usar no chat do painel."
+          className={SUPPORT_FAQ_INPUT}
+        />
+      </label>
+      <div className="flex items-center gap-2">
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-9 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+        >
+          {pending ? 'Criando…' : 'Adicionar FAQ'}
+        </button>
+        <SupportFaqStateMessage state={state} />
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Ações por linha da FAQ de suporte: editar pergunta/resposta, ativar/
+ * desativar e excluir (com confirmação em dois cliques, como o cancelar
+ * assinatura). Tudo via server actions — a permissão é revalidada no
+ * servidor em cada uma.
+ */
+export function SupportFaqRowActions({
+  faqId,
+  active,
+  question,
+  answer,
+}: {
+  faqId: string;
+  active: boolean;
+  question: string;
+  answer: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [toggleState, toggleAction, togglePending] = useActionState<SupportFaqAdminState, FormData>(
+    toggleSupportFaqActiveAction,
+    {},
+  );
+  const [updateState, updateAction, updatePending] = useActionState<SupportFaqAdminState, FormData>(
+    updateSupportFaqAction,
+    {},
+  );
+  const [deleteState, deleteAction, deletePending] = useActionState<SupportFaqAdminState, FormData>(
+    deleteSupportFaqAction,
+    {},
+  );
+  const pending = togglePending || updatePending || deletePending;
+
+  if (editing) {
+    return (
+      <form action={updateAction} className="flex flex-wrap items-end gap-2">
+        <input type="hidden" name="id" value={faqId} />
+        <label className="text-xs">
+          <span className="mb-1 block text-muted-foreground">Pergunta</span>
+          <textarea
+            name="question"
+            required
+            minLength={3}
+            maxLength={300}
+            rows={1}
+            defaultValue={question}
+            className={cn(SUPPORT_FAQ_INPUT, 'h-9 w-64')}
+          />
+        </label>
+        <label className="text-xs">
+          <span className="mb-1 block text-muted-foreground">Resposta</span>
+          <textarea
+            name="answer"
+            required
+            minLength={3}
+            maxLength={2000}
+            rows={2}
+            defaultValue={answer}
+            className={cn(SUPPORT_FAQ_INPUT, 'w-64')}
+          />
+        </label>
+        <button type="submit" disabled={pending} className={BTN}>
+          {pending ? '…' : 'Salvar'}
+        </button>
+        <button type="button" disabled={pending} onClick={() => setEditing(false)} className={BTN}>
+          Cancelar
+        </button>
+        <SupportFaqStateMessage state={updateState} />
+      </form>
+    );
+  }
+
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <button type="button" disabled={pending} onClick={() => setEditing(true)} className={BTN}>
+        Editar
+      </button>
+      <form action={toggleAction}>
+        <input type="hidden" name="id" value={faqId} />
+        <input type="hidden" name="active" value={active ? 'false' : 'true'} />
+        <button type="submit" disabled={pending} className={BTN}>
+          {pending ? '…' : active ? 'Desativar' : 'Ativar'}
+        </button>
+      </form>
+      {confirmingDelete ? (
+        <form action={deleteAction} className="flex items-center gap-2">
+          <input type="hidden" name="id" value={faqId} />
+          <button
+            type="submit"
+            disabled={pending}
+            className={cn(
+              BTN,
+              'border-rose-500/60 bg-rose-500/10 text-rose-600 hover:bg-rose-500/15',
+            )}
+          >
+            {pending ? '…' : 'Confirmar exclusão'}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setConfirmingDelete(false)}
+            className={BTN}
+          >
+            Voltar
+          </button>
+        </form>
+      ) : (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => setConfirmingDelete(true)}
+          className={BTN}
+        >
+          Excluir
+        </button>
+      )}
+      <SupportFaqStateMessage state={toggleState} />
+      <SupportFaqStateMessage state={deleteState} />
+    </span>
   );
 }

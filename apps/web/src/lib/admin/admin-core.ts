@@ -1151,6 +1151,25 @@ export async function listPlanCodes(): Promise<string[]> {
   return plans.map((plan) => plan.code);
 }
 
+// ─── FAQ de suporte (admin) ──────────────────────────────────────────────
+
+/** Lista completa da FAQ de suporte do SaaS (ativas e inativas) para o
+ * editor /admin/faq — mesma ordem que o widget mostra no painel. */
+export async function listAdminSupportFaq() {
+  return prisma.supportFaqItem.findMany({
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    select: {
+      id: true,
+      question: true,
+      answer: true,
+      active: true,
+      sortOrder: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+}
+
 export const adminDefaults = AFFILIATE_DEFAULTS;
 
 export function formatPriceForAdmin(cents: number): string {
