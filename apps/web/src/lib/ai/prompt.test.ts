@@ -8,7 +8,9 @@ const AGENT = {
   tone: 'profissional e acolhedor',
   language: 'pt-BR',
   objective: 'Tirar dúvidas sobre atendimento e agendar consultas.',
-};
+  useEmojis: true,
+  responseLength: 'medio',
+} as const;
 
 describe('buildAgentSystemPrompt', () => {
   it('inclui identidade do agente e da empresa', () => {
@@ -48,6 +50,39 @@ describe('buildAgentSystemPrompt', () => {
   it('ordena responder sempre no idioma do agente', () => {
     const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida');
     expect(prompt).toContain('Responda sempre em pt-BR');
+  });
+
+  it('com emojis liberados, orienta uso com moderação (spec §7)', () => {
+    const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida');
+    expect(prompt).toContain('Use emojis com moderação');
+  });
+
+  it('sem emojis, proíbe o uso (spec §7)', () => {
+    const prompt = buildAgentSystemPrompt({ ...AGENT, useEmojis: false }, 'Clínica Vida');
+    expect(prompt).toContain('NÃO use emojis nas respostas');
+    expect(prompt).not.toContain('Use emojis com moderação');
+  });
+
+  it('proíbe mentir dizendo que é uma pessoa real (spec §7)', () => {
+    const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida');
+    expect(prompt).toContain('Nunca minta dizendo que é uma pessoa real');
+    // Quebra de linha do texto-base: normaliza whitespace antes de casar.
+    expect(prompt.replace(/\s+/g, ' ')).toContain('assistente virtual de IA');
+  });
+
+  it('respostas curtas: instrução de 1 a 2 frases (spec §7)', () => {
+    const prompt = buildAgentSystemPrompt({ ...AGENT, responseLength: 'curto' }, 'Clínica Vida');
+    expect(prompt).toContain('1 a 2 frases por mensagem');
+  });
+
+  it('respostas médias: instrução original de 1 a 3 parágrafos (default)', () => {
+    const prompt = buildAgentSystemPrompt(AGENT, 'Clínica Vida');
+    expect(prompt).toContain('mensagens curtas (1 a 3 parágrafos)');
+  });
+
+  it('respostas longas: instrução detalhada (spec §7)', () => {
+    const prompt = buildAgentSystemPrompt({ ...AGENT, responseLength: 'longo' }, 'Clínica Vida');
+    expect(prompt).toContain('explique com calma');
   });
 });
 
@@ -107,6 +142,8 @@ describe('buildAgentSystemPrompt — seções condicionais (Fase 6)', () => {
     expect(prompt).toContain('get_available_slots ANTES de oferecer QUALQUER horário');
     expect(prompt).toContain('Só chame book_appointment DEPOIS de o cliente');
     expect(prompt).toContain('confirmar explicitamente a data e o horário');
+    expect(prompt).toContain('cancel_appointment ou reschedule_appointment');
+    expect(prompt).toContain('get_upcoming_appointments');
   });
 
   it('companyDataUnavailable adiciona instrução dura de não improvisar', () => {

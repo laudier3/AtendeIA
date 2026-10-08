@@ -72,7 +72,7 @@ describe('sanitizeToolArgs', () => {
 });
 
 describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
-  it('expõe as 6 tools do agente, sem argumentos além dos documentados', () => {
+  it('expõe as 9 tools do agente, sem argumentos além dos documentados', () => {
     const names = ALL_AGENT_TOOL_DEFINITIONS.map((tool) => tool.function.name);
     expect(names).toEqual([
       'get_services',
@@ -81,6 +81,9 @@ describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
       'get_business_info',
       'get_available_slots',
       'book_appointment',
+      'get_upcoming_appointments',
+      'cancel_appointment',
+      'reschedule_appointment',
     ]);
 
     const faq = ALL_AGENT_TOOL_DEFINITIONS.find((tool) => tool.function.name === 'get_faq');
@@ -96,6 +99,26 @@ describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
       (tool) => tool.function.name === 'book_appointment',
     );
     expect(book?.function.parameters.required).toEqual(['date', 'time']);
+
+    const upcoming = ALL_AGENT_TOOL_DEFINITIONS.find(
+      (tool) => tool.function.name === 'get_upcoming_appointments',
+    );
+    expect(Object.keys(upcoming?.function.parameters.properties ?? {})).toEqual([]);
+
+    const cancel = ALL_AGENT_TOOL_DEFINITIONS.find(
+      (tool) => tool.function.name === 'cancel_appointment',
+    );
+    expect(cancel?.function.parameters.required).toEqual(['date', 'time']);
+
+    const reschedule = ALL_AGENT_TOOL_DEFINITIONS.find(
+      (tool) => tool.function.name === 'reschedule_appointment',
+    );
+    expect(reschedule?.function.parameters.required).toEqual([
+      'date',
+      'time',
+      'new_date',
+      'new_time',
+    ]);
 
     for (const tool of ALL_AGENT_TOOL_DEFINITIONS) {
       expect(tool.type).toBe('function');

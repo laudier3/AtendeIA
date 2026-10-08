@@ -206,3 +206,220 @@ describe('buildAgentToolSet', () => {
     expect(json.horarios_disponiveis).toEqual(['08:30', '09:00', '09:30']);
   });
 });
+
+describe('get_upcoming_appointments / cancel / reschedule (evolução da IA)', () => {
+  const ctx = () => ({ conversationId, contactId, contactName: 'Ana Cliente' });
+
+  it('consulta lista SÓ os agendamentos do cliente da conversa; args forjados são ignorados', async () => {
+    const json = JSON.parse(
+      await executeAgentTool(tenantId, 'get_upcoming_appointments', {}, ctx()),
+    ) as {
+      sucesso?: boolean;
+      total: number;
+      agendamentos: Array<{ data: string; horario: string; servico?: string }>;
+    };
+    expect(json.total).toBeGreaterThanOrEqual(1);
+    const own = json.agendamentos.find((a) => a.horario === '08:00');
+    expect(own).toEqual({ data: bookDate, horario: '08:00', servico: 'Corte de cabelo' });
+
+    // args forjados (outro contactId) não mudam nada: o vínculo vem do ctx.
+    const otherContact = await prisma.contact.create({
+      data: { tenantId, name: 'Outro Cliente', phone: `5511${parseInt(runId.slice(0, 8), 16)}9` },
+    });
+    await prisma.appointment.create({
+      data: {
+        tenantId,
+        contactId: otherContact.id,
+        date: bookDate,
+        startMinutes: 540, // 09:00
+      },
+    });
+    const forged = JSON.parse(
+      await executeAgentTool(
+        tenantId,
+        'get_upcoming_appointments',
+        { contactId: otherContact.id },
+        ctx(),
+      ),
+    ) as { total: number; agendamentos: Array<{ horario: string }> };
+    expect(forged.total).toBe(1);
+    expect(forged.agendamentos.map((a) => a.horario)).not.toContain('09:00');
+
+    // Agendamento de OUTRO tenant jamais aparece.
+    const other = await seedTenant('isolamento');
+    const otherContactB = await prisma.contact.create({
+      data: {
+        tenantId: other.id,
+        name: 'Cliente B',
+        phone: `5511${parseInt(runId.slice(0, 8), 16)}8`,
+      },
+    });
+    await prisma.appointment.create({
+      data: {
+        tenantId: other.id,
+        contactId: otherContactB.id,
+        date: bookDate,
+        startMinutes: 540,
+      },
+    });
+    const afterOther = JSON.parse(
+      await executeAgentTool(tenantId, 'get_upcoming_appointments', {}, ctx()),
+    ) as { total: number };
+    expect(afterOther.total).toBe(1);
+
+    await prisma.appointment.deleteMany({ where: { tenantId, contactId: otherContact.id } });
+    await prisma.contact.deleteMany({ where: { id: otherContact.id } });
+  });
+
+  it('consulta SEM vínculo de contato (chat do painel) → erro honesto, nunca lista terceiros', async () => {
+    const json = JSON.parse(await executeAgentTool(tenantId, 'get_upcoming_appointments', {})) as {
+      sucesso: boolean;
+      erro: string;
+    };
+    expect(json.sucesso).toBe(false);
+    expect(json.erro).toContain('vínculo');
+  });
+
+  it('cancelar: só o agendamento do próprio cliente; notificação e linha somem; audit appointment.cancel', async () => {
+    // Reserva 08:30 para a Ana pela tool e cancela em seguida.
+    const booked = JSON.parse(
+      await executeAgentTool(
+        tenantId,
+        'book_appointment',
+        { date: bookDate, time: '08:30' },
+        ctx(),
+      ),
+    ) as { sucesso: boolean };
+    expect(booked.sucesso).toBe(true);
+    const row = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId, date: bookDate, startMinutes: 510 },
+    });
+    expect(await prisma.notification.count({ where: { appointmentId: row.id } })).toBeGreaterThan(
+      0,
+    );
+
+    const json = JSON.parse(
+      await executeAgentTool(
+        tenantId,
+        'cancel_appointment',
+        { date: bookDate, time: '08:30' },
+        ctx(),
+      ),
+    ) as { sucesso: boolean; mensagem: string };
+    expect(json.sucesso).toBe(true);
+    expect(json.mensagem).toContain('cancelado');
+    expect(
+      await prisma.appointment.count({ where: { tenantId, date: bookDate, startMinutes: 510 } }),
+    ).toBe(0);
+    expect(await prisma.notification.count({ where: { appointmentId: row.id } })).toBe(0);
+
+    const cancelAudit = await prisma.auditLog.findFirst({
+      where: {
+        tenantId,
+        action: 'appointment.cancel',
+        metadata: { path: ['appointmentId'], equals: row.id },
+      },
+    });
+    expect(cancelAudit).not.toBeNull();
+
+    // Horário de OUTRO tenant (09:00 do tenant B): cancelar de A não acha
+    // e NÃO derruba o agendamento alheio.
+    const otherTenant = await seedTenant('cancel-isolamento');
+    const otherContact = await prisma.contact.create({
+      data: {
+        tenantId: otherTenant.id,
+        name: 'Cliente C',
+        phone: `5511${parseInt(runId.slice(0, 8), 16)}7`,
+      },
+    });
+    const foreignAppointment = await prisma.appointment.create({
+      data: {
+        tenantId: otherTenant.id,
+        contactId: otherContact.id,
+        date: bookDate,
+        startMinutes: 540,
+      },
+    });
+    const foreign = JSON.parse(
+      await executeAgentTool(
+        tenantId,
+        'cancel_appointment',
+        { date: bookDate, time: '09:00' },
+        ctx(),
+      ),
+    ) as { sucesso: boolean; erro: string };
+    expect(foreign).toEqual({
+      sucesso: false,
+      erro: 'não há agendamento deste cliente nesse horário',
+    });
+    expect(await prisma.appointment.count({ where: { id: foreignAppointment.id } })).toBe(1);
+
+    // Sem data/horário válidos (sanitizer limpou args forjados) → erro amigável.
+    const empty = JSON.parse(
+      await executeAgentTool(tenantId, 'cancel_appointment', { date: 'amanhã' }, ctx()),
+    ) as { sucesso: boolean; erro: string };
+    expect(empty).toEqual({ sucesso: false, erro: 'data e horário são obrigatórios' });
+  });
+
+  it('remarcar: reserva o novo, libera o antigo e preserva o serviço', async () => {
+    await executeAgentTool(
+      tenantId,
+      'book_appointment',
+      { date: bookDate, time: '08:30', service: 'corte' },
+      ctx(),
+    );
+    const old = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId, date: bookDate, startMinutes: 510 },
+    });
+
+    const json = JSON.parse(
+      await executeAgentTool(
+        tenantId,
+        'reschedule_appointment',
+        { date: bookDate, time: '08:30', new_date: bookDate, new_time: '09:30' },
+        ctx(),
+      ),
+    ) as {
+      sucesso: boolean;
+      data_anterior: string;
+      horario_anterior: string;
+      nova_data: string;
+      novo_horario: string;
+    };
+    expect(json.sucesso).toBe(true);
+    expect(json.data_anterior).toBe(bookDate);
+    expect(json.horario_anterior).toBe('08:30');
+    expect(json.nova_data).toBe(bookDate);
+    expect(json.novo_horario).toBe('09:30');
+
+    expect(
+      await prisma.appointment.count({ where: { tenantId, date: bookDate, startMinutes: 510 } }),
+    ).toBe(0);
+    const moved = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId, date: bookDate, startMinutes: 570 },
+    });
+    expect(moved.serviceId).toBe(old.serviceId); // serviço preservado
+    expect(moved.contactId).toBe(contactId);
+  });
+
+  it('remarcar para slot ocupado → falha com horários livres e o agendamento ORIGINAL fica intacto', async () => {
+    const before = await prisma.appointment.count({
+      where: { tenantId, date: bookDate, startMinutes: 480 },
+    });
+    // 08:00 está ocupado (fixture) — nova reserva colide; o antigo não pode ser tocado.
+    const json = JSON.parse(
+      await executeAgentTool(
+        tenantId,
+        'reschedule_appointment',
+        { date: bookDate, time: '08:00', new_date: bookDate, new_time: '08:00' },
+        ctx(),
+      ),
+    ) as { sucesso: boolean; erro: string; horarios_disponiveis: string[] };
+    expect(json.sucesso).toBe(false);
+    expect(json.erro).toBe('esse horário acabou de ser ocupado');
+    expect(json.horarios_disponiveis).toEqual(expect.arrayContaining(['08:30', '09:00']));
+    expect(
+      await prisma.appointment.count({ where: { tenantId, date: bookDate, startMinutes: 480 } }),
+    ).toBe(before);
+  });
+});

@@ -8,6 +8,7 @@ import {
   getOrCreateDefaultAgent,
   listChatMessages,
   logAiUsage,
+  normalizeResponseLength,
 } from '@/lib/ai/chat';
 import { runAgentTurn } from '@/lib/ai/agent-core';
 import { buildAgentToolSet, hasAgentKnowledge } from '@/lib/ai/agent-tools';
@@ -83,7 +84,7 @@ export async function POST(request: Request): Promise<Response> {
   const tools = hasKnowledge ? buildAgentToolSet(user.tenant.id) : undefined;
 
   const result = await runAgentTurn({
-    agent,
+    agent: { ...agent, responseLength: normalizeResponseLength(agent.responseLength) },
     tenantName: user.tenant.name,
     history: parsed.data.messages,
     ...(tools ? { tools } : {}),

@@ -328,6 +328,8 @@ describe('runAgentTurn: provider mockado', () => {
     tone: 'profissional',
     language: 'pt-BR',
     objective: 'Agendar consultas.',
+    useEmojis: true,
+    responseLength: 'medio' as const,
     model: null,
     temperature: null,
   };

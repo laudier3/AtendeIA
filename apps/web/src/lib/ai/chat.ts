@@ -11,7 +11,12 @@ import { prisma } from '@smartatende/database';
 
 // Agente + uso de IA vivem em agent-store.ts (sem server-only — o worker
 // de respostas do WhatsApp também importa de lá); aqui só re-exporta.
-export { getOrCreateDefaultAgent, logAiUsage, type TenantAgent } from './agent-store';
+export {
+  getOrCreateDefaultAgent,
+  logAiUsage,
+  normalizeResponseLength,
+  type TenantAgent,
+} from './agent-store';
 
 export type ChatConversationItem = {
   id: string;

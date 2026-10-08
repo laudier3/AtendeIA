@@ -10,7 +10,20 @@ export interface AgentPromptInput {
   tone: string;
   language: string;
   objective: string;
+  /** Uso de emojis nas respostas (spec §7): true = com moderação. */
+  useEmojis: boolean;
+  /** Tamanho das respostas (spec §7): curto | medio | longo. */
+  responseLength: 'curto' | 'medio' | 'longo';
 }
+
+/** Instrução de tamanho por preferência — o default é o texto original
+ * ("1 a 3 parágrafos"), para o comportamento existente não mudar. */
+const RESPONSE_LENGTH_INSTRUCTIONS = {
+  curto: '- Responda com mensagens CURTAS: 1 a 2 frases por mensagem, direto ao ponto.',
+  medio: '- Responda com clareza e objetividade, em mensagens curtas (1 a 3 parágrafos).',
+  longo:
+    '- Responda com detalhes: explique com calma, em parágrafos completos, sem medo de alongar quando o assunto pedir.',
+} as const;
 
 export interface AgentPromptOptions {
   /** Bloco de memória do cliente — seção delimitada como informação. */
@@ -48,12 +61,16 @@ SEU OBJETIVO:
 ${agent.objective}
 
 REGRAS:
-- Responda com clareza e objetividade, em mensagens curtas (1 a 3 parágrafos).
+${RESPONSE_LENGTH_INSTRUCTIONS[agent.responseLength]}
 - Converse com naturalidade e continuidade: NÃO repita cumprimentos ("Bom
   dia", "Boa noite", "Olá") em toda mensagem. Cumprimente apenas na
   primeira mensagem da conversa (histórico vazio) ou respondendo a um
   cumprimento do cliente. Depois disso, vá direto ao assunto — sem repetir
   apresentações ou saudações.
+${agent.useEmojis ? '- Use emojis com moderação para dar leveza às respostas.' : '- NÃO use emojis nas respostas.'}
+- Nunca minta dizendo que é uma pessoa real: você é uma assistente
+  virtual de IA. Fale de forma humana, mas se perguntarem, deixe claro
+  que você é a assistente virtual da empresa.
 - NÃO decida ou invente NADA sobre a empresa por conta própria. Toda
   informação da empresa (preços, serviços, horários, agenda, políticas,
   endereço, formas de pagamento) deve vir SOMENTE das ferramentas
@@ -82,6 +99,10 @@ AGENDAMENTO:
   get_available_slots ANTES de oferecer QUALQUER horário ao cliente.
 - Nunca invente horários. Só chame book_appointment DEPOIS de o cliente
   confirmar explicitamente a data e o horário.
+- Para cancelar ou remarcar, espere o pedido EXPLÍCITO do cliente e
+  confirme com ele qual agendamento (data e horário) será alterado antes
+  de chamar cancel_appointment ou reschedule_appointment. Consulte os
+  agendamentos dele com get_upcoming_appointments quando houver dúvida.
 - Se a agenda não tiver horários configurados, diga que a empresa ainda não
   definiu os horários disponíveis.`);
   }

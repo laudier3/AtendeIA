@@ -9,10 +9,13 @@ import { prisma } from '@smartatende/database';
 
 import {
   bookAppointment,
+  cancelAppointment,
   formatBrazilDate,
   getAvailableSlots,
   getBrazilDateParts,
   getNextAvailableSlots,
+  minutesToTimeLabel,
+  timeLabelToMinutes,
   WEEKDAY_LABELS_PT,
   weekdayOfDate,
 } from '@/lib/agenda/scheduling-core';
@@ -118,6 +121,69 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'get_upcoming_appointments',
+      description:
+        'Lista os próximos agendamentos do CLIENTE desta conversa (fuso de Brasília). Use ANTES de cancelar ou remarcar — o cliente pode ter mais de um agendamento.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'cancel_appointment',
+      description:
+        'Cancela o agendamento do cliente na data e horário indicados. Chame SOMENTE depois de o cliente pedir EXPLICITAMENTE o cancelamento e de confirmar qual agendamento (confirme a data/horário com ele antes).',
+      parameters: {
+        type: 'object',
+        properties: {
+          date: {
+            type: 'string',
+            description: 'Data do agendamento a cancelar, no formato YYYY-MM-DD.',
+          },
+          time: {
+            type: 'string',
+            description: 'Horário do agendamento a cancelar, no formato HH:MM (ex.: 14:30).',
+          },
+        },
+        required: ['date', 'time'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'reschedule_appointment',
+      description:
+        'Remarca o agendamento do cliente (data/horário atuais) para uma nova data e horário. Chame SOMENTE depois de o cliente pedir EXPLICITAMENTE a remarcação e confirmar o novo horário (use get_available_slots antes de oferecer).',
+      parameters: {
+        type: 'object',
+        properties: {
+          date: {
+            type: 'string',
+            description: 'Data ATUAL do agendamento, no formato YYYY-MM-DD.',
+          },
+          time: {
+            type: 'string',
+            description: 'Horário ATUAL do agendamento, no formato HH:MM (ex.: 14:30).',
+          },
+          new_date: {
+            type: 'string',
+            description: 'NOVA data confirmada pelo cliente, no formato YYYY-MM-DD.',
+          },
+          new_time: {
+            type: 'string',
+            description: 'NOVO horário confirmado pelo cliente, no formato HH:MM (ex.: 14:30).',
+          },
+        },
+        required: ['date', 'time', 'new_date', 'new_time'],
+        additionalProperties: false,
+      },
+    },
+  },
 ];
 
 /** Data civil 'YYYY-MM-DD'. */
@@ -153,6 +219,36 @@ export function sanitizeToolArgs(
     if (time) result['time'] = time;
     if (clientName) result['client_name'] = clientName;
     if (service) result['service'] = service;
+    return result;
+  }
+  if (name === 'cancel_appointment') {
+    const date =
+      typeof args['date'] === 'string' && DATE_PATTERN.test(args['date']) ? args['date'] : '';
+    const time =
+      typeof args['time'] === 'string' && TIME_PATTERN.test(args['time']) ? args['time'] : '';
+    const result: Record<string, unknown> = {};
+    if (date) result['date'] = date;
+    if (time) result['time'] = time;
+    return result;
+  }
+  if (name === 'reschedule_appointment') {
+    const date =
+      typeof args['date'] === 'string' && DATE_PATTERN.test(args['date']) ? args['date'] : '';
+    const time =
+      typeof args['time'] === 'string' && TIME_PATTERN.test(args['time']) ? args['time'] : '';
+    const newDate =
+      typeof args['new_date'] === 'string' && DATE_PATTERN.test(args['new_date'])
+        ? args['new_date']
+        : '';
+    const newTime =
+      typeof args['new_time'] === 'string' && TIME_PATTERN.test(args['new_time'])
+        ? args['new_time']
+        : '';
+    const result: Record<string, unknown> = {};
+    if (date) result['date'] = date;
+    if (time) result['time'] = time;
+    if (newDate) result['new_date'] = newDate;
+    if (newTime) result['new_time'] = newTime;
     return result;
   }
   return {};
@@ -351,6 +447,153 @@ async function runBookAppointment(
   };
 }
 
+/** Localiza o agendamento do CLIENTE da conversa por data+horário. Sem
+ * ctx.contactId (chat do painel) o escopo é o slot do tenant — o chat
+ * não tem vínculo de contato (mesma semântica do bookAppointment). */
+async function findClientAppointment(
+  tenantId: string,
+  ctx: AgentToolContext,
+  date: string,
+  time: string,
+): Promise<{ id: string; serviceId: string | null; notes: string | null } | null> {
+  const startMinutes = timeLabelToMinutes(time);
+  return prisma.appointment.findFirst({
+    where: {
+      tenantId,
+      date,
+      startMinutes,
+      ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
+    },
+    select: { id: true, serviceId: true, notes: true },
+  });
+}
+
+/** Próximos agendamentos do CLIENTE da conversa (a partir de hoje,
+ * Brasil). Sem vínculo de contato o canal não consegue escopar — erro
+ * honesto em vez de listar agendamentos de terceiros. */
+async function runGetUpcomingAppointments(
+  tenantId: string,
+  ctx: AgentToolContext,
+): Promise<ToolResult> {
+  if (!ctx.contactId) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'não há vínculo de cliente nesta conversa para consultar agendamentos',
+      }),
+    };
+  }
+  const today = getBrazilDateParts().date;
+  const rows = await prisma.appointment.findMany({
+    where: { tenantId, contactId: ctx.contactId, date: { gte: today } },
+    orderBy: [{ date: 'asc' }, { startMinutes: 'asc' }],
+    select: { date: true, startMinutes: true, service: { select: { name: true } } },
+  });
+  return {
+    json: JSON.stringify({
+      total: rows.length,
+      agendamentos: rows.map((row) => ({
+        data: row.date,
+        horario: minutesToTimeLabel(row.startMinutes),
+        ...(row.service?.name ? { servico: row.service.name } : {}),
+      })),
+      ...(rows.length === 0 ? { mensagem: 'O cliente não tem agendamentos futuros.' } : {}),
+    }),
+  };
+}
+
+/** Cancela o agendamento do cliente no horário indicado — só o DELE
+ * (where com contactId). Nunca cancela slot de outro cliente. */
+async function runCancelAppointment(
+  tenantId: string,
+  ctx: AgentToolContext,
+  args: { date?: string; time?: string },
+): Promise<ToolResult> {
+  if (!args.date || !args.time) {
+    return { json: JSON.stringify({ sucesso: false, erro: 'data e horário são obrigatórios' }) };
+  }
+  const appointment = await findClientAppointment(tenantId, ctx, args.date, args.time);
+  if (!appointment) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'não há agendamento deste cliente nesse horário',
+      }),
+    };
+  }
+  const cancelled = await cancelAppointment(tenantId, appointment.id);
+  if (!cancelled) {
+    return { json: JSON.stringify({ sucesso: false, erro: 'não foi possível cancelar' }) };
+  }
+  return {
+    json: JSON.stringify({
+      sucesso: true,
+      mensagem: `Agendamento de ${formatBrazilDate(args.date)} às ${args.time} cancelado.`,
+    }),
+  };
+}
+
+/** Remarca: reserva o NOVO horário primeiro (bookAppointment valida
+ * janela/futuro e decide corrida pelo unique) e só então libera o antigo
+ * — falha no novo deixa o agendamento original intacto. Mantém serviço e
+ * nome do cliente do agendamento original. */
+async function runRescheduleAppointment(
+  tenantId: string,
+  ctx: AgentToolContext,
+  args: { date?: string; time?: string; new_date?: string; new_time?: string },
+): Promise<ToolResult> {
+  if (!args.date || !args.time || !args.new_date || !args.new_time) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'datas e horários atuais e novos são obrigatórios',
+      }),
+    };
+  }
+  const appointment = await findClientAppointment(tenantId, ctx, args.date, args.time);
+  if (!appointment) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'não há agendamento deste cliente nesse horário',
+      }),
+    };
+  }
+
+  const booked = await bookAppointment(tenantId, {
+    date: args.new_date,
+    time: args.new_time,
+    ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
+    ...(ctx.conversationId ? { conversationId: ctx.conversationId } : {}),
+    ...(appointment.serviceId ? { serviceId: appointment.serviceId } : {}),
+    ...(appointment.notes && !ctx.contactId ? { clientName: appointment.notes } : {}),
+  });
+  if (!booked.ok) {
+    const horarios = await getAvailableSlots(tenantId, args.new_date);
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: booked.error,
+        horarios_disponiveis: horarios,
+      }),
+    };
+  }
+
+  // Libera o agendamento ANTIGO (linha + notificação vinculada).
+  await cancelAppointment(tenantId, appointment.id);
+
+  return {
+    json: JSON.stringify({
+      sucesso: true,
+      data_anterior: args.date,
+      horario_anterior: args.time,
+      nova_data: booked.date,
+      novo_horario: booked.time,
+      mensagem: `Agendamento remarcado de ${formatBrazilDate(args.date)} ${args.time} para ${formatBrazilDate(booked.date)} ${booked.time}.`,
+    }),
+  };
+}
+
 /**
  * Executa UMA tool do agente com isolamento por tenant. Erros viram
  * {erro} genérico ao modelo (nunca SQL/stack); auditoria não quebra a
@@ -402,6 +645,31 @@ export async function executeAgentTool(
               ? { client_name: sanitized['client_name'] }
               : {}),
             ...(typeof sanitized['service'] === 'string' ? { service: sanitized['service'] } : {}),
+          })
+        ).json;
+        break;
+      case 'get_upcoming_appointments':
+        json = (await runGetUpcomingAppointments(tenantId, ctx)).json;
+        break;
+      case 'cancel_appointment':
+        json = (
+          await runCancelAppointment(tenantId, ctx, {
+            ...(typeof sanitized['date'] === 'string' ? { date: sanitized['date'] } : {}),
+            ...(typeof sanitized['time'] === 'string' ? { time: sanitized['time'] } : {}),
+          })
+        ).json;
+        break;
+      case 'reschedule_appointment':
+        json = (
+          await runRescheduleAppointment(tenantId, ctx, {
+            ...(typeof sanitized['date'] === 'string' ? { date: sanitized['date'] } : {}),
+            ...(typeof sanitized['time'] === 'string' ? { time: sanitized['time'] } : {}),
+            ...(typeof sanitized['new_date'] === 'string'
+              ? { new_date: sanitized['new_date'] }
+              : {}),
+            ...(typeof sanitized['new_time'] === 'string'
+              ? { new_time: sanitized['new_time'] }
+              : {}),
           })
         ).json;
         break;

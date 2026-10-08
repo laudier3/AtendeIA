@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Lock, Sparkles } from 'lucide-react';
+import { BookOpen, Lock, Sparkles, UserRound } from 'lucide-react';
 
 import {
   buttonVariants,
@@ -60,27 +60,70 @@ export default async function IAPage() {
         </section>
       )}
 
-      <Card className="border-border/60 bg-card/60">
-        <CardHeader>
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
-            <Sparkles className="size-5" aria-hidden="true" />
-          </span>
-          <CardTitle className="text-lg">Treinamento da IA</CardTitle>
-          <CardDescription>
-            Ensine a IA a falar sobre a {user.tenant.name}: o que a empresa faz, horários de
-            funcionamento, serviços, endereço e formas de pagamento. A IA consulta essas informações
-            em tempo real ao atender no WhatsApp e no chat.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/painel/configuracoes/empresa"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary outline-none underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            Editar dados da empresa
-          </Link>
-        </CardContent>
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="border-border/60 bg-card/60">
+          <CardHeader>
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <Sparkles className="size-5" aria-hidden="true" />
+            </span>
+            <CardTitle className="text-lg">Treinamento da IA</CardTitle>
+            <CardDescription>
+              O que a empresa faz, horários de funcionamento, serviços, endereço e formas de
+              pagamento. A IA consulta em tempo real ao atender no WhatsApp e no chat.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link
+              href="/painel/configuracoes/empresa"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary outline-none underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              Editar dados da empresa
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/60 bg-card/60">
+          <CardHeader>
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <BookOpen className="size-5" aria-hidden="true" />
+            </span>
+            <CardTitle className="text-lg">Conhecimento da IA</CardTitle>
+            <CardDescription>
+              Perguntas frequentes (FAQ) e políticas/regras de atendimento que a IA aplica. A IA
+              consulta as listas na hora — nunca inventa nada.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link
+              href="/painel/ia/conhecimento"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary outline-none underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              Editar FAQ e políticas
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/60 bg-card/60">
+          <CardHeader>
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <UserRound className="size-5" aria-hidden="true" />
+            </span>
+            <CardTitle className="text-lg">Personalidade da IA</CardTitle>
+            <CardDescription>
+              Nome, tom de voz, formalidade, emojis, tamanho das respostas e idioma da sua atendente
+              virtual. Ela sempre deixa claro que é uma IA.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link
+              href="/painel/ia/agente"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary outline-none underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              Configurar personalidade
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

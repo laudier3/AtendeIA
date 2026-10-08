@@ -7,14 +7,25 @@ import { prisma } from '@smartatende/database';
  */
 
 export type TenantAgent = {
+  id: string;
   name: string;
   personality: string;
   tone: string;
   language: string;
   objective: string;
+  /** Uso de emojis (spec §7) — true = com moderação. */
+  useEmojis: boolean;
+  /** Tamanho das respostas (spec §7): curto | medio | longo. */
+  responseLength: string;
   model: string | null;
   temperature: number | null;
 };
+
+/** Coerção defensiva do tamanho de resposta (coluna String no banco) —
+ * valores desconhecidos caem no default 'medio'. */
+export function normalizeResponseLength(value: string): 'curto' | 'medio' | 'longo' {
+  return value === 'curto' || value === 'longo' ? value : 'medio';
+}
 
 /** Consumo de tokens do LLM por tenant (spec §35: medir uso da IA). */
 export async function logAiUsage(input: {
@@ -61,4 +72,40 @@ export async function getOrCreateDefaultAgent(
       objective: `Atender clientes e visitantes de ${tenantName}, tirar dúvidas sobre o atendimento e encaminhar para um humano quando necessário.`,
     },
   });
+}
+
+export type AgentSaveInput = {
+  name: string;
+  personality: string;
+  tone: string;
+  language: string;
+  objective: string;
+  useEmojis: boolean;
+  responseLength: 'curto' | 'medio' | 'longo';
+};
+
+/**
+ * Upsert do agente ativo do tenant (editor de personalidade, spec §7).
+ * O 1º agente ativo é a fonte da verdade — getOrCreateDefaultAgent usa a
+ * mesma linha. Escopo sempre por tenantId do servidor.
+ */
+export async function saveAgent(tenantId: string, input: AgentSaveInput): Promise<TenantAgent> {
+  const existing = await prisma.aIAgent.findFirst({
+    where: { tenantId, active: true },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true },
+  });
+  const data = {
+    name: input.name.trim(),
+    personality: input.personality.trim(),
+    tone: input.tone.trim(),
+    language: input.language.trim(),
+    objective: input.objective.trim(),
+    useEmojis: input.useEmojis,
+    responseLength: input.responseLength,
+  };
+  if (existing) {
+    return prisma.aIAgent.update({ where: { id: existing.id }, data });
+  }
+  return prisma.aIAgent.create({ data: { tenantId, ...data } });
 }
