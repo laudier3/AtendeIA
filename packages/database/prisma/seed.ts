@@ -261,6 +261,88 @@ const PLANS = [
   },
 ] as const;
 
+/**
+ * FAQ do suporte do SaaS (chat de tira-dúvidas do painel) — dado estrutural
+ * do produto, criado em dev E em produção. Idempotente por pergunta: nunca
+ * sobrescreve edição feita pelo admin em /admin/faq (o texto inicial espelha
+ * a página /painel/ajuda, com as respostas atualizadas para o estado real
+ * do produto — a IA de suporte responde SÓ com o que está aqui).
+ */
+const SUPPORT_FAQ = [
+  {
+    question: 'Como o painel calcula os números da visão geral?',
+    answer:
+      'Tudo é calculado no servidor a partir das conversas, mensagens, contatos e pagamentos da SUA empresa no banco de dados. Os comparativos usam os 30 dias atuais contra os 30 dias anteriores.',
+  },
+  {
+    question: 'Como respondo as conversas dos meus clientes?',
+    answer:
+      'Quando o WhatsApp está conectado, a IA responde automaticamente. Você também pode responder manualmente pela própria conversa no painel, e sua mensagem sai do mesmo número pelo qual o cliente escreveu.',
+  },
+  {
+    question: 'O que significa cada status de conversa?',
+    answer:
+      'Em andamento: a conversa está aberta. Não lido: o cliente enviou uma mensagem que ainda não foi lida. Resolvido: a conversa foi encerrada com sucesso.',
+  },
+  {
+    question: 'Onde configuro o WhatsApp e a IA?',
+    answer:
+      'Na página Integrações você vê o estado real de cada conexão do WhatsApp. As chaves de acesso são definidas no servidor (arquivo .env) — por segurança elas nunca aparecem no navegador.',
+  },
+  {
+    question: 'Os dados de outros clientes da plataforma aparecem para mim?',
+    answer:
+      'Não. Cada empresa vê apenas os próprios dados — o isolamento é aplicado no servidor em toda consulta, não apenas na interface.',
+  },
+  {
+    question: 'Como funciona o teste grátis?',
+    answer:
+      'Os planos incluem um teste grátis de 7 dias. O plano é liberado na hora e a primeira cobrança só acontece no fim do teste.',
+  },
+  {
+    question: 'Quais formas de pagamento são aceitas?',
+    answer:
+      'O pagamento da assinatura é feito com cartão de crédito pelo checkout seguro da Stripe. Você pode salvar o cartão na página de planos para as próximas cobranças.',
+  },
+  {
+    question: 'Como funciona o programa de afiliados?',
+    answer:
+      'O programa paga R$ 20 por indicação que assina um plano elegível. O saque pode ser solicitado a partir de R$ 50 em comissões confirmadas.',
+  },
+  {
+    question: 'Como cancelo minha assinatura?',
+    answer:
+      'Em Configurações você pode cancelar a assinatura. O cancelamento vale para o fim do período pago: o acesso continua até lá e você pode desfazer o cancelamento a qualquer momento antes disso.',
+  },
+  {
+    question: 'Como conecto o WhatsApp da minha empresa?',
+    answer:
+      'Na página Integrações do painel, você conecta o número do WhatsApp da sua empresa. Depois da verificação, a IA começa a atender os seus clientes por aquele número.',
+  },
+] as const;
+
+/**
+ * Seed da FAQ de suporte — idempotente por pergunta (edição do admin nunca
+ * é sobrescrita; reexecutar só preenche itens que não existem).
+ */
+async function seedSupportFaq(): Promise<void> {
+  let created = 0;
+  for (const [index, item] of SUPPORT_FAQ.entries()) {
+    const existing = await prisma.supportFaqItem.findFirst({
+      where: { question: item.question },
+      select: { id: true },
+    });
+    if (existing) continue;
+    await prisma.supportFaqItem.create({ data: { ...item, sortOrder: index } });
+    created += 1;
+  }
+  if (created > 0) {
+    console.log(
+      `Seed de FAQ de suporte: ${created} pergunta(s) criada(s) (as demais já existiam).`,
+    );
+  }
+}
+
 async function main(): Promise<void> {
   for (const plan of PLANS) {
     // Preços da Stripe são IMUTÁVEIS: quando o valor muda, esquece o
@@ -287,10 +369,14 @@ async function main(): Promise<void> {
   // saque mínimo de R$ 50. O admin edita em /admin/settings.
   await prisma.affiliateSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
-  // Produção: o seed cria SÓ dados estruturais (planos + configurações).
-  // NUNCA dados demo — usuários com senha fixa (Demo1234), afiliado demo e
-  // assinatura fictícia não podem existir fora de dev. O primeiro usuário
-  // real entra pelo /registrar.
+  // FAQ do suporte do SaaS — idempotente, roda em dev E produção (o chat de
+  // suporte do painel responde só com o que existe nesta tabela).
+  await seedSupportFaq();
+
+  // Produção: o seed cria SÓ dados estruturais (planos, configurações e a
+  // FAQ de suporte). NUNCA dados demo — usuários com senha fixa (Demo1234),
+  // afiliado demo e assinatura fictícia não podem existir fora de dev. O
+  // primeiro usuário real entra pelo /registrar.
   if (process.env.NODE_ENV === 'production') {
     console.log('Seed de produção: planos e configurações criados (sem dados demo).');
     return;

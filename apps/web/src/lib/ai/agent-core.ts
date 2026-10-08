@@ -33,6 +33,10 @@ export interface AgentTurnInput {
    * instrução dura de não improvisar informação da empresa (o caller
    * computa via hasAgentKnowledge e passa !hasKnowledge). */
   companyDataUnavailable?: boolean;
+  /** System prompt pronto para substituir o montado por buildAgentSystemPrompt
+   * (ex.: chat de SUPORTE do SaaS, que não usa agente de tenant). Quando
+   * presente, agente/tenantName/opções servem só para o fallback. */
+  systemPromptOverride?: string;
 }
 
 export type AgentTurnResult = {
@@ -94,13 +98,16 @@ export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResu
     memoryBlock,
     handoff: handoffEnabled,
     companyDataUnavailable,
+    systemPromptOverride,
   } = input;
-  const systemPrompt = buildAgentSystemPrompt(agent, tenantName, {
-    ...(memoryBlock ? { memoryBlock } : {}),
-    ...(tools ? { toolsEnabled: true } : {}),
-    ...(handoffEnabled ? { handoffEnabled: true } : {}),
-    ...(companyDataUnavailable ? { companyDataUnavailable: true } : {}),
-  });
+  const systemPrompt =
+    systemPromptOverride ??
+    buildAgentSystemPrompt(agent, tenantName, {
+      ...(memoryBlock ? { memoryBlock } : {}),
+      ...(tools ? { toolsEnabled: true } : {}),
+      ...(handoffEnabled ? { handoffEnabled: true } : {}),
+      ...(companyDataUnavailable ? { companyDataUnavailable: true } : {}),
+    });
   const lastUserMessage = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
 
   let provider: AiChatProvider;

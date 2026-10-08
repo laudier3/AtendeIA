@@ -3,10 +3,12 @@ import type { ReactNode } from 'react';
 
 import { PlansModal } from '@/components/painel/plans-modal';
 import { PainelShell } from '@/components/painel/shell';
+import { SupportChatWidget } from '@/components/painel/support-chat-widget';
 import { canManageTenant, getUnreadConversations, requireTenantSession } from '@/lib/analytics';
 import { getUnreadNotifications } from '@/lib/notifications-core';
 import { isPlansModalDismissed } from '@/lib/plan-modal';
 import { getPlans, hasActiveSubscription } from '@/lib/subscription';
+import { listSupportFaqItems } from '@/lib/support-faq';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,9 +33,10 @@ export default async function PainelLayout({ children }: { children: ReactNode }
     getUnreadNotifications(user.tenant.id, 10),
   ]);
 
-  const [hasSubscription, dismissed] = await Promise.all([
+  const [hasSubscription, dismissed, supportFaq] = await Promise.all([
     hasActiveSubscription(user.tenant.id),
     isPlansModalDismissed(),
+    listSupportFaqItems(),
   ]);
   const showPlansModal = !hasSubscription && !dismissed;
   const plans = showPlansModal ? await getPlans() : [];
@@ -50,6 +53,11 @@ export default async function PainelLayout({ children }: { children: ReactNode }
           tenantName={user.tenant.name}
         />
       )}
+      {/* Chat de suporte do SaaS — todos os usuários do painel (sem gate de
+       * assinatura); FAQ ativa vem do banco a cada request (editor /admin/faq). */}
+      <SupportChatWidget
+        faq={supportFaq.map((item) => ({ id: item.id, question: item.question }))}
+      />
     </>
   );
 }

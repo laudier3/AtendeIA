@@ -145,6 +145,15 @@ export type Service = Prisma.ServiceModel
  */
 export type FaqItem = Prisma.FaqItemModel
 /**
+ * Model SupportFaqItem
+ * Pergunta frequente do SUPORTE DO SAAS (chat de tira-dúvidas dos clientes
+ * da smartatende). Modelo GLOBAL de propósito (sem tenantId): é a FAQ do
+ * produto, editada pelo admin em /admin/faq e consumida pelo chat de
+ * suporte do painel — não confundir com FaqItem (FAQ da empresa do tenant,
+ * consumida pela tool get_faq da IA de atendimento).
+ */
+export type SupportFaqItem = Prisma.SupportFaqItemModel
+/**
  * Model AgentKnowledgeItem
  * Item de conhecimento do agente (política/regra/info da empresa) —
  * consultado pela tool get_business_info. Espelha o KnowledgeBaseItem do

@@ -665,6 +665,23 @@ model FaqItem {
   @@index([tenantId, active])
 }
 
+/// Pergunta frequente do SUPORTE DO SAAS (chat de tira-dúvidas dos clientes
+/// da smartatende). Modelo GLOBAL de propósito (sem tenantId): é a FAQ do
+/// produto, editada pelo admin em /admin/faq e consumida pelo chat de
+/// suporte do painel — não confundir com FaqItem (FAQ da empresa do tenant,
+/// consumida pela tool get_faq da IA de atendimento).
+model SupportFaqItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  question  String
+  answer    String
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, sortOrder])
+}
+
 /// Item de conhecimento do agente (política/regra/info da empresa) —
 /// consultado pela tool get_business_info. Espelha o KnowledgeBaseItem do
 /// projeto de referência.

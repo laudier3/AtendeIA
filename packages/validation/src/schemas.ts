@@ -198,6 +198,60 @@ export const chatRequestSchema = z
 
 export type ChatRequestInput = z.infer<typeof chatRequestSchema>;
 
+/**
+ * Mensagens do chat de SUPORTE do SaaS (tira-dúvidas dos clientes da
+ * smartatende). Conversa efêmera: sem conversationId e com histórico menor
+ * que o chat de IA do painel — nada de suporte é persistido no servidor.
+ */
+export const supportChatRequestSchema = z
+  .object({
+    messages: z
+      .array(
+        z.object({
+          role: z.enum(['user', 'assistant']),
+          content: z
+            .string()
+            .trim()
+            .min(1, 'Mensagem vazia')
+            .max(2000, 'Mensagem muito longa (máx. 2000 caracteres)'),
+        }),
+      )
+      .min(1, 'Informe ao menos uma mensagem')
+      .max(20, 'Histórico muito longo (máx. 20 mensagens)'),
+  })
+  .refine((data) => data.messages[data.messages.length - 1]?.role === 'user', {
+    message: 'A última mensagem deve ser do usuário',
+    path: ['messages'],
+  });
+
+export type SupportChatRequestInput = z.infer<typeof supportChatRequestSchema>;
+
+/** Pergunta/resposta da FAQ de suporte do SaaS (editor /admin/faq). */
+export const supportFaqItemSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(3, 'Pergunta muito curta (mín. 3 caracteres)')
+    .max(300, 'Pergunta muito longa (máx. 300 caracteres)'),
+  answer: z
+    .string()
+    .trim()
+    .min(3, 'Resposta muito curta (mín. 3 caracteres)')
+    .max(2000, 'Resposta muito longa (máx. 2000 caracteres)'),
+});
+
+export type SupportFaqItemInput = z.infer<typeof supportFaqItemSchema>;
+
+/** Criação de item da FAQ de suporte pelo admin. */
+export const supportFaqCreateSchema = supportFaqItemSchema;
+export type SupportFaqCreateInput = z.infer<typeof supportFaqCreateSchema>;
+
+/** Edição de item da FAQ de suporte pelo admin. */
+export const supportFaqUpdateSchema = supportFaqItemSchema.extend({
+  id: uuidSchema,
+});
+export type SupportFaqUpdateInput = z.infer<typeof supportFaqUpdateSchema>;
+
 /** Pedido de recuperação de senha: só o e-mail (anti-enumeração na ação). */
 export const requestPasswordResetSchema = z.object({
   email: emailSchema,

@@ -414,6 +414,7 @@ export const ModelName = {
   AgentCommand: 'AgentCommand',
   Service: 'Service',
   FaqItem: 'FaqItem',
+  SupportFaqItem: 'SupportFaqItem',
   AgentKnowledgeItem: 'AgentKnowledgeItem',
   AiChatConversation: 'AiChatConversation',
   AiChatMessage: 'AiChatMessage',
@@ -452,7 +453,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "webhookEvent" | "aIAgent" | "agentCommand" | "service" | "faqItem" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
+    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "webhookEvent" | "aIAgent" | "agentCommand" | "service" | "faqItem" | "supportFaqItem" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1711,6 +1712,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FaqItemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FaqItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    SupportFaqItem: {
+      payload: Prisma.$SupportFaqItemPayload<ExtArgs>
+      fields: Prisma.SupportFaqItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SupportFaqItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SupportFaqItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>
+        }
+        findFirst: {
+          args: Prisma.SupportFaqItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SupportFaqItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>
+        }
+        findMany: {
+          args: Prisma.SupportFaqItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>[]
+        }
+        create: {
+          args: Prisma.SupportFaqItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>
+        }
+        createMany: {
+          args: Prisma.SupportFaqItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SupportFaqItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>[]
+        }
+        delete: {
+          args: Prisma.SupportFaqItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>
+        }
+        update: {
+          args: Prisma.SupportFaqItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.SupportFaqItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SupportFaqItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupportFaqItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.SupportFaqItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportFaqItemPayload>
+        }
+        aggregate: {
+          args: Prisma.SupportFaqItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSupportFaqItem>
+        }
+        groupBy: {
+          args: Prisma.SupportFaqItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportFaqItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SupportFaqItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportFaqItemCountAggregateOutputType> | number
         }
       }
     }
@@ -3733,6 +3808,19 @@ export const FaqItemScalarFieldEnum = {
 export type FaqItemScalarFieldEnum = (typeof FaqItemScalarFieldEnum)[keyof typeof FaqItemScalarFieldEnum]
 
 
+export const SupportFaqItemScalarFieldEnum = {
+  id: 'id',
+  question: 'question',
+  answer: 'answer',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupportFaqItemScalarFieldEnum = (typeof SupportFaqItemScalarFieldEnum)[keyof typeof SupportFaqItemScalarFieldEnum]
+
+
 export const AgentKnowledgeItemScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
@@ -4753,6 +4841,7 @@ export type GlobalOmitConfig = {
   agentCommand?: Prisma.AgentCommandOmit
   service?: Prisma.ServiceOmit
   faqItem?: Prisma.FaqItemOmit
+  supportFaqItem?: Prisma.SupportFaqItemOmit
   agentKnowledgeItem?: Prisma.AgentKnowledgeItemOmit
   aiChatConversation?: Prisma.AiChatConversationOmit
   aiChatMessage?: Prisma.AiChatMessageOmit
