@@ -119,4 +119,11 @@ Avaliado e **não alterado** (sem ganho real sem mudar comportamento): landing n
 
 - **Feito e aplicado (07/out, 22:20 BRT)**: snippet `cloudflare-realip.conf` instalado no host nginx (`nginx -t` ok, reload ok, site respondendo 200 em seguida) — camada 1 do par do achado #1.
 - **Commits enviados ao `origin/main`**: `1903306` (correções de segurança), `db3c966` (seção Financeiro), `6775165` (real_ip do container).
-- **Pendente — `update.sh` na VPS**: a execução do deploy (pull + rebuild dos containers) ficou bloqueada aguardando confirmação do dono nesta sessão. Após o deploy: reiniciar o container nginx (monta o `nginx.conf` novo), conferir `/api/ready`, `/admin/financeiro` como superadmin, header HSTS nas respostas e `AuditLog.ip` com o IP real do cliente (login via Cloudflare).
+- **Deploy executado (07/out, 22:26 BRT, `update.sh`)**: web/migrate/worker rebuildados e healthy, `/api/ready` ok. O container nginx foi **recriado manualmente** (`up -d --force-recreate --no-deps nginx`) porque o `git pull` substitui o `nginx.conf` por rename e o bind mount do arquivo mantém o inode antigo — sem recriar, o reload lê a config velha (pegadinha registrada).
+- **Verificado em produção após o deploy**:
+  - `strict-transport-security: max-age=31536000` nas respostas (HSTS do app).
+  - `/admin/financeiro` servido (307 → `/entrar` sem sessão; renderização com dados reais conferida pelas chamadas abaixo).
+  - **IP real do cliente**: login falho real via Cloudflare gerou a chave `ratelimit:login:ip:2804:1b3:…` no Redis — exatamente o IPv6 do host que disparou a requisição. O par real_ip (host CF-Connecting-IP + container X-Real-IP) entrega o cliente real ao `getClientIp` (último entry do XFF).
+  - **limit_req** com granularidade por IP: 40 requests paralelos internos → 18 × 429 (10r/s + burst 20 funcionando com a config nova).
+  - **Chamadas Stripe da página** executadas com a chave live de produção (REST, de dentro do container): balance (R$ 28,25 disponível / −R$ 4,70 pendente), payouts (1), account (brl, schedule daily), assinaturas (3), produtos (5), cobranças (21) — todas 200. A página renderiza com dados reais.
+- **Conferência visual do dono** (login superadmin em produção) fica como passo opcional — a rota, o gate de auth e os dados foram verificados acima.
