@@ -66,7 +66,9 @@ Migração + seed aplicados em produção (08/out/2026): serviço `migrate` roda
 a `CREATE TABLE` + seed idempotente entraram e o painel voltou a servir (o
 `update.sh` não executa migrações; esta era a pendência anterior).
 
-**Pendência**: o commit `ca0b73a` (chat na home) está no `origin`, mas o
-`update.sh` na VPS ainda não rodou para esta mudança — deploy autorizado pelo
-dono em seguida (sem migrate: não há mudança de schema).
+Commit `ca0b73a` (chat na home) **deployado na VPS** via `update.sh` em
+08/out/2026 (sem migrate: não há mudança de schema). Verificado em produção:
+home 200 com a bolha de suporte no HTML, `/api/ready` 200 e POST anônimo real
+em `/api/suporte/chat` respondendo 200 com resposta fundamentada na FAQ
+(`degraded: false`).
 
