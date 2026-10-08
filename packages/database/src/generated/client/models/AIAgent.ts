@@ -43,6 +43,8 @@ export type AIAgentMinAggregateOutputType = {
   tone: string | null
   language: string | null
   objective: string | null
+  useEmojis: boolean | null
+  responseLength: string | null
   active: boolean | null
   model: string | null
   temperature: number | null
@@ -58,6 +60,8 @@ export type AIAgentMaxAggregateOutputType = {
   tone: string | null
   language: string | null
   objective: string | null
+  useEmojis: boolean | null
+  responseLength: string | null
   active: boolean | null
   model: string | null
   temperature: number | null
@@ -73,6 +77,8 @@ export type AIAgentCountAggregateOutputType = {
   tone: number
   language: number
   objective: number
+  useEmojis: number
+  responseLength: number
   active: number
   model: number
   temperature: number
@@ -98,6 +104,8 @@ export type AIAgentMinAggregateInputType = {
   tone?: true
   language?: true
   objective?: true
+  useEmojis?: true
+  responseLength?: true
   active?: true
   model?: true
   temperature?: true
@@ -113,6 +121,8 @@ export type AIAgentMaxAggregateInputType = {
   tone?: true
   language?: true
   objective?: true
+  useEmojis?: true
+  responseLength?: true
   active?: true
   model?: true
   temperature?: true
@@ -128,6 +138,8 @@ export type AIAgentCountAggregateInputType = {
   tone?: true
   language?: true
   objective?: true
+  useEmojis?: true
+  responseLength?: true
   active?: true
   model?: true
   temperature?: true
@@ -230,6 +242,8 @@ export type AIAgentGroupByOutputType = {
   tone: string
   language: string
   objective: string
+  useEmojis: boolean
+  responseLength: string
   active: boolean
   model: string | null
   temperature: number | null
@@ -268,6 +282,8 @@ export type AIAgentWhereInput = {
   tone?: Prisma.StringFilter<"AIAgent"> | string
   language?: Prisma.StringFilter<"AIAgent"> | string
   objective?: Prisma.StringFilter<"AIAgent"> | string
+  useEmojis?: Prisma.BoolFilter<"AIAgent"> | boolean
+  responseLength?: Prisma.StringFilter<"AIAgent"> | string
   active?: Prisma.BoolFilter<"AIAgent"> | boolean
   model?: Prisma.StringNullableFilter<"AIAgent"> | string | null
   temperature?: Prisma.FloatNullableFilter<"AIAgent"> | number | null
@@ -284,6 +300,8 @@ export type AIAgentOrderByWithRelationInput = {
   tone?: Prisma.SortOrder
   language?: Prisma.SortOrder
   objective?: Prisma.SortOrder
+  useEmojis?: Prisma.SortOrder
+  responseLength?: Prisma.SortOrder
   active?: Prisma.SortOrder
   model?: Prisma.SortOrderInput | Prisma.SortOrder
   temperature?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -303,6 +321,8 @@ export type AIAgentWhereUniqueInput = Prisma.AtLeast<{
   tone?: Prisma.StringFilter<"AIAgent"> | string
   language?: Prisma.StringFilter<"AIAgent"> | string
   objective?: Prisma.StringFilter<"AIAgent"> | string
+  useEmojis?: Prisma.BoolFilter<"AIAgent"> | boolean
+  responseLength?: Prisma.StringFilter<"AIAgent"> | string
   active?: Prisma.BoolFilter<"AIAgent"> | boolean
   model?: Prisma.StringNullableFilter<"AIAgent"> | string | null
   temperature?: Prisma.FloatNullableFilter<"AIAgent"> | number | null
@@ -319,6 +339,8 @@ export type AIAgentOrderByWithAggregationInput = {
   tone?: Prisma.SortOrder
   language?: Prisma.SortOrder
   objective?: Prisma.SortOrder
+  useEmojis?: Prisma.SortOrder
+  responseLength?: Prisma.SortOrder
   active?: Prisma.SortOrder
   model?: Prisma.SortOrderInput | Prisma.SortOrder
   temperature?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -342,6 +364,8 @@ export type AIAgentScalarWhereWithAggregatesInput = {
   tone?: Prisma.StringWithAggregatesFilter<"AIAgent"> | string
   language?: Prisma.StringWithAggregatesFilter<"AIAgent"> | string
   objective?: Prisma.StringWithAggregatesFilter<"AIAgent"> | string
+  useEmojis?: Prisma.BoolWithAggregatesFilter<"AIAgent"> | boolean
+  responseLength?: Prisma.StringWithAggregatesFilter<"AIAgent"> | string
   active?: Prisma.BoolWithAggregatesFilter<"AIAgent"> | boolean
   model?: Prisma.StringNullableWithAggregatesFilter<"AIAgent"> | string | null
   temperature?: Prisma.FloatNullableWithAggregatesFilter<"AIAgent"> | number | null
@@ -356,6 +380,8 @@ export type AIAgentCreateInput = {
   tone: string
   language?: string
   objective: string
+  useEmojis?: boolean
+  responseLength?: string
   active?: boolean
   model?: string | null
   temperature?: number | null
@@ -372,6 +398,8 @@ export type AIAgentUncheckedCreateInput = {
   tone: string
   language?: string
   objective: string
+  useEmojis?: boolean
+  responseLength?: string
   active?: boolean
   model?: string | null
   temperature?: number | null
@@ -386,6 +414,8 @@ export type AIAgentUpdateInput = {
   tone?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   objective?: Prisma.StringFieldUpdateOperationsInput | string
+  useEmojis?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  responseLength?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   temperature?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -402,6 +432,8 @@ export type AIAgentUncheckedUpdateInput = {
   tone?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   objective?: Prisma.StringFieldUpdateOperationsInput | string
+  useEmojis?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  responseLength?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   temperature?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -417,6 +449,8 @@ export type AIAgentCreateManyInput = {
   tone: string
   language?: string
   objective: string
+  useEmojis?: boolean
+  responseLength?: string
   active?: boolean
   model?: string | null
   temperature?: number | null
@@ -431,6 +465,8 @@ export type AIAgentUpdateManyMutationInput = {
   tone?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   objective?: Prisma.StringFieldUpdateOperationsInput | string
+  useEmojis?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  responseLength?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   temperature?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -446,6 +482,8 @@ export type AIAgentUncheckedUpdateManyInput = {
   tone?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   objective?: Prisma.StringFieldUpdateOperationsInput | string
+  useEmojis?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  responseLength?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   temperature?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -471,6 +509,8 @@ export type AIAgentCountOrderByAggregateInput = {
   tone?: Prisma.SortOrder
   language?: Prisma.SortOrder
   objective?: Prisma.SortOrder
+  useEmojis?: Prisma.SortOrder
+  responseLength?: Prisma.SortOrder
   active?: Prisma.SortOrder
   model?: Prisma.SortOrder
   temperature?: Prisma.SortOrder
@@ -490,6 +530,8 @@ export type AIAgentMaxOrderByAggregateInput = {
   tone?: Prisma.SortOrder
   language?: Prisma.SortOrder
   objective?: Prisma.SortOrder
+  useEmojis?: Prisma.SortOrder
+  responseLength?: Prisma.SortOrder
   active?: Prisma.SortOrder
   model?: Prisma.SortOrder
   temperature?: Prisma.SortOrder
@@ -505,6 +547,8 @@ export type AIAgentMinOrderByAggregateInput = {
   tone?: Prisma.SortOrder
   language?: Prisma.SortOrder
   objective?: Prisma.SortOrder
+  useEmojis?: Prisma.SortOrder
+  responseLength?: Prisma.SortOrder
   active?: Prisma.SortOrder
   model?: Prisma.SortOrder
   temperature?: Prisma.SortOrder
@@ -573,6 +617,8 @@ export type AIAgentCreateWithoutTenantInput = {
   tone: string
   language?: string
   objective: string
+  useEmojis?: boolean
+  responseLength?: string
   active?: boolean
   model?: string | null
   temperature?: number | null
@@ -587,6 +633,8 @@ export type AIAgentUncheckedCreateWithoutTenantInput = {
   tone: string
   language?: string
   objective: string
+  useEmojis?: boolean
+  responseLength?: string
   active?: boolean
   model?: string | null
   temperature?: number | null
@@ -631,6 +679,8 @@ export type AIAgentScalarWhereInput = {
   tone?: Prisma.StringFilter<"AIAgent"> | string
   language?: Prisma.StringFilter<"AIAgent"> | string
   objective?: Prisma.StringFilter<"AIAgent"> | string
+  useEmojis?: Prisma.BoolFilter<"AIAgent"> | boolean
+  responseLength?: Prisma.StringFilter<"AIAgent"> | string
   active?: Prisma.BoolFilter<"AIAgent"> | boolean
   model?: Prisma.StringNullableFilter<"AIAgent"> | string | null
   temperature?: Prisma.FloatNullableFilter<"AIAgent"> | number | null
@@ -645,6 +695,8 @@ export type AIAgentCreateManyTenantInput = {
   tone: string
   language?: string
   objective: string
+  useEmojis?: boolean
+  responseLength?: string
   active?: boolean
   model?: string | null
   temperature?: number | null
@@ -659,6 +711,8 @@ export type AIAgentUpdateWithoutTenantInput = {
   tone?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   objective?: Prisma.StringFieldUpdateOperationsInput | string
+  useEmojis?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  responseLength?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   temperature?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -673,6 +727,8 @@ export type AIAgentUncheckedUpdateWithoutTenantInput = {
   tone?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   objective?: Prisma.StringFieldUpdateOperationsInput | string
+  useEmojis?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  responseLength?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   temperature?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -687,6 +743,8 @@ export type AIAgentUncheckedUpdateManyWithoutTenantInput = {
   tone?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   objective?: Prisma.StringFieldUpdateOperationsInput | string
+  useEmojis?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  responseLength?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   temperature?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -704,6 +762,8 @@ export type AIAgentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   tone?: boolean
   language?: boolean
   objective?: boolean
+  useEmojis?: boolean
+  responseLength?: boolean
   active?: boolean
   model?: boolean
   temperature?: boolean
@@ -720,6 +780,8 @@ export type AIAgentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   tone?: boolean
   language?: boolean
   objective?: boolean
+  useEmojis?: boolean
+  responseLength?: boolean
   active?: boolean
   model?: boolean
   temperature?: boolean
@@ -736,6 +798,8 @@ export type AIAgentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   tone?: boolean
   language?: boolean
   objective?: boolean
+  useEmojis?: boolean
+  responseLength?: boolean
   active?: boolean
   model?: boolean
   temperature?: boolean
@@ -752,6 +816,8 @@ export type AIAgentSelectScalar = {
   tone?: boolean
   language?: boolean
   objective?: boolean
+  useEmojis?: boolean
+  responseLength?: boolean
   active?: boolean
   model?: boolean
   temperature?: boolean
@@ -759,7 +825,7 @@ export type AIAgentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AIAgentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "personality" | "tone" | "language" | "objective" | "active" | "model" | "temperature" | "createdAt" | "updatedAt", ExtArgs["result"]["aIAgent"]>
+export type AIAgentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "personality" | "tone" | "language" | "objective" | "useEmojis" | "responseLength" | "active" | "model" | "temperature" | "createdAt" | "updatedAt", ExtArgs["result"]["aIAgent"]>
 export type AIAgentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }
@@ -783,6 +849,14 @@ export type $AIAgentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     tone: string
     language: string
     objective: string
+    /**
+     * Uso de emojis nas respostas (spec §7): true = com moderação.
+     */
+    useEmojis: boolean
+    /**
+     * Tamanho das respostas (spec §7): curto | medio | longo.
+     */
+    responseLength: string
     active: boolean
     model: string | null
     temperature: number | null
@@ -1219,6 +1293,8 @@ export interface AIAgentFieldRefs {
   readonly tone: Prisma.FieldRef<"AIAgent", 'String'>
   readonly language: Prisma.FieldRef<"AIAgent", 'String'>
   readonly objective: Prisma.FieldRef<"AIAgent", 'String'>
+  readonly useEmojis: Prisma.FieldRef<"AIAgent", 'Boolean'>
+  readonly responseLength: Prisma.FieldRef<"AIAgent", 'String'>
   readonly active: Prisma.FieldRef<"AIAgent", 'Boolean'>
   readonly model: Prisma.FieldRef<"AIAgent", 'String'>
   readonly temperature: Prisma.FieldRef<"AIAgent", 'Float'>

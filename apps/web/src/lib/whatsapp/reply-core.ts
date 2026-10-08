@@ -8,15 +8,17 @@
 //
 // Fase 6 — ordem do pipeline (todos os caminhos compartilham o mesmo
 // envio+persistência via sendReplyAndPersist):
-//   gates → skip AWAITING_HUMAN → dedupe → opt-out keyword → handoff
-//   keyword → comando → rate limit (só IA) → memória → IA com tools
-//   → envio (+handoff LLM)
+//   gates → skip AWAITING_HUMAN/HUMAN_ACTIVE (60min) → dedupe → opt-out
+//   keyword → handoff keyword → comando → rate limit (só IA) → memória
+//   → IA com tools → envio (+handoff LLM)
+// O envio é protegido por checkAiSendAllowed imediatamente antes do
+// Graph (spec §19): estado da conversa mudou durante o LLM → nada sai.
 
 import { prisma } from '@smartatende/database';
 
 import { runAgentTurn, type AgentTurnResult } from '@/lib/ai/agent-core';
 import { resolveTenantCommand } from '@/lib/ai/agent-commands';
-import { getOrCreateDefaultAgent, logAiUsage } from '@/lib/ai/agent-store';
+import { getOrCreateDefaultAgent, logAiUsage, normalizeResponseLength } from '@/lib/ai/agent-store';
 import { buildAgentToolSet, hasAgentKnowledge } from '@/lib/ai/agent-tools';
 import {
   buildMemoryBlock,
@@ -37,6 +39,7 @@ import { tenantHasActiveSubscription } from '@/lib/subscription-core';
 import { decryptSecret } from '@/lib/whatsapp/crypto';
 import {
   appendMessageAndTouch,
+  checkAiSendAllowed,
   getRecentConversationMessages,
   hasOutboundAfter,
 } from '@/lib/whatsapp/conversation-core';
@@ -47,6 +50,8 @@ import {
   detectResumeAiRequest,
   markConversationAwaitingHuman,
   resumeConversationFromAwaitingHuman,
+  resumeConversationFromHumanActive,
+  resumeConversationFromHumanActiveIfExpired,
 } from '@/lib/whatsapp/handoff-core';
 import { previewFromBody } from '@/lib/whatsapp/inbound-core';
 import {
@@ -101,9 +106,32 @@ type SendReplyInput = {
  * Envio real no Graph + persistência do OUTBOUND — o caminho único de
  * todos os fluxos (comando, handoff, IA). Daqui em diante NADA relança
  * (retry reenviaria a mensagem): falha de persistência não invalida o
- * envio. Retorna o id da Meta para log/retorno.
+ * envio. Retorna o id da Meta para log/retorno — ou o literal
+ * `skip:ai-blocked` quando a conversa mudou de estado durante o
+ * processamento (corrida IA × humano, spec §19: re-check imediatamente
+ * antes do Graph; a janela leitura→envio não é atômica por design —
+ * travar o banco ao longo de uma chamada de rede seria pior).
  */
 async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
+  // Última verificação ANTES do envio: se o humano assumiu/respondeu (ou
+  // a conversa foi apagada) enquanto o turno era processado, NADA sai —
+  // a IA não disputa a conversa com o atendente.
+  const allowed = await checkAiSendAllowed(input.tenantId, input.conversationId);
+  if (!allowed.ok) {
+    try {
+      await prisma.auditLog.create({
+        data: {
+          action: 'ai.blocked',
+          tenantId: input.tenantId,
+          metadata: { conversationId: input.conversationId, reason: allowed.reason },
+        },
+      });
+    } catch (error) {
+      console.warn('[whatsapp] falha ao auditar bloqueio da IA:', error);
+    }
+    return 'skip:ai-blocked';
+  }
+
   const sent = await sendWhatsAppTextMessage({
     accessToken: input.accessToken,
     phoneNumberId: input.phoneNumberId,
@@ -257,6 +285,32 @@ export async function processWhatsAppReply(
     }
   }
 
+  // 6b. Conversa em atendimento humano (o HUMANO respondeu): a IA fica
+  //     COMPLETAMENTE silenciosa (spec §15/§16). Reassume só quando:
+  //     (a) o cliente pede EXPLICITAMENTE para voltar para a IA (mesma
+  //     keyword do AWAITING_HUMAN — intenção claramente configurada);
+  //     (b) passaram 60 minutos desde a última mensagem humana (checado
+  //     no BACKEND, no worker — nenhum timer de navegador envolvido).
+  //     Fora desses casos: skip — o cliente continua com o humano.
+  if (conversation.status === 'HUMAN_ACTIVE') {
+    if (detectResumeAiRequest(inbound.body)) {
+      try {
+        await resumeConversationFromHumanActive(connection.tenantId, conversationId, 'keyword');
+      } catch (error) {
+        console.warn('[whatsapp] falha ao devolver conversa para a IA:', error);
+        return { id: 'skip:human-active' };
+      }
+    } else if (
+      !(await resumeConversationFromHumanActiveIfExpired(
+        connection.tenantId,
+        conversationId,
+        conversation.lastHumanMessageAt,
+      ))
+    ) {
+      return { id: 'skip:human-active' };
+    }
+  }
+
   // 7. Já respondida DEPOIS desta mensagem? Guarda do caminho fila +
   //    fallback síncrono (a mesma mensagem pode gerar job E chamada).
   if (await hasOutboundAfter(conversationId, inbound.createdAt)) {
@@ -297,10 +351,14 @@ export async function processWhatsAppReply(
       body: DEFAULT_HANDOFF_MESSAGE,
       status: 'OPEN',
     });
-    try {
-      await markConversationAwaitingHuman(connection.tenantId, conversationId, 'keyword');
-    } catch (error) {
-      console.warn('[whatsapp] falha ao marcar conversa aguardando humano:', error);
+    // Envio bloqueado pela corrida com o humano → NÃO transiciona (o
+    // estado novo prevalece; handoff já atendido/assumido não é perdido).
+    if (!sentId.startsWith('skip:')) {
+      try {
+        await markConversationAwaitingHuman(connection.tenantId, conversationId, 'keyword');
+      } catch (error) {
+        console.warn('[whatsapp] falha ao marcar conversa aguardando humano:', error);
+      }
     }
     return { id: sentId };
   }
@@ -363,7 +421,7 @@ export async function processWhatsAppReply(
     : undefined;
 
   const result = await runAgentTurn({
-    agent,
+    agent: { ...agent, responseLength: normalizeResponseLength(agent.responseLength) },
     tenantName: connection.tenant.name,
     history,
     ...(tools ? { tools } : {}),
@@ -387,12 +445,20 @@ export async function processWhatsAppReply(
       body: result.content || DEFAULT_HANDOFF_MESSAGE,
       status: 'OPEN',
     });
-    try {
-      await markConversationAwaitingHuman(connection.tenantId, conversationId, 'llm');
-    } catch (error) {
-      console.warn('[whatsapp] falha ao marcar conversa aguardando humano:', error);
+    if (!sentId.startsWith('skip:')) {
+      try {
+        await markConversationAwaitingHuman(connection.tenantId, conversationId, 'llm');
+      } catch (error) {
+        console.warn('[whatsapp] falha ao marcar conversa aguardando humano:', error);
+      }
     }
     await logUsageIfReal(connection.tenantId, conversationId, result);
+    if (!sentId.startsWith('skip:')) {
+      await auditAiResponse(connection.tenantId, conversationId, {
+        degraded: result.degraded,
+        handoff: true,
+      });
+    }
     return { id: sentId };
   }
 
@@ -407,6 +473,32 @@ export async function processWhatsAppReply(
     status: 'OPEN',
   });
   await logUsageIfReal(connection.tenantId, conversationId, result);
+  if (!sentId.startsWith('skip:')) {
+    await auditAiResponse(connection.tenantId, conversationId, { degraded: result.degraded });
+  }
 
   return { id: sentId };
+}
+
+/**
+ * Auditoria de resposta da IA ENVIADA (spec §22 — evento AI_RESPONSE).
+ * Metadata mínimo sem PII: nunca o corpo da mensagem nem tokens.
+ * Falha de audit é aviso, nunca erro do turno.
+ */
+async function auditAiResponse(
+  tenantId: string,
+  conversationId: string,
+  extra: { degraded?: boolean; handoff?: boolean },
+): Promise<void> {
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action: 'ai.response',
+        tenantId,
+        metadata: { conversationId, ...extra },
+      },
+    });
+  } catch (error) {
+    console.warn('[whatsapp] falha ao auditar resposta da IA:', error);
+  }
 }

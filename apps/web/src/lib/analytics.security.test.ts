@@ -24,6 +24,7 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 import { prisma } from '@smartatende/database';
+import { markAllUnreadConversationsRead } from '@/lib/whatsapp/conversation-core';
 import {
   getContacts,
   getConversationDetail,
@@ -285,6 +286,38 @@ describe('isolamento de tenant na camada de analytics (banco real)', () => {
 
     expect((await getTenantSettings(tenantAId))?.name).toBe('Dash Tenant A');
     expect((await getTenantSettings(tenantBId))?.name).toBe('Dash Tenant B');
+  });
+
+  it('sino: HUMAN_ACTIVE (atendimento humano) conta como não lida e persiste após "marcar todas"', async () => {
+    // Último teste do arquivo: cria a conversa AQUI para não mexer nos
+    // contadores dos testes anteriores.
+    const humanActive = await prisma.conversation.create({
+      data: {
+        tenantId: tenantAId,
+        contactId: contactAId,
+        status: 'HUMAN_ACTIVE',
+        lastHumanMessageAt: new Date(),
+        lastMessagePreview: 'atendimento humano em andamento',
+      },
+    });
+
+    // O sino inclui HUMAN_ACTIVE: o atendente precisa ver a conversa.
+    const unread = await getUnreadConversations(tenantAId);
+    expect(unread).toHaveLength(1);
+    expect(unread[0]?.id).toBe(humanActive.id);
+    expect(await getUnreadCount(tenantAId)).toBe(1);
+
+    // "Marcar todas como lidas" só transiciona UNREAD → OPEN: o pedido de
+    // humano persiste no sino e a IA continua bloqueada.
+    expect(await markAllUnreadConversationsRead(tenantAId)).toBe(0);
+    const after = await prisma.conversation.findUniqueOrThrow({
+      where: { id: humanActive.id },
+      select: { status: true },
+    });
+    expect(after.status).toBe('HUMAN_ACTIVE');
+    expect(await getUnreadCount(tenantAId)).toBe(1);
+
+    await prisma.conversation.deleteMany({ where: { id: humanActive.id } });
   });
 });
 

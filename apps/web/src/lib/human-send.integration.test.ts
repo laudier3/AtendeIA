@@ -3,7 +3,8 @@
  * /api/painel/conversas/[id]/messages com banco REAL e o Graph da Meta
  * MOCKADO (nenhum teste encosta na rede). Ordem de segurança: o envio
  * acontece ANTES de persistir — falha do Graph → 502 e NADA é gravado.
- * Sucesso: OUTBOUND persistido + AWAITING_HUMAN → OPEN (IA reativada) +
+ * Sucesso: OUTBOUND persistido + AWAITING_HUMAN → HUMAN_ACTIVE (IA
+ * bloqueada 60 min) +
  * evento de tempo real + auditoria. Sem conexão ACTIVE → 409 amigável.
  *
  * Projeto `integration` do Vitest (globalSetup exige Postgres + Redis).
@@ -326,7 +327,7 @@ describe('POST /api/painel/conversas/[id]/messages (envio do humano)', () => {
     );
   });
 
-  it('sucesso: envia com o token decriptado, persiste OUTBOUND e reativa a IA (OPEN)', async () => {
+  it('sucesso: envia com o token decriptado, persiste OUTBOUND e BLOQUEIA a IA (HUMAN_ACTIVE + timestamp)', async () => {
     authMock.getCurrentUser.mockResolvedValue(sessionFixture(tenantId));
     graphMock.sendWhatsAppTextMessage.mockResolvedValue({ messageId: 'wamid.teste-123' });
 
@@ -349,7 +350,10 @@ describe('POST /api/painel/conversas/[id]/messages (envio do humano)', () => {
     expect(message.externalId).toBe('wamid.teste-123');
 
     const conversation = await prisma.conversation.findUniqueOrThrow({ where: { id: awaitingId } });
-    expect(conversation.status).toBe('OPEN'); // AWAITING_HUMAN → OPEN: a IA volta a responder
+    // Resposta humana BLOQUEIA a IA (spec §15/§16): HUMAN_ACTIVE + timestamp
+    // dos 60 minutos gravados na mesma transação — nunca OPEN imediato.
+    expect(conversation.status).toBe('HUMAN_ACTIVE');
+    expect(conversation.lastHumanMessageAt).not.toBeNull();
     expect(conversation.lastMessagePreview).toContain('Já anotei');
 
     const audit = await prisma.auditLog.findFirstOrThrow({
@@ -363,5 +367,33 @@ describe('POST /api/painel/conversas/[id]/messages (envio do humano)', () => {
     });
     expect(audit.userId).toBe(userId);
     expect(audit.metadata).toEqual({ conversationId: awaitingId, direction: 'OUTBOUND' });
+  });
+
+  it('nova resposta humana RESETA o timestamp dos 60 minutos', async () => {
+    authMock.getCurrentUser.mockResolvedValue(sessionFixture(tenantId));
+    // Cada envio real ganha um wamid NOVO do Graph — o mesmo id em duas
+    // chamadas violaria Message_externalId_key e mascararia o reset.
+    graphMock.sendWhatsAppTextMessage
+      .mockResolvedValueOnce({ messageId: 'wamid.teste-124' })
+      .mockResolvedValueOnce({ messageId: 'wamid.teste-125' });
+
+    await callPost(awaitingId, { body: 'Primeira resposta.' });
+    const first = await prisma.conversation.findUniqueOrThrow({
+      where: { id: awaitingId },
+      select: { status: true, lastHumanMessageAt: true },
+    });
+    expect(first.status).toBe('HUMAN_ACTIVE');
+
+    // Avança o relógio de brincadeira: a 2ª resposta deve sobrescrever.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await callPost(awaitingId, { body: 'Segunda resposta.' });
+    const second = await prisma.conversation.findUniqueOrThrow({
+      where: { id: awaitingId },
+      select: { status: true, lastHumanMessageAt: true },
+    });
+    expect(second.status).toBe('HUMAN_ACTIVE');
+    expect(second.lastHumanMessageAt!.getTime()).toBeGreaterThan(
+      first.lastHumanMessageAt!.getTime(),
+    );
   });
 });

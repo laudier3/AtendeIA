@@ -512,7 +512,7 @@ describe('Fase 6: comandos, handoff, tools e memória (fetch mockado)', () => {
     });
 
     const outboundId = `wamid_out_${runId}_resume`;
-    const fetchMock = stubFetchRoutes({ llm: 'ok', graph: 'ok' }, outboundId);
+    stubFetchRoutes({ llm: 'ok', graph: 'ok' }, outboundId);
 
     expect(await runJob(scenario.job)).toEqual({ id: outboundId });
 
@@ -730,5 +730,211 @@ describe('Fase 6: comandos, handoff, tools e memória (fetch mockado)', () => {
     const secondSystem = requests[1]?.messages[0]?.content ?? '';
     expect(secondSystem).toContain('MEMÓRIA DO CLIENTE');
     expect(secondSystem).toContain('- Nome: Ana');
+  });
+});
+
+describe('Evolução da IA: regra dos 60 minutos — HUMAN_ACTIVE (spec §15/§16/§19)', () => {
+  const USAGE = { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 };
+
+  function llmOk(content: string) {
+    return jsonResponse({ choices: [{ message: { content } }], usage: USAGE });
+  }
+
+  /** Substitui o corpo do inbound semeado — o job aponta para a linha. */
+  function setInboundBody(inboundId: string, body: string) {
+    return prisma.message.update({ where: { id: inboundId }, data: { body } });
+  }
+
+  /** Coloca a conversa em atendimento humano com o timestamp dado. */
+  async function setHumanActive(scenario: Awaited<ReturnType<typeof seedScenario>>, agoMs: number) {
+    await prisma.conversation.update({
+      where: { id: scenario.conversation.id },
+      data: { status: 'HUMAN_ACTIVE', lastHumanMessageAt: new Date(Date.now() - agoMs) },
+    });
+  }
+
+  it('dentro da janela: IA COMPLETAMENTE silenciosa → skip:human-active, zero fetch, zero OUTBOUND', async () => {
+    const scenario = await seedScenario('human-active-window');
+    await setHumanActive(scenario, 10 * 60 * 1000); // 10 min — dentro dos 60
+    const fetchMock = stubFetchRoutes({ llm: 'ok', graph: 'ok' }, `wamid_out_${runId}_haw`);
+
+    expect(await runJob(scenario.job)).toEqual({ id: 'skip:human-active' });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      await prisma.message.count({
+        where: { conversationId: scenario.conversation.id, direction: 'OUTBOUND' },
+      }),
+    ).toBe(0);
+    const conversation = await prisma.conversation.findUniqueOrThrow({
+      where: { id: scenario.conversation.id },
+    });
+    expect(conversation.status).toBe('HUMAN_ACTIVE'); // nada muda
+  });
+
+  it('janela expirada (61 min): a IA retoma SOZINHA — OPEN + resposta + audit reason:window', async () => {
+    const scenario = await seedScenario('human-active-expired');
+    await setHumanActive(scenario, 61 * 60 * 1000);
+    const outboundId = `wamid_out_${runId}_hae`;
+    stubFetchRoutes({ llm: 'ok', graph: 'ok' }, outboundId);
+
+    expect(await runJob(scenario.job)).toEqual({ id: outboundId });
+
+    const conversation = await prisma.conversation.findUniqueOrThrow({
+      where: { id: scenario.conversation.id },
+    });
+    expect(conversation.status).toBe('OPEN');
+
+    const resumeAudit = await prisma.auditLog.findFirstOrThrow({
+      where: { tenantId: scenario.tenant.id, action: 'conversation.resume_ai' },
+    });
+    expect(resumeAudit.metadata).toEqual({
+      conversationId: scenario.conversation.id,
+      reason: 'window',
+    });
+
+    // Resposta enviada de verdade → evento de auditoria da spec §22.
+    const responseAudit = await prisma.auditLog.findFirstOrThrow({
+      where: { tenantId: scenario.tenant.id, action: 'ai.response' },
+    });
+    expect(responseAudit.metadata).toEqual({
+      conversationId: scenario.conversation.id,
+      degraded: false,
+    });
+  });
+
+  it('keyword de retorno: cliente pede a IA de volta → retoma na hora (reason:keyword)', async () => {
+    const scenario = await seedScenario('human-active-keyword');
+    await setHumanActive(scenario, 5 * 60 * 1000); // 5 min — só a keyword libera
+    await setInboundBody(scenario.inbound.id, 'quero continuar com a ia');
+    const outboundId = `wamid_out_${runId}_hak`;
+    stubFetchRoutes({ llm: 'ok', graph: 'ok' }, outboundId);
+
+    expect(await runJob(scenario.job)).toEqual({ id: outboundId });
+
+    const conversation = await prisma.conversation.findUniqueOrThrow({
+      where: { id: scenario.conversation.id },
+    });
+    expect(conversation.status).toBe('OPEN');
+
+    const resumeAudit = await prisma.auditLog.findFirstOrThrow({
+      where: { tenantId: scenario.tenant.id, action: 'conversation.resume_ai' },
+    });
+    expect(resumeAudit.metadata).toEqual({
+      conversationId: scenario.conversation.id,
+      reason: 'keyword',
+    });
+  });
+
+  it('corrida IA × humano: humano assume DURANTE o LLM → skip:ai-blocked, Graph nunca chamado, audit ai.blocked', async () => {
+    const scenario = await seedScenario('race-awaiting');
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('api.deepseek.com')) {
+        // O LLM "demora": enquanto roda, o HUMANO responde no painel —
+        // a conversa vira AWAITING_HUMAN (handoff já atendido).
+        await prisma.conversation.update({
+          where: { id: scenario.conversation.id },
+          data: { status: 'AWAITING_HUMAN' },
+        });
+        return llmOk('Olá! Como posso ajudar?');
+      }
+      if (url.includes('graph.facebook.com')) {
+        return jsonResponse({ messages: [{ id: `wamid_out_${runId}_race` }] });
+      }
+      return jsonResponse({ error: { message: 'host inesperado' } }, 500);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await runJob(scenario.job)).toEqual({ id: 'skip:ai-blocked' });
+
+    // Graph NUNCA foi chamado: a IA não disputa a conversa com o humano.
+    const graphCalls = fetchMock.mock.calls.filter(([input]) =>
+      String(input).includes('graph.facebook.com'),
+    );
+    expect(graphCalls).toHaveLength(0);
+    expect(
+      await prisma.message.count({
+        where: { conversationId: scenario.conversation.id, direction: 'OUTBOUND' },
+      }),
+    ).toBe(0);
+
+    const blockedAudit = await prisma.auditLog.findFirstOrThrow({
+      where: { tenantId: scenario.tenant.id, action: 'ai.blocked' },
+    });
+    expect(blockedAudit.metadata).toEqual({
+      conversationId: scenario.conversation.id,
+      reason: 'awaiting-human',
+    });
+
+    // O modelo rodou de verdade → uso registrado mesmo com o envio bloqueado.
+    expect(await prisma.aIUsage.count({ where: { tenantId: scenario.tenant.id } })).toBe(1);
+  });
+
+  it('corrida IA × humano: humano RESPONDE durante o LLM → skip:ai-blocked com reason human-active', async () => {
+    const scenario = await seedScenario('race-human-active');
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('api.deepseek.com')) {
+        await prisma.conversation.update({
+          where: { id: scenario.conversation.id },
+          data: { status: 'HUMAN_ACTIVE', lastHumanMessageAt: new Date() },
+        });
+        return llmOk('Olá! Como posso ajudar?');
+      }
+      if (url.includes('graph.facebook.com')) {
+        return jsonResponse({ messages: [{ id: `wamid_out_${runId}_race2` }] });
+      }
+      return jsonResponse({ error: { message: 'host inesperado' } }, 500);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await runJob(scenario.job)).toEqual({ id: 'skip:ai-blocked' });
+
+    const graphCalls = fetchMock.mock.calls.filter(([input]) =>
+      String(input).includes('graph.facebook.com'),
+    );
+    expect(graphCalls).toHaveLength(0);
+
+    const blockedAudit = await prisma.auditLog.findFirstOrThrow({
+      where: { tenantId: scenario.tenant.id, action: 'ai.blocked' },
+    });
+    expect(blockedAudit.metadata).toEqual({
+      conversationId: scenario.conversation.id,
+      reason: 'human-active',
+    });
+  });
+
+  it('corrida IA × humano: conversa APAGADA durante o LLM → skip:ai-blocked com reason deleted', async () => {
+    const scenario = await seedScenario('race-deleted');
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('api.deepseek.com')) {
+        await prisma.conversation.update({
+          where: { id: scenario.conversation.id },
+          data: { deletedAt: new Date() },
+        });
+        return llmOk('Olá! Como posso ajudar?');
+      }
+      if (url.includes('graph.facebook.com')) {
+        return jsonResponse({ messages: [{ id: `wamid_out_${runId}_race3` }] });
+      }
+      return jsonResponse({ error: { message: 'host inesperado' } }, 500);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await runJob(scenario.job)).toEqual({ id: 'skip:ai-blocked' });
+
+    const graphCalls = fetchMock.mock.calls.filter(([input]) =>
+      String(input).includes('graph.facebook.com'),
+    );
+    expect(graphCalls).toHaveLength(0);
+
+    const blockedAudit = await prisma.auditLog.findFirstOrThrow({
+      where: { tenantId: scenario.tenant.id, action: 'ai.blocked' },
+    });
+    expect(blockedAudit.metadata).toEqual({
+      conversationId: scenario.conversation.id,
+      reason: 'deleted',
+    });
   });
 });

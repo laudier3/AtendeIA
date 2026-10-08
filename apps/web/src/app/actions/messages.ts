@@ -6,6 +6,7 @@ import { prisma } from '@smartatende/database';
 
 import { getCurrentUser } from '@/lib/auth';
 import { deleteMessageSoft, editMessageBody } from '@/lib/whatsapp/message-actions';
+import { resumeConversationFromHumanActive } from '@/lib/whatsapp/handoff-core';
 import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 
 /**
@@ -140,4 +141,42 @@ export async function deleteConversationAction(
   if (redirectToList) redirect('/painel/conversas');
 
   return { message: 'Conversa apagada do painel.', ok: true };
+}
+
+export type ResumeHumanActiveState = { message?: string; ok?: boolean };
+
+/**
+ * "Devolver para a IA" (painel): transição HUMAN_ACTIVE → OPEN sem
+ * esperar a janela dos 60 minutos (spec §16 — a exceção controlada pelo
+ * HUMANO do painel). Escopo sempre da sessão; o updateMany condicional
+ * em handoff-core é idempotente e audita reason:'panel'. Se a conversa
+ * já não está HUMAN_ACTIVE (outra aba reativou), a ação responde ok
+ * mesmo assim — o estado desejado (IA respondendo) já é o atual.
+ */
+export async function resumeHumanActiveAction(
+  _prevState: ResumeHumanActiveState,
+  formData: FormData,
+): Promise<ResumeHumanActiveState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+
+  const conversationId = String(formData.get('conversationId') ?? '');
+
+  let resumed: boolean;
+  try {
+    resumed = await resumeConversationFromHumanActive(user.tenant.id, conversationId, 'panel');
+  } catch (error) {
+    console.error('[mensagens] falha ao devolver conversa para a IA:', error);
+    return { message: 'Não foi possível liberar agora. Tente novamente em instantes.' };
+  }
+
+  await publishConversationEvent({ tenantId: user.tenant.id, conversationId, type: 'message' });
+
+  revalidatePath('/painel');
+  revalidatePath('/painel/conversas');
+  revalidatePath(`/painel/conversas/${conversationId}`);
+
+  return resumed
+    ? { message: 'A IA voltou a responder nesta conversa.', ok: true }
+    : { message: 'A conversa não está mais em atendimento humano.', ok: true };
 }

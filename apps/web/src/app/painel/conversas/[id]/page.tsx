@@ -15,6 +15,7 @@ import {
 import { ConversationFeed } from '@/components/painel/conversation-feed';
 import { DeleteConversationButton } from '@/components/painel/delete-conversation-button';
 import { HumanComposer } from '@/components/painel/human-composer';
+import { ResumeHumanActiveButton } from '@/components/painel/resume-human-active-button';
 import { getConversationDetail, requireTenantSession } from '@/lib/analytics';
 import { formatDateTime } from '@/lib/analytics-core';
 import { getWhatsAppConnections } from '@/lib/whatsapp/connection';
@@ -26,6 +27,7 @@ const STATUS_BADGE_VARIANT: Record<ConversationStatusKey, 'default' | 'outline' 
   OPEN: 'outline',
   RESOLVED: 'secondary',
   AWAITING_HUMAN: 'default',
+  HUMAN_ACTIVE: 'default',
 };
 
 /**
@@ -107,6 +109,7 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
             {rating}/5
           </span>
         )}
+        {status === 'HUMAN_ACTIVE' && <ResumeHumanActiveButton conversationId={conversation.id} />}
         <DeleteConversationButton conversationId={conversation.id} variant="page" redirectToList />
       </section>
 
@@ -127,6 +130,7 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
         conversationId={conversation.id}
         hasActiveConnection={hasActiveConnection}
         awaitingHuman={status === 'AWAITING_HUMAN'}
+        humanActive={status === 'HUMAN_ACTIVE'}
       />
     </div>
   );

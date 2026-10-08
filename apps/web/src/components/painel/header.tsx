@@ -258,9 +258,9 @@ export function PainelHeader({
 
   // Abrir o sino = visualizar as notificações = marcar como lida
   // (decisão do usuário). O POST transiciona TODAS as UNREAD → OPEN no
-  // servidor (AWAITING_HUMAN persiste — exige ação humana), marca as
-  // notificações do sistema como lidas e devolve as listas frescas;
-  // aplicar direto evita esperar o ciclo de polling de 15s.
+  // servidor (AWAITING_HUMAN/HUMAN_ACTIVE persistem — exigem ação
+  // humana), marca as notificações do sistema como lidas e devolve as
+  // listas frescas; aplicar direto evita esperar o ciclo de polling de 15s.
   // Guarda de requisição em voo: reaberturas rápidas não empilham POSTs.
   const markReadInFlight = useRef(false);
   const markNotificationsRead = useCallback(async () => {

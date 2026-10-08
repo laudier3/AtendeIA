@@ -13,6 +13,9 @@ type HumanComposerProps = {
   hasActiveConnection: boolean;
   /** AWAITING_HUMAN — dica de que o cliente espera um humano. */
   awaitingHuman: boolean;
+  /** HUMAN_ACTIVE — atendimento humano em curso; a IA está bloqueada
+   * 60 min após a última resposta humana (regra backend, spec §16). */
+  humanActive: boolean;
 };
 
 /**
@@ -21,12 +24,15 @@ type HumanComposerProps = {
  * desfecho (Graph falhou → nada é gravado e o erro aparece aqui); sucesso
  * limpa o campo e o refresh atualiza o badge de status (a mensagem em si
  * chega pelo SSE/polling do ConversationFeed). Sem conexão ACTIVE o envio
- * fica desabilitado com aviso honesto.
+ * fica desabilitado com aviso honesto. Cada envio grava HUMAN_ACTIVE +
+ * lastHumanMessageAt — a IA só reassume por keyword do cliente, pelo
+ * botão "Devolver para a IA" ou após a janela de 60 minutos.
  */
 export function HumanComposer({
   conversationId,
   hasActiveConnection,
   awaitingHuman,
+  humanActive,
 }: HumanComposerProps) {
   const router = useRouter();
   const [text, setText] = useState('');
@@ -51,8 +57,8 @@ export function HumanComposer({
         return;
       }
       setText('');
-      // Status da conversa (AWAITING_HUMAN → OPEN) é renderizado pelo RSC
-      // — o refresh revalida o badge; o feed pega a linha OUTBOUND sozinho.
+      // Status da conversa (→ HUMAN_ACTIVE) é renderizado pelo RSC — o
+      // refresh revalida o badge; o feed pega a linha OUTBOUND sozinho.
       router.refresh();
     } catch {
       setError('Não foi possível enviar. Verifique sua conexão e tente novamente.');
@@ -71,6 +77,11 @@ export function HumanComposer({
       {awaitingHuman ? (
         <p className="mt-1 text-xs text-muted-foreground">
           Cliente aguardando humano — responda por aqui; a IA volta a responder depois.
+        </p>
+      ) : humanActive ? (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Atendimento humano em andamento — a IA fica silenciosa por até 60 min após sua resposta
+          (ou use “Devolver para a IA” para liberar antes).
         </p>
       ) : (
         <p className="mt-1 text-xs text-muted-foreground">

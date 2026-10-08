@@ -50,9 +50,10 @@ export async function GET(
  * na Meta; outro número dá #131030) e, em #131030, cai para as demais
  * ACTIVE do tenant (0 conexões → erro amigável 409). Ordem de segurança:
  * o Graph é chamado ANTES de persistir — falha do envio (502) não grava
- * nada. A persistência usa status OPEN: responder tira a conversa de
- * AWAITING_HUMAN e reativa a IA para as próximas mensagens do cliente.
- * Sem gate de assinatura — envio manual não é custo de LLM.
+ * nada. A persistência usa status HUMAN_ACTIVE + lastHumanMessageAt:
+ * a resposta humana BLOQUEIA a IA por 60 minutos (spec §15/§16) — a IA
+ * só reassume por keyword do cliente, pelo botão do painel ou quando a
+ * janela expira. Sem gate de assinatura — envio manual não é custo de LLM.
  */
 export async function POST(
   request: Request,
@@ -80,7 +81,8 @@ export async function POST(
   }
 
   // Conversa do MESMO tenant (anti-IDOR) e não deletada, com o telefone
-  // do contato — o envio manual também reativa conversa RESOLVED (OPEN).
+  // do contato — o envio manual também reativa conversa RESOLVED (entra
+  // como HUMAN_ACTIVE: a IA fica bloqueada 60 min, spec §15/§16).
   const conversation = await prisma.conversation.findFirst({
     where: { id, tenantId: user.tenant.id, deletedAt: null },
     select: { connectionId: true, contact: { select: { phone: true } } },
@@ -181,7 +183,11 @@ export async function POST(
       direction: 'OUTBOUND',
       body: parsed.data.body,
       preview: previewFromBody(parsed.data.body),
-      status: 'OPEN',
+      // Resposta do humano BLOQUEIA a IA: HUMAN_ACTIVE + timestamp na MESMA
+      // transação (regra dos 60 min no worker — spec §15/§16). Nova resposta
+      // humana reseta o contador (timestamp sobrescrito).
+      status: 'HUMAN_ACTIVE',
+      lastHumanMessageAt: new Date(),
       externalId,
     });
   } catch (error) {

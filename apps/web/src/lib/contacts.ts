@@ -67,7 +67,7 @@ export type ContactListItem = {
   source: ContactSourceKey;
   createdAt: Date;
   conversationCount: number;
-  lastStatus: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | null;
+  lastStatus: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE' | null;
   lastMessageAt: Date | null;
 };
 
@@ -91,7 +91,7 @@ export type ContactDetail = {
   createdAt: Date;
   conversations: Array<{
     id: string;
-    status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
+    status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE';
     lastMessageAt: Date | null;
   }>;
 };
@@ -322,6 +322,7 @@ export const exportContactsCsv = cache(
       UNREAD: 'Não lido',
       RESOLVED: 'Resolvido',
       AWAITING_HUMAN: 'Aguardando humano',
+      HUMAN_ACTIVE: 'Atendimento humano',
     };
 
     const lines = [

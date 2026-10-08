@@ -297,6 +297,45 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
     ).toBe(1);
   });
 
+  it('conversa HUMAN_ACTIVE é REUSADA e o estado + timestamp dos 60 min são preservados', async () => {
+    const conversation = await prisma.conversation.findFirstOrThrow({
+      where: { tenantId },
+      include: { contact: { select: { phone: true } } },
+    });
+    if (!conversation.contact.phone) throw new Error('contato sem phone na fixture');
+    const humanAt = new Date(Date.now() - 10 * 60 * 1000); // 10 min atrás — dentro da janela
+    await prisma.conversation.update({
+      where: { id: conversation.id },
+      data: { status: 'HUMAN_ACTIVE', lastHumanMessageAt: humanAt },
+    });
+
+    const id = `wamid_${runId}_humanactive`;
+    messageIds.push(id);
+    const body = makePayload([{ id, from: conversation.contact.phone, body: 'oi, ainda tá aí?' }]);
+
+    const response = await POST(postRequest(`${BASE}/${connectionId}`, body, sign(body)), {
+      params: Promise.resolve({ connectionId }),
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ received: true, messages: 1, statuses: 0 });
+
+    const inbound = await prisma.message.findUniqueOrThrow({ where: { externalId: id } });
+    expect(inbound.direction).toBe('INBOUND');
+
+    // Mesma conversa (nunca uma nova — abrir uma nova ACORDARIA a IA) e
+    // o estado de negócio preservado: a mensagem chega, o atendimento
+    // humano segue e o relógio dos 60 minutos NÃO é reiniciado pelo cliente.
+    expect(inbound.conversationId).toBe(conversation.id);
+    const refreshed = await prisma.conversation.findUniqueOrThrow({
+      where: { id: conversation.id },
+    });
+    expect(refreshed.status).toBe('HUMAN_ACTIVE');
+    expect(refreshed.lastHumanMessageAt?.getTime()).toBe(humanAt.getTime());
+    expect(
+      await prisma.conversation.count({ where: { tenantId, contactId: conversation.contactId } }),
+    ).toBe(1);
+  });
+
   it('payload de outro phoneNumberId → 0 mensagens, nenhuma linha', async () => {
     const waId = `55119998${runId.replace(/-/g, '').slice(0, 7)}`;
     const body = makePayload([{ id: `wamid_${runId}_alheio`, from: waId }], {

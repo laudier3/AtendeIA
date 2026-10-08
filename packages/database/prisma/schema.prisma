@@ -99,6 +99,7 @@ enum ConversationStatus {
   UNREAD // Não lido (mensagem nova do cliente)
   RESOLVED // Resolvido
   AWAITING_HUMAN // IA pausada — aguardando atendente humano (Fase 6)
+  HUMAN_ACTIVE // Humano respondeu — IA silenciosa até 60min sem resposta humana
 }
 
 /// Tipo de item de conhecimento do agente (spec §9 — dados de negócio
@@ -432,6 +433,11 @@ model Conversation {
   contactId         String             @db.Uuid
   contact           Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
   status            ConversationStatus @default(OPEN)
+  /// Última mensagem enviada pelo HUMANO no painel. Governa a regra dos
+  /// 60 minutos: enquanto HUMAN_ACTIVE, a IA só reassume quando
+  /// now - lastHumanMessageAt >= 60min (ou o cliente pede explicitamente).
+  /// Null = nunca houve resposta humana (só a rota do painel escreve).
+  lastHumanMessageAt DateTime?
   rating            Int? // 1–5, dado pelo cliente (satisfação)
   lastMessagePreview String?
   lastMessageAt     DateTime           @default(now())
@@ -590,6 +596,10 @@ model AIAgent {
   tone        String
   language    String   @default("pt-BR")
   objective   String
+  /// Uso de emojis nas respostas (spec §7): true = com moderação.
+  useEmojis   Boolean  @default(true)
+  /// Tamanho das respostas (spec §7): curto | medio | longo.
+  responseLength String @default("medio")
   active      Boolean  @default(true)
   model       String? // modelo de LLM opcional (default do provider quando null)
   temperature Float? // 0–2; default do provider quando null

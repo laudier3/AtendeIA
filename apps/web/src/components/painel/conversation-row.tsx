@@ -17,6 +17,7 @@ const STATUS_BADGE_VARIANT: Record<ConversationStatusKey, 'default' | 'outline' 
   OPEN: 'outline',
   RESOLVED: 'secondary',
   AWAITING_HUMAN: 'default',
+  HUMAN_ACTIVE: 'default',
 };
 
 /**

@@ -11,6 +11,16 @@ import { prisma } from '@smartatende/database';
 export const DEFAULT_HANDOFF_MESSAGE =
   'Claro! Vou chamar um atendente humano. Um momento, por favor.';
 
+/**
+ * Janela da regra dos 60 minutos (spec §16): depois de uma mensagem do
+ * HUMANO, a IA fica silenciosa e só reassume quando
+ * now - lastHumanMessageAt >= este valor (ou o cliente pede
+ * explicitamente para voltar para a IA). Controle 100% backend — o
+ * check acontece no worker ao processar cada inbound, sem timer de
+ * navegador.
+ */
+export const HUMAN_ACTIVE_WINDOW_MS = 60 * 60 * 1000;
+
 /** Normaliza para detecção: trim, lowercase, sem acentos (NFD). */
 export function normalizeForDetection(text: string): string {
   return text
@@ -137,5 +147,82 @@ export async function resumeConversationFromAwaitingHuman(
   } catch (error) {
     console.warn('[whatsapp] falha ao auditar retorno à IA:', error);
   }
+  return true;
+}
+
+export type HumanActiveResumeReason = 'keyword' | 'panel' | 'window';
+
+/** Audita `conversation.resume_ai` — falha de audit nunca derruba o fluxo. */
+async function auditResumeFromHumanActive(
+  tenantId: string,
+  conversationId: string,
+  reason: HumanActiveResumeReason,
+): Promise<void> {
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action: 'conversation.resume_ai',
+        tenantId,
+        metadata: { conversationId, reason },
+      },
+    });
+  } catch (error) {
+    console.warn('[whatsapp] falha ao auditar retorno à IA:', error);
+  }
+}
+
+/**
+ * Transição HUMAN_ACTIVE → OPEN: keyword do cliente, botão do painel ou
+ * janela dos 60 minutos expirada. Idempotente — se o status já não é
+ * HUMAN_ACTIVE (ex.: outra resposta humana recém-escrita), o updateMany
+ * casa 0 linhas e não mexe em nada. Retorna true quando a transição
+ * aconteceu.
+ */
+export async function resumeConversationFromHumanActive(
+  tenantId: string,
+  conversationId: string,
+  reason: HumanActiveResumeReason,
+): Promise<boolean> {
+  const updated = await prisma.conversation.updateMany({
+    where: { id: conversationId, tenantId, deletedAt: null, status: 'HUMAN_ACTIVE' },
+    data: { status: 'OPEN' },
+  });
+  if (updated.count === 0) return false;
+
+  await auditResumeFromHumanActive(tenantId, conversationId, reason);
+  return true;
+}
+
+/**
+ * Variante da regra dos 60 minutos: só transiciona HUMAN_ACTIVE → OPEN
+ * quando a última mensagem humana tem >= 60 minutos. A condição de tempo
+ * vive no `where` do updateMany — à prova de corrida: se o humano
+ * responder de novo ENTRE a leitura do caller e este write, o timestamp
+ * muda, 0 linhas casam e a IA permanece bloqueada (o contador reiniciou).
+ * Timestamp null (linhas antigas/migradas) é tratado como NUNCA expirado
+ * — o botão do painel continua disponível para liberar.
+ */
+export async function resumeConversationFromHumanActiveIfExpired(
+  tenantId: string,
+  conversationId: string,
+  lastHumanMessageAt: Date | null,
+): Promise<boolean> {
+  if (lastHumanMessageAt === null) return false;
+  const cutoff = new Date(Date.now() - HUMAN_ACTIVE_WINDOW_MS);
+  if (lastHumanMessageAt.getTime() > cutoff.getTime()) return false;
+
+  const updated = await prisma.conversation.updateMany({
+    where: {
+      id: conversationId,
+      tenantId,
+      deletedAt: null,
+      status: 'HUMAN_ACTIVE',
+      lastHumanMessageAt: { lte: cutoff },
+    },
+    data: { status: 'OPEN' },
+  });
+  if (updated.count === 0) return false;
+
+  await auditResumeFromHumanActive(tenantId, conversationId, 'window');
   return true;
 }

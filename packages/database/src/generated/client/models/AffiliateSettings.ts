@@ -475,7 +475,7 @@ export type $AffiliateSettingsPayload<ExtArgs extends runtime.Types.Extensions.I
     id: number
     programEnabled: boolean
     /**
-     * R$ 50,00 por conversão elegível (spec: constante única, nunca espalhada).
+     * R$ 20,00 por conversão elegível (constante única, nunca espalhada).
      */
     commissionAmountCents: number
     /**

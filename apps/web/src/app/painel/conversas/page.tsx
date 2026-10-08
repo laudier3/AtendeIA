@@ -22,7 +22,8 @@ const STATUS_TABS: Array<{ value: ConversationStatusFilter; label: string }> = [
   { value: 'ALL', label: 'Todas' },
   { value: 'OPEN', label: 'Em andamento' },
   { value: 'UNREAD', label: 'Não lido' },
-  { value: 'AWAITING_HUMAN', label: 'Aguardando humano' },
+  // Pseudo-filtro HUMAN: aguardando atendente + atendimento humano em curso.
+  { value: 'HUMAN', label: 'Aguardando humano' },
   { value: 'RESOLVED', label: 'Resolvido' },
 ];
 

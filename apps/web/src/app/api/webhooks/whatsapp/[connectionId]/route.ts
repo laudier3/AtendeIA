@@ -144,14 +144,18 @@ export async function POST(
 
       let messageId: string;
       try {
-        // Preserva AWAITING_HUMAN na escrita: mensagem nova do cliente em
-        // conversa aguardando humano NÃO "desliga" o estado no painel.
+        // Preserva AWAITING_HUMAN/HUMAN_ACTIVE na escrita: mensagem nova do
+        // cliente em conversa aguardando humano (ou em atendimento humano)
+        // NÃO "desliga" o estado no painel — a IA continua pausada/bloqueada.
         ({ messageId } = await appendMessageAndTouch({
           conversationId: conversation.id,
           direction: 'INBOUND',
           body: message.body,
           preview: previewFromBody(message.body),
-          status: conversation.status === 'AWAITING_HUMAN' ? 'AWAITING_HUMAN' : 'UNREAD',
+          status:
+            conversation.status === 'AWAITING_HUMAN' || conversation.status === 'HUMAN_ACTIVE'
+              ? conversation.status
+              : 'UNREAD',
           externalId: message.messageId,
         }));
       } catch (error) {

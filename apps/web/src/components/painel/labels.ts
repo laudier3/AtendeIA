@@ -21,6 +21,7 @@ export const CONVERSATION_STATUS_LABELS = {
   UNREAD: 'Não lido',
   RESOLVED: 'Resolvido',
   AWAITING_HUMAN: 'Aguardando humano',
+  HUMAN_ACTIVE: 'Atendimento humano',
 } as const;
 
 export type ConversationStatusKey = keyof typeof CONVERSATION_STATUS_LABELS;

@@ -40,6 +40,7 @@ export type ConversationMinAggregateOutputType = {
   tenantId: string | null
   contactId: string | null
   status: $Enums.ConversationStatus | null
+  lastHumanMessageAt: Date | null
   rating: number | null
   lastMessagePreview: string | null
   lastMessageAt: Date | null
@@ -55,6 +56,7 @@ export type ConversationMaxAggregateOutputType = {
   tenantId: string | null
   contactId: string | null
   status: $Enums.ConversationStatus | null
+  lastHumanMessageAt: Date | null
   rating: number | null
   lastMessagePreview: string | null
   lastMessageAt: Date | null
@@ -70,6 +72,7 @@ export type ConversationCountAggregateOutputType = {
   tenantId: number
   contactId: number
   status: number
+  lastHumanMessageAt: number
   rating: number
   lastMessagePreview: number
   lastMessageAt: number
@@ -95,6 +98,7 @@ export type ConversationMinAggregateInputType = {
   tenantId?: true
   contactId?: true
   status?: true
+  lastHumanMessageAt?: true
   rating?: true
   lastMessagePreview?: true
   lastMessageAt?: true
@@ -110,6 +114,7 @@ export type ConversationMaxAggregateInputType = {
   tenantId?: true
   contactId?: true
   status?: true
+  lastHumanMessageAt?: true
   rating?: true
   lastMessagePreview?: true
   lastMessageAt?: true
@@ -125,6 +130,7 @@ export type ConversationCountAggregateInputType = {
   tenantId?: true
   contactId?: true
   status?: true
+  lastHumanMessageAt?: true
   rating?: true
   lastMessagePreview?: true
   lastMessageAt?: true
@@ -227,6 +233,7 @@ export type ConversationGroupByOutputType = {
   tenantId: string
   contactId: string
   status: $Enums.ConversationStatus
+  lastHumanMessageAt: Date | null
   rating: number | null
   lastMessagePreview: string | null
   lastMessageAt: Date
@@ -265,6 +272,7 @@ export type ConversationWhereInput = {
   tenantId?: Prisma.UuidFilter<"Conversation"> | string
   contactId?: Prisma.UuidFilter<"Conversation"> | string
   status?: Prisma.EnumConversationStatusFilter<"Conversation"> | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   rating?: Prisma.IntNullableFilter<"Conversation"> | number | null
   lastMessagePreview?: Prisma.StringNullableFilter<"Conversation"> | string | null
   lastMessageAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
@@ -286,6 +294,7 @@ export type ConversationOrderByWithRelationInput = {
   tenantId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastHumanMessageAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rating?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
@@ -310,6 +319,7 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   tenantId?: Prisma.UuidFilter<"Conversation"> | string
   contactId?: Prisma.UuidFilter<"Conversation"> | string
   status?: Prisma.EnumConversationStatusFilter<"Conversation"> | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   rating?: Prisma.IntNullableFilter<"Conversation"> | number | null
   lastMessagePreview?: Prisma.StringNullableFilter<"Conversation"> | string | null
   lastMessageAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
@@ -331,6 +341,7 @@ export type ConversationOrderByWithAggregationInput = {
   tenantId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastHumanMessageAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rating?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
@@ -354,6 +365,7 @@ export type ConversationScalarWhereWithAggregatesInput = {
   tenantId?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   contactId?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   status?: Prisma.EnumConversationStatusWithAggregatesFilter<"Conversation"> | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Conversation"> | Date | string | null
   rating?: Prisma.IntNullableWithAggregatesFilter<"Conversation"> | number | null
   lastMessagePreview?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
   lastMessageAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
@@ -367,6 +379,7 @@ export type ConversationScalarWhereWithAggregatesInput = {
 export type ConversationCreateInput = {
   id?: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -386,6 +399,7 @@ export type ConversationUncheckedCreateInput = {
   tenantId: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -401,6 +415,7 @@ export type ConversationUncheckedCreateInput = {
 export type ConversationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -420,6 +435,7 @@ export type ConversationUncheckedUpdateInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -437,6 +453,7 @@ export type ConversationCreateManyInput = {
   tenantId: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -450,6 +467,7 @@ export type ConversationCreateManyInput = {
 export type ConversationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -463,6 +481,7 @@ export type ConversationUncheckedUpdateManyInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -488,6 +507,7 @@ export type ConversationCountOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastHumanMessageAt?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
@@ -507,6 +527,7 @@ export type ConversationMaxOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastHumanMessageAt?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
@@ -522,6 +543,7 @@ export type ConversationMinOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastHumanMessageAt?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   lastMessagePreview?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
@@ -759,6 +781,7 @@ export type ConversationUpdateOneWithoutAppointmentsNestedInput = {
 export type ConversationCreateWithoutTenantInput = {
   id?: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -776,6 +799,7 @@ export type ConversationUncheckedCreateWithoutTenantInput = {
   id?: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -822,6 +846,7 @@ export type ConversationScalarWhereInput = {
   tenantId?: Prisma.UuidFilter<"Conversation"> | string
   contactId?: Prisma.UuidFilter<"Conversation"> | string
   status?: Prisma.EnumConversationStatusFilter<"Conversation"> | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   rating?: Prisma.IntNullableFilter<"Conversation"> | number | null
   lastMessagePreview?: Prisma.StringNullableFilter<"Conversation"> | string | null
   lastMessageAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
@@ -835,6 +860,7 @@ export type ConversationScalarWhereInput = {
 export type ConversationCreateWithoutDeletedByInput = {
   id?: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -853,6 +879,7 @@ export type ConversationUncheckedCreateWithoutDeletedByInput = {
   tenantId: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -893,6 +920,7 @@ export type ConversationUpdateManyWithWhereWithoutDeletedByInput = {
 export type ConversationCreateWithoutContactInput = {
   id?: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -910,6 +938,7 @@ export type ConversationUncheckedCreateWithoutContactInput = {
   id?: string
   tenantId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -951,6 +980,7 @@ export type ConversationUpdateManyWithWhereWithoutContactInput = {
 export type ConversationCreateWithoutMessagesInput = {
   id?: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -969,6 +999,7 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   tenantId: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -999,6 +1030,7 @@ export type ConversationUpdateToOneWithWhereWithoutMessagesInput = {
 export type ConversationUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1017,6 +1049,7 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1031,6 +1064,7 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
 export type ConversationCreateWithoutConnectionInput = {
   id?: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -1049,6 +1083,7 @@ export type ConversationUncheckedCreateWithoutConnectionInput = {
   tenantId: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -1089,6 +1124,7 @@ export type ConversationUpdateManyWithWhereWithoutConnectionInput = {
 export type ConversationCreateWithoutAppointmentsInput = {
   id?: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -1107,6 +1143,7 @@ export type ConversationUncheckedCreateWithoutAppointmentsInput = {
   tenantId: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -1137,6 +1174,7 @@ export type ConversationUpdateToOneWithWhereWithoutAppointmentsInput = {
 export type ConversationUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1155,6 +1193,7 @@ export type ConversationUncheckedUpdateWithoutAppointmentsInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1170,6 +1209,7 @@ export type ConversationCreateManyTenantInput = {
   id?: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -1183,6 +1223,7 @@ export type ConversationCreateManyTenantInput = {
 export type ConversationUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1200,6 +1241,7 @@ export type ConversationUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1216,6 +1258,7 @@ export type ConversationUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1231,6 +1274,7 @@ export type ConversationCreateManyDeletedByInput = {
   tenantId: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -1243,6 +1287,7 @@ export type ConversationCreateManyDeletedByInput = {
 export type ConversationUpdateWithoutDeletedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1261,6 +1306,7 @@ export type ConversationUncheckedUpdateWithoutDeletedByInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1277,6 +1323,7 @@ export type ConversationUncheckedUpdateManyWithoutDeletedByInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1290,6 +1337,7 @@ export type ConversationCreateManyContactInput = {
   id?: string
   tenantId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -1303,6 +1351,7 @@ export type ConversationCreateManyContactInput = {
 export type ConversationUpdateWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1320,6 +1369,7 @@ export type ConversationUncheckedUpdateWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1336,6 +1386,7 @@ export type ConversationUncheckedUpdateManyWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1351,6 +1402,7 @@ export type ConversationCreateManyConnectionInput = {
   tenantId: string
   contactId: string
   status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
   rating?: number | null
   lastMessagePreview?: string | null
   lastMessageAt?: Date | string
@@ -1363,6 +1415,7 @@ export type ConversationCreateManyConnectionInput = {
 export type ConversationUpdateWithoutConnectionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1381,6 +1434,7 @@ export type ConversationUncheckedUpdateWithoutConnectionInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1397,6 +1451,7 @@ export type ConversationUncheckedUpdateManyWithoutConnectionInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1451,6 +1506,7 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   tenantId?: boolean
   contactId?: boolean
   status?: boolean
+  lastHumanMessageAt?: boolean
   rating?: boolean
   lastMessagePreview?: boolean
   lastMessageAt?: boolean
@@ -1473,6 +1529,7 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   tenantId?: boolean
   contactId?: boolean
   status?: boolean
+  lastHumanMessageAt?: boolean
   rating?: boolean
   lastMessagePreview?: boolean
   lastMessageAt?: boolean
@@ -1492,6 +1549,7 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   tenantId?: boolean
   contactId?: boolean
   status?: boolean
+  lastHumanMessageAt?: boolean
   rating?: boolean
   lastMessagePreview?: boolean
   lastMessageAt?: boolean
@@ -1511,6 +1569,7 @@ export type ConversationSelectScalar = {
   tenantId?: boolean
   contactId?: boolean
   status?: boolean
+  lastHumanMessageAt?: boolean
   rating?: boolean
   lastMessagePreview?: boolean
   lastMessageAt?: boolean
@@ -1521,7 +1580,7 @@ export type ConversationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "status" | "rating" | "lastMessagePreview" | "lastMessageAt" | "deletedAt" | "deletedById" | "connectionId" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "status" | "lastHumanMessageAt" | "rating" | "lastMessagePreview" | "lastMessageAt" | "deletedAt" | "deletedById" | "connectionId" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
@@ -1559,6 +1618,13 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     tenantId: string
     contactId: string
     status: $Enums.ConversationStatus
+    /**
+     * Última mensagem enviada pelo HUMANO no painel. Governa a regra dos
+     * 60 minutos: enquanto HUMAN_ACTIVE, a IA só reassume quando
+     * now - lastHumanMessageAt >= 60min (ou o cliente pede explicitamente).
+     * Null = nunca houve resposta humana (só a rota do painel escreve).
+     */
+    lastHumanMessageAt: Date | null
     rating: number | null
     lastMessagePreview: string | null
     lastMessageAt: Date
@@ -2012,6 +2078,7 @@ export interface ConversationFieldRefs {
   readonly tenantId: Prisma.FieldRef<"Conversation", 'String'>
   readonly contactId: Prisma.FieldRef<"Conversation", 'String'>
   readonly status: Prisma.FieldRef<"Conversation", 'ConversationStatus'>
+  readonly lastHumanMessageAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly rating: Prisma.FieldRef<"Conversation", 'Int'>
   readonly lastMessagePreview: Prisma.FieldRef<"Conversation", 'String'>
   readonly lastMessageAt: Prisma.FieldRef<"Conversation", 'DateTime'>

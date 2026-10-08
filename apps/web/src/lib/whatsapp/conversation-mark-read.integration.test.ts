@@ -1,8 +1,9 @@
 /**
  * markConversationRead (Fase 6): banco REAL (Postgres do compose), sem
  * rede. A abertura da conversa no painel transiciona SÓ UNREAD → OPEN —
- * AWAITING_HUMAN/RESOLVED/OPEN/deletada e conversa de outro tenant
- * ficam intocadas (updateMany condicional escopado por tenantId).
+ * AWAITING_HUMAN/HUMAN_ACTIVE/RESOLVED/OPEN/deletada e conversa de
+ * outro tenant ficam intocadas (updateMany condicional escopado por
+ * tenantId).
  *
  * Projeto `integration` do Vitest (globalSetup exige Postgres).
  */
@@ -22,6 +23,7 @@ let tenantA = '';
 let tenantB = '';
 let conversationUnread = '';
 let conversationAwaiting = '';
+let conversationHumanActive = '';
 let conversationResolved = '';
 let conversationOpen = '';
 let conversationDeleted = '';
@@ -46,12 +48,20 @@ beforeAll(async () => {
     data: { tenantId: tenantA, name: 'Cliente MarkRead', phone: '5511900000003', type: 'LEAD' },
   });
 
-  const [unread, awaiting, resolved, open, deleted, other] = await Promise.all([
+  const [unread, awaiting, humanActive, resolved, open, deleted, other] = await Promise.all([
     prisma.conversation.create({
       data: { tenantId: tenantA, contactId: contact.id, status: 'UNREAD' },
     }),
     prisma.conversation.create({
       data: { tenantId: tenantA, contactId: contact.id, status: 'AWAITING_HUMAN' },
+    }),
+    prisma.conversation.create({
+      data: {
+        tenantId: tenantA,
+        contactId: contact.id,
+        status: 'HUMAN_ACTIVE',
+        lastHumanMessageAt: new Date(),
+      },
     }),
     prisma.conversation.create({
       data: { tenantId: tenantA, contactId: contact.id, status: 'RESOLVED' },
@@ -68,6 +78,7 @@ beforeAll(async () => {
   ]);
   conversationUnread = unread.id;
   conversationAwaiting = awaiting.id;
+  conversationHumanActive = humanActive.id;
   conversationResolved = resolved.id;
   conversationOpen = open.id;
   conversationDeleted = deleted.id;
@@ -103,6 +114,11 @@ describe('markConversationRead', () => {
     expect(await statusOf(conversationAwaiting)).toBe('AWAITING_HUMAN');
   });
 
+  it('HUMAN_ACTIVE fica intocada (abrir o sino não acorda a IA)', async () => {
+    expect(await markConversationRead(tenantA, conversationHumanActive)).toBe(false);
+    expect(await statusOf(conversationHumanActive)).toBe('HUMAN_ACTIVE');
+  });
+
   it('RESOLVED e OPEN ficam intocadas', async () => {
     expect(await markConversationRead(tenantA, conversationResolved)).toBe(false);
     expect(await markConversationRead(tenantA, conversationOpen)).toBe(false);
@@ -125,12 +141,13 @@ describe('markAllUnreadConversationsRead', () => {
   let unreadA = '';
   let unreadB = '';
   let awaitingFresh = '';
+  let humanActiveFresh = '';
   let deletedFresh = '';
   let unreadOtherTenant = '';
 
   beforeAll(async () => {
     const contact = await prisma.contact.findFirstOrThrow({ where: { tenantId: tenantA } });
-    const [a, b, awaiting, deleted, other] = await Promise.all([
+    const [a, b, awaiting, humanActive, deleted, other] = await Promise.all([
       prisma.conversation.create({
         data: { tenantId: tenantA, contactId: contact.id, status: 'UNREAD' },
       }),
@@ -139,6 +156,14 @@ describe('markAllUnreadConversationsRead', () => {
       }),
       prisma.conversation.create({
         data: { tenantId: tenantA, contactId: contact.id, status: 'AWAITING_HUMAN' },
+      }),
+      prisma.conversation.create({
+        data: {
+          tenantId: tenantA,
+          contactId: contact.id,
+          status: 'HUMAN_ACTIVE',
+          lastHumanMessageAt: new Date(),
+        },
       }),
       prisma.conversation.create({
         data: { tenantId: tenantA, contactId: contact.id, status: 'UNREAD', deletedAt: new Date() },
@@ -150,6 +175,7 @@ describe('markAllUnreadConversationsRead', () => {
     unreadA = a.id;
     unreadB = b.id;
     awaitingFresh = awaiting.id;
+    humanActiveFresh = humanActive.id;
     deletedFresh = deleted.id;
     unreadOtherTenant = other.id;
   });
@@ -160,8 +186,9 @@ describe('markAllUnreadConversationsRead', () => {
     expect(await statusOf(unreadB)).toBe('OPEN');
   });
 
-  it('AWAITING_HUMAN, deletada e conversa de OUTRO tenant ficam intocadas', async () => {
+  it('AWAITING_HUMAN, HUMAN_ACTIVE, deletada e conversa de OUTRO tenant ficam intocadas', async () => {
     expect(await statusOf(awaitingFresh)).toBe('AWAITING_HUMAN');
+    expect(await statusOf(humanActiveFresh)).toBe('HUMAN_ACTIVE');
     expect(await statusOf(deletedFresh)).toBe('UNREAD');
     expect(await statusOf(unreadOtherTenant)).toBe('UNREAD');
   });

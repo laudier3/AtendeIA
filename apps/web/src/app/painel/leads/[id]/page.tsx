@@ -30,6 +30,7 @@ const STATUS_BADGE: Record<ConversationStatusKey, 'default' | 'outline' | 'secon
   OPEN: 'outline',
   RESOLVED: 'secondary',
   AWAITING_HUMAN: 'default',
+  HUMAN_ACTIVE: 'default',
 };
 
 /**

@@ -213,7 +213,7 @@ export type RecentConversation = {
   id: string;
   contactName: string;
   contactType: 'LEAD' | 'CLIENT';
-  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
+  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE';
   rating: number | null;
   lastMessagePreview: string | null;
   lastMessageAt: Date;
@@ -250,11 +250,16 @@ export type UnreadNotification = {
 };
 
 /** Conversas que pedem atenção humana (feed de notificações do header):
- * não lidas + aguardando atendente (Fase 6 — a IA pausa e o sino toca). */
+ * não lidas + aguardando atendente (Fase 6 — a IA pausa e o sino toca) +
+ * atendimento humano em curso (HUMAN_ACTIVE — a IA está bloqueada 60 min). */
 export const getUnreadConversations = cache(
   async (tenantId: string, limit = 10): Promise<UnreadNotification[]> => {
     const conversations = await prisma.conversation.findMany({
-      where: { tenantId, deletedAt: null, status: { in: ['UNREAD', 'AWAITING_HUMAN'] } },
+      where: {
+        tenantId,
+        deletedAt: null,
+        status: { in: ['UNREAD', 'AWAITING_HUMAN', 'HUMAN_ACTIVE'] },
+      },
       orderBy: { lastMessageAt: 'desc' },
       take: limit,
       select: {
@@ -272,14 +277,24 @@ export const getUnreadConversations = cache(
 );
 
 /** Total de conversas que pedem atenção (badge do sino): não lidas +
- * aguardando humano. */
+ * aguardando humano + atendimento humano em curso. */
 export const getUnreadCount = cache(async (tenantId: string): Promise<number> =>
   prisma.conversation.count({
-    where: { tenantId, deletedAt: null, status: { in: ['UNREAD', 'AWAITING_HUMAN'] } },
+    where: {
+      tenantId,
+      deletedAt: null,
+      status: { in: ['UNREAD', 'AWAITING_HUMAN', 'HUMAN_ACTIVE'] },
+    },
   }),
 );
 
-export type ConversationStatusFilter = 'ALL' | 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
+/**
+ * Filtro de status da lista. `HUMAN` é um pseudo-filtro que cobre os DOIS
+ * estados de atendimento humano (aguardando + em curso); AWAITING_HUMAN
+ * segue aceito por compatibilidade com URLs/filtros antigos.
+ */
+export type ConversationStatusFilter =
+  'ALL' | 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE' | 'HUMAN';
 
 export const VALID_STATUS_FILTERS: readonly ConversationStatusFilter[] = [
   'ALL',
@@ -287,13 +302,15 @@ export const VALID_STATUS_FILTERS: readonly ConversationStatusFilter[] = [
   'UNREAD',
   'RESOLVED',
   'AWAITING_HUMAN',
+  'HUMAN_ACTIVE',
+  'HUMAN',
 ];
 
 export type ConversationListItem = {
   id: string;
   contactName: string;
   contactType: 'LEAD' | 'CLIENT';
-  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
+  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE';
   lastMessagePreview: string | null;
   lastMessageAt: Date;
 };
@@ -308,7 +325,9 @@ export const searchConversations = cache(
   ): Promise<ConversationListItem[]> => {
     const trimmed = query.trim().slice(0, 100);
     const where: Record<string, unknown> = { tenantId, deletedAt: null };
-    if (status !== 'ALL') where.status = status;
+    // Pseudo-filtro HUMAN: os dois estados de atendimento humano juntos.
+    if (status === 'HUMAN') where.status = { in: ['AWAITING_HUMAN', 'HUMAN_ACTIVE'] };
+    else if (status !== 'ALL') where.status = status;
     if (trimmed.length > 0) {
       where.OR = [
         { contact: { name: { contains: trimmed, mode: 'insensitive' } } },
@@ -343,7 +362,7 @@ export type ContactListItem = {
   type: 'LEAD' | 'CLIENT';
   createdAt: Date;
   conversationCount: number;
-  lastStatus: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | null;
+  lastStatus: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE' | null;
   lastMessageAt: Date | null;
 };
 
@@ -359,7 +378,7 @@ export const getContacts = cache(
 
 export type ConversationDetail = {
   id: string;
-  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN';
+  status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE';
   rating: number | null;
   createdAt: Date;
   contact: { name: string; phone: string | null; type: 'LEAD' | 'CLIENT' };

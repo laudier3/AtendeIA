@@ -10,8 +10,9 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Feed de não lidas para o polling do sino (header do painel): conversas
- * UNREAD/AWAITING_HUMAN + notificações do sistema (agendamentos feitos
- * pela IA). Devolve as duas listas — o client soma os totais no badge.
+ * UNREAD/AWAITING_HUMAN/HUMAN_ACTIVE + notificações do sistema
+ * (agendamentos feitos pela IA). Devolve as duas listas — o client soma
+ * os totais no badge.
  *
  * Sem rate limit próprio de propósito: é a MESMA query barata que o
  * layout do /painel já executa a cada render (filtro por tenantId
@@ -35,10 +36,10 @@ export async function GET(): Promise<Response> {
 
 /**
  * Marcar como lida ao VISUALIZAR o sino (abrir o dropdown): todas as
- * conversas UNREAD do tenant transicionam para OPEN (AWAITING_HUMAN
- * persiste — exige ação humana) e TODAS as notificações do sistema são
- * marcadas como lidas. Devolve as listas frescas para o client aplicar
- * sem esperar o polling.
+ * conversas UNREAD do tenant transicionam para OPEN (AWAITING_HUMAN e
+ * HUMAN_ACTIVE persistem — exigem ação humana) e TODAS as notificações
+ * do sistema são marcadas como lidas. Devolve as listas frescas para o
+ * client aplicar sem esperar o polling.
  *
  * Sem rate limit próprio de propósito: cadência ditada pelo gesto do
  * usuário (abrir o sino), mesmo custo barato do GET e limit_req global

@@ -113,7 +113,8 @@ export const ConversationStatus = {
   OPEN: 'OPEN',
   UNREAD: 'UNREAD',
   RESOLVED: 'RESOLVED',
-  AWAITING_HUMAN: 'AWAITING_HUMAN'
+  AWAITING_HUMAN: 'AWAITING_HUMAN',
+  HUMAN_ACTIVE: 'HUMAN_ACTIVE'
 } as const
 
 export type ConversationStatus = (typeof ConversationStatus)[keyof typeof ConversationStatus]

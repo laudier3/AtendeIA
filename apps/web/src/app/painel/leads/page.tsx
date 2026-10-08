@@ -63,6 +63,7 @@ const LAST_STATUS_BADGE: Record<ConversationStatusKey, 'default' | 'outline' | '
   OPEN: 'outline',
   RESOLVED: 'secondary',
   AWAITING_HUMAN: 'default',
+  HUMAN_ACTIVE: 'default',
 };
 
 /** Link de aba preservando busca e página. */
