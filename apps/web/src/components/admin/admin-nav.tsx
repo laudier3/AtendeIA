@@ -7,6 +7,7 @@ import { cn } from '@smartatende/ui';
 
 export const ADMIN_NAV_ITEMS = [
   { href: '/admin', label: 'Visão geral', exact: true },
+  { href: '/admin/financeiro', label: 'Financeiro' },
   { href: '/admin/usuarios', label: 'Usuários' },
   { href: '/admin/tenants', label: 'Tenants' },
   { href: '/admin/assinaturas', label: 'Assinaturas' },
