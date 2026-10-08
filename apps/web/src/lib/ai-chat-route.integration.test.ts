@@ -22,7 +22,7 @@ vi.mock('@/lib/ai/provider', () => ({
 }));
 
 import { prisma } from '@smartatende/database';
-import { POST } from '@/app/api/painel/ai/chat/route';
+import { GET, POST } from '@/app/api/painel/ai/chat/route';
 
 const runId = randomUUID().slice(0, 8);
 
@@ -188,6 +188,43 @@ describe('POST /api/painel/ai/chat', () => {
     const body = (await response.json()) as { content: string; degraded: boolean };
     expect(body.degraded).toBe(true);
     expect(body.content).toContain('temporariamente');
+  });
+
+  it('anti-IDOR: conversationId de OUTRO tenant nunca vaza nem aceita escrita', async () => {
+    // Conversa que existe de verdade, mas de OUTRO tenant (B).
+    const foreign = await prisma.aiChatConversation.create({
+      data: { tenantId: tenantFreeId, userId, title: 'Conversa privada de B' },
+    });
+    const foreignMessages = await prisma.aiChatMessage.count({
+      where: { conversationId: foreign.id },
+    });
+
+    // POST como tenant A com o id de B: não lê a conversa alheia — o
+    // getOrCreate abre uma NOVA conversa do próprio A (nunca vaza B).
+    authMock.getCurrentUser.mockResolvedValue(sessionFixture(tenantActiveId, 'Chat Tenant A'));
+    providerMock.chatCompletion.mockResolvedValue({
+      content: 'Respondendo o dono certo.',
+      usage: { promptTokens: 5, completionTokens: 3, totalTokens: 8 },
+    });
+    const response = await POST(chatRequest(foreign.id));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { conversationId: string };
+    expect(body.conversationId).not.toBe(foreign.id);
+
+    // A conversa de B não ganhou nenhuma mensagem nem mudou de dono.
+    expect(await prisma.aiChatMessage.count({ where: { conversationId: foreign.id } })).toBe(
+      foreignMessages,
+    );
+    const stillForeign = await prisma.aiChatConversation.findUniqueOrThrow({
+      where: { id: foreign.id },
+    });
+    expect(stillForeign.tenantId).toBe(tenantFreeId);
+
+    // GET com o id de B como tenant A → 404 (listChatMessages escopado).
+    const get = await GET(
+      new Request(`http://localhost/api/painel/ai/chat?conversationId=${foreign.id}`),
+    );
+    expect(get.status).toBe(404);
   });
 
   it('rate limit por usuário → 429 após o limite da janela', async () => {
