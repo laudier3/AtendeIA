@@ -7,6 +7,9 @@ import { prisma } from '@smartatende/database';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './session-cookie';
 
 export { SESSION_COOKIE, SESSION_TTL_SECONDS };
+// IP do cliente vive em módulo puro (unit-testável); re-exportado aqui
+// para os callers não mudarem de import.
+export { getClientIp } from './client-ip';
 
 /**
  * Sessões de banco com cookie httpOnly (spec §6).
@@ -146,18 +149,3 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     },
   };
 });
-
-/**
- * IP do cliente para rate limit e auditoria. Em produção, o request chega
- * via proxy (nginx) — `x-forwarded-for` é a fonte; primeiro IP da cadeia.
- */
-export async function getClientIp(): Promise<string> {
-  const { headers } = await import('next/headers');
-  const headerList = await headers();
-  const forwarded = headerList.get('x-forwarded-for');
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
-  }
-  return headerList.get('x-real-ip') ?? 'unknown';
-}

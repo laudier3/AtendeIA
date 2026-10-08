@@ -35,6 +35,24 @@ describe('parseEnv', () => {
   });
 });
 
+describe('parseEnv — AUTH_SECRET em produção', () => {
+  it('aceita AUTH_SECRET presente em produção', () => {
+    const env = parseEnv({ ...baseEnv, NODE_ENV: 'production', AUTH_SECRET: 'segredo' });
+    expect(env.AUTH_SECRET).toBe('segredo');
+  });
+
+  it('falha em produção sem AUTH_SECRET (cripto do projeto quebraria em silêncio)', () => {
+    expect(() => parseEnv({ ...baseEnv, NODE_ENV: 'production' })).toThrow(
+      /AUTH_SECRET: obrigatória em produção/,
+    );
+  });
+
+  it('continua opcional em desenvolvimento/teste', () => {
+    expect(parseEnv(baseEnv).AUTH_SECRET).toBeUndefined();
+    expect(parseEnv({ ...baseEnv, NODE_ENV: 'test' }).AUTH_SECRET).toBeUndefined();
+  });
+});
+
 describe('parseEnv — Resend (Fase 8)', () => {
   it('aceita RESEND_API_KEY e RESEND_FROM juntos', () => {
     const env = parseEnv({

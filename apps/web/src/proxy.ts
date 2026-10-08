@@ -32,6 +32,10 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
+  // Browsers ignoram HSTS recebido via HTTP (dev local) — em produção o
+  // tráfego chega HTTPS via Cloudflare e o header passa a valer. Sem
+  // includeSubDomains de propósito: o domínio não tem subdomínios HTTPS.
+  'Strict-Transport-Security': 'max-age=31536000',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'X-DNS-Prefetch-Control': 'off',
   'Content-Security-Policy': [

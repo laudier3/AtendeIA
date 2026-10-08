@@ -81,6 +81,13 @@ export function parseEnv(raw: NodeJS.ProcessEnv = process.env): Env {
       .join('\n');
     throw new Error(`Variáveis de ambiente inválidas:\n${issues}`);
   }
+  // Em produção a cripto do projeto (token WhatsApp em AES-GCM, OAuth
+  // state, chave PIX do afiliado, cookie de indicação) deriva de
+  // AUTH_SECRET — boot sem ele significaria rodar com essas
+  // funcionalidades quebradas em silêncio. O deploy.sh sempre gera.
+  if (result.data.NODE_ENV === 'production' && !result.data.AUTH_SECRET) {
+    throw new Error('Variáveis de ambiente inválidas:\n  - AUTH_SECRET: obrigatória em produção');
+  }
   return result.data;
 }
 

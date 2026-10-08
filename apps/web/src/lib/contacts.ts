@@ -10,6 +10,7 @@ import { cache } from 'react';
 import { prisma } from '@smartatende/database';
 
 import { getAiProvider } from '@/lib/ai/provider';
+import { escapeCsvCell } from '@/lib/contacts-csv';
 import { enforceFixedWindowRateLimit } from '@/lib/rate-limit-service';
 
 /** Tipo de contato (espelho do enum Prisma — unions locais, padrão do projeto). */
@@ -275,6 +276,15 @@ export async function generateContactProfile(
   return profile;
 }
 
+/**
+ * Escapa uma célula de CSV (pt-BR, separador `;`). Além das aspas, neutraliza
+ * INJEÇÃO DE FÓRMULA: valores de contato (nome, e-mail, notas) que começam
+ * com `=`, `+`, `-`, `@`, TAB ou CR viram fórmula no Excel/LibreOffice ao
+ * abrir o arquivo — o apóstrofo inicial força o interpretador a tratar a
+ * célula como texto.
+ */
+export { escapeCsvCell } from './contacts-csv';
+
 /** CSV de todos os contatos (separador ; — convenção pt-BR/Excel). */
 export const exportContactsCsv = cache(
   async (tenantId: string, input: { type: 'ALL' | ContactTypeKey; q: string }): Promise<string> => {
@@ -313,24 +323,22 @@ export const exportContactsCsv = cache(
       RESOLVED: 'Resolvido',
       AWAITING_HUMAN: 'Aguardando humano',
     };
-    const escape = (value: string | null): string =>
-      value === null || value === undefined ? '' : `"${value.replace(/"/g, '""')}"`;
 
     const lines = [
       'nome;telefone;e-mail;tipo;status_ultima_conversa;ultima_atividade;notas',
       ...contacts.map((contact) =>
         [
-          escape(contact.name),
-          escape(contact.phone),
-          escape(contact.email),
+          escapeCsvCell(contact.name),
+          escapeCsvCell(contact.phone),
+          escapeCsvCell(contact.email),
           contact.type === 'CLIENT' ? 'Cliente' : 'Lead',
           contact.conversations[0]
-            ? escape(STATUS_LABELS[contact.conversations[0].status] ?? '')
+            ? escapeCsvCell(STATUS_LABELS[contact.conversations[0].status] ?? '')
             : '',
           contact.conversations[0]?.lastMessageAt
             ? contact.conversations[0].lastMessageAt.toISOString()
             : '',
-          escape(contact.notes),
+          escapeCsvCell(contact.notes),
         ].join(';'),
       ),
     ];

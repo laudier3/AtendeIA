@@ -11,6 +11,7 @@ describe('headers de segurança do proxy', () => {
     expect(SECURITY_HEADERS['X-Content-Type-Options']).toBe('nosniff');
     expect(SECURITY_HEADERS['X-Frame-Options']).toBe('DENY');
     expect(SECURITY_HEADERS['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
+    expect(SECURITY_HEADERS['Strict-Transport-Security']).toBe('max-age=31536000');
     expect(SECURITY_HEADERS['X-DNS-Prefetch-Control']).toBe('off');
     expect(SECURITY_HEADERS['Permissions-Policy']).toContain('camera=()');
     expect(SECURITY_HEADERS['Permissions-Policy']).toContain('geolocation=()');
