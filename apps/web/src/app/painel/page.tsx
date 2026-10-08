@@ -173,10 +173,13 @@ export default async function VisaoGeralPage({ searchParams }: { searchParams: S
   const peak = buckets.reduce((best, bucket) => (bucket.count > best.count ? bucket : best));
 
   const firstName = user.name.trim().split(/\s+/)[0] ?? user.name;
+  // Fuso EXPLÍCITO: o container roda em UTC — sem timeZone, a saudação
+  // mostra o dia seguinte para o Brasil entre 21h e 0h (BRT).
   const todayLabel = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    timeZone: 'America/Sao_Paulo',
   }).format(new Date());
   const capitalizedToday = todayLabel.charAt(0).toUpperCase() + todayLabel.slice(1);
 
