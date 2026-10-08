@@ -11,8 +11,8 @@ import { prisma } from '@smartatende/database';
 
 export const AFFILIATE_DEFAULTS = {
   programEnabled: true,
-  /** R$ 50,00 por conversão elegível (spec: constante única, em centavos). */
-  commissionAmountCents: 5000,
+  /** R$ 20,00 por conversão elegível (alterado de R$ 50,00 em 08/out/2026). */
+  commissionAmountCents: 2000,
   attributionWindowDays: 30,
   minimumPayoutCents: 5000,
   eligiblePlanCodes: ['STARTER', 'PRO', 'BUSINESS'],

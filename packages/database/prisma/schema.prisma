@@ -1116,8 +1116,8 @@ model AffiliatePayout {
 model AffiliateSettings {
   id                    Int      @id @default(1)
   programEnabled        Boolean  @default(true)
-  /// R$ 50,00 por conversão elegível (spec: constante única, nunca espalhada).
-  commissionAmountCents Int      @default(5000)
+  /// R$ 20,00 por conversão elegível (constante única, nunca espalhada).
+  commissionAmountCents Int      @default(2000)
   /// Janela de atribuição do cookie (dias).
   attributionWindowDays Int      @default(30)
   /// Saldo mínimo para solicitar saque (R$ 50,00).

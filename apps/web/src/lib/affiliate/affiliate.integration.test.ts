@@ -318,7 +318,7 @@ describe('atribuição no cadastro', () => {
   });
 });
 
-describe('comissão por conversão elegível (R$ 50,00)', () => {
+describe('comissão por conversão elegível (R$ 20,00)', () => {
   it('nasce PENDING no checkout e AVAILABLE na confirmação de pagamento', async () => {
     // Subscription do tenant indicado (o que o webhook do checkout cria).
     const subscription = await prisma.subscription.upsert({
@@ -344,7 +344,7 @@ describe('comissão por conversão elegível (R$ 50,00)', () => {
     const commission = await prisma.affiliateCommission.findFirst({
       where: { subscriptionId: subscription.id },
     });
-    expect(commission?.amountCents).toBe(5000); // R$ 50,00 — constante única
+    expect(commission?.amountCents).toBe(2000); // R$ 20,00 — constante única
     expect(commission?.currency).toBe('BRL');
     expect(commission?.status).toBe('PENDING');
 
@@ -469,6 +469,12 @@ describe('comissão por conversão elegível (R$ 50,00)', () => {
 describe('reversão por cancelamento/estorno (nunca apaga)', () => {
   it('comissão AVAILABLE é REVERSED e libera a reserva de saque', async () => {
     // Reserva a comissão em um saque, depois reverte: payoutId libera.
+    // A comissão real nasce com R$ 20 (settings) — abaixo do saque mínimo;
+    // o valor é ajustado aqui para exercitar o fluxo de saque do teste.
+    await prisma.affiliateCommission.updateMany({
+      where: { subscriptionId },
+      data: { amountCents: 5000 },
+    });
     const affiliate = await prisma.affiliate.findUniqueOrThrow({ where: { id: affiliateId } });
     await updateAffiliatePixKey({
       userId: affiliateUserId,
