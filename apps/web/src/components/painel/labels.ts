@@ -116,6 +116,12 @@ export const RECIPIENT_ERROR_LABELS = {
   SEM_CONEXAO_DISPONIVEL: 'Nenhuma conexão ativa alcança este número',
   ASSINATURA_INATIVA: 'Assinatura inativa na hora do envio',
   FALHA_INTERNA: 'Falha interna no envio',
+  TEMPLATE_INVALIDO: 'Template ausente, não aprovado ou incompatível na Meta',
+  SEM_CONSENTIMENTO: 'Contato sem consentimento registrado (LGPD)',
+  TELEFONE_INVALIDO: 'Telefone inválido para o WhatsApp (sem código do país?)',
+  NAO_ENTREGAVEL: 'Número fora do WhatsApp ou impossível de entregar (Meta)',
+  ENVIO_RETIDO: 'Meta reteve o envio — tente novamente em 24h',
+  ENTREGA_FALHOU: 'Meta aceitou, mas a entrega falhou (webhook)',
 } as const;
 
 export type RecipientErrorKey = keyof typeof RECIPIENT_ERROR_LABELS;

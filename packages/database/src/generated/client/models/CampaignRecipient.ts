@@ -36,6 +36,7 @@ export type CampaignRecipientMinAggregateOutputType = {
   optOutTokenHash: string | null
   status: $Enums.CampaignRecipientStatus | null
   error: string | null
+  messageId: string | null
   sentAt: Date | null
   createdAt: Date | null
 }
@@ -50,6 +51,7 @@ export type CampaignRecipientMaxAggregateOutputType = {
   optOutTokenHash: string | null
   status: $Enums.CampaignRecipientStatus | null
   error: string | null
+  messageId: string | null
   sentAt: Date | null
   createdAt: Date | null
 }
@@ -64,6 +66,7 @@ export type CampaignRecipientCountAggregateOutputType = {
   optOutTokenHash: number
   status: number
   error: number
+  messageId: number
   sentAt: number
   createdAt: number
   _all: number
@@ -80,6 +83,7 @@ export type CampaignRecipientMinAggregateInputType = {
   optOutTokenHash?: true
   status?: true
   error?: true
+  messageId?: true
   sentAt?: true
   createdAt?: true
 }
@@ -94,6 +98,7 @@ export type CampaignRecipientMaxAggregateInputType = {
   optOutTokenHash?: true
   status?: true
   error?: true
+  messageId?: true
   sentAt?: true
   createdAt?: true
 }
@@ -108,6 +113,7 @@ export type CampaignRecipientCountAggregateInputType = {
   optOutTokenHash?: true
   status?: true
   error?: true
+  messageId?: true
   sentAt?: true
   createdAt?: true
   _all?: true
@@ -195,6 +201,7 @@ export type CampaignRecipientGroupByOutputType = {
   optOutTokenHash: string | null
   status: $Enums.CampaignRecipientStatus
   error: string | null
+  messageId: string | null
   sentAt: Date | null
   createdAt: Date
   _count: CampaignRecipientCountAggregateOutputType | null
@@ -230,6 +237,7 @@ export type CampaignRecipientWhereInput = {
   optOutTokenHash?: Prisma.StringNullableFilter<"CampaignRecipient"> | string | null
   status?: Prisma.EnumCampaignRecipientStatusFilter<"CampaignRecipient"> | $Enums.CampaignRecipientStatus
   error?: Prisma.StringNullableFilter<"CampaignRecipient"> | string | null
+  messageId?: Prisma.StringNullableFilter<"CampaignRecipient"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"CampaignRecipient"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CampaignRecipient"> | Date | string
   campaign?: Prisma.XOR<Prisma.CampaignScalarRelationFilter, Prisma.CampaignWhereInput>
@@ -246,6 +254,7 @@ export type CampaignRecipientOrderByWithRelationInput = {
   optOutTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
+  messageId?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   campaign?: Prisma.CampaignOrderByWithRelationInput
@@ -265,6 +274,7 @@ export type CampaignRecipientWhereUniqueInput = Prisma.AtLeast<{
   consentedAt?: Prisma.DateTimeNullableFilter<"CampaignRecipient"> | Date | string | null
   status?: Prisma.EnumCampaignRecipientStatusFilter<"CampaignRecipient"> | $Enums.CampaignRecipientStatus
   error?: Prisma.StringNullableFilter<"CampaignRecipient"> | string | null
+  messageId?: Prisma.StringNullableFilter<"CampaignRecipient"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"CampaignRecipient"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CampaignRecipient"> | Date | string
   campaign?: Prisma.XOR<Prisma.CampaignScalarRelationFilter, Prisma.CampaignWhereInput>
@@ -281,6 +291,7 @@ export type CampaignRecipientOrderByWithAggregationInput = {
   optOutTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
+  messageId?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CampaignRecipientCountOrderByAggregateInput
@@ -301,6 +312,7 @@ export type CampaignRecipientScalarWhereWithAggregatesInput = {
   optOutTokenHash?: Prisma.StringNullableWithAggregatesFilter<"CampaignRecipient"> | string | null
   status?: Prisma.EnumCampaignRecipientStatusWithAggregatesFilter<"CampaignRecipient"> | $Enums.CampaignRecipientStatus
   error?: Prisma.StringNullableWithAggregatesFilter<"CampaignRecipient"> | string | null
+  messageId?: Prisma.StringNullableWithAggregatesFilter<"CampaignRecipient"> | string | null
   sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CampaignRecipient"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CampaignRecipient"> | Date | string
 }
@@ -313,6 +325,7 @@ export type CampaignRecipientCreateInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
   campaign: Prisma.CampaignCreateNestedOneWithoutRecipientsInput
@@ -329,6 +342,7 @@ export type CampaignRecipientUncheckedCreateInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -341,6 +355,7 @@ export type CampaignRecipientUpdateInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campaign?: Prisma.CampaignUpdateOneRequiredWithoutRecipientsNestedInput
@@ -357,6 +372,7 @@ export type CampaignRecipientUncheckedUpdateInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -371,6 +387,7 @@ export type CampaignRecipientCreateManyInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -383,6 +400,7 @@ export type CampaignRecipientUpdateManyMutationInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -397,6 +415,7 @@ export type CampaignRecipientUncheckedUpdateManyInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -421,6 +440,7 @@ export type CampaignRecipientCountOrderByAggregateInput = {
   optOutTokenHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -435,6 +455,7 @@ export type CampaignRecipientMaxOrderByAggregateInput = {
   optOutTokenHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -449,6 +470,7 @@ export type CampaignRecipientMinOrderByAggregateInput = {
   optOutTokenHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -549,6 +571,7 @@ export type CampaignRecipientCreateWithoutContactInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
   campaign: Prisma.CampaignCreateNestedOneWithoutRecipientsInput
@@ -563,6 +586,7 @@ export type CampaignRecipientUncheckedCreateWithoutContactInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -606,6 +630,7 @@ export type CampaignRecipientScalarWhereInput = {
   optOutTokenHash?: Prisma.StringNullableFilter<"CampaignRecipient"> | string | null
   status?: Prisma.EnumCampaignRecipientStatusFilter<"CampaignRecipient"> | $Enums.CampaignRecipientStatus
   error?: Prisma.StringNullableFilter<"CampaignRecipient"> | string | null
+  messageId?: Prisma.StringNullableFilter<"CampaignRecipient"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"CampaignRecipient"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CampaignRecipient"> | Date | string
 }
@@ -618,6 +643,7 @@ export type CampaignRecipientCreateWithoutCampaignInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
   contact?: Prisma.ContactCreateNestedOneWithoutCampaignRecipientsInput
@@ -632,6 +658,7 @@ export type CampaignRecipientUncheckedCreateWithoutCampaignInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -671,6 +698,7 @@ export type CampaignRecipientCreateManyContactInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -683,6 +711,7 @@ export type CampaignRecipientUpdateWithoutContactInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campaign?: Prisma.CampaignUpdateOneRequiredWithoutRecipientsNestedInput
@@ -697,6 +726,7 @@ export type CampaignRecipientUncheckedUpdateWithoutContactInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -710,6 +740,7 @@ export type CampaignRecipientUncheckedUpdateManyWithoutContactInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -723,6 +754,7 @@ export type CampaignRecipientCreateManyCampaignInput = {
   optOutTokenHash?: string | null
   status?: $Enums.CampaignRecipientStatus
   error?: string | null
+  messageId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -735,6 +767,7 @@ export type CampaignRecipientUpdateWithoutCampaignInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contact?: Prisma.ContactUpdateOneWithoutCampaignRecipientsNestedInput
@@ -749,6 +782,7 @@ export type CampaignRecipientUncheckedUpdateWithoutCampaignInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -762,6 +796,7 @@ export type CampaignRecipientUncheckedUpdateManyWithoutCampaignInput = {
   optOutTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCampaignRecipientStatusFieldUpdateOperationsInput | $Enums.CampaignRecipientStatus
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -778,6 +813,7 @@ export type CampaignRecipientSelect<ExtArgs extends runtime.Types.Extensions.Int
   optOutTokenHash?: boolean
   status?: boolean
   error?: boolean
+  messageId?: boolean
   sentAt?: boolean
   createdAt?: boolean
   campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
@@ -794,6 +830,7 @@ export type CampaignRecipientSelectCreateManyAndReturn<ExtArgs extends runtime.T
   optOutTokenHash?: boolean
   status?: boolean
   error?: boolean
+  messageId?: boolean
   sentAt?: boolean
   createdAt?: boolean
   campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
@@ -810,6 +847,7 @@ export type CampaignRecipientSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   optOutTokenHash?: boolean
   status?: boolean
   error?: boolean
+  messageId?: boolean
   sentAt?: boolean
   createdAt?: boolean
   campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
@@ -826,11 +864,12 @@ export type CampaignRecipientSelectScalar = {
   optOutTokenHash?: boolean
   status?: boolean
   error?: boolean
+  messageId?: boolean
   sentAt?: boolean
   createdAt?: boolean
 }
 
-export type CampaignRecipientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "campaignId" | "email" | "contactId" | "phone" | "consentedAt" | "optOutTokenHash" | "status" | "error" | "sentAt" | "createdAt", ExtArgs["result"]["campaignRecipient"]>
+export type CampaignRecipientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "campaignId" | "email" | "contactId" | "phone" | "consentedAt" | "optOutTokenHash" | "status" | "error" | "messageId" | "sentAt" | "createdAt", ExtArgs["result"]["campaignRecipient"]>
 export type CampaignRecipientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.CampaignRecipient$contactArgs<ExtArgs>
@@ -860,6 +899,12 @@ export type $CampaignRecipientPayload<ExtArgs extends runtime.Types.Extensions.I
     optOutTokenHash: string | null
     status: $Enums.CampaignRecipientStatus
     error: string | null
+    /**
+     * wamid.* da mensagem enviada (Graph aceitou) — ancora o webhook de
+     * entrega: `failed` da Meta rebaixa o destinatário para FAILED
+     * ENTREGA_FALHOU no relatório (auditoria de entrega real).
+     */
+    messageId: string | null
     sentAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["campaignRecipient"]>
@@ -1296,6 +1341,7 @@ export interface CampaignRecipientFieldRefs {
   readonly optOutTokenHash: Prisma.FieldRef<"CampaignRecipient", 'String'>
   readonly status: Prisma.FieldRef<"CampaignRecipient", 'CampaignRecipientStatus'>
   readonly error: Prisma.FieldRef<"CampaignRecipient", 'String'>
+  readonly messageId: Prisma.FieldRef<"CampaignRecipient", 'String'>
   readonly sentAt: Prisma.FieldRef<"CampaignRecipient", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"CampaignRecipient", 'DateTime'>
 }

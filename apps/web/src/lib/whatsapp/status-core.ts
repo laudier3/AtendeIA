@@ -88,6 +88,17 @@ export async function applyMessageDeliveryStatuses(
       data,
     });
     applied += updated.count;
+
+    // `failed` da Meta também rebaixa o DESTINATÁRIO DA CAMPANHA (âncora
+    // = CampaignRecipient.messageId, gravada no envio): o relatório deixa
+    // de mostrar SENT para mensagem que a Meta não entregou (auditoria de
+    // entrega real). Monotônico: só rebaixa quem ainda está SENT.
+    if (updated.count > 0 && target === 'FAILED') {
+      await prisma.campaignRecipient.updateMany({
+        where: { messageId: item.messageId, status: 'SENT' },
+        data: { status: 'FAILED', error: 'ENTREGA_FALHOU' },
+      });
+    }
   }
 
   return applied;

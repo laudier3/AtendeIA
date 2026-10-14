@@ -9,7 +9,7 @@
  * ao atualizar, testar o fluxo completo (envio + resposta de erro).
  * Sobrescrevível por env se a Meta exigir atualização emergencial.
  */
-export const WHATSAPP_GRAPH_VERSION = 'v23.0';
+export const WHATSAPP_GRAPH_VERSION = process.env.WHATSAPP_GRAPH_VERSION || 'v23.0';
 
 export type SendWhatsAppTextInput = {
   accessToken: string;
@@ -20,14 +20,18 @@ export type SendWhatsAppTextInput = {
   timeoutMs?: number;
 };
 
-/** Erro do envio no Graph — status sanitizado, nunca token/corpo. */
+/** Erro do envio no Graph — status sanitizado, nunca token/corpo. O
+ * `code` numérico da Meta (ex.: 131047, 130429) permite ao caller
+ * classificar retry × falha por destinatário SEM parsear mensagens. */
 export class WhatsAppGraphApiError extends Error {
   readonly status: number;
+  readonly code: number | null;
 
-  constructor(status: number, detail: string) {
+  constructor(status: number, detail: string, code: number | null = null) {
     super(detail);
     this.name = 'WhatsAppGraphApiError';
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -45,25 +49,37 @@ function describeGraphStatus(status: number, metaDetail: string | null): string 
 }
 
 /**
- * Mensagem curta do erro da Meta (nunca o corpo inteiro). A Meta ecoa o
- * token em erros 401 ("Malformed access token EAAG…") — o token real NUNCA
- * pode chegar aos logs do worker, então ele é substituído antes.
+ * Mensagem curta + código numérico do erro da Meta (nunca o corpo inteiro).
+ * A Meta ecoa o token em erros 401 ("Malformed access token EAAG…") — o
+ * token real NUNCA pode chegar aos logs do worker, então ele é substituído
+ * antes. O `code` é o contrato estável de erro da Cloud API (a Meta
+ * orienta a tratar por code, não por status HTTP).
  */
 async function readMetaErrorDetail(
   response: Response,
   accessToken: string,
-): Promise<string | null> {
+): Promise<{ message: string | null; code: number | null }> {
   try {
     const payload: unknown = await response.json();
     const error = (payload as { error?: unknown }).error;
     const message = (error as { message?: unknown })?.message;
-    if (typeof message !== 'string' || message.length === 0) return null;
+    const rawCode = (error as { code?: unknown })?.code;
+    let code = typeof rawCode === 'number' ? rawCode : null;
+    if (code === null && typeof message === 'string') {
+      // A Meta nem sempre manda `error.code` — o payload padrão traz o
+      // código no texto "(#131047) …": extrai como fallback defensivo.
+      const match = /#(\d{5,6})/.exec(message);
+      if (match) code = Number(match[1]);
+    }
+    if (typeof message !== 'string' || message.length === 0) {
+      return { message: null, code };
+    }
     const sanitized = message
       .replaceAll(accessToken, '[token]')
       .replace(/EA[A-Za-z0-9]{6,}/g, '[token]');
-    return sanitized.slice(0, 200);
+    return { message: sanitized.slice(0, 200), code };
   } catch {
-    return null;
+    return { message: null, code: null };
   }
 }
 
@@ -97,7 +113,8 @@ export async function graphGet(
             : 'Falha ao consultar a API da Meta.';
       throw new WhatsAppGraphApiError(
         response.status,
-        metaDetail ? `${base} (${metaDetail})` : base,
+        metaDetail.message ? `${base} (${metaDetail.message})` : base,
+        metaDetail.code,
       );
     }
 
@@ -174,9 +191,10 @@ export async function debugAccessToken(
       const detail = await readMetaErrorDetail(response, inspectToken);
       throw new WhatsAppGraphApiError(
         response.status,
-        detail
-          ? `Falha ao consultar o token na Meta. (${detail.replaceAll(inputToken, '[token]')})`
+        detail.message
+          ? `Falha ao consultar o token na Meta. (${detail.message.replaceAll(inputToken, '[token]')})`
           : 'Falha ao consultar o token na Meta.',
+        detail.code,
       );
     }
 
@@ -250,12 +268,11 @@ async function postMessage(
     );
 
     if (!response.ok) {
+      const metaDetail = await readMetaErrorDetail(response, input.accessToken);
       throw new WhatsAppGraphApiError(
         response.status,
-        describeGraphStatus(
-          response.status,
-          await readMetaErrorDetail(response, input.accessToken),
-        ),
+        describeGraphStatus(response.status, metaDetail.message),
+        metaDetail.code,
       );
     }
 
@@ -309,6 +326,55 @@ export type SendWhatsAppTemplateInput = SendWhatsAppMessageBase & {
   /** Texto do parâmetro único {{1}} do body (o restante é fixo na Meta). */
   bodyText: string;
 };
+
+export type MetaMessageTemplate = {
+  /** Nome exato do template na Meta. */
+  name: string;
+  /** Estado na Meta: APPROVED, PENDING, REJECTED, PAUSED, DISABLED… */
+  status: string;
+  /** Categoria: MARKETING, UTILITY ou AUTHENTICATION. */
+  category: string;
+  /** Código de idioma deste registro (um template pode ter vários). */
+  language: string;
+  /** Componentes crus do template (parsing defensivo no caller). */
+  components: unknown;
+};
+
+/**
+ * Templates da conta WABA (GET /{waba_id}/message_templates) — usado na
+ * pré-validação de campanhas: só template aprovado, de Marketing e com o
+ * formato que o envio preenche (1 parâmetro {{1}} no body) pode ser
+ * usado. Campos lidos defensivamente: payload da Meta é desconhecido.
+ */
+export async function getMessageTemplates(
+  businessAccountId: string,
+  accessToken: string,
+): Promise<MetaMessageTemplate[]> {
+  const payload = await graphGet(
+    `${WHATSAPP_GRAPH_VERSION}/${businessAccountId}/message_templates?fields=name,status,category,language,components`,
+    accessToken,
+  );
+  if (!Array.isArray((payload as { data?: unknown }).data)) return [];
+  const rows = (payload as { data: Array<Record<string, unknown>> }).data;
+  const templates: MetaMessageTemplate[] = [];
+  for (const row of rows) {
+    if (
+      typeof row['name'] === 'string' &&
+      typeof row['status'] === 'string' &&
+      typeof row['category'] === 'string' &&
+      typeof row['language'] === 'string'
+    ) {
+      templates.push({
+        name: row['name'],
+        status: row['status'],
+        category: row['category'],
+        language: row['language'],
+        components: row['components'],
+      });
+    }
+  }
+  return templates;
+}
 
 /**
  * Envia mensagem de TEMPLATE aprovado (categoria Marketing) — único canal

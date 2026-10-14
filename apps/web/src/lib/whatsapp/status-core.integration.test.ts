@@ -181,3 +181,81 @@ describe('applyMessageDeliveryStatuses', () => {
     expect(applied).toBe(0);
   });
 });
+
+describe('failed da Meta rebaixa o destinatário da campanha (auditoria de entrega real)', () => {
+  const wamid = `wamid_${runId}_camp_deliv`;
+  const wamidOrphan = `wamid_${runId}_camp_orphan`;
+
+  let recipientId = '';
+
+  beforeAll(async () => {
+    const contact = await prisma.contact.create({
+      data: { tenantId: tenantA, name: 'Cliente Campanha', phone: '5511900000004', type: 'LEAD' },
+    });
+    const conversation = await prisma.conversation.create({
+      data: { tenantId: tenantA, contactId: contact.id, status: 'OPEN' },
+    });
+    const campaign = await prisma.campaign.create({
+      data: { tenantId: tenantA, channel: 'WHATSAPP', status: 'SENT', content: 'Oferta' },
+    });
+    // Destinatário SENT com a âncora gravada no envio (messageId = wamid).
+    const recipient = await prisma.campaignRecipient.create({
+      data: {
+        campaignId: campaign.id,
+        phone: contact.phone,
+        consentedAt: new Date(),
+        status: 'SENT',
+        messageId: wamid,
+      },
+    });
+    recipientId = recipient.id;
+    // A mensagem OUTBOUND do feed com o MESMO wamid (âncora do webhook).
+    await prisma.message.create({
+      data: {
+        conversationId: conversation.id,
+        direction: 'OUTBOUND',
+        body: 'Oferta da campanha',
+        externalId: wamid,
+      },
+    });
+  });
+
+  it('failed → destinatário SENT vira FAILED ENTREGA_FALHOU no relatório', async () => {
+    const applied = await applyMessageDeliveryStatuses(tenantA, [
+      { messageId: wamid, status: 'failed', timestamp: 1700000100 },
+    ]);
+    expect(applied).toBe(1);
+
+    const recipient = await prisma.campaignRecipient.findUniqueOrThrow({
+      where: { id: recipientId },
+      select: { status: true, error: true },
+    });
+    expect(recipient).toMatchObject({ status: 'FAILED', error: 'ENTREGA_FALHOU' });
+  });
+
+  it('monotônico: delivered posterior não "revive" o destinatário rebaixado', async () => {
+    const applied = await applyMessageDeliveryStatuses(tenantA, [
+      { messageId: wamid, status: 'delivered', timestamp: 1700000110 },
+    ]);
+    expect(applied).toBe(0); // FAILED é terminal
+
+    const recipient = await prisma.campaignRecipient.findUniqueOrThrow({
+      where: { id: recipientId },
+      select: { status: true, error: true },
+    });
+    expect(recipient).toMatchObject({ status: 'FAILED', error: 'ENTREGA_FALHOU' });
+  });
+
+  it('failed de wamid sem destinatário de campanha não encosta em ninguém', async () => {
+    const applied = await applyMessageDeliveryStatuses(tenantA, [
+      { messageId: wamidOrphan, status: 'failed', timestamp: 1700000100 },
+    ]);
+    expect(applied).toBe(0);
+
+    const recipient = await prisma.campaignRecipient.findUniqueOrThrow({
+      where: { id: recipientId },
+      select: { status: true },
+    });
+    expect(recipient.status).toBe('FAILED'); // permanece como estava
+  });
+});

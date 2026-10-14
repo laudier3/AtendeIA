@@ -576,6 +576,7 @@ export const CampaignRecipientScalarFieldEnum = {
   optOutTokenHash: 'optOutTokenHash',
   status: 'status',
   error: 'error',
+  messageId: 'messageId',
   sentAt: 'sentAt',
   createdAt: 'createdAt'
 } as const

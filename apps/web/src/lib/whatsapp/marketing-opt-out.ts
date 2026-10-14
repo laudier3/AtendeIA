@@ -27,16 +27,19 @@ export function hashPhone(phone: string): string {
 
 /**
  * true quando a mensagem É um pedido de opt-out: texto curto contendo a
- * palavra isolada ("pare", "pare por favor", "quero sair") — nunca
- * "aparentemente"/"parabéns" nem frases longas de conversa normal.
+ * PALAVRA isolada ("pare", "pare por favor", "quero sair") — nunca
+ * "aparentemente"/"parabéns"/"pareça" nem frases longas de conversa
+ * normal. O texto é quebrado por não-letras e comparado palavra a
+ * palavra (fronteira por caractere não-letra, incluindo acentuados).
  */
 export function detectOptOutRequest(text: string): boolean {
   const trimmed = text.trim();
   if (trimmed.length === 0 || trimmed.length > MAX_OPT_OUT_TEXT) return false;
-  const normalized = trimmed.toUpperCase();
-  return ['PARE', 'SAIR', 'STOP'].some((keyword) =>
-    new RegExp(`(^|[^A-Z])${keyword}([^A-Z]|$)`).test(normalized),
-  );
+  const words = trimmed
+    .toUpperCase()
+    .split(/[^A-ZÀ-ÖØ-öø-ÿ]+/)
+    .filter(Boolean);
+  return words.some((word) => word === 'PARE' || word === 'SAIR' || word === 'STOP');
 }
 
 /**

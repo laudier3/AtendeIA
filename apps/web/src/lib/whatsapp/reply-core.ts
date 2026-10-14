@@ -8,9 +8,12 @@
 //
 // Fase 6 — ordem do pipeline (todos os caminhos compartilham o mesmo
 // envio+persistência via sendReplyAndPersist):
-//   gates → skip AWAITING_HUMAN/HUMAN_ACTIVE (60min) → dedupe → opt-out
-//   keyword → handoff keyword → comando → rate limit (só IA) → memória
-//   → IA com tools → envio (+handoff LLM)
+//   gates de conexão/assinatura/token → validação conversa+inbound →
+//   opt-out keyword (ANTES dos gates de estado — política Meta: PARE/
+//   SAIR/STOP vale mesmo com a conversa em mãos humanas ou apagada) →
+//   skip AWAITING_HUMAN/HUMAN_ACTIVE (60min) → dedupe já-respondida →
+//   handoff keyword → comando → rate limit (só IA) → memória → IA com
+//   tools → envio (+handoff LLM)
 // O envio é protegido por checkAiSendAllowed imediatamente antes do
 // Graph (spec §19): estado da conversa mudou durante o LLM → nada sai.
 
@@ -100,6 +103,10 @@ type SendReplyInput = {
    * da IA). A transição AWAITING_HUMAN (handoff) é de
    * markConversationAwaitingHuman, DEPOIS do envio — retry seguro. */
   status: 'OPEN';
+  /** Só a confirmação de OPT-OUT usa: é resposta OBRIGATÓRIA de política
+   * (determinística, sem LLM) e precisa sair mesmo com a conversa em mãos
+   * humanas — nunca disputa o atendimento, só acusa o descadastro. */
+  bypassAiGuard?: boolean;
 };
 
 /**
@@ -116,7 +123,9 @@ async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
   // Última verificação ANTES do envio: se o humano assumiu/respondeu (ou
   // a conversa foi apagada) enquanto o turno era processado, NADA sai —
   // a IA não disputa a conversa com o atendente.
-  const allowed = await checkAiSendAllowed(input.tenantId, input.conversationId);
+  const allowed = input.bypassAiGuard
+    ? ({ ok: true } as const)
+    : await checkAiSendAllowed(input.tenantId, input.conversationId);
   if (!allowed.ok) {
     try {
       await prisma.auditLog.create({
@@ -253,9 +262,6 @@ export async function processWhatsAppReply(
   if (!conversation || conversation.tenantId !== connection.tenantId) {
     return { id: 'skip:conversation' };
   }
-  if (conversation.deletedAt !== null) {
-    return { id: 'skip:deleted' };
-  }
 
   // 5. Mensagem inbound deste job (existe, é desta conversa e é INBOUND).
   const inbound = await prisma.message.findUnique({
@@ -268,6 +274,37 @@ export async function processWhatsAppReply(
 
   const to = conversation.contact.phone;
   if (!to) return { id: 'skip:contact' };
+
+  // 5b. Opt-out de marketing (Fase 9 + auditoria): PARE/SAIR/STOP em texto
+  //     curto remove o contato das campanhas NA HORA — política da Meta.
+  //     PRIORIDADE MÁXIMA: roda ANTES dos gates de estado da conversa e
+  //     do guard de "já respondida" — cliente em atendimento humano (ou
+  //     em conversa apagada) que pede para sair TEM que ser registrado;
+  //     o fluxo anterior pulava HUMAN_ACTIVE/AWAITING_HUMAN e o opt-out
+  //     ficava perdido (falha de conformidade com a política da Meta).
+  if (detectOptOutRequest(inbound.body)) {
+    await registerWhatsAppOptOut(connection.tenantId, to);
+    if (conversation.deletedAt !== null) {
+      // Conversa apagada: o crítico é o REGISTRO do opt-out (feito acima);
+      // não há conversa visível para a confirmação — nada a responder.
+      return { id: 'skip:deleted' };
+    }
+    const sentId = await sendReplyAndPersist({
+      accessToken,
+      phoneNumberId: connection.phoneNumberId,
+      to,
+      tenantId: connection.tenantId,
+      conversationId,
+      body: MARKETING_OPT_OUT_REPLY,
+      status: 'OPEN',
+      bypassAiGuard: true,
+    });
+    return { id: sentId };
+  }
+
+  if (conversation.deletedAt !== null) {
+    return { id: 'skip:deleted' };
+  }
 
   // 6. Conversa aguardando humano: IA pausada — a não ser que o cliente
   //    peça EXPLICITAMENTE para voltar para a IA (reabre a conversa e o
@@ -317,25 +354,7 @@ export async function processWhatsAppReply(
     return { id: 'skip:already-answered' };
   }
 
-  // 8. Opt-out de marketing (Fase 9): PARE/SAIR/STOP em texto curto
-  //    remove o contato das campanhas NA HORA (política da Meta) e
-  //    responde confirmação — mesmo envio+persistência dos demais
-  //    caminhos. Determinístico, ANTES da IA (custa zero e é obrigatório).
-  if (detectOptOutRequest(inbound.body)) {
-    await registerWhatsAppOptOut(connection.tenantId, to);
-    const sentId = await sendReplyAndPersist({
-      accessToken,
-      phoneNumberId: connection.phoneNumberId,
-      to,
-      tenantId: connection.tenantId,
-      conversationId,
-      body: MARKETING_OPT_OUT_REPLY,
-      status: 'OPEN',
-    });
-    return { id: sentId };
-  }
-
-  // 9. Handoff por keyword (determinístico, ANTES da IA e do rate limit —
+  // 8. Handoff por keyword (determinístico, ANTES da IA e do rate limit —
   //    o rate limit existe para custo de LLM, não para acolher humano).
   //    Envio falho lança → retry; pós-envio nada relança.
   if (detectHandoffRequest(inbound.body)) {

@@ -914,10 +914,15 @@ model CampaignRecipient {
   optOutTokenHash String?                 @unique // sha256 do token do link de descadastro (EMAIL)
   status          CampaignRecipientStatus @default(PENDING)
   error           String? // códigos: FORA_DA_JANELA_24H, SEM_CONEXAO_DISPONIVEL, ASSINATURA_INATIVA, FALHA_INTERNA…
+  /// wamid.* da mensagem enviada (Graph aceitou) — ancora o webhook de
+  /// entrega: `failed` da Meta rebaixa o destinatário para FAILED
+  /// ENTREGA_FALHOU no relatório (auditoria de entrega real).
+  messageId       String?
   sentAt          DateTime?
   createdAt       DateTime                @default(now())
 
   @@index([campaignId, status])
+  @@index([messageId])
 }
 
 /// Descadastro persistente por tenant (spec §12): o mesmo e-mail pode

@@ -8,9 +8,16 @@
 //     #131030 sem conexão restante) marca FAILED e continua;
 //   - sem template aprovado, só contatos com inbound nas últimas 24h
 //     (política da Meta); com template, envia para todos;
-//   - opt-out por keyword/zona (marketing-opt-out) filtra no envio;
-//   - envio template | imagem+legenda | texto, com fallback #131030 por
-//     conexão (mesmo padrão do envio do humano no painel);
+//   - template PRÉ-VALIDADO na Meta (fail-closed): APPROVED + MARKETING +
+//     idioma + formato exato do envio — inválido vira gate TEMPLATE_INVALIDO;
+//   - consentimento por destinatário (consentedAt) e telefone wa_id válido
+//     (com DDI) são exigidos no caminho REAL de envio;
+//   - opt-out por keyword/zona (marketing-opt-out) filtra no envio; o code
+//     131050 da Meta (opt-out nativo) também registra e marca OPTED_OUT;
+//   - erros POR DESTINATÁRIO (131026/131047/131049/131021) viram erro no
+//     relatório sem derrubar a campanha; só erro sistêmico relança;
+//   - envio template | imagem+legenda | texto, com fallback #131030/#131048
+//     por conexão (mesmo padrão do envio do humano no painel);
 //   - nada relança DEPOIS do envio no Graph (retry reenviaria) — o
 //     padrão do reply-core.
 
@@ -32,11 +39,17 @@ import {
   sendWhatsAppImageMessage,
   sendWhatsAppTemplateMessage,
   sendWhatsAppTextMessage,
+  getMessageTemplates,
   WhatsAppGraphApiError,
 } from '@/lib/whatsapp/graph';
 import { previewFromBody } from '@/lib/whatsapp/inbound-core';
-import { isWhatsAppOptedOut } from '@/lib/whatsapp/marketing-opt-out';
+import {
+  isWhatsAppOptedOut,
+  normalizePhoneDigits,
+  registerWhatsAppOptOut,
+} from '@/lib/whatsapp/marketing-opt-out';
 import { publishConversationEvent } from '@/lib/whatsapp/realtime';
+import { validateMarketingTemplate } from '@/lib/whatsapp/template-validation';
 
 export type CampaignRunDeps = {
   /** Relógio injetável (testes de janela de 24h). */
@@ -52,20 +65,31 @@ export type CampaignRunResult = {
   reason?: string;
 };
 
-/** Gate falho (assinatura/conexões) — retryável; na última tentativa o
- * processador converte em FAILED com este código por destinatário. */
+/** Gate falho (assinatura/conexões/template) — retryável; na última
+ * tentativa o processador converte em FAILED com este código por
+ * destinatário. `reason` é mensagem nossa (sem PII) para o log. */
 export class CampaignGateError extends Error {
-  readonly code: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA';
+  readonly code: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO';
+  readonly reason?: string;
 
-  constructor(code: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA') {
-    super(code);
+  constructor(
+    code: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO',
+    reason?: string,
+  ) {
+    super(reason ?? code);
     this.name = 'CampaignGateError';
     this.code = code;
+    if (reason !== undefined) this.reason = reason;
   }
 }
 
 /** Janela da Meta para envio business-initiated sem template: 24h. */
 export const MARKETING_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** wa_id válido da Meta: dígitos com código do país (7–15). Manual
+ * leads sem DDI caem fora e viram TELEFONE_INVALIDO no relatório —
+ * enviar número sem país poderia alcançar OUTRO número no mundo. */
+const VALID_WA_ID = /^[1-9]\d{7,14}$/;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -105,11 +129,13 @@ type RecipientRow = {
   id: string;
   contactId: string | null;
   phone: string | null;
+  consentedAt: Date | null;
 };
 
 type ConnectionCandidate = {
   id: string;
   phoneNumberId: string;
+  businessAccountId: string;
   accessTokenEncrypted: string;
 };
 
@@ -127,7 +153,12 @@ type CampaignSnapshot = {
 /** Marca UM destinatário (só se ainda PENDING — checkpoint do retry). */
 async function markRecipient(
   recipientId: string,
-  data: { status: 'SENT' | 'FAILED' | 'OPTED_OUT'; error?: string; sentAt?: Date },
+  data: {
+    status: 'SENT' | 'FAILED' | 'OPTED_OUT';
+    error?: string;
+    sentAt?: Date;
+    messageId?: string;
+  },
 ): Promise<void> {
   await prisma.campaignRecipient.updateMany({
     where: { id: recipientId, status: 'PENDING' },
@@ -198,7 +229,7 @@ export async function processWhatsAppCampaign(
       OR: [{ tokenExpiresAt: null }, { tokenExpiresAt: { gt: now } }],
     },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, phoneNumberId: true, accessTokenEncrypted: true },
+    select: { id: true, phoneNumberId: true, businessAccountId: true, accessTokenEncrypted: true },
   });
   if (connections.length === 0) {
     throw new CampaignGateError('SEM_CONEXAO_ATIVA');
@@ -208,7 +239,7 @@ export async function processWhatsAppCampaign(
   const recipients: RecipientRow[] = await prisma.campaignRecipient.findMany({
     where: { campaignId, status: 'PENDING' },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, contactId: true, phone: true },
+    select: { id: true, contactId: true, phone: true, consentedAt: true },
   });
   const contactIds = recipients
     .map((recipient) => recipient.contactId)
@@ -228,6 +259,42 @@ export async function processWhatsAppCampaign(
 
   const authSecret = process.env.AUTH_SECRET;
 
+  // 3b. Pré-validação do template na Meta (fail-closed): só conexões cuja
+  //     conta WABA tem o template APPROVED, MARKETING, no idioma escolhido
+  //     e no formato exato do envio participam. Inválido/ausente → gate
+  //     retryável (o dono pode aprovar o template entre tentativas);
+  //     a validação no agendamento é UX — ESTA é a autoritativa.
+  let sendConnections: ConnectionCandidate[] = connections;
+  if (campaign.templateName) {
+    const expectedLanguage = campaign.templateLanguage ?? 'pt_BR';
+    const usable: ConnectionCandidate[] = [];
+    let anyToken = false;
+    let firstReason =
+      'não encontrado na conta WhatsApp Business (nome e idioma precisam casar exatamente com a Meta).';
+    for (const candidate of connections) {
+      const accessToken = authSecret
+        ? decryptSecret(candidate.accessTokenEncrypted, authSecret)
+        : null;
+      if (!accessToken) continue;
+      anyToken = true;
+      const templates = await getMessageTemplates(candidate.businessAccountId, accessToken);
+      const match = templates.find(
+        (template) =>
+          template.name === campaign.templateName && template.language === expectedLanguage,
+      );
+      const validation = validateMarketingTemplate(match);
+      if (validation.ok) usable.push(candidate);
+      else firstReason = validation.reason;
+    }
+    if (usable.length === 0) {
+      throw new CampaignGateError(
+        anyToken ? 'TEMPLATE_INVALIDO' : 'SEM_CONEXAO_ATIVA',
+        anyToken ? firstReason : undefined,
+      );
+    }
+    sendConnections = usable;
+  }
+
   // 4. Loop sequencial com pacing — o envio de cada destinatário é
   //    independente: falha individual marca e continua; sistêmica lança.
   let sent = 0;
@@ -237,13 +304,24 @@ export async function processWhatsAppCampaign(
     if (attempted > 0) await sleep(pacingMs);
     attempted++;
 
-    if (!recipient.phone) {
-      await markRecipient(recipient.id, { status: 'FAILED', error: 'FALHA_INTERNA' });
+    // Telefone normalizado (dígitos) + formato wa_id válido (com DDI):
+    // número sem código do país poderia alcançar OUTRO número no mundo.
+    const to = recipient.phone ? normalizePhoneDigits(recipient.phone) : null;
+    if (!to || !VALID_WA_ID.test(to)) {
+      await markRecipient(recipient.id, { status: 'FAILED', error: 'TELEFONE_INVALIDO' });
       failed++;
       continue;
     }
 
-    if (await isWhatsAppOptedOut(campaign.tenantId, recipient.phone)) {
+    // Consentimento por destinatário (LGPD): linha sem consentedAt NUNCA
+    // envia — o gate vive no caminho REAL de envio, não só na interface.
+    if (!recipient.consentedAt) {
+      await markRecipient(recipient.id, { status: 'FAILED', error: 'SEM_CONSENTIMENTO' });
+      failed++;
+      continue;
+    }
+
+    if (await isWhatsAppOptedOut(campaign.tenantId, to)) {
       await markRecipient(recipient.id, { status: 'OPTED_OUT' });
       continue;
     }
@@ -256,11 +334,16 @@ export async function processWhatsAppCampaign(
       continue;
     }
 
-    // Envio com fallback #131030 por conexão (padrão do painel): a lista
-    // de destinatários permitidos é por número na Meta.
+    // Envio com fallback por conexão (padrão do painel): a lista de
+    // destinatários permitidos é por número na Meta. Falha POR
+    // DESTINATÁRIO (codes oficiais da Cloud API) vira erro no relatório e
+    // NUNCA derruba a campanha; só erro sistêmico lança (retry do job sem
+    // duplicar — o checkpoint de PENDING retoma de onde parou).
     let messageId: string | null = null;
     let sentConnection: ConnectionCandidate | null = null;
-    for (const candidate of connections) {
+    let terminalError: string | null = null;
+    let optedOutByMeta = false;
+    for (const candidate of sendConnections) {
       const accessToken = authSecret
         ? decryptSecret(candidate.accessTokenEncrypted, authSecret)
         : null;
@@ -270,7 +353,7 @@ export async function processWhatsAppCampaign(
           ? await sendWhatsAppTemplateMessage({
               accessToken,
               phoneNumberId: candidate.phoneNumberId,
-              to: recipient.phone,
+              to,
               templateName: campaign.templateName,
               languageCode: campaign.templateLanguage ?? 'pt_BR',
               bodyText: templateBody.body,
@@ -279,33 +362,55 @@ export async function processWhatsAppCampaign(
             ? await sendWhatsAppImageMessage({
                 accessToken,
                 phoneNumberId: candidate.phoneNumberId,
-                to: recipient.phone,
+                to,
                 imageUrl: campaign.offerImageUrl,
                 caption: caption.body,
               })
             : await sendWhatsAppTextMessage({
                 accessToken,
                 phoneNumberId: candidate.phoneNumberId,
-                to: recipient.phone,
+                to,
                 body: plainText.body,
               });
         messageId = sentMessage.messageId;
         sentConnection = candidate;
         break;
       } catch (error) {
-        if (
-          error instanceof WhatsAppGraphApiError &&
-          error.status === 400 &&
-          error.message.includes('#131030')
-        ) {
-          continue; // outro número do tenant pode alcançar este contato
+        if (!(error instanceof WhatsAppGraphApiError)) throw error;
+
+        // Outro número do tenant pode alcançar este contato.
+        if (error.code === 131030 || error.code === 131048) continue;
+
+        // Contato pediu descadastro DIRETO na Meta (opt-out de marketing
+        // nativo do WhatsApp): registra o opt-out local e marca OPTED_OUT
+        // — política: nunca insistir em quem pediu para sair.
+        if (error.code === 131050) {
+          optedOutByMeta = true;
+          break;
         }
-        throw error; // 429/5xx/401/rede/400 de outra natureza → retry
+
+        // Falhas POR DESTINATÁRIO (codes oficiais da Cloud API — a Meta
+        // orienta a tratar por code, não por status HTTP).
+        if (error.code === 131047) terminalError = 'FORA_DA_JANELA_24H';
+        else if (error.code === 131026) terminalError = 'NAO_ENTREGAVEL';
+        else if (error.code === 131049) terminalError = 'ENVIO_RETIDO';
+        else if (error.code === 131021) terminalError = 'TELEFONE_INVALIDO';
+        else throw error; // 429/5xx/401/rede/400 inesperado → retry
+        break;
       }
     }
 
+    if (optedOutByMeta) {
+      await registerWhatsAppOptOut(campaign.tenantId, to);
+      await markRecipient(recipient.id, { status: 'OPTED_OUT' });
+      continue;
+    }
+
     if (!messageId || !sentConnection) {
-      await markRecipient(recipient.id, { status: 'FAILED', error: 'SEM_CONEXAO_DISPONIVEL' });
+      await markRecipient(recipient.id, {
+        status: 'FAILED',
+        error: terminalError ?? 'SEM_CONEXAO_DISPONIVEL',
+      });
       failed++;
       continue;
     }
@@ -347,7 +452,13 @@ export async function processWhatsAppCampaign(
       );
     }
 
-    await markRecipient(recipient.id, { status: 'SENT', sentAt: new Date() });
+    await markRecipient(recipient.id, {
+      status: 'SENT',
+      sentAt: new Date(),
+      // âncora do webhook de entrega: `failed` da Meta rebaixa o
+      // destinatário no relatório (status-core).
+      messageId,
+    });
     sent++;
   }
 
@@ -363,12 +474,12 @@ export async function processWhatsAppCampaign(
 /**
  * Última tentativa esgotada (chamado pelo processador): campanha FAILED e
  * PENDING → FAILED com o código do gate (ASSINATURA_INATIVA/
- * SEM_CONEXAO_ATIVA) ou FALHA_INTERNA. Só mexe em quem ainda está
- * SENDING/PENDING — um envio que terminou não é desfeito.
+ * SEM_CONEXAO_ATIVA/TEMPLATE_INVALIDO) ou FALHA_INTERNA. Só mexe em quem
+ * ainda está SENDING/PENDING — um envio que terminou não é desfeito.
  */
 export async function failCampaignExhausted(
   campaignId: string,
-  gateCode?: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA',
+  gateCode?: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO',
 ): Promise<void> {
   const error = gateCode ?? 'FALHA_INTERNA';
   await prisma.$transaction([

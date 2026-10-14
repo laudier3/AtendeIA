@@ -27,7 +27,10 @@ import {
 import { checkCampaignRateLimit } from '@/lib/rate-limit';
 import { scheduleCampaignJob, removeCampaignJob } from '@/lib/whatsapp/campaign-queue';
 import { loadWindowMap } from '@/lib/whatsapp/campaign-core';
-import { hashPhone } from '@/lib/whatsapp/marketing-opt-out';
+import { decryptSecret } from '@/lib/whatsapp/crypto';
+import { getMessageTemplates, WhatsAppGraphApiError } from '@/lib/whatsapp/graph';
+import { hashPhone, normalizePhoneDigits } from '@/lib/whatsapp/marketing-opt-out';
+import { validateMarketingTemplate } from '@/lib/whatsapp/template-validation';
 
 /** Erro de agendamento — mensagem honesta direto para a action. */
 export class CampaignScheduleError extends Error {
@@ -163,6 +166,46 @@ export async function scheduleWhatsAppCampaign(
   const templateName = input.templateName?.trim() || null;
   const templateLanguage = templateName ? (input.templateLanguage ?? 'pt_BR') : null;
 
+  // 5b. Pré-validação do template na Meta (UX honesta): bloqueia no
+  //     agendamento quando o template não existe/não está aprovado/não é
+  //     MARKETING/não casa com o formato do envio. O envio revalida na
+  //     hora H (gate TEMPLATE_INVALIDO) — esta é só a primeira linha.
+  //     Falha de rede/401 aqui NÃO bloqueia: o gate do envio cobre.
+  if (templateName) {
+    const probe = await prisma.whatsAppConnection.findFirst({
+      where: { tenantId, status: 'ACTIVE' },
+      orderBy: { createdAt: 'asc' },
+      select: { businessAccountId: true, accessTokenEncrypted: true },
+    });
+    if (probe) {
+      const authSecret = process.env.AUTH_SECRET;
+      const accessToken = authSecret ? decryptSecret(probe.accessTokenEncrypted, authSecret) : null;
+      if (accessToken) {
+        try {
+          const templates = await getMessageTemplates(probe.businessAccountId, accessToken);
+          const match = templates.find(
+            (template) => template.name === templateName && template.language === templateLanguage,
+          );
+          const validation = validateMarketingTemplate(match);
+          if (!validation.ok) {
+            throw new CampaignScheduleError(
+              `Template '${templateName}' inválido: ${validation.reason}`,
+            );
+          }
+        } catch (error) {
+          if (error instanceof CampaignScheduleError) throw error;
+          if (error instanceof WhatsAppGraphApiError) {
+            console.warn(
+              `[campaigns] pré-validação do template '${templateName}' indisponível (${error.status}) — o envio revalida na hora H.`,
+            );
+          } else {
+            throw error;
+          }
+        }
+      }
+    }
+  }
+
   // 6. Transação: campanha SCHEDULED + recipients PENDING com consentimento
   //    (a digitação manual + o checkbox do dono preenchem consentedAt).
   const campaign = await prisma.$transaction(async (tx) => {
@@ -189,7 +232,8 @@ export async function scheduleWhatsAppCampaign(
       data: validContacts.map((contact) => ({
         campaignId: created.id,
         contactId: contact.id,
-        phone: contact.phone,
+        // snapshot em dígitos puros (o envio re-normaliza na hora H).
+        phone: normalizePhoneDigits(contact.phone as string),
         consentedAt: now,
       })),
     });

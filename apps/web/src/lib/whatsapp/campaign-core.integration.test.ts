@@ -3,7 +3,10 @@
  * REAIS, Graph SEMPRE mockado (nunca graph.facebook.com) e `now`
  * injetado — a janela de 24h é provada com mensagens INBOUND sintéticas
  * em now-2h (passa) e now-25h (FORA_DA_JANELA_24H). Cobre: happy path
- * (imagem), texto sem imagem, template ignorando janela, opt-out,
+ * (imagem), texto sem imagem, template ignorando janela (com pré-validação
+ * na Meta), opt-out, consentimento (SEM_CONSENTIMENTO), telefone inválido
+ * (TELEFONE_INVALIDO), 131050 (opt-out nativo → OPTED_OUT), 131047 por
+ * destinatário, gate TEMPLATE_INVALIDO (pendente/idioma errado),
  * checkpoint (erro sistêmico → retry retoma só PENDING), claim/skip,
  * fallback #131030 entre conexões e failCampaignExhausted.
  *
@@ -22,7 +25,7 @@ import {
   loadWindowMap,
   processWhatsAppCampaign,
 } from '@/lib/whatsapp/campaign-core';
-import { registerWhatsAppOptOut } from '@/lib/whatsapp/marketing-opt-out';
+import { isWhatsAppOptedOut, registerWhatsAppOptOut } from '@/lib/whatsapp/marketing-opt-out';
 import { closeRealtimePublisher } from '@/lib/whatsapp/realtime';
 import { encryptSecret } from '@/lib/whatsapp/crypto';
 
@@ -65,7 +68,12 @@ async function seedScenario(opts: {
   offerImageUrl?: string | null;
   subscriptionStatus?: 'ACTIVE' | 'CANCELED';
   connectionCount?: number;
-  recipients: Array<{ phone: string; inboundHoursAgo?: number; noContact?: boolean }>;
+  recipients: Array<{
+    phone: string;
+    inboundHoursAgo?: number;
+    noContact?: boolean;
+    noConsent?: boolean;
+  }>;
   scheduledAt?: Date;
 }) {
   scenarioCounter += 1;
@@ -150,7 +158,7 @@ async function seedScenario(opts: {
           campaignId: campaign.id,
           contactId,
           phone: spec.phone,
-          consentedAt: NOW,
+          consentedAt: spec.noConsent ? null : NOW,
         },
       }),
     );
@@ -294,6 +302,27 @@ describe('processWhatsAppCampaign (Postgres/Redis reais, Graph mockado)', () => 
     const bodies: Array<Record<string, unknown>> = [];
     stubGraph((url, body) => {
       bodies.push(body);
+      // Pré-validação do template (GET /message_templates): APPROVED +
+      // MARKETING + pt_BR + 1 parâmetro {{1}} no body.
+      if (url.includes('message_templates')) {
+        return jsonResponse({
+          data: [
+            {
+              name: 'oferta_teste',
+              status: 'APPROVED',
+              category: 'MARKETING',
+              language: 'pt_BR',
+              components: [
+                {
+                  type: 'BODY',
+                  text: '🔥 Oferta do dia: {{1}}',
+                  parameters: [{ type: 'text', text: '{{1}}' }],
+                },
+              ],
+            },
+          ],
+        });
+      }
       if (!url.includes(connections[0]!.phoneNumberId)) {
         return jsonResponse({ error: { message: 'número inesperado' } }, 400);
       }
@@ -302,9 +331,10 @@ describe('processWhatsAppCampaign (Postgres/Redis reais, Graph mockado)', () => 
 
     const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
     expect(result).toMatchObject({ status: 'SENT', sent: 2, failed: 0 });
-    expect(bodies).toHaveLength(2);
+    // 1 GET de templates + 2 POSTs de envio.
+    expect(bodies.filter((body) => body.type === 'template')).toHaveLength(2);
     for (const body of bodies) {
-      expect(body.type).toBe('template');
+      if (body.type !== 'template') continue;
       expect(body.template).toMatchObject({ name: 'oferta_teste', language: { code: 'pt_BR' } });
       expect(
         (body.template as { components: Array<{ parameters: Array<{ text: string }> }> })
@@ -461,7 +491,203 @@ describe('processWhatsAppCampaign (Postgres/Redis reais, Graph mockado)', () => 
     expect(statuses[0]).toMatchObject({ status: 'FAILED', error: 'SEM_CONEXAO_DISPONIVEL' });
   });
 
-  it('destinatário sem telefone → FAILED FALHA_INTERNA (nunca chega ao Graph)', async () => {
+  it('sem consentimento (consentedAt null) → FAILED SEM_CONSENTIMENTO (nunca chega ao Graph)', async () => {
+    const { campaign, connections } = await seedScenario({
+      recipients: [
+        { phone: '5511900000022', inboundHoursAgo: 1, noConsent: true },
+        { phone: '5511900000023', inboundHoursAgo: 1 },
+      ],
+    });
+
+    let calls = 0;
+    stubGraph((url) => {
+      calls += 1;
+      if (!url.includes(connections[0]!.phoneNumberId)) {
+        return jsonResponse({ error: { message: 'número inesperado' } }, 400);
+      }
+      return jsonResponse({ messages: [{ id: `wamid_cons_${runId}_${calls}` }] });
+    });
+
+    const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    expect(result).toMatchObject({ status: 'SENT', sent: 1, failed: 1 });
+    expect(calls).toBe(1); // só o contato consentido chega ao Graph
+
+    const statuses = await recipientStatus(campaign.id);
+    expect(statuses[0]).toMatchObject({ status: 'FAILED', error: 'SEM_CONSENTIMENTO' });
+    expect(statuses[1]!.status).toBe('SENT');
+  });
+
+  it('telefone sem DDI ou não numérico → FAILED TELEFONE_INVALIDO (nunca chega ao Graph)', async () => {
+    const { campaign, connections } = await seedScenario({
+      recipients: [
+        { phone: '1234567', inboundHoursAgo: 1 }, // curto demais p/ wa_id
+        { phone: '5511abcd', inboundHoursAgo: 1 }, // letras viram '' após normalizar
+      ],
+    });
+
+    let calls = 0;
+    stubGraph((url) => {
+      calls += 1;
+      if (!url.includes(connections[0]!.phoneNumberId)) {
+        return jsonResponse({ error: { message: 'número inesperado' } }, 400);
+      }
+      return jsonResponse({ messages: [{ id: `wamid_ph_${runId}_${calls}` }] });
+    });
+
+    const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    expect(result).toMatchObject({ status: 'SENT', sent: 0, failed: 2 });
+    expect(calls).toBe(0); // nenhum telefone inválido chega ao Graph
+
+    const statuses = await recipientStatus(campaign.id);
+    expect(statuses.every((row) => row.error === 'TELEFONE_INVALIDO')).toBe(true);
+    expect(statuses.every((row) => row.status === 'FAILED')).toBe(true);
+  });
+
+  it('131050 (opt-out nativo da Meta) → registra opt-out local e marca OPTED_OUT', async () => {
+    const { tenant, campaign, connections } = await seedScenario({
+      recipients: [{ phone: '5511900000026', inboundHoursAgo: 1 }],
+    });
+
+    let calls = 0;
+    stubGraph((url) => {
+      calls += 1;
+      if (!url.includes(connections[0]!.phoneNumberId)) {
+        return jsonResponse({ error: { message: 'número inesperado' } }, 400);
+      }
+      // Contato pediu descadastro DIRETO no WhatsApp (opt-out nativo).
+      return jsonResponse({ error: { code: 131050, message: 'Recipient opted out' } }, 400);
+    });
+
+    const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    expect(result).toMatchObject({ status: 'SENT', sent: 0, failed: 0 });
+    expect(calls).toBe(1);
+
+    const statuses = await recipientStatus(campaign.id);
+    expect(statuses[0]!.status).toBe('OPTED_OUT');
+    // O opt-out local nasce do 131050 — campanhas futuras nunca reenviam.
+    expect(await isWhatsAppOptedOut(tenant.id, '5511900000026')).toBe(true);
+  });
+
+  it('131047 por destinatário → FAILED FORA_DA_JANELA_24H e a campanha continua', async () => {
+    const { campaign, connections } = await seedScenario({
+      recipients: [
+        { phone: '5511900000027', inboundHoursAgo: 1 },
+        { phone: '5511900000028', inboundHoursAgo: 1 },
+      ],
+    });
+
+    let posts = 0;
+    stubGraph((url) => {
+      if (!url.includes(connections[0]!.phoneNumberId)) {
+        return jsonResponse({ error: { message: 'número inesperado' } }, 400);
+      }
+      posts += 1;
+      if (posts === 1) {
+        return jsonResponse({ error: { code: 131047, message: 'Window expired' } }, 400);
+      }
+      return jsonResponse({ messages: [{ id: `wamid_win_${runId}_${posts}` }] });
+    });
+
+    const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    expect(result).toMatchObject({ status: 'SENT', sent: 1, failed: 1 });
+
+    const statuses = await recipientStatus(campaign.id);
+    expect(statuses[0]).toMatchObject({ status: 'FAILED', error: 'FORA_DA_JANELA_24H' });
+    expect(statuses[1]!.status).toBe('SENT');
+  });
+
+  it('template PENDING na Meta → gate TEMPLATE_INVALIDO (motivo honesto, nunca força envio)', async () => {
+    const { campaign } = await seedScenario({
+      templateName: 'oferta_teste',
+      templateLanguage: 'pt_BR',
+      recipients: [{ phone: '5511900000029' }],
+    });
+
+    let posts = 0;
+    stubGraph((url) => {
+      if (url.includes('message_templates')) {
+        return jsonResponse({
+          data: [
+            {
+              name: 'oferta_teste',
+              status: 'PENDING', // ainda em análise na Meta — NÃO pode enviar
+              category: 'MARKETING',
+              language: 'pt_BR',
+              components: [
+                {
+                  type: 'BODY',
+                  text: '🔥 {{1}}',
+                  parameters: [{ type: 'text', text: '{{1}}' }],
+                },
+              ],
+            },
+          ],
+        });
+      }
+      posts += 1;
+      return jsonResponse({ messages: [{ id: `wamid_pend_${runId}` }] });
+    });
+
+    const promise = processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    await expect(promise).rejects.toMatchObject({ code: 'TEMPLATE_INVALIDO' });
+    try {
+      await promise;
+    } catch (error) {
+      expect((error as Error).message).toContain('ainda em análise');
+    }
+    expect(posts).toBe(0); // nenhum envio tentado com template pendente
+
+    // Esgotadas as tentativas, o processador converte o gate por destinatário.
+    await failCampaignExhausted(campaign.id, 'TEMPLATE_INVALIDO');
+    const stored = await prisma.campaign.findUniqueOrThrow({ where: { id: campaign.id } });
+    expect(stored.status).toBe('FAILED');
+    expect((await recipientStatus(campaign.id))[0]).toMatchObject({
+      status: 'FAILED',
+      error: 'TEMPLATE_INVALIDO',
+    });
+  });
+
+  it('template com idioma diferente do escolhido → gate TEMPLATE_INVALIDO (não encontrado)', async () => {
+    const { campaign } = await seedScenario({
+      templateName: 'oferta_teste',
+      templateLanguage: 'en_US',
+      recipients: [{ phone: '5511900000030' }],
+    });
+
+    stubGraph((url) => {
+      if (url.includes('message_templates')) {
+        // A conta só tem o registro em pt_BR.
+        return jsonResponse({
+          data: [
+            {
+              name: 'oferta_teste',
+              status: 'APPROVED',
+              category: 'MARKETING',
+              language: 'pt_BR',
+              components: [
+                {
+                  type: 'BODY',
+                  text: '🔥 {{1}}',
+                  parameters: [{ type: 'text', text: '{{1}}' }],
+                },
+              ],
+            },
+          ],
+        });
+      }
+      return jsonResponse({ messages: [{ id: `wamid_lang_${runId}` }] });
+    });
+
+    const promise = processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    await expect(promise).rejects.toMatchObject({ code: 'TEMPLATE_INVALIDO' });
+    try {
+      await promise;
+    } catch (error) {
+      expect((error as Error).message).toContain('não encontrado');
+    }
+  });
+
+  it('destinatário sem telefone → FAILED TELEFONE_INVALIDO (nunca chega ao Graph)', async () => {
     const { campaign, connections } = await seedScenario({
       recipients: [{ phone: '5511900000016', inboundHoursAgo: 1 }],
     });
@@ -483,7 +709,7 @@ describe('processWhatsAppCampaign (Postgres/Redis reais, Graph mockado)', () => 
     expect(calls).toBe(0);
     expect((await recipientStatus(campaign.id))[0]).toMatchObject({
       status: 'FAILED',
-      error: 'FALHA_INTERNA',
+      error: 'TELEFONE_INVALIDO',
     });
   });
 

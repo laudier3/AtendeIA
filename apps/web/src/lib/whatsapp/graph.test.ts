@@ -294,3 +294,57 @@ describe('sendWhatsAppTemplateMessage', () => {
     });
   });
 });
+
+describe('código numérico do erro da Meta (contrato do worker)', () => {
+  it('error.code presente → code exposto (classificação sem parsear mensagem)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({ error: { code: 131047, message: 'Recipient out of window' } }, 400),
+      ),
+    );
+
+    try {
+      await sendWhatsAppTextMessage(INPUT);
+      expect.unreachable('deveria lançar');
+    } catch (error) {
+      expect(error).toBeInstanceOf(WhatsAppGraphApiError);
+      expect((error as WhatsAppGraphApiError).code).toBe(131047);
+    }
+  });
+
+  it('código só no texto "(#131030) …" → extraído por fallback (payload sem error.code)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse(
+          { error: { message: '(#131030) Recipient phone number not in allowed list' } },
+          400,
+        ),
+      ),
+    );
+
+    try {
+      await sendWhatsAppTextMessage(INPUT);
+      expect.unreachable('deveria lançar');
+    } catch (error) {
+      expect(error).toBeInstanceOf(WhatsAppGraphApiError);
+      expect((error as WhatsAppGraphApiError).code).toBe(131030);
+    }
+  });
+
+  it('sem código em lugar nenhum → code null (erro sistêmico honesto)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ error: { message: 'Serviço indisponível' } }, 500)),
+    );
+
+    try {
+      await sendWhatsAppTextMessage(INPUT);
+      expect.unreachable('deveria lançar');
+    } catch (error) {
+      expect(error).toBeInstanceOf(WhatsAppGraphApiError);
+      expect((error as WhatsAppGraphApiError).code).toBeNull();
+    }
+  });
+});
