@@ -49,7 +49,11 @@ services:
   # (nenhuma porta pública): o web/worker chamam http://evolution:8080.
   # 127.0.0.1:8090 é para debug/túnel SSH do dono — nunca expor na internet.
   evolution:
-    image: evoapicloud/evolution-api:v2.2.3
+    # v2.3.7 (dez/2025): a 2.2.3 empacota um Baileys antigo (versão
+    # 2.3000.x do WhatsApp Web) que o WhatsApp hoje recusa no noise
+    # handshake ("Connection Failure" em decodeFrame, isBelowHard) —
+    # o QR nunca nascia em produção. Validado na VPS: QR em ~5s na 2.3.7.
+    image: evoapicloud/evolution-api:v2.3.7
     restart: unless-stopped
     environment:
       # Sem env_file aqui de propósito: o container NÃO recebe os secrets

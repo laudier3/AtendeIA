@@ -57,7 +57,7 @@ Reversíveis (`DROP INDEX` / `DROP TABLE`). **Aplicadas em produção** (verific
 
 ## 6. Riscos/limitações restantes
 
-- **A integração REAL com a Evolution API ainda NÃO foi validada** — não há credenciais de um servidor Evolution disponíveis. Tudo o que depende do contrato HTTP (verbos, corpo do create, formato dos eventos) está implementado conforme a documentação v2 e coberto por testes com fetch stubado, mas **a validação real (QR no celular, webhook real) é passo manual pendente do dono** (seção 8). Não afirmo que a integração real foi validada.
+- A integração real foi validada em produção em 15/out (seção 11): webhook na URL exata + auth por header funcionando contra a Evolution REAL; o QR nasce em ~5s na v2.3.7. **Falta o dono escanear o QR no celular** para fechar o ciclo CONNECTED → mensagem → resposta da IA.
 - Canal **não oficial** (Baileys/WhatsApp Web): risco de bloqueio do número pelo WhatsApp — cabe ao usuário decidir usar.
 - **Somente texto** — sem envio/recebimento de mídia neste canal (mídia recebida é ignorada com ack).
 - Sem loop infinito de reconexão: a reconexão é manual (botão) ou via webhook; o polling não dispara chamadas de conexão.
@@ -88,3 +88,14 @@ Sem elas, nada quebra: o card informa que o canal não está configurado e o pip
 - Nenhum dado fictício/mock na implementação final (stubs existem somente nos testes).
 - Nenhum secret em log, resposta HTTP ou cliente; QR/token gravados encriptados; segredo do webhook só como hash.
 - Contratos existentes preservados: o fluxo Meta permanece byte-compatível (suíte de regressão completa verde), inclusive envio do humano, handoff, opt-out e rate limits.
+
+## 11. Validação REAL em produção (15/out) e as 3 correções que ela exigiu
+
+Validado contra a Evolution API real (container na VPS), instância criada pelo painel do dono:
+
+1. **byEvents:false** (c8149c4) — com `byEvents:true` a Evolution 2.2.3 APPENDA o sufixo do evento na URL do webhook (`…/connection-update`) e a rota única 404; com false as entregas caem na URL exata (confirmado no access log do nginx: `POST /api/webhooks/evolution/<instância>` → 200).
+2. **Parsing do QR em dois formatos** (c8149c4) — `/instance/connect` real devolve `{count:0}` sem imagem até o Baileys conectar, e depois `base64`+`count` NO TOPO (o webhook aninha em `qrcode`). Ausência de QR virou `null` suave (CONNECTING, sem erro) em vez de 502.
+3. **Cooldown de 30s no polling sem-QR** (4143009) — cada `GET /instance/connect` reinicia a tentativa do Baileys; o polling de 5s do card mantinha o count preso em 0. O cooldown vale só quando NÃO há QR gravado (o refresh por TTL de 45s e o botão "Gerar novo QR" seguem imediatos).
+4. **Imagem v2.2.3 → v2.3.7** (causa raiz do "QR não gera") — a 2.2.3 empacota um Baileys antigo (versão 2.3000.x do WhatsApp Web, `isBelowHard:true` no check-update): o WebSocket conectava mas o noise handshake caía em `decodeFrame` ("Connection Failure") a cada ~2s. Com a v2.3.7 (dez/2025), QR gerado em **~5s** e contrato do webhook revalidado.
+
+Cadeia comprovada de ponta a ponta em produção: painel → create na Evolution (contrato certo) → webhook na URL exata com header → auth por hash → QR gravado encriptado no banco. Pendência única do dono: **escanear o QR no celular** para fechar CONNECTED → mensagem → resposta da IA.
