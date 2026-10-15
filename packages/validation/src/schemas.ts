@@ -610,6 +610,26 @@ export const availabilitySaveSchema = z.object({
 
 export type AvailabilitySaveInput = z.infer<typeof availabilitySaveSchema>;
 
+/**
+ * Data civil 'AAAA-MM-DD' — o regex barra o formato, o refine barra
+ * datas impossíveis ('2026-02-30' vira 02/03 no Date e guardaria uma
+ * linha que nunca casa com nenhum slot; roundtrip garante calendário).
+ */
+export const dateOnlySchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida (use AAAA-MM-DD).')
+  .refine((value) => {
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(Date.UTC(year!, month! - 1, day!));
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month! - 1 &&
+      date.getUTCDate() === day
+    );
+  }, 'Data inválida (não existe no calendário).');
+
+export type DateOnlyInput = z.infer<typeof dateOnlySchema>;
+
 /** Mensagem enviada pelo HUMANO no painel (limite do texto da Cloud API). */
 export const humanReplySchema = z.object({
   body: editMessageBodySchema,

@@ -437,6 +437,17 @@ export async function bookAppointment(
 
   const weekday = weekdayOfDate(input.date);
 
+  // Serviço informado tem que ser DO tenant — defesa em profundidade: a
+  // action do painel já verifica, mas o núcleo também serve o worker de
+  // IA; nunca confiar no chamador para autorizar escopo (anti-IDOR).
+  if (input.serviceId) {
+    const service = await prisma.service.findFirst({
+      where: { id: input.serviceId, tenantId },
+      select: { id: true },
+    });
+    if (!service) return { ok: false, error: 'esse serviço não pertence à sua empresa' };
+  }
+
   // Profissional: valida existência/ativo, vínculo do serviço e bloqueios.
   let professionalName: string | null = null;
   if (input.professionalId) {

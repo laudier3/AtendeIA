@@ -446,6 +446,23 @@ describe('agendamento por profissional', () => {
 });
 
 describe('isolamento entre tenants', () => {
+  it('agendamento com serviço de OUTRO tenant é recusado no núcleo (anti-IDOR)', async () => {
+    // Defesa em profundidade: a action do painel checa, mas o núcleo
+    // compartilhado com o worker de IA nunca pode gravar vínculo
+    // cross-tenant — nem no caminho sem profissional.
+    const foreign = await bookAppointment(
+      tenantA,
+      { date: SATURDAY, time: '14:30', serviceId: serviceTenantBId },
+      NOW,
+    );
+    expect(foreign).toEqual({ ok: false, error: 'esse serviço não pertence à sua empresa' });
+
+    const orphan = await prisma.appointment.findFirst({
+      where: { tenantId: tenantA, serviceId: serviceTenantBId },
+    });
+    expect(orphan).toBeNull();
+  });
+
   it('profissional do tenant A é invisível e inutilizável no tenant B', async () => {
     // O B tem a PRÓPRIA "Dra. Ana" (criada no teste de unicidade) — a
     // resolução no B nunca devolve a profissional do A.

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   campaignSchema,
   chatRequestSchema,
+  dateOnlySchema,
   emailSchema,
   loginSchema,
   paginationSchema,
@@ -453,5 +454,29 @@ describe('companyInfoSchema', () => {
     expect(() => companyInfoSchema.parse({ ...valid, paymentMethods: 'a'.repeat(501) })).toThrow();
     expect(() => companyInfoSchema.parse({ ...valid, contact: 'a'.repeat(301) })).toThrow();
     expect(() => companyInfoSchema.parse({ ...valid, servicesJson: 'a'.repeat(20001) })).toThrow();
+  });
+});
+
+describe('dateOnlySchema (agenda — data civil real)', () => {
+  it('aceita datas válidas e rejeita formatos errados', () => {
+    expect(dateOnlySchema.parse('2026-01-31')).toBe('2026-01-31');
+    expect(dateOnlySchema.parse('2026-12-01')).toBe('2026-12-01');
+    expect(() => dateOnlySchema.parse('2026/01/31')).toThrow();
+    expect(() => dateOnlySchema.parse('01-01-2026')).toThrow();
+    expect(() => dateOnlySchema.parse('2026-1-1')).toThrow();
+  });
+
+  it('rejeita datas impossíveis que o Date rolaria (30/fev, 32/dez, mês 13)', () => {
+    // new Date(Date.UTC(2026, 1, 30)) vira 02/03 — sem o refine, uma linha
+    // com data fantasma seria gravada e exibida com outro dia.
+    expect(() => dateOnlySchema.parse('2026-02-30')).toThrow();
+    expect(() => dateOnlySchema.parse('2026-12-32')).toThrow();
+    expect(() => dateOnlySchema.parse('2026-13-01')).toThrow();
+    expect(() => dateOnlySchema.parse('2026-04-31')).toThrow();
+  });
+
+  it('aceita 29/fev em ano bissexto e rejeita fora dele', () => {
+    expect(dateOnlySchema.parse('2028-02-29')).toBe('2028-02-29');
+    expect(() => dateOnlySchema.parse('2026-02-29')).toThrow();
   });
 });

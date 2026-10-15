@@ -62,6 +62,9 @@ beforeAll(async () => {
         response: 'Resposta VIP do A',
       },
     }),
+    prisma.professional.create({
+      data: { tenantId: tenantA, name: 'Dr. Confidencial A', role: 'Segredo do A' },
+    }),
 
     prisma.tenant.update({
       where: { id: tenantB },
@@ -77,6 +80,9 @@ beforeAll(async () => {
         description: 'Só do B',
         response: 'Resposta VIP do B',
       },
+    }),
+    prisma.professional.create({
+      data: { tenantId: tenantB, name: 'Dr. Confidencial B', role: 'Segredo do B' },
     }),
   ]);
 });
@@ -97,6 +103,27 @@ describe('tools: isolamento estrutural entre tenants', () => {
     const jsonB = await executeAgentTool(tenantB, 'get_services', { tenantId: tenantA });
     expect(jsonB).toContain('Serviço confidencial do B');
     expect(jsonB).not.toContain('Serviço confidencial do A');
+  });
+
+  it('list_professionals e slots do A nunca vazam profissionais do B — nem com nome forjado', async () => {
+    // O modelo pode pedir um profissional do B por NOME — a resolução é
+    // sempre escopada ao tenant da conexão.
+    const json = await executeAgentTool(tenantA, 'list_professionals', {});
+    expect(json).toContain('Dr. Confidencial A');
+    expect(json).not.toContain('Dr. Confidencial B');
+
+    const slots = await executeAgentTool(tenantA, 'get_available_slots', {
+      date: '2030-01-07',
+      professional: 'Dr. Confidencial B',
+    });
+    // O nome forjado aparece só no eco do erro — dado REAL do B (o cargo)
+    // nunca pode vazar na resposta.
+    expect(slots).toContain('não encontrado');
+    expect(slots).not.toContain('Segredo do B');
+
+    const jsonB = await executeAgentTool(tenantB, 'list_professionals', {});
+    expect(jsonB).toContain('Dr. Confidencial B');
+    expect(jsonB).not.toContain('Dr. Confidencial A');
   });
 
   it('get_working_hours e get_business_info respeitam o tenant, nunca o args', async () => {

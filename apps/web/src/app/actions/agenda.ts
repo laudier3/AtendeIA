@@ -6,6 +6,7 @@ import { prisma } from '@smartatende/database';
 import {
   availabilitySaveSchema,
   availabilityWindowsSchema,
+  dateOnlySchema,
   uuidSchema,
 } from '@smartatende/validation';
 
@@ -136,7 +137,6 @@ export type ProfessionalActionState = {
 const PROFESSIONAL_PERMISSION_MESSAGE =
   'Seu perfil não tem permissão para gerenciar profissionais.';
 
-const dateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida (use AAAA-MM-DD).');
 /** Vazio = dia inteiro; senão número de minutos (0–1440). */
 const optionalMinutesSchema = z.string().refine(
   (value) => {
