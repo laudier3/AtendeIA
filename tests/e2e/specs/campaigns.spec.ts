@@ -59,7 +59,11 @@ test.beforeEach(async ({ page }) => {
   const url = process.env.REDIS_URL;
   if (url) {
     const redis = new Redis(url, { maxRetriesPerRequest: 1 });
-    const keys = [...(await redis.keys('ratelimit:*')), ...(await redis.keys('site-analyze:*'))];
+    const keys = [
+      ...(await redis.keys('ratelimit:*')),
+      ...(await redis.keys('site-analyze:*')),
+      ...(await redis.keys('link-preview:*')),
+    ];
     if (keys.length > 0) await redis.del(...keys);
     await redis.quit();
   }
@@ -353,4 +357,35 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
   await expect(page.getByText('+1 ofertas')).toBeVisible();
   await page.getByRole('button', { name: 'Excluir', exact: true }).click();
   await expect(page.getByText('Nenhum site cadastrado')).toBeVisible();
+});
+
+test('prévia automática de link na mensagem (OG da fixture, sem sair do form)', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await loginDemo(page);
+
+  await page.getByRole('link', { name: 'Leads' }).click();
+  await page.waitForURL('**/painel/leads');
+  await waitForOverlay(page);
+  await addContact(page, contactA);
+  await addContact(page, contactB);
+  await selectContactsAndOpenCampaign(page);
+  await waitForOverlay(page);
+
+  // Sem URL no texto: nenhum card de prévia (o detector fica inerte).
+  const card = page.locator('[aria-label="Prévia automática do link — mensagem do WhatsApp"]');
+  await expect(card).toHaveCount(0);
+
+  // URL da fixture no texto → prévia buscada NO SERVIDOR (guard SSRF +
+  // allowlist local), com debounce; o OG da fixture é o do tênis.
+  await page.getByLabel('Texto adicional').fill(`Confira ${FIXTURE_URL} hoje!`);
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(card.getByText('Tênis Runner Pro', { exact: true })).toBeVisible();
+  await expect(card.getByText(FIXTURE_URL)).toBeVisible();
+
+  // A prévia é informativa: o campo continua editável e, sem URL no
+  // texto, o card some sozinho.
+  await page.getByLabel('Texto adicional').fill('Agora sem link nenhum.');
+  await expect(card).toHaveCount(0);
 });

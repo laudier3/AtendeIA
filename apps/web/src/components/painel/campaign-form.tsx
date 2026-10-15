@@ -6,6 +6,7 @@ import { Button, cn } from '@smartatende/ui';
 import { sendCampaignAction, type CampaignFormState } from '@/app/actions/campaigns';
 import { FormMessage, TextField } from '@/components/auth/fields';
 import { EmojiPicker, useEmojiInsert } from '@/components/painel/emoji-picker';
+import { LinkPreviewDetector } from '@/components/painel/link-preview-detector';
 import { OfferPicker } from '@/components/painel/whatsapp-offer-picker';
 import type { CampaignFormOffer } from '@/components/painel/whatsapp-campaign-form';
 
@@ -128,6 +129,7 @@ export function CampaignForm({
         trailing={<EmojiPicker onPick={insertContentEmoji} />}
         errors={state.errors?.content}
       />
+      <LinkPreviewDetector value={content} label="conteúdo do e-mail" />
 
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-foreground">

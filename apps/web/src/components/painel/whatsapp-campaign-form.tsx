@@ -13,6 +13,7 @@ import {
 import { FormMessage } from '@/components/auth/fields';
 import { EmojiPicker, useEmojiInsert } from '@/components/painel/emoji-picker';
 import { formatContactPhone } from '@/components/painel/labels';
+import { LinkPreviewDetector } from '@/components/painel/link-preview-detector';
 import { OfferPicker } from '@/components/painel/whatsapp-offer-picker';
 
 /**
@@ -142,6 +143,7 @@ export function WhatsAppCampaignForm({
           placeholder="Ex.: Aproveite, só até amanhã! 🎉"
           className="w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         />
+        <LinkPreviewDetector value={content} label="mensagem do WhatsApp" />
         <p className="flex justify-between text-xs text-muted-foreground">
           <span>
             {selectedOffer
