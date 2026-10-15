@@ -147,17 +147,24 @@ describe('connectEvolutionInstance', () => {
     expect(fetchCalls('/instance/connect/')).toBe(1);
 
     // O create levou o contrato completo: Baileys, QR, token próprio e o
-    // webhook por eventos com o segredo no header customizado.
+    // webhook com o segredo no header customizado — byEvents FALSE (URL
+    // exata: a Evolution real appenda o sufixo do evento quando true).
     const createBody = createBodies[0] as {
       instanceName: string;
       qrcode: boolean;
       integration: string;
       token: string;
-      webhook: { url: string; headers: Record<string, string>; events: string[] };
+      webhook: {
+        url: string;
+        byEvents: boolean;
+        headers: Record<string, string>;
+        events: string[];
+      };
     };
     expect(createBody.integration).toBe('WHATSAPP-BAILEYS');
     expect(createBody.qrcode).toBe(true);
     expect(createBody.token).toBeTruthy();
+    expect(createBody.webhook.byEvents).toBe(false);
     expect(createBody.webhook.headers['X-Smartatende-Webhook-Secret']).toBeTruthy();
     expect(createBody.webhook.events).toEqual([
       'QRCODE_UPDATED',
@@ -195,12 +202,25 @@ describe('connectEvolutionInstance', () => {
     await seedSubscription(tenantId);
 
     await connectEvolutionInstance(tenantId);
+    const hashDepoisDaPrimeira = await prisma.evolutionInstance.findUniqueOrThrow({
+      where: { tenantId },
+      select: { webhookSecretHash: true },
+    });
     await connectEvolutionInstance(tenantId);
 
     expect(await prisma.evolutionInstance.count({ where: { tenantId } })).toBe(1);
 
-    // Reconexão (estado CONNECTING) pediu QR novo — caminho de refresh.
+    // Reconexão: REAFIRMA o webhook (rotação do segredo — corrige config
+    // antiga na Evolution) e pediu QR novo — caminho de refresh.
+    expect(fetchCalls('/webhook/set/')).toBe(2);
     expect(fetchCalls('/instance/connect/')).toBe(2);
+    const hashDepoisDaReconexao = await prisma.evolutionInstance.findUniqueOrThrow({
+      where: { tenantId },
+      select: { webhookSecretHash: true },
+    });
+    expect(hashDepoisDaReconexao.webhookSecretHash).not.toBe(
+      hashDepoisDaPrimeira.webhookSecretHash,
+    );
 
     // A garantia de "nunca duas instâncias por tenant" vive no schema:
     // a criação direta de outra linha colide no @@unique([tenantId]).
@@ -213,6 +233,76 @@ describe('connectEvolutionInstance', () => {
         },
       }),
     ).rejects.toMatchObject({ code: 'P2002' });
+  });
+
+  it('QR no formato REAL do /instance/connect (base64+count no TOPO) é aceito', async () => {
+    // A Evolution 2.2.3 devolve o QR no topo do JSON — diferente do
+    // webhook QRCODE_UPDATED, que aninha em `qrcode`. Os dois valem.
+    qrCounter = 0;
+    createBodies = [];
+    fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/instance/create')) {
+        createBodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return jsonResponse({ instance: { instanceName: 'criada' } });
+      }
+      if (url.includes('/webhook/set/')) {
+        return jsonResponse({ webhook: { url: 'configurado' } });
+      }
+      if (url.includes('/instance/connect/')) {
+        return jsonResponse({ base64: 'QR_TOPO_1', count: 1 });
+      }
+      throw new Error(`fetch inesperado no teste: ${String(init?.method)} ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const tenantId = await seedTenant('evo-topo');
+    await seedSubscription(tenantId);
+
+    const view = await connectEvolutionInstance(tenantId);
+    expect(view.state).toBe('CONNECTING');
+
+    const row = await prisma.evolutionInstance.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.qrCount).toBe(1);
+    expect(row.qrEncrypted).toMatch(/^v1\./);
+
+    const after = await getEvolutionQr(tenantId);
+    expect(after.qr?.base64).toBe('QR_TOPO_1');
+    expect(after.instance?.state).toBe('CONNECTING');
+  });
+
+  it('QR ainda não gerado ({count:0} sem imagem, Baileys conectando) → null SEM erro', async () => {
+    // Resposta real observada na Evolution 2.2.3 logo após o create: o QR
+    // só nasce quando o Baileys conecta — não é erro, o polling tenta de
+    // novo (TTL) e o estado fica CONNECTING limpo.
+    fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/instance/create')) {
+        return jsonResponse({ instance: { instanceName: 'criada' } });
+      }
+      if (url.includes('/webhook/set/')) {
+        return jsonResponse({ webhook: { url: 'configurado' } });
+      }
+      if (url.includes('/instance/connect/')) {
+        return jsonResponse({ count: 0 });
+      }
+      throw new Error(`fetch inesperado no teste: ${String(init?.method)} ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const tenantId = await seedTenant('evo-nasce');
+    await seedSubscription(tenantId);
+
+    const view = await connectEvolutionInstance(tenantId);
+    expect(view.state).toBe('CONNECTING');
+
+    const row = await prisma.evolutionInstance.findUniqueOrThrow({ where: { tenantId } });
+    expect(row.lastError).toBeNull();
+    expect(row.qrEncrypted).toBeNull();
+
+    const { instance, qr } = await getEvolutionQr(tenantId);
+    expect(instance?.state).toBe('CONNECTING');
+    expect(qr).toBeNull();
   });
 
   it('sem assinatura ativa → NoActiveSubscriptionError e NADA é criado (nem remoto)', async () => {

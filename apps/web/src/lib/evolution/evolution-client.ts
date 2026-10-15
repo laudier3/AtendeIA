@@ -161,7 +161,11 @@ export async function evolutionCreateInstance(
       webhook: {
         enabled: true,
         url: input.webhookUrl,
-        byEvents: true,
+        // byEvents FALSE de propósito: com true a Evolution APPENDA o
+        // sufixo do evento na URL (…/connection-update) — a rota única
+        // do webhook recebe TODOS os eventos no caminho exato e decide
+        // pelo campo `event` do corpo (validado na Evolution 2.2.3 real).
+        byEvents: false,
         base64: false,
         headers: { 'X-Smartatende-Webhook-Secret': input.webhookSecret },
         events: ['QRCODE_UPDATED', 'CONNECTION_UPDATE', 'MESSAGES_UPSERT'],
@@ -191,7 +195,8 @@ export async function evolutionSetInstanceWebhook(
       webhook: {
         enabled: true,
         url: input.webhookUrl,
-        byEvents: true,
+        // Igual ao create: URL exata (a Evolution não appenda o evento).
+        byEvents: false,
         base64: false,
         headers: { 'X-Smartatende-Webhook-Secret': input.webhookSecret },
         events: ['QRCODE_UPDATED', 'CONNECTION_UPDATE', 'MESSAGES_UPSERT'],

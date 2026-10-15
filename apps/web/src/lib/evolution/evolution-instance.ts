@@ -151,12 +151,15 @@ async function getInstanceRow(tenantId: string): Promise<EvolutionInstanceRow | 
  * estado para CONNECTING (pedir QR é parte da reconexão) e limpa o erro.
  * Se a Evolution devolver 404 (instância sumiu do servidor), marca ERROR
  * e relança o erro para o caller decidir (recriar ou avisar).
+ * Devolve null quando o QR AINDA não foi gerado (Baileys conectando —
+ * /instance/connect real responde `{count: 0}` sem imagem): o caller
+ * mantém o estado CONNECTING e o polling tenta de novo — NÃO é erro.
  */
 async function fetchAndStoreQr(
   config: EvolutionConfig,
   authSecret: string,
   instance: EvolutionInstanceRow,
-): Promise<{ base64: string; count: number; generatedAt: Date }> {
+): Promise<{ base64: string; count: number; generatedAt: Date } | null> {
   let payload: unknown;
   try {
     payload = await evolutionFetchQrCode(config.baseUrl, config.apikey, instance.instanceName);
@@ -170,11 +173,22 @@ async function fetchAndStoreQr(
     throw error;
   }
 
-  const qrcode = (payload as { qrcode?: unknown }).qrcode;
-  const base64 = (qrcode as { base64?: unknown } | null | undefined)?.base64;
-  const count = (qrcode as { count?: unknown } | null | undefined)?.count;
+  // O formato real do /instance/connect (Evolution 2.2.3) traz base64 e
+  // count no TOPO; o webhook QRCODE_UPDATED aninha em `qrcode`. Os dois
+  // são aceitos (defensivo — o payload do provedor nunca é confiável).
+  const record = (payload as Record<string, unknown> | null) ?? {};
+  const qrcode = record['qrcode'];
+  const nested = (qrcode as Record<string, unknown> | null | undefined) ?? {};
+  const base64 = typeof record['base64'] === 'string' ? record['base64'] : nested['base64'];
+  const count = typeof record['count'] === 'number' ? record['count'] : nested['count'];
+
   if (typeof base64 !== 'string' || base64.length === 0 || typeof count !== 'number') {
-    throw new EvolutionApiError(502, 'Resposta do QR da Evolution sem imagem.');
+    // QR ainda não nasceu: mantém CONNECTING sem erro e sem QR gravado.
+    await prisma.evolutionInstance.update({
+      where: { id: instance.id },
+      data: { state: 'CONNECTING', lastError: null },
+    });
+    return null;
   }
 
   const generatedAt = new Date();
@@ -218,8 +232,11 @@ export async function connectEvolutionInstance(tenantId: string): Promise<Evolut
         select: VIEW_SELECT,
       }))!;
     }
-    // Reconexão: tenta o QR da instância atual; 404 → recria remota.
+    // Reconexão: reafirma o webhook (idempotente — corrige instâncias
+    // criadas com config antiga; o segredo RODA a cada reconexão) e
+    // tenta o QR; 404 → recria remota.
     try {
+      await reassertInstanceWebhook(config, authSecret, existing);
       await fetchAndStoreQr(config, authSecret, existing);
       return (await prisma.evolutionInstance.findUnique({
         where: { tenantId },
@@ -365,6 +382,29 @@ async function recreateRemoteInstance(
       state: 'CONNECTING',
       lastError: null,
     },
+  });
+}
+
+/**
+ * Reafirma a config do webhook na Evolution com um segredo NOVO (rotação —
+ * o segredo antigo não é recuperável do banco, só o hash). Corrige
+ * instâncias criadas com config antiga (ex.: byEvents true, que faz a
+ * Evolution appendar o sufixo do evento na URL e dá 404 na rota única).
+ */
+async function reassertInstanceWebhook(
+  config: EvolutionConfig,
+  authSecret: string,
+  instance: EvolutionInstanceRow,
+): Promise<void> {
+  const webhookSecret = randomBytes(24).toString('base64url');
+  await evolutionSetInstanceWebhook(config.baseUrl, config.apikey, {
+    instanceName: instance.instanceName,
+    webhookSecret,
+    webhookUrl: webhookUrlFor(instance.instanceName),
+  });
+  await prisma.evolutionInstance.update({
+    where: { id: instance.id },
+    data: { webhookSecretHash: hashVerifyToken(webhookSecret) },
   });
 }
 

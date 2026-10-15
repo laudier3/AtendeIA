@@ -165,7 +165,7 @@ describe('evolutionRequest', () => {
 });
 
 describe('endpoints da v2', () => {
-  it('create: WHATSAPP-BAILEYS com token próprio e webhook POR EVENTOS (segredo no header)', async () => {
+  it('create: WHATSAPP-BAILEYS com token próprio e webhook na URL EXATA (segredo no header)', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ instance: { instanceName: 'st-x' } }));
     vi.stubGlobal('fetch', fetchMock);
 
@@ -187,7 +187,9 @@ describe('endpoints da v2', () => {
       webhook: {
         enabled: true,
         url: 'https://app.test/api/webhooks/evolution/st-x',
-        byEvents: true,
+        // byEvents FALSE: com true a Evolution real appenda o sufixo do
+        // evento na URL (…/connection-update) e a rota única leva 404.
+        byEvents: false,
         base64: false,
         headers: { 'X-Smartatende-Webhook-Secret': 'segredo-do-webhook' },
         events: ['QRCODE_UPDATED', 'CONNECTION_UPDATE', 'MESSAGES_UPSERT'],
