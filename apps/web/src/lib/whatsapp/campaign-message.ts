@@ -28,6 +28,8 @@ export const MAX_TEMPLATE_BODY = 4096;
 /**
  * Junta o texto base com o texto custom do usuário e corta para caber
  * no limite: primeiro o custom (o menos importante), só depois o base.
+ * Sem base (campanha sem link), o corpo é só o custom — sem quebras
+ * iniciais.
  */
 function joinWithCustom(
   baseLines: string[],
@@ -36,8 +38,9 @@ function joinWithCustom(
 ): CampaignMessageText {
   const base = baseLines.join('\n');
   const custom = (customText ?? '').trim();
-  const combined = custom ? `${base}\n\n${custom}` : base;
+  const combined = base ? (custom ? `${base}\n\n${custom}` : base) : custom;
   if (combined.length <= cap) return { body: combined, truncated: false };
+  if (!base) return { body: custom.slice(0, cap), truncated: true };
 
   const budget = cap - base.length - 2;
   const body =
@@ -58,34 +61,41 @@ function offerLines(offer: CampaignOffer): string[] {
 /**
  * Caption da imagem do produto (envio `type image`): emoji de oferta,
  * preço e link — a Meta limita a 1024. Sem preço (página de empresa),
- * a linha 💰 é omitida.
+ * a linha 💰 é omitida. Offer null = campanha sem link (a caption nunca
+ * é usada sem imagem, mas o builder degrada para o texto puro).
  */
 export function buildOfferCaption(
-  offer: CampaignOffer,
+  offer: CampaignOffer | null,
   customText?: string | null,
 ): CampaignMessageText {
-  return joinWithCustom(offerLines(offer), customText, MAX_IMAGE_CAPTION);
+  return joinWithCustom(offer ? offerLines(offer) : [], customText, MAX_IMAGE_CAPTION);
 }
 
 /**
  * Texto puro (envio `type text`, quando a oferta não tem imagem): o
- * título vira o texto e o link gera o preview da Meta no app.
+ * título vira o texto e o link gera o preview da Meta no app. Offer
+ * null = campanha sem link: sai só o texto custom do dono.
  */
 export function buildCompanyPageText(
-  offer: CampaignOffer,
+  offer: CampaignOffer | null,
   customText?: string | null,
 ): CampaignMessageText {
-  return joinWithCustom([offer.title, `👉 ${offer.url}`], customText, MAX_TEMPLATE_BODY);
+  return joinWithCustom(
+    offer ? [offer.title, `👉 ${offer.url}`] : [],
+    customText,
+    MAX_TEMPLATE_BODY,
+  );
 }
 
 /**
  * Corpo do parâmetro único {{1}} do template aprovado (envio
  * `type template`): mesmo formato da caption, mas com o limite maior
- * do body (4096) — o template em si já tem o cabeçalho na Meta.
+ * do body (4096) — o template em si já tem o cabeçalho na Meta. Offer
+ * null = só o texto custom como parâmetro.
  */
 export function buildTemplateBody(
-  offer: CampaignOffer,
+  offer: CampaignOffer | null,
   customText?: string | null,
 ): CampaignMessageText {
-  return joinWithCustom(offerLines(offer), customText, MAX_TEMPLATE_BODY);
+  return joinWithCustom(offer ? offerLines(offer) : [], customText, MAX_TEMPLATE_BODY);
 }

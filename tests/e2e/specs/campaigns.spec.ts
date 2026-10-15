@@ -158,8 +158,9 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
 
   // Card salvo: oferta escolhida (1º produto do JSON-LD) em destaque —
   // o site guarda os 2 candidatos, com o 1º marcado como escolhido.
+  // (exact: o mesmo valor aparece dentro do option do seletor de destaque)
   await expect(page.getByText('+1 ofertas')).toBeVisible();
-  await expect(page.getByText('R$ 249,90')).toBeVisible();
+  await expect(page.getByText('R$ 249,90', { exact: true })).toBeVisible();
 
   // ── Contatos manuais + seleção via checkboxes ──
   await page.getByRole('link', { name: 'Contatos', exact: true }).click();
@@ -172,12 +173,13 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
   // ── Campanha A: oferta do site + agendamento → "Agendada" ──
   const msgA = `Oferta imperdível ${runId} — só hoje!`;
   await expect(page.getByText(/será enviada para 2 contatos/)).toBeVisible();
+  // O seletor lista TODOS os links cadastrados (destaque pré-selecionado).
   await expect(
     page.locator('section[aria-label="Oferta"]').getByText('Tênis Runner Pro'),
   ).toBeVisible();
   await expect(
     page.locator('section[aria-label="Oferta"]').getByText('Produto · 127.0.0.1'),
-  ).toBeVisible();
+  ).toHaveCount(2);
   await fillAndSchedule(page, msgA);
 
   await expect(history(page).getByText('Agendada', { exact: true })).toHaveCount(1);
@@ -226,17 +228,36 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
     page.locator('section[aria-label="Destinatários"]').getByText('Pendente', { exact: true }),
   ).toHaveCount(2);
 
-  // ── Campanha B: agenda (cota liberada pelo cancelamento) e cancela ──
+  // ── Campanha B: "Sem link" (envia só o texto) e cancela ──
   await page.getByRole('link', { name: 'Voltar' }).click();
   await page.waitForURL('**/painel/campanhas');
   await waitForOverlay(page);
   await page.getByRole('link', { name: 'Leads' }).click();
   await page.waitForURL('**/painel/leads');
   await selectContactsAndOpenCampaign(page);
-  await fillAndSchedule(page, `Segunda oferta ${runId}.`);
+
+  // O seletor lista TODOS os links da biblioteca + "Sem link"; sem
+  // vínculo a campanha sai só com o texto (snapshot do link nulo).
+  const msgB = `Segunda oferta ${runId}.`;
+  await page.locator('section[aria-label="Oferta"]').getByLabel('Sem link').check();
+  await expect(
+    page.locator('section[aria-label="Resumo"]').getByText('sem link (só texto)'),
+  ).toBeVisible();
+  await fillAndSchedule(page, msgB);
 
   await expect(history(page).getByText('Agendada', { exact: true })).toHaveCount(1);
   await expect(history(page).getByText('Cancelada', { exact: true })).toHaveCount(1);
+
+  // Relatório de B: sem oferta vinculada → o card de oferta não existe.
+  const rowB = history(page).locator(rowSel).filter({ hasText: 'Agendada' });
+  await rowB.getByRole('link', { name: 'Relatório' }).click();
+  await page.waitForURL(/\/painel\/campanhas\/[0-9a-f-]{36}/);
+  await expect(page.locator('section[aria-label="Oferta da campanha"]')).toHaveCount(0);
+  await expect(page.getByText(msgB, { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Voltar' }).click();
+  await page.waitForURL('**/painel/campanhas');
+  await waitForOverlay(page);
+
   await history(page)
     .locator(rowSel)
     .filter({ hasText: 'Agendada' })
@@ -244,6 +265,67 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
     .click();
   await expect(history(page).getByText('Agendada', { exact: true })).toHaveCount(0);
   await expect(history(page).getByText('Cancelada', { exact: true })).toHaveCount(2);
+
+  // ── Campanha C: troca o link no seletor e edita a agendada ──
+  await page.getByRole('link', { name: 'Leads' }).click();
+  await page.waitForURL('**/painel/leads');
+  await selectContactsAndOpenCampaign(page);
+
+  // Troca o destaque pré-selecionado (Tênis) pela Camiseta.
+  const msgC = `Terceira oferta ${runId}.`;
+  await page.locator('section[aria-label="Oferta"]').getByLabel('Camiseta Algodão Premium').check();
+  await expect(
+    page.locator('section[aria-label="Resumo"]').getByText('🔗 Camiseta Algodão Premium'),
+  ).toBeVisible();
+  await fillAndSchedule(page, msgC);
+
+  await expect(history(page).getByText('Agendada', { exact: true })).toHaveCount(1);
+  const rowC = history(page).locator(rowSel).filter({ hasText: 'Agendada' });
+
+  // Relatório de C: snapshot do link escolhido no seletor.
+  await rowC.getByRole('link', { name: 'Relatório' }).click();
+  await page.waitForURL(/\/painel\/campanhas\/[0-9a-f-]{36}/);
+  await expect(page.getByRole('heading', { name: /Camiseta Algodão Premium/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Voltar' }).click();
+  await page.waitForURL('**/painel/campanhas');
+  await waitForOverlay(page);
+
+  // Editar C: troca a mensagem e remove o link — snapshot reescrito.
+  await history(page)
+    .locator(rowSel)
+    .filter({ hasText: 'Agendada' })
+    .getByRole('link', { name: 'Editar' })
+    .click();
+  await page.waitForURL(/\/painel\/campanhas\/[0-9a-f-]{36}\/editar/);
+  await waitForOverlay(page);
+  const msgC2 = `Terceira oferta editada ${runId}.`;
+  await page.locator('section[aria-label="Link"]').getByLabel('Sem link').check();
+  await page.getByLabel('Texto adicional').fill(msgC2);
+  await page.getByRole('button', { name: 'Salvar alterações' }).click();
+  await page.waitForURL('**/painel/campanhas');
+  await waitForOverlay(page);
+  await expect(history(page).getByText('Agendada', { exact: true })).toHaveCount(1);
+
+  // Relatório pós-edição: sem oferta e com a mensagem nova.
+  await history(page)
+    .locator(rowSel)
+    .filter({ hasText: 'Agendada' })
+    .getByRole('link', { name: 'Relatório' })
+    .click();
+  await page.waitForURL(/\/painel\/campanhas\/[0-9a-f-]{36}/);
+  await expect(page.locator('section[aria-label="Oferta da campanha"]')).toHaveCount(0);
+  await expect(page.getByText(msgC2, { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Voltar' }).click();
+  await page.waitForURL('**/painel/campanhas');
+  await waitForOverlay(page);
+
+  await history(page)
+    .locator(rowSel)
+    .filter({ hasText: 'Agendada' })
+    .getByRole('button', { name: 'Cancelar', exact: true })
+    .click();
+  await expect(history(page).getByText('Agendada', { exact: true })).toHaveCount(0);
+  await expect(history(page).getByText('Cancelada', { exact: true })).toHaveCount(3);
   // Cota unificada do Starter de volta a zero (próxima execução limpa).
   await expect(page.getByText(/0 de 1 campanha\(s\) usada\(s\) este mês/)).toBeVisible();
 

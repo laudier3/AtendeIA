@@ -2,13 +2,24 @@
 
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@smartatende/database';
-import { siteCreateSchema } from '@smartatende/validation';
+import {
+  chooseSiteOfferSchema,
+  siteCreateSchema,
+  siteOfferManualSchema,
+} from '@smartatende/validation';
 
 import { getCurrentUser } from '@/lib/auth';
 import { canManageTenant } from '@/lib/analytics';
 import { FixedWindowRateLimitError } from '@/lib/rate-limit-service';
 import { SiteFetchError } from '@/lib/sites/ssrf-guard';
-import { createSite, deleteSite, rescanSite, SiteValidationError } from '@/lib/sites/store';
+import {
+  addManualOffer,
+  chooseSiteOffer,
+  createSite,
+  deleteSite,
+  rescanSite,
+  SiteValidationError,
+} from '@/lib/sites/store';
 
 /**
  * Server Actions da biblioteca de sites (Fase 9). Tenant SEMPRE da
@@ -54,13 +65,29 @@ export async function createSiteAction(
     url: formData.get('url'),
     kind: formData.get('kind'),
     offerUrl: formData.get('offerUrl') || undefined,
+    manualOfferName: formData.get('manualOfferName') || undefined,
+    manualOfferUrl: formData.get('manualOfferUrl') || undefined,
+    manualOfferPrice: formData.get('manualOfferPrice') || undefined,
   });
   if (!parsed.success) {
     return { errors: parsed.error.flatten().fieldErrors };
   }
 
   try {
-    const site = await createSite(user.tenant.id, parsed.data);
+    const manualOffer =
+      parsed.data.manualOfferName && parsed.data.manualOfferUrl
+        ? {
+            name: parsed.data.manualOfferName,
+            url: parsed.data.manualOfferUrl,
+            priceLabel: parsed.data.manualOfferPrice,
+          }
+        : undefined;
+    const site = await createSite(user.tenant.id, {
+      url: parsed.data.url,
+      kind: parsed.data.kind,
+      offerUrl: parsed.data.offerUrl,
+      manualOffer,
+    });
     await prisma.auditLog.create({
       data: {
         action: 'site.create',
@@ -134,4 +161,75 @@ export async function deleteSiteAction(siteId: string): Promise<SiteFormState> {
 
   revalidatePath('/painel/leads');
   return { ok: true, message: 'Site removido da biblioteca.' };
+}
+
+/** Define qual oferta candidata é a escolhida do site (destaque). */
+export async function chooseSiteOfferAction(
+  siteId: string,
+  offerId: string,
+): Promise<SiteFormState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Você não tem permissão para gerenciar sites.' };
+  }
+
+  const parsed = chooseSiteOfferSchema.safeParse({ siteId, offerId });
+  if (!parsed.success) return { message: 'Oferta inválida.' };
+
+  const found = await chooseSiteOffer(user.tenant.id, parsed.data.siteId, parsed.data.offerId);
+  if (!found) return { message: 'Site ou oferta não encontrado.' };
+  await prisma.auditLog.create({
+    data: {
+      action: 'site.offer.choose',
+      userId: user.id,
+      tenantId: user.tenant.id,
+      metadata: { siteId, offerId },
+    },
+  });
+
+  revalidatePath('/painel/leads');
+  return { ok: true, message: 'Oferta em destaque atualizada.' };
+}
+
+/** Adiciona um link manual (URL externa) a um site da biblioteca. */
+export async function addManualOfferAction(
+  _prevState: SiteFormState,
+  formData: FormData,
+): Promise<SiteFormState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Você não tem permissão para gerenciar sites.' };
+  }
+
+  const parsed = siteOfferManualSchema.safeParse({
+    siteId: formData.get('siteId'),
+    name: formData.get('name'),
+    url: formData.get('url'),
+    priceLabel: formData.get('priceLabel') || undefined,
+  });
+  if (!parsed.success) {
+    return { errors: parsed.error.flatten().fieldErrors };
+  }
+
+  try {
+    const found = await addManualOffer(user.tenant.id, parsed.data.siteId, parsed.data);
+    if (!found) return { message: 'Site não encontrado.' };
+  } catch (error) {
+    if (error instanceof SiteValidationError) return { errors: { url: [error.message] } };
+    throw error;
+  }
+
+  await prisma.auditLog.create({
+    data: {
+      action: 'site.offer.manual',
+      userId: user.id,
+      tenantId: user.tenant.id,
+      metadata: { siteId: parsed.data.siteId },
+    },
+  });
+
+  revalidatePath('/painel/leads');
+  return { ok: true, message: 'Link adicionado ao site.' };
 }

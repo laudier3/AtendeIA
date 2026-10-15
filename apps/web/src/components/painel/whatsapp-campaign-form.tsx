@@ -3,8 +3,8 @@
 import { useActionState, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Badge, Button, cn } from '@smartatende/ui';
-import { CalendarClock, Check, Globe, MessageCircle } from 'lucide-react';
+import { Badge, Button } from '@smartatende/ui';
+import { CalendarClock, Check, MessageCircle } from 'lucide-react';
 
 import {
   scheduleWhatsAppCampaignAction,
@@ -12,6 +12,7 @@ import {
 } from '@/app/actions/campaigns';
 import { FormMessage } from '@/components/auth/fields';
 import { formatContactPhone } from '@/components/painel/labels';
+import { OfferPicker } from '@/components/painel/whatsapp-offer-picker';
 
 /**
  * Formulário de campanha de WhatsApp (Fase 9) — uma página única:
@@ -36,6 +37,8 @@ export type CampaignFormOffer = {
   name: string;
   imageUrl: string | null;
   priceLabel: string | null;
+  /** true = destaque da biblioteca (pré-selecionado no form). */
+  isChosen: boolean;
 };
 
 const TEMPLATE_LANGUAGES = [
@@ -54,14 +57,6 @@ const TIME_OPTIONS: string[] = Array.from({ length: 48 }, (_, index) => {
   const minute = index % 2 === 0 ? '00' : '30';
   return `${hour}:${minute}`;
 });
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
-}
 
 export function WhatsAppCampaignForm({
   contacts,
@@ -82,7 +77,11 @@ export function WhatsAppCampaignForm({
     {},
   );
 
-  const [offerId, setOfferId] = useState<string>(offers[0]?.id ?? '');
+  const preferredId = useMemo(
+    () => offers.find((offer) => offer.isChosen)?.id ?? offers[0]?.id ?? '',
+    [offers],
+  );
+  const [offerId, setOfferId] = useState<string>(preferredId);
   const [content, setContent] = useState('');
   const [templateName, setTemplateName] = useState('');
   const [consented, setConsented] = useState(false);
@@ -119,75 +118,8 @@ export function WhatsAppCampaignForm({
       </section>
 
       <section aria-label="Oferta" className="space-y-2">
-        <h3 className="text-sm font-semibold tracking-tight">2 · Oferta do dia</h3>
-        {offers.length === 0 ? (
-          <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-border bg-card/40 px-4 py-6">
-            <p className="text-sm text-muted-foreground">
-              Nenhum site com oferta escolhida na biblioteca.
-            </p>
-            <Button
-              variant="outline"
-              render={
-                <Link href="/painel/leads?aba=sites">
-                  <Globe data-icon="inline-start" aria-hidden="true" />
-                  Adicionar um site
-                </Link>
-              }
-            />
-          </div>
-        ) : (
-          <fieldset className="grid gap-2 sm:grid-cols-2">
-            <legend className="sr-only">Escolha a oferta</legend>
-            {offers.map((offer) => {
-              const selected = offer.id === offerId;
-              return (
-                <label
-                  key={offer.id}
-                  className={cn(
-                    'flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm outline-none transition-colors',
-                    'focus-within:ring-3 focus-within:ring-ring/50',
-                    selected
-                      ? 'border-primary bg-primary/8'
-                      : 'border-border hover:bg-sidebar-accent/60',
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="offer"
-                    checked={selected}
-                    onChange={() => setOfferId(offer.id)}
-                    className="size-4 shrink-0 accent-primary"
-                  />
-                  {offer.imageUrl ? (
-                    <img
-                      src={offer.imageUrl}
-                      alt=""
-                      className="size-10 shrink-0 rounded-md object-cover ring-1 ring-border"
-                      onError={(event) => {
-                        event.currentTarget.style.display = 'none';
-                      }}
-                    />
-                  ) : (
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 ring-1 ring-border">
-                      <Globe className="size-4 text-primary" aria-hidden="true" />
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{offer.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {offer.kind === 'PRODUCT' ? 'Produto' : 'Página'} · {hostOf(offer.siteUrl)}
-                    </span>
-                    {offer.priceLabel ? (
-                      <span className="block truncate text-xs text-primary">
-                        {offer.priceLabel}
-                      </span>
-                    ) : null}
-                  </span>
-                </label>
-              );
-            })}
-          </fieldset>
-        )}
+        <h3 className="text-sm font-semibold tracking-tight">2 · Link / oferta do dia</h3>
+        <OfferPicker offers={offers} value={offerId} onChange={setOfferId} />
       </section>
 
       <section aria-label="Mensagem" className="space-y-2">
@@ -205,7 +137,11 @@ export function WhatsAppCampaignForm({
           className="w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         />
         <p className="flex justify-between text-xs text-muted-foreground">
-          <span>A oferta entra automaticamente: 🔥 título · 💰 preço · 👉 link.</span>
+          <span>
+            {selectedOffer
+              ? 'O link entra automaticamente: 🔥 título · 💰 preço · 👉 link.'
+              : 'Sem link selecionado: a campanha envia só este texto.'}
+          </span>
           <span>
             {content.length}/{MAX_CONTENT_LENGTH}
           </span>
@@ -330,6 +266,9 @@ export function WhatsAppCampaignForm({
             <CalendarClock className="mr-1 size-3" aria-hidden="true" />
             Janela de 24h: {estimatedWindow} de {contacts.length}
           </Badge>
+          <Badge variant={selectedOffer ? 'default' : 'outline'}>
+            {selectedOffer ? `🔗 ${selectedOffer.name}` : 'sem link (só texto)'}
+          </Badge>
           <Badge variant={usingTemplate ? 'default' : 'outline'}>
             <MessageCircle className="mr-1 size-3" aria-hidden="true" />
             {usingTemplate ? 'com template aprovado' : 'sem template'}
@@ -366,7 +305,7 @@ export function WhatsAppCampaignForm({
       <FormMessage message={state.message} />
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={isPending || !consented || selectedOffer === null}>
+        <Button type="submit" disabled={isPending || !consented}>
           {isPending ? (
             'Agendando…'
           ) : (

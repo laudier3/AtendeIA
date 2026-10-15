@@ -3,9 +3,15 @@
 import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Badge, Button, cn } from '@smartatende/ui';
-import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { Link2, Loader2, RefreshCw, Star, Trash2 } from 'lucide-react';
 
-import { deleteSiteAction, rescanSiteAction, type SiteFormState } from '@/app/actions/sites';
+import {
+  addManualOfferAction,
+  chooseSiteOfferAction,
+  deleteSiteAction,
+  rescanSiteAction,
+  type SiteFormState,
+} from '@/app/actions/sites';
 import { SiteFormDialog } from '@/components/painel/leads/site-form-dialog';
 import { SITE_KIND_LABELS, SITE_PLATFORM_LABELS } from '@/components/painel/labels';
 
@@ -41,6 +47,151 @@ function hostnameOf(url: string): string {
   } catch {
     return url;
   }
+}
+
+/** Seleção do destaque (ou link manual quando o site não tem ofertas) —
+ * operações que faltavam: escolher/trocar oferta DEPOIS do cadastro e
+ * cadastrar URL externa manualmente, sem depender da análise. */
+function OfferManager({ site }: { site: SiteCardData }) {
+  const router = useRouter();
+  const chosen = site.offers.find((offer) => offer.isChosen) ?? null;
+  const [selectedId, setSelectedId] = useState<string>(chosen?.id ?? site.offers[0]?.id ?? '');
+
+  const [chooseState, choose, isChoosing] = useActionState<SiteFormState, void>(
+    chooseSiteOfferAction.bind(null, site.id, selectedId),
+    {},
+  );
+  const [manualState, manualAction, isManualPending] = useActionState<SiteFormState, FormData>(
+    addManualOfferAction,
+    {},
+  );
+
+  // A action revalida o path; o refresh do router aplica a lista nova.
+  useEffect(() => {
+    if (chooseState.ok || manualState.ok) router.refresh();
+  }, [chooseState.ok, manualState.ok, router]);
+
+  const inputClass = cn(
+    'h-9 w-full rounded-lg border border-input bg-input/40 px-3 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground',
+    'focus:border-primary/50 focus:ring-2 focus:ring-primary/20',
+  );
+
+  return (
+    <div className="space-y-3">
+      {site.offers.length > 0 ? (
+        <div className="space-y-2 rounded-lg border border-border/60 bg-card/40 p-3">
+          <p className="text-xs font-medium text-foreground">
+            {chosen ? 'Oferta em destaque (usada nas campanhas)' : 'Escolha a oferta em destaque'}
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <select
+              aria-label="Oferta em destaque"
+              value={selectedId}
+              onChange={(event) => setSelectedId(event.target.value)}
+              className={cn(inputClass, 'flex-1')}
+            >
+              {site.offers.map((offer) => (
+                <option key={offer.id} value={offer.id}>
+                  {offer.kind === 'PRODUCT' ? '🛍' : '📄'} {offer.name}
+                  {offer.priceLabel ? ` — ${offer.priceLabel}` : ''}
+                  {offer.isChosen ? ' ★' : ''}
+                </option>
+              ))}
+            </select>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-9 shrink-0 text-xs"
+              disabled={isChoosing || selectedId === chosen?.id}
+              onClick={() => choose()}
+            >
+              {isChoosing ? (
+                <Loader2 data-icon="inline-start" aria-hidden="true" className="animate-spin" />
+              ) : (
+                <Star data-icon="inline-start" aria-hidden="true" />
+              )}
+              {isChoosing ? 'Salvando…' : 'Definir destaque'}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Todas as ofertas do site aparecem no seletor da campanha — o destaque é só a
+            pré-selecionada.
+          </p>
+          {chooseState.message ? (
+            <p role="alert" className="text-xs text-muted-foreground">
+              {chooseState.message}
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <div className="space-y-2 rounded-lg border border-border/60 bg-card/40 p-3">
+          <p className="text-xs font-medium text-foreground">Este site ainda não tem links</p>
+          <p className="text-xs text-muted-foreground">
+            Cadastre um link manual (produto, página ou URL externa) ou reanalise o site para
+            descobrir ofertas automaticamente.
+          </p>
+          <form action={manualAction} className="flex flex-col gap-2">
+            <input type="hidden" name="siteId" value={site.id} />
+            <label htmlFor={`manual-name-${site.id}`} className="sr-only">
+              Nome do link
+            </label>
+            <input
+              id={`manual-name-${site.id}`}
+              name="name"
+              placeholder="Nome (ex.: Página de agendamento)"
+              autoComplete="off"
+              className={inputClass}
+            />
+            <label htmlFor={`manual-url-${site.id}`} className="sr-only">
+              URL do link
+            </label>
+            <input
+              id={`manual-url-${site.id}`}
+              name="url"
+              type="url"
+              placeholder="https://…"
+              autoComplete="off"
+              className={inputClass}
+            />
+            <label htmlFor={`manual-price-${site.id}`} className="sr-only">
+              Preço (opcional)
+            </label>
+            <input
+              id={`manual-price-${site.id}`}
+              name="priceLabel"
+              placeholder="Preço (opcional, ex.: R$ 249,90)"
+              autoComplete="off"
+              className={inputClass}
+            />
+            {manualState.errors?.name ? (
+              <p className="text-xs text-destructive">{manualState.errors.name[0]}</p>
+            ) : null}
+            {manualState.errors?.url ? (
+              <p className="text-xs text-destructive">{manualState.errors.url[0]}</p>
+            ) : null}
+            {manualState.message ? (
+              <p role="alert" className="text-xs text-muted-foreground">
+                {manualState.message}
+              </p>
+            ) : null}
+            <Button
+              type="submit"
+              variant="outline"
+              className="h-9 text-xs"
+              disabled={isManualPending}
+            >
+              {isManualPending ? (
+                <Loader2 data-icon="inline-start" aria-hidden="true" className="animate-spin" />
+              ) : (
+                <Link2 data-icon="inline-start" aria-hidden="true" />
+              )}
+              {isManualPending ? 'Salvando…' : 'Adicionar link'}
+            </Button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function SiteCard({ site }: { site: SiteCardData }) {
@@ -85,6 +236,7 @@ function SiteCard({ site }: { site: SiteCardData }) {
       {chosen ? (
         <div className="flex items-center gap-3 rounded-lg border border-primary/25 bg-primary/8 px-3 py-2">
           {chosen.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- imagem OG de host externo arbitrário (sem remotePatterns)
             <img
               src={chosen.imageUrl}
               alt=""
@@ -106,7 +258,7 @@ function SiteCard({ site }: { site: SiteCardData }) {
         </div>
       ) : (
         <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
-          Nenhuma oferta escolhida ainda — reanalise o site para escolher uma.
+          Nenhuma oferta escolhida ainda — escolha uma abaixo ou cadastre um link manual.
         </p>
       )}
 
@@ -144,6 +296,8 @@ function SiteCard({ site }: { site: SiteCardData }) {
           </span>
         ) : null}
       </div>
+
+      <OfferManager site={site} />
     </li>
   );
 }

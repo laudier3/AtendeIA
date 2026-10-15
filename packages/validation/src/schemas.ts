@@ -304,6 +304,9 @@ export const campaignSchema = z.object({
   consent: z.literal('on', {
     message: 'Confirme que você tem consentimento dos destinatários (LGPD)',
   }),
+  /** Link da biblioteca de sites (opcional) — SiteOffer do tenant,
+   * revalidado no servidor; vazio = campanha sem link. */
+  offerId: uuidSchema.optional().or(z.literal('')),
 });
 
 export type CampaignInput = z.infer<typeof campaignSchema>;
@@ -680,6 +683,25 @@ export const siteCreateSchema = z.object({
   kind: z.enum(['ECOMMERCE', 'COMPANY'], { message: 'Tipo inválido' }),
   /** URL da oferta escolhida — revalidada contra a análise no servidor. */
   offerUrl: z.string().trim().max(2000).optional(),
+  /** Link manual (quando a análise não encontra candidatos): o site entra
+   * na biblioteca com uma oferta PAGE criada pelo próprio dono. */
+  manualOfferName: z.string().trim().min(2, 'Informe um nome').max(300).optional(),
+  manualOfferUrl: siteUrlSchema.optional(),
+  manualOfferPrice: z.string().trim().max(100, 'Preço muito longo').optional(),
+});
+
+/** Escolher uma oferta candidata como destaque de um site já salvo. */
+export const chooseSiteOfferSchema = z.object({
+  siteId: uuidSchema,
+  offerId: uuidSchema,
+});
+
+/** Adicionar um link manual (produto/página/URL externa) a um site salvo. */
+export const siteOfferManualSchema = z.object({
+  siteId: uuidSchema,
+  name: z.string().trim().min(2, 'Informe um nome').max(300, 'Nome muito longo'),
+  url: siteUrlSchema,
+  priceLabel: z.string().trim().max(100, 'Preço muito longo').optional(),
 });
 
 /** Nome de template aprovado na Meta (lowercase_underscore — o formato
@@ -694,8 +716,9 @@ export const whatsappCampaignScheduleSchema = z.object({
   /** CSV de uuids dos contatos selecionados — posse revalidada
    * tenant-scoped no servidor (ids de outro tenant são descartados). */
   contactIds: z.string().trim().min(1, 'Selecione ao menos um contato'),
-  /** Oferta escolhida (SiteOffer do tenant — revalidada no servidor). */
-  offerId: uuidSchema,
+  /** Oferta escolhida (SiteOffer do tenant — revalidada no servidor);
+   * '' = campanha sem link (envia só o texto). */
+  offerId: uuidSchema.optional().or(z.literal('')),
   content: z
     .string()
     .trim()
@@ -713,3 +736,22 @@ export const whatsappCampaignScheduleSchema = z.object({
 
 /** Cancelamento de campanha (só SCHEDULED). */
 export const cancelCampaignSchema = z.object({ campaignId: uuidSchema });
+
+/** Edição de campanha de WhatsApp AGENDADA (antes do envio): link
+ * (pode ser removido), texto, template e agendamento. O consentimento
+ * foi dado na criação e não se repete aqui. */
+export const whatsappCampaignUpdateSchema = z.object({
+  campaignId: uuidSchema,
+  /** Oferta escolhida — '' remove o link (envio segue sem oferta). */
+  offerId: uuidSchema.optional().or(z.literal('')),
+  content: z
+    .string()
+    .trim()
+    .min(1, 'Escreva o texto da mensagem')
+    .max(900, 'Texto muito longo (máx. 900 caracteres)'),
+  templateName: whatsappTemplateNameSchema.optional().or(z.literal('')),
+  templateLanguage: z.enum(['pt_BR', 'en_US', 'es_ES']).optional(),
+  /** 'YYYY-MM-DD' e 'HH:MM' em Brasília — validados no servidor. */
+  scheduleDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida'),
+  scheduleTime: z.string().regex(/^\d{2}:\d{2}$/, 'Horário inválido'),
+});

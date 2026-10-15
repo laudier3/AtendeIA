@@ -4150,6 +4150,7 @@ export const SiteOfferScalarFieldEnum = {
   imageUrl: 'imageUrl',
   priceLabel: 'priceLabel',
   isChosen: 'isChosen',
+  isManual: 'isManual',
   createdAt: 'createdAt'
 } as const
 

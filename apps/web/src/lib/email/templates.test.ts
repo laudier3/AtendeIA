@@ -5,6 +5,7 @@ import {
   renderEmailTemplate,
   type TemplateDataMap,
 } from '@/lib/email/templates';
+import { renderMarketingEmail } from '@/lib/email/templates/marketing';
 
 const DATA: TemplateDataMap = {
   welcome: { name: 'Maria', panelLink: 'http://localhost:3100/painel' },
@@ -92,5 +93,46 @@ describe('templates de e-mail', () => {
   it('payment-failed aponta para o gerenciamento da assinatura', () => {
     const { html } = renderEmailTemplate('paymentFailed', DATA.paymentFailed);
     expect(html).toContain('href="http://localhost:3100/painel/planos"');
+  });
+});
+
+describe('marketing com link da biblioteca (bloco da oferta)', () => {
+  it('renderiza título, preço e link da oferta — tudo escapado', () => {
+    const { html } = renderMarketingEmail({
+      subject: 'Oferta',
+      content: 'Confira!',
+      optOutLink: 'http://localhost:3100/api/descadastro?token=opt',
+      offer: {
+        title: '<b>Tênis</b>',
+        url: 'https://loja.invalid/p/1?utm=x&outro=y',
+        priceLabel: 'R$ 199,90',
+      },
+    });
+    expect(html).toContain('🔥 &lt;b&gt;Tênis&lt;/b&gt;');
+    expect(html).toContain('💰 R$ 199,90');
+    expect(html).toContain('href="https://loja.invalid/p/1?utm=x&amp;outro=y"');
+    expect(html).toContain('👉 Acessar');
+  });
+
+  it('sem oferta (campanha sem link) o bloco não aparece', () => {
+    const { html } = renderMarketingEmail({
+      subject: 'Só texto',
+      content: 'Sem link',
+      optOutLink: 'http://localhost:3100/api/descadastro?token=opt',
+    });
+    expect(html).not.toContain('🔥');
+    expect(html).not.toContain('Acessar');
+  });
+
+  it('oferta sem preço omite só a linha 💰', () => {
+    const { html } = renderMarketingEmail({
+      subject: 'Página',
+      content: 'x',
+      optOutLink: 'http://localhost:3100/api/descadastro?token=opt',
+      offer: { title: 'Página de agendamento', url: 'https://site.invalid/agendar' },
+    });
+    expect(html).toContain('🔥 Página de agendamento');
+    expect(html).not.toContain('💰');
+    expect(html).toContain('👉 Acessar');
   });
 });

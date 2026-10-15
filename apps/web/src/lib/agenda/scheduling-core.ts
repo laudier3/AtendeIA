@@ -384,6 +384,18 @@ export function formatBrazilDateTime(utc: Date): string {
   return `${day}/${month}/${year} ${hour}:${minute}`;
 }
 
+/** Date UTC → { date: 'YYYY-MM-DD', time: 'HH:MM' } em Brasília (UTC-3
+ * fixo) — defaults de formulário de edição. */
+export function brazilDatePartsFromUtc(utc: Date): { date: string; time: string } {
+  const shifted = new Date(utc.getTime() - 3 * 60 * 60 * 1000);
+  const day = String(shifted.getUTCDate()).padStart(2, '0');
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const year = shifted.getUTCFullYear();
+  const hour = String(shifted.getUTCHours()).padStart(2, '0');
+  const minute = String(shifted.getUTCMinutes()).padStart(2, '0');
+  return { date: `${year}-${month}-${day}`, time: `${hour}:${minute}` };
+}
+
 export type UpcomingAppointmentView = {
   id: string;
   date: string;

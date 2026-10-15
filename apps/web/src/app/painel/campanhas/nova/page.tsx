@@ -13,7 +13,7 @@ import {
 } from '@/components/painel/whatsapp-campaign-form';
 import { canManageTenant, requireTenantSession } from '@/lib/analytics';
 import { getBrazilDateParts } from '@/lib/agenda/scheduling-core';
-import { listSitesWithChosenOffer } from '@/lib/sites/store';
+import { listSitesWithChosenOffer, toCampaignOfferOptions } from '@/lib/sites/store';
 import { loadWindowMap } from '@/lib/whatsapp/campaign-core';
 
 export const metadata: Metadata = { title: 'Nova campanha' };
@@ -118,21 +118,9 @@ export default async function NovaCampanhaPage({ searchParams }: { searchParams:
     );
   }
 
-  // Ofertas: a ESCOLHIDA (isChosen) de cada site da biblioteca.
-  const offers: CampaignFormOffer[] = sites.flatMap((site) =>
-    site.offers
-      .filter((offer) => offer.isChosen)
-      .map((offer) => ({
-        id: offer.id,
-        siteId: site.id,
-        siteUrl: site.url,
-        siteTitle: site.title,
-        kind: offer.kind,
-        name: offer.name,
-        imageUrl: offer.imageUrl,
-        priceLabel: offer.priceLabel,
-      })),
-  );
+  // Ofertas: TODOS os links cadastrados na biblioteca (não só o destaque)
+  // — a escolhida (isChosen) vem primeiro e é a pré-selecionada no form.
+  const offers: CampaignFormOffer[] = toCampaignOfferOptions(sites);
 
   const today = getBrazilDateParts(now).date;
   const skipped = ids.length - orderedContacts.length;

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { prisma } from '@smartatende/database';
 import { Badge, Button } from '@smartatende/ui';
-import { CalendarClock, ClipboardList, Plus } from 'lucide-react';
+import { CalendarClock, ClipboardList, Pencil, Plus } from 'lucide-react';
 
 import { CampaignForm } from '@/components/painel/campaign-form';
 import { CancelCampaignButton } from '@/components/painel/cancel-campaign-button';
@@ -17,6 +17,7 @@ import { canManageTenant, requireTenantSession } from '@/lib/analytics';
 import { formatRelativeTime } from '@/lib/analytics-core';
 import { getEmailUsage } from '@/lib/email/usage';
 import { formatBrazilDateTime } from '@/lib/agenda/scheduling-core';
+import { listSitesWithChosenOffer, toCampaignOfferOptions } from '@/lib/sites/store';
 import { getMonthlyQuota } from '@/lib/whatsapp/campaigns-server';
 
 export const metadata: Metadata = { title: 'Campanhas' };
@@ -53,7 +54,7 @@ export default async function CampanhasPage() {
   const user = await requireTenantSession();
   if (!canManageTenant(user.tenant.role)) redirect('/painel');
 
-  const [campaigns, quota, sentEmails] = await Promise.all([
+  const [campaigns, quota, sentEmails, sites] = await Promise.all([
     prisma.campaign.findMany({
       where: { tenantId: user.tenant.id },
       orderBy: { createdAt: 'desc' },
@@ -74,6 +75,7 @@ export default async function CampanhasPage() {
     }),
     getMonthlyQuota(user.tenant.id),
     getEmailUsage(user.tenant.id),
+    listSitesWithChosenOffer(user.tenant.id),
   ]);
 
   return (
@@ -100,7 +102,11 @@ export default async function CampanhasPage() {
       </section>
 
       <section aria-label="Nova campanha de e-mail">
-        <CampaignForm sentThisMonth={quota.used} monthlyLimit={quota.limit} />
+        <CampaignForm
+          sentThisMonth={quota.used}
+          monthlyLimit={quota.limit}
+          offers={toCampaignOfferOptions(sites)}
+        />
       </section>
 
       <section aria-label="Histórico de campanhas">
@@ -149,7 +155,21 @@ export default async function CampanhasPage() {
                     </span>
                   </span>
                   <Badge variant={STATUS_BADGE[status]}>{CAMPAIGN_STATUS_LABELS[status]}</Badge>
-                  {isScheduledWhatsApp ? <CancelCampaignButton campaignId={campaign.id} /> : null}
+                  {isScheduledWhatsApp ? (
+                    <>
+                      <Button
+                        variant="ghost"
+                        className="h-8 px-2 text-xs"
+                        render={
+                          <Link href={`/painel/campanhas/${campaign.id}/editar`} prefetch={false}>
+                            <Pencil data-icon="inline-start" aria-hidden="true" />
+                            Editar
+                          </Link>
+                        }
+                      />
+                      <CancelCampaignButton campaignId={campaign.id} />
+                    </>
+                  ) : null}
                   <Button
                     variant="ghost"
                     className="h-8 px-2 text-xs"

@@ -281,4 +281,85 @@ describe('campanhas — integração', () => {
 
     expect(await prisma.marketingOptOut.count({ where: { tenantId } })).toBe(optsBefore);
   });
+
+  it('link da biblioteca entra como snapshot na campanha de e-mail', async () => {
+    // Tenant/próprio plano: a cota do tenant compartilhado do arquivo
+    // (2/mês) já está esgotada pelos testes anteriores.
+    const plan = await prisma.plan.create({
+      data: {
+        code: `camp-offer-${runId}`,
+        name: 'Offer Plan',
+        priceCents: 0,
+        currency: 'BRL',
+        limits: { campaignsPerMonth: 5 },
+      },
+    });
+    const tenant = await prisma.tenant.create({
+      data: { slug: `camp-offer-${runId}`, name: 'Offer Tenant', planId: plan.id },
+    });
+    const owner = await prisma.user.create({
+      data: { name: 'Offer Owner', email: `camp-offer-${runId}@teste.local` },
+    });
+    await prisma.userTenant.create({
+      data: { userId: owner.id, tenantId: tenant.id, role: 'OWNER' },
+    });
+
+    const email = `camp-offer-${runId}@teste.local`;
+    const site = await prisma.site.create({
+      data: {
+        tenantId: tenant.id,
+        url: `https://email-oferta-${runId}.example.com`,
+        kind: 'ECOMMERCE',
+        title: 'Loja',
+      },
+    });
+    const siteOffer = await prisma.siteOffer.create({
+      data: {
+        siteId: site.id,
+        kind: 'PRODUCT',
+        name: 'Tênis da campanha',
+        url: `${site.url}/p/1`,
+        priceLabel: 'R$ 199,90',
+        isChosen: true,
+      },
+    });
+
+    const result = await dispatchCampaign({
+      tenantId: tenant.id,
+      userId: owner.id,
+      subject: 'Oferta com link',
+      content: 'Confira!',
+      emails: [email],
+      ip: '10.0.0.9',
+      offer: {
+        id: siteOffer.id, // FK real: o snapshot referencia a oferta da biblioteca
+        kind: 'PRODUCT',
+        title: 'Tênis da campanha',
+        url: `${site.url}/p/1`,
+        imageUrl: null,
+        priceLabel: 'R$ 199,90',
+      },
+    });
+    expect(result.sent).toBe(1);
+
+    const campaign = await prisma.campaign.findFirstOrThrow({
+      where: { tenantId: tenant.id, subject: 'Oferta com link' },
+    });
+    expect(campaign).toMatchObject({
+      channel: 'EMAIL',
+      offerTitle: 'Tênis da campanha',
+      offerPriceLabel: 'R$ 199,90',
+      offerUrl: `${site.url}/p/1`,
+    });
+
+    // Limpeza própria: o afterAll do arquivo não cobre este tenant.
+    await prisma.site.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.campaign.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.emailLog.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.auditLog.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.userTenant.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.user.deleteMany({ where: { id: owner.id } });
+    await prisma.tenant.deleteMany({ where: { id: tenant.id } });
+    await prisma.plan.deleteMany({ where: { id: plan.id } });
+  });
 });

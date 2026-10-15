@@ -49,6 +49,16 @@ export type DispatchCampaignParams = {
   /** E-mails já parseados/dedupados pela action (mín. 1, máx. 500). */
   emails: string[];
   ip: string;
+  /** Link da biblioteca (SiteOffer do tenant, resolvido na action —
+   * aqui só o snapshot). Ausente = campanha sem link. */
+  offer?: {
+    id: string;
+    kind: string;
+    title: string;
+    url: string;
+    imageUrl: string | null;
+    priceLabel: string | null;
+  } | null;
 };
 
 export type DispatchCampaignResult = { sent: number; optedOut: number };
@@ -118,6 +128,13 @@ export async function dispatchCampaign(
         status: 'SENT',
         sentAt: now,
         sentBy: params.userId,
+        // Snapshot do link da biblioteca (null = campanha sem link).
+        offerId: params.offer?.id ?? null,
+        offerKind: params.offer?.kind ?? null,
+        offerTitle: params.offer?.title ?? null,
+        offerImageUrl: params.offer?.imageUrl ?? null,
+        offerPriceLabel: params.offer?.priceLabel ?? null,
+        offerUrl: params.offer?.url ?? null,
       },
     });
     const created = await Promise.all(
@@ -158,6 +175,13 @@ export async function dispatchCampaign(
           subject: params.subject,
           content: params.content,
           optOutLink: buildOptOutLink(rawTokens.get(email) ?? ''),
+          offer: params.offer
+            ? {
+                title: params.offer.title,
+                url: params.offer.url,
+                priceLabel: params.offer.priceLabel,
+              }
+            : undefined,
         },
         to: email,
         tenantId: params.tenantId,

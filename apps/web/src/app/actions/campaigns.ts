@@ -8,6 +8,7 @@ import {
   emailSchema,
   uuidSchema,
   whatsappCampaignScheduleSchema,
+  whatsappCampaignUpdateSchema,
 } from '@smartatende/validation';
 import { canManageTenant } from '@/lib/analytics';
 import { getClientIp, getCurrentUser } from '@/lib/auth';
@@ -22,7 +23,9 @@ import {
   CampaignMonthlyLimitError,
   CampaignScheduleError,
   cancelWhatsAppCampaign,
+  resolveCampaignOffer,
   scheduleWhatsAppCampaign,
+  updateWhatsAppCampaign,
 } from '@/lib/whatsapp/campaigns-server';
 
 /**
@@ -38,6 +41,7 @@ export type CampaignFormState = {
     content?: string[];
     recipients?: string[];
     consent?: string[];
+    offerId?: string[];
   };
   message?: string;
   ok?: boolean;
@@ -60,6 +64,7 @@ export async function sendCampaignAction(
     content: formData.get('content'),
     recipients: formData.get('recipients'),
     consent: formData.get('consent'),
+    offerId: formData.get('offerId'),
   });
   if (!parsed.success) {
     return { errors: parsed.error.flatten().fieldErrors };
@@ -94,6 +99,34 @@ export async function sendCampaignAction(
     };
   }
 
+  // Link da biblioteca: SiteOffer de um Site do TENANT (anti-IDOR) —
+  // snapshot para o e-mail; ausente = campanha sem link.
+  const offerId = parsed.data.offerId || null;
+  let offer: {
+    id: string;
+    kind: string;
+    title: string;
+    url: string;
+    imageUrl: string | null;
+    priceLabel: string | null;
+  } | null = null;
+  try {
+    const resolved = await resolveCampaignOffer(user.tenant.id, offerId);
+    offer = resolved
+      ? {
+          id: resolved.id,
+          kind: resolved.kind,
+          title: resolved.name,
+          url: resolved.url,
+          imageUrl: resolved.imageUrl,
+          priceLabel: resolved.priceLabel,
+        }
+      : null;
+  } catch (error) {
+    if (error instanceof CampaignScheduleError) return { message: error.message };
+    throw error;
+  }
+
   const ip = await getClientIp();
 
   let result;
@@ -105,6 +138,7 @@ export async function sendCampaignAction(
       content: parsed.data.content,
       emails,
       ip,
+      offer,
     });
   } catch (error) {
     // Erros conhecidos viram mensagem honesta (spec §40); o resto propaga
@@ -201,7 +235,7 @@ export async function scheduleWhatsAppCampaignAction(
       user.id,
       {
         contactIds: ids,
-        offerId: parsed.data.offerId,
+        offerId: parsed.data.offerId || null,
         content: parsed.data.content,
         templateName: parsed.data.templateName || undefined,
         templateLanguage: parsed.data.templateLanguage,
@@ -226,6 +260,60 @@ export async function scheduleWhatsAppCampaignAction(
 }
 
 export type CancelCampaignFormState = { message?: string; ok?: boolean };
+
+/** Edita uma campanha de WhatsApp AGENDADA: link (trocar/remover), texto,
+ * template e horário. Bound com campaignId — useActionState no client. */
+export async function updateWhatsAppCampaignAction(
+  campaignId: string,
+  _prevState: ScheduleCampaignFormState,
+  formData: FormData,
+): Promise<ScheduleCampaignFormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/entrar');
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Você não tem permissão para editar campanhas.' };
+  }
+
+  const parsed = whatsappCampaignUpdateSchema.safeParse({
+    campaignId,
+    offerId: formData.get('offerId'),
+    content: formData.get('content'),
+    templateName: formData.get('templateName'),
+    templateLanguage: formData.get('templateLanguage'),
+    scheduleDate: formData.get('scheduleDate'),
+    scheduleTime: formData.get('scheduleTime'),
+  });
+  if (!parsed.success) {
+    return { errors: parsed.error.flatten().fieldErrors };
+  }
+
+  let result;
+  try {
+    result = await updateWhatsAppCampaign(
+      user.tenant.id,
+      user.id,
+      parsed.data.campaignId,
+      {
+        offerId: parsed.data.offerId || null,
+        content: parsed.data.content,
+        templateName: parsed.data.templateName || undefined,
+        templateLanguage: parsed.data.templateLanguage,
+        scheduleDate: parsed.data.scheduleDate,
+        scheduleTime: parsed.data.scheduleTime,
+      },
+      new Date(),
+    );
+  } catch (error) {
+    if (error instanceof CampaignScheduleError) return { message: error.message };
+    throw error;
+  }
+
+  revalidatePath('/painel/campanhas');
+  return {
+    message: `Campanha atualizada para ${formatBrazilDateTime(result.scheduledAt)}.`,
+    ok: true,
+  };
+}
 
 /** Cancela uma campanha AGENDADA (ação bound no client). */
 export async function cancelCampaignAction(campaignId: string): Promise<CancelCampaignFormState> {

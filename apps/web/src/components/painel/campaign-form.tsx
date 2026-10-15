@@ -1,17 +1,20 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useMemo, useState } from 'react';
 import { Button, cn } from '@smartatende/ui';
 
 import { sendCampaignAction, type CampaignFormState } from '@/app/actions/campaigns';
 import { FormMessage, TextField } from '@/components/auth/fields';
+import { OfferPicker } from '@/components/painel/whatsapp-offer-picker';
+import type { CampaignFormOffer } from '@/components/painel/whatsapp-campaign-form';
 
 /**
  * Formulário de campanha (Fase 8, spec §35): assunto + conteúdo puro
- * (o template escapa HTML) + destinatários digitados + checkbox de
- * consentimento LGPD obrigatório (§12). O envio acontece na Server Action
- * com rate limit (5/hora) e limite mensal do plano; aqui o botão também
- * desabilita quando a cota mensal já foi consumida.
+ * (o template escapa HTML) + link opcional da biblioteca de sites +
+ * destinatários digitados + checkbox de consentimento LGPD obrigatório
+ * (§12). O envio acontece na Server Action com rate limit (5/hora) e
+ * limite mensal do plano; aqui o botão também desabilita quando a cota
+ * mensal já foi consumida.
  */
 
 const TEXTAREA_CLASS = cn(
@@ -61,19 +64,29 @@ function TextAreaField({
 export function CampaignForm({
   sentThisMonth,
   monthlyLimit,
+  offers,
 }: {
   sentThisMonth: number;
   monthlyLimit: number;
+  offers: CampaignFormOffer[];
 }) {
   const [state, action, isPending] = useActionState<CampaignFormState, FormData>(
     sendCampaignAction,
     {},
   );
 
+  const preferredId = useMemo(
+    () => offers.find((offer) => offer.isChosen)?.id ?? offers[0]?.id ?? '',
+    [offers],
+  );
+  const [offerId, setOfferId] = useState<string>(preferredId);
+
   const reachedLimit = sentThisMonth >= monthlyLimit;
 
   return (
     <form action={action} className="space-y-4 rounded-2xl border border-border/60 bg-card/60 p-5">
+      <input type="hidden" name="offerId" value={offerId} />
+
       <TextField
         id="subject"
         label="Assunto"
@@ -91,6 +104,13 @@ export function CampaignForm({
         rows={6}
         errors={state.errors?.content}
       />
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-foreground">
+          Link da biblioteca <span className="font-normal text-muted-foreground">(opcional)</span>
+        </span>
+        <OfferPicker offers={offers} value={offerId} onChange={setOfferId} />
+      </div>
 
       <TextAreaField
         id="recipients"

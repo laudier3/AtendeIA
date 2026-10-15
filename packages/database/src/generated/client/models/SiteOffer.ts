@@ -35,6 +35,7 @@ export type SiteOfferMinAggregateOutputType = {
   imageUrl: string | null
   priceLabel: string | null
   isChosen: boolean | null
+  isManual: boolean | null
   createdAt: Date | null
 }
 
@@ -47,6 +48,7 @@ export type SiteOfferMaxAggregateOutputType = {
   imageUrl: string | null
   priceLabel: string | null
   isChosen: boolean | null
+  isManual: boolean | null
   createdAt: Date | null
 }
 
@@ -59,6 +61,7 @@ export type SiteOfferCountAggregateOutputType = {
   imageUrl: number
   priceLabel: number
   isChosen: number
+  isManual: number
   createdAt: number
   _all: number
 }
@@ -73,6 +76,7 @@ export type SiteOfferMinAggregateInputType = {
   imageUrl?: true
   priceLabel?: true
   isChosen?: true
+  isManual?: true
   createdAt?: true
 }
 
@@ -85,6 +89,7 @@ export type SiteOfferMaxAggregateInputType = {
   imageUrl?: true
   priceLabel?: true
   isChosen?: true
+  isManual?: true
   createdAt?: true
 }
 
@@ -97,6 +102,7 @@ export type SiteOfferCountAggregateInputType = {
   imageUrl?: true
   priceLabel?: true
   isChosen?: true
+  isManual?: true
   createdAt?: true
   _all?: true
 }
@@ -182,6 +188,7 @@ export type SiteOfferGroupByOutputType = {
   imageUrl: string | null
   priceLabel: string | null
   isChosen: boolean
+  isManual: boolean
   createdAt: Date
   _count: SiteOfferCountAggregateOutputType | null
   _min: SiteOfferMinAggregateOutputType | null
@@ -215,6 +222,7 @@ export type SiteOfferWhereInput = {
   imageUrl?: Prisma.StringNullableFilter<"SiteOffer"> | string | null
   priceLabel?: Prisma.StringNullableFilter<"SiteOffer"> | string | null
   isChosen?: Prisma.BoolFilter<"SiteOffer"> | boolean
+  isManual?: Prisma.BoolFilter<"SiteOffer"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SiteOffer"> | Date | string
   site?: Prisma.XOR<Prisma.SiteScalarRelationFilter, Prisma.SiteWhereInput>
   campaigns?: Prisma.CampaignListRelationFilter
@@ -229,6 +237,7 @@ export type SiteOfferOrderByWithRelationInput = {
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   priceLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   isChosen?: Prisma.SortOrder
+  isManual?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   site?: Prisma.SiteOrderByWithRelationInput
   campaigns?: Prisma.CampaignOrderByRelationAggregateInput
@@ -246,6 +255,7 @@ export type SiteOfferWhereUniqueInput = Prisma.AtLeast<{
   imageUrl?: Prisma.StringNullableFilter<"SiteOffer"> | string | null
   priceLabel?: Prisma.StringNullableFilter<"SiteOffer"> | string | null
   isChosen?: Prisma.BoolFilter<"SiteOffer"> | boolean
+  isManual?: Prisma.BoolFilter<"SiteOffer"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SiteOffer"> | Date | string
   site?: Prisma.XOR<Prisma.SiteScalarRelationFilter, Prisma.SiteWhereInput>
   campaigns?: Prisma.CampaignListRelationFilter
@@ -260,6 +270,7 @@ export type SiteOfferOrderByWithAggregationInput = {
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   priceLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   isChosen?: Prisma.SortOrder
+  isManual?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SiteOfferCountOrderByAggregateInput
   _max?: Prisma.SiteOfferMaxOrderByAggregateInput
@@ -278,6 +289,7 @@ export type SiteOfferScalarWhereWithAggregatesInput = {
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"SiteOffer"> | string | null
   priceLabel?: Prisma.StringNullableWithAggregatesFilter<"SiteOffer"> | string | null
   isChosen?: Prisma.BoolWithAggregatesFilter<"SiteOffer"> | boolean
+  isManual?: Prisma.BoolWithAggregatesFilter<"SiteOffer"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SiteOffer"> | Date | string
 }
 
@@ -289,6 +301,7 @@ export type SiteOfferCreateInput = {
   imageUrl?: string | null
   priceLabel?: string | null
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: Date | string
   site: Prisma.SiteCreateNestedOneWithoutOffersInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOfferInput
@@ -303,6 +316,7 @@ export type SiteOfferUncheckedCreateInput = {
   imageUrl?: string | null
   priceLabel?: string | null
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: Date | string
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOfferInput
 }
@@ -315,6 +329,7 @@ export type SiteOfferUpdateInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   site?: Prisma.SiteUpdateOneRequiredWithoutOffersNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOfferNestedInput
@@ -329,6 +344,7 @@ export type SiteOfferUncheckedUpdateInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOfferNestedInput
 }
@@ -342,6 +358,7 @@ export type SiteOfferCreateManyInput = {
   imageUrl?: string | null
   priceLabel?: string | null
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: Date | string
 }
 
@@ -353,6 +370,7 @@ export type SiteOfferUpdateManyMutationInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -365,6 +383,7 @@ export type SiteOfferUncheckedUpdateManyInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -392,6 +411,7 @@ export type SiteOfferCountOrderByAggregateInput = {
   imageUrl?: Prisma.SortOrder
   priceLabel?: Prisma.SortOrder
   isChosen?: Prisma.SortOrder
+  isManual?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -404,6 +424,7 @@ export type SiteOfferMaxOrderByAggregateInput = {
   imageUrl?: Prisma.SortOrder
   priceLabel?: Prisma.SortOrder
   isChosen?: Prisma.SortOrder
+  isManual?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -416,6 +437,7 @@ export type SiteOfferMinOrderByAggregateInput = {
   imageUrl?: Prisma.SortOrder
   priceLabel?: Prisma.SortOrder
   isChosen?: Prisma.SortOrder
+  isManual?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -489,6 +511,7 @@ export type SiteOfferCreateWithoutCampaignsInput = {
   imageUrl?: string | null
   priceLabel?: string | null
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: Date | string
   site: Prisma.SiteCreateNestedOneWithoutOffersInput
 }
@@ -502,6 +525,7 @@ export type SiteOfferUncheckedCreateWithoutCampaignsInput = {
   imageUrl?: string | null
   priceLabel?: string | null
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: Date | string
 }
 
@@ -529,6 +553,7 @@ export type SiteOfferUpdateWithoutCampaignsInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   site?: Prisma.SiteUpdateOneRequiredWithoutOffersNestedInput
 }
@@ -542,6 +567,7 @@ export type SiteOfferUncheckedUpdateWithoutCampaignsInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -553,6 +579,7 @@ export type SiteOfferCreateWithoutSiteInput = {
   imageUrl?: string | null
   priceLabel?: string | null
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: Date | string
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOfferInput
 }
@@ -565,6 +592,7 @@ export type SiteOfferUncheckedCreateWithoutSiteInput = {
   imageUrl?: string | null
   priceLabel?: string | null
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: Date | string
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOfferInput
 }
@@ -607,6 +635,7 @@ export type SiteOfferScalarWhereInput = {
   imageUrl?: Prisma.StringNullableFilter<"SiteOffer"> | string | null
   priceLabel?: Prisma.StringNullableFilter<"SiteOffer"> | string | null
   isChosen?: Prisma.BoolFilter<"SiteOffer"> | boolean
+  isManual?: Prisma.BoolFilter<"SiteOffer"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SiteOffer"> | Date | string
 }
 
@@ -618,6 +647,7 @@ export type SiteOfferCreateManySiteInput = {
   imageUrl?: string | null
   priceLabel?: string | null
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: Date | string
 }
 
@@ -629,6 +659,7 @@ export type SiteOfferUpdateWithoutSiteInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campaigns?: Prisma.CampaignUpdateManyWithoutOfferNestedInput
 }
@@ -641,6 +672,7 @@ export type SiteOfferUncheckedUpdateWithoutSiteInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOfferNestedInput
 }
@@ -653,6 +685,7 @@ export type SiteOfferUncheckedUpdateManyWithoutSiteInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isChosen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -696,6 +729,7 @@ export type SiteOfferSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   imageUrl?: boolean
   priceLabel?: boolean
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: boolean
   site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
   campaigns?: boolean | Prisma.SiteOffer$campaignsArgs<ExtArgs>
@@ -711,6 +745,7 @@ export type SiteOfferSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   imageUrl?: boolean
   priceLabel?: boolean
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: boolean
   site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["siteOffer"]>
@@ -724,6 +759,7 @@ export type SiteOfferSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   imageUrl?: boolean
   priceLabel?: boolean
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: boolean
   site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["siteOffer"]>
@@ -737,10 +773,11 @@ export type SiteOfferSelectScalar = {
   imageUrl?: boolean
   priceLabel?: boolean
   isChosen?: boolean
+  isManual?: boolean
   createdAt?: boolean
 }
 
-export type SiteOfferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "siteId" | "kind" | "name" | "url" | "imageUrl" | "priceLabel" | "isChosen" | "createdAt", ExtArgs["result"]["siteOffer"]>
+export type SiteOfferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "siteId" | "kind" | "name" | "url" | "imageUrl" | "priceLabel" | "isChosen" | "isManual" | "createdAt", ExtArgs["result"]["siteOffer"]>
 export type SiteOfferInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
   campaigns?: boolean | Prisma.SiteOffer$campaignsArgs<ExtArgs>
@@ -768,6 +805,11 @@ export type $SiteOfferPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     imageUrl: string | null
     priceLabel: string | null
     isChosen: boolean
+    /**
+     * true = link MANUAL cadastrado pelo dono (sobrevive ao rescan;
+     * ofertas vindas da análise são substituídas quando somem da página).
+     */
+    isManual: boolean
     createdAt: Date
   }, ExtArgs["result"]["siteOffer"]>
   composites: {}
@@ -1202,6 +1244,7 @@ export interface SiteOfferFieldRefs {
   readonly imageUrl: Prisma.FieldRef<"SiteOffer", 'String'>
   readonly priceLabel: Prisma.FieldRef<"SiteOffer", 'String'>
   readonly isChosen: Prisma.FieldRef<"SiteOffer", 'Boolean'>
+  readonly isManual: Prisma.FieldRef<"SiteOffer", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"SiteOffer", 'DateTime'>
 }
     

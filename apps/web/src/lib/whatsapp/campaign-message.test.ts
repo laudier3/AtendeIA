@@ -93,3 +93,35 @@ describe('buildTemplateBody', () => {
     expect(result.body).toContain('👉 https://loja.invalid/products/tenis');
   });
 });
+
+describe('campanha sem link (offer null)', () => {
+  it('caption/texto/template com offer null saem só com o texto custom', () => {
+    expect(buildOfferCaption(null, 'Só o texto!')).toEqual({
+      body: 'Só o texto!',
+      truncated: false,
+    });
+    expect(buildCompanyPageText(null, 'Só o texto!')).toEqual({
+      body: 'Só o texto!',
+      truncated: false,
+    });
+    expect(buildTemplateBody(null, 'Só o texto!')).toEqual({
+      body: 'Só o texto!',
+      truncated: false,
+    });
+  });
+
+  it('offer null sem texto custom → corpo vazio (a action valida antes)', () => {
+    expect(buildTemplateBody(null)).toEqual({ body: '', truncated: false });
+  });
+
+  it('offer null ainda respeita o limite de cada canal', () => {
+    const custom = 'z'.repeat(1500);
+    const template = buildTemplateBody(null, custom);
+    expect(template.truncated).toBe(false);
+    expect(template.body).toHaveLength(1500);
+
+    const caption = buildOfferCaption(null, custom);
+    expect(caption.truncated).toBe(true);
+    expect(caption.body.length).toBeLessThanOrEqual(MAX_IMAGE_CAPTION);
+  });
+});

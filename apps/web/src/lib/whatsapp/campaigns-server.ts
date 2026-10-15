@@ -52,7 +52,8 @@ export class CampaignMonthlyLimitError extends Error {
 
 export type ScheduleWhatsAppCampaignInput = {
   contactIds: string[];
-  offerId: string;
+  /** null = campanha sem link (só o texto). */
+  offerId: string | null;
   content: string;
   templateName?: string | undefined;
   templateLanguage?: string | undefined;
@@ -70,6 +71,70 @@ export type ScheduleWhatsAppCampaignResult = {
   windowCount: number;
 };
 
+/** Pré-validação do template na Meta (UX honesta): bloqueia quando o
+ * template não existe/não está aprovado/não é MARKETING/não casa com o
+ * formato do envio — o envio revalida na hora H (gate TEMPLATE_INVALIDO),
+ * esta é só a primeira linha. Falha de rede/401 NÃO bloqueia (o gate do
+ * envio cobre); lança CampaignScheduleError só para template inválido. */
+async function probeMarketingTemplate(
+  tenantId: string,
+  templateName: string,
+  templateLanguage: string,
+): Promise<void> {
+  const probe = await prisma.whatsAppConnection.findFirst({
+    where: { tenantId, status: 'ACTIVE' },
+    orderBy: { createdAt: 'asc' },
+    select: { businessAccountId: true, accessTokenEncrypted: true },
+  });
+  if (!probe) return;
+  const authSecret = process.env.AUTH_SECRET;
+  const accessToken = authSecret ? decryptSecret(probe.accessTokenEncrypted, authSecret) : null;
+  if (!accessToken) return;
+  try {
+    const templates = await getMessageTemplates(probe.businessAccountId, accessToken);
+    const match = templates.find(
+      (template) => template.name === templateName && template.language === templateLanguage,
+    );
+    const validation = validateMarketingTemplate(match);
+    if (!validation.ok) {
+      throw new CampaignScheduleError(`Template '${templateName}' inválido: ${validation.reason}`);
+    }
+  } catch (error) {
+    if (error instanceof CampaignScheduleError) throw error;
+    if (error instanceof WhatsAppGraphApiError) {
+      console.warn(
+        `[campaigns] pré-validação do template '${templateName}' indisponível (${error.status}) — o envio revalida na hora H.`,
+      );
+    } else {
+      throw error;
+    }
+  }
+}
+
+/** Oferta de um Site do TENANT (anti-IDOR) — null quando a campanha vai
+ * sem link. Snapshot dos campos para a campanha sobreviver ao site.
+ * Reusada também pelo e-mail (mesma regra de posse). */
+export async function resolveCampaignOffer(
+  tenantId: string,
+  offerId: string | null,
+): Promise<{
+  id: string;
+  kind: string;
+  name: string;
+  url: string;
+  imageUrl: string | null;
+  priceLabel: string | null;
+} | null> {
+  if (!offerId) return null;
+  const offer = await prisma.siteOffer.findFirst({
+    where: { id: offerId, site: { tenantId } },
+    select: { id: true, kind: true, name: true, url: true, imageUrl: true, priceLabel: true },
+  });
+  if (!offer) {
+    throw new CampaignScheduleError('Oferta não encontrada. Escolha uma oferta da sua biblioteca.');
+  }
+  return offer;
+}
 /** Cota mensal unificada (e-mail + WhatsApp) — exportada para a lista
  * de campanhas exibir o consumo dos dois canais juntos. */
 export async function getMonthlyQuota(tenantId: string): Promise<{ limit: number; used: number }> {
@@ -155,55 +220,21 @@ export async function scheduleWhatsAppCampaign(
   }
 
   // 5. Oferta: SiteOffer de um Site do TENANT — snapshot para a campanha.
-  const offer = await prisma.siteOffer.findFirst({
-    where: { id: input.offerId, site: { tenantId } },
-    select: { id: true, kind: true, name: true, url: true, imageUrl: true, priceLabel: true },
-  });
-  if (!offer) {
-    throw new CampaignScheduleError('Oferta não encontrada. Escolha uma oferta da sua biblioteca.');
-  }
+  //    null = campanha sem link (o texto custom carrega a mensagem).
+  const offer = await resolveCampaignOffer(tenantId, input.offerId);
 
   const templateName = input.templateName?.trim() || null;
   const templateLanguage = templateName ? (input.templateLanguage ?? 'pt_BR') : null;
 
-  // 5b. Pré-validação do template na Meta (UX honesta): bloqueia no
-  //     agendamento quando o template não existe/não está aprovado/não é
-  //     MARKETING/não casa com o formato do envio. O envio revalida na
-  //     hora H (gate TEMPLATE_INVALIDO) — esta é só a primeira linha.
-  //     Falha de rede/401 aqui NÃO bloqueia: o gate do envio cobre.
+  // Sem link, o texto é a mensagem inteira — texto em branco não envia.
+  if (!input.content.trim()) {
+    throw new CampaignScheduleError('Escreva o texto da mensagem da campanha.');
+  }
+
+  // 5b. Pré-validação do template na Meta (primeira linha — o gate do
+  //     envio é a autoritativa).
   if (templateName) {
-    const probe = await prisma.whatsAppConnection.findFirst({
-      where: { tenantId, status: 'ACTIVE' },
-      orderBy: { createdAt: 'asc' },
-      select: { businessAccountId: true, accessTokenEncrypted: true },
-    });
-    if (probe) {
-      const authSecret = process.env.AUTH_SECRET;
-      const accessToken = authSecret ? decryptSecret(probe.accessTokenEncrypted, authSecret) : null;
-      if (accessToken) {
-        try {
-          const templates = await getMessageTemplates(probe.businessAccountId, accessToken);
-          const match = templates.find(
-            (template) => template.name === templateName && template.language === templateLanguage,
-          );
-          const validation = validateMarketingTemplate(match);
-          if (!validation.ok) {
-            throw new CampaignScheduleError(
-              `Template '${templateName}' inválido: ${validation.reason}`,
-            );
-          }
-        } catch (error) {
-          if (error instanceof CampaignScheduleError) throw error;
-          if (error instanceof WhatsAppGraphApiError) {
-            console.warn(
-              `[campaigns] pré-validação do template '${templateName}' indisponível (${error.status}) — o envio revalida na hora H.`,
-            );
-          } else {
-            throw error;
-          }
-        }
-      }
-    }
+    await probeMarketingTemplate(tenantId, templateName, templateLanguage ?? 'pt_BR');
   }
 
   // 6. Transação: campanha SCHEDULED + recipients PENDING com consentimento
@@ -218,12 +249,13 @@ export async function scheduleWhatsAppCampaign(
         scheduledAt,
         templateName,
         templateLanguage,
-        offerId: offer.id,
-        offerKind: offer.kind,
-        offerTitle: offer.name,
-        offerImageUrl: offer.imageUrl,
-        offerPriceLabel: offer.priceLabel,
-        offerUrl: offer.url,
+        // Snapshot da oferta — null em todos quando a campanha vai sem link.
+        offerId: offer?.id ?? null,
+        offerKind: offer?.kind ?? null,
+        offerTitle: offer?.name ?? null,
+        offerImageUrl: offer?.imageUrl ?? null,
+        offerPriceLabel: offer?.priceLabel ?? null,
+        offerUrl: offer?.url ?? null,
         sentBy: userId,
       },
       select: { id: true },
@@ -287,6 +319,118 @@ export async function scheduleWhatsAppCampaign(
     optedOutCount: optOutHashes.size,
     windowCount,
   };
+}
+
+export type UpdateWhatsAppCampaignInput = {
+  /** null = remover o link (campanha passa a ser só texto). */
+  offerId: string | null;
+  content: string;
+  templateName?: string | undefined;
+  templateLanguage?: string | undefined;
+  scheduleDate: string; // 'YYYY-MM-DD'
+  scheduleTime: string; // 'HH:MM'
+};
+
+export type UpdateWhatsAppCampaignResult = {
+  campaignId: string;
+  scheduledAt: Date;
+};
+
+/**
+ * Edita uma campanha de WhatsApp AGENDADA do tenant: troca/remove o
+ * link, o texto, o template e o horário. Regras:
+ *   - só SCHEDULED (em envio/concluída/cancelada não muda — mensagem
+ *     honesta; a cota NÃO é re-contada: já foi reservada no agendamento);
+ *   - janela de horário revalidada (+5min..+30d em Brasília);
+ *   - oferta revalidada contra o tenant (anti-IDOR); snapshot novo;
+ *   - template re-pré-validado na Meta (mesma helper do agendamento);
+ *   - delayed job removido e re-enfileirado no novo horário (best-effort
+ *     como no agendamento — o sweep cobre);
+ *   - audit SEM PII (só o id).
+ */
+export async function updateWhatsAppCampaign(
+  tenantId: string,
+  userId: string,
+  campaignId: string,
+  input: UpdateWhatsAppCampaignInput,
+  now: Date = new Date(),
+): Promise<UpdateWhatsAppCampaignResult> {
+  // 1. Data/hora: Brasília → UTC e janela +5min..+30d.
+  const scheduledAt = brazilDateTimeToUtc(input.scheduleDate, input.scheduleTime);
+  const ahead = scheduledAt.getTime() - now.getTime();
+  if (ahead < MIN_SCHEDULE_AHEAD_MS) {
+    throw new CampaignScheduleError('Agende para pelo menos 5 minutos no futuro.');
+  }
+  if (ahead > MAX_SCHEDULE_AHEAD_MS) {
+    throw new CampaignScheduleError('Agende no máximo 30 dias à frente.');
+  }
+
+  // 2. Só campanha AGENDADA do tenant pode mudar.
+  const current = await prisma.campaign.findFirst({
+    where: { id: campaignId, tenantId, channel: 'WHATSAPP' },
+    select: { status: true },
+  });
+  if (!current) throw new CampaignScheduleError('Campanha não encontrada.');
+  if (current.status !== 'SCHEDULED') {
+    throw new CampaignScheduleError(
+      current.status === 'CANCELLED'
+        ? 'Esta campanha foi cancelada e não pode ser editada.'
+        : 'A campanha já começou a ser enviada e não pode mais ser editada.',
+    );
+  }
+
+  // 3. Oferta nova (tenant-scoped) e texto — sem link, só o texto.
+  const offer = await resolveCampaignOffer(tenantId, input.offerId);
+  if (!input.content.trim()) {
+    throw new CampaignScheduleError('Escreva o texto da mensagem da campanha.');
+  }
+  const templateName = input.templateName?.trim() || null;
+  const templateLanguage = templateName ? (input.templateLanguage ?? 'pt_BR') : null;
+  if (templateName) {
+    await probeMarketingTemplate(tenantId, templateName, templateLanguage ?? 'pt_BR');
+  }
+
+  // 4. Atualização atômica: a condição status='SCHEDULED' decide a corrida
+  //    com o claim do envio (quem perdeu não desfaz nada).
+  const updated = await prisma.campaign.updateMany({
+    where: { id: campaignId, tenantId, status: 'SCHEDULED' },
+    data: {
+      content: input.content,
+      scheduledAt,
+      templateName,
+      templateLanguage,
+      offerId: offer?.id ?? null,
+      offerKind: offer?.kind ?? null,
+      offerTitle: offer?.name ?? null,
+      offerImageUrl: offer?.imageUrl ?? null,
+      offerPriceLabel: offer?.priceLabel ?? null,
+      offerUrl: offer?.url ?? null,
+    },
+  });
+  if (updated.count === 0) {
+    throw new CampaignScheduleError(
+      'A campanha começou a ser enviada e não pode mais ser editada.',
+    );
+  }
+
+  // 5. Job no novo horário (best-effort — o sweep cobre a falha).
+  await removeCampaignJob(campaignId);
+  const enqueued = await scheduleCampaignJob(campaignId, scheduledAt);
+  if (!enqueued) {
+    console.warn(
+      `[campaigns] job da campanha ${campaignId} não re-enfileirado — o sweep de 60s assume.`,
+    );
+  }
+
+  try {
+    await prisma.auditLog.create({
+      data: { action: 'campaign.update', tenantId, userId, metadata: { campaignId } },
+    });
+  } catch (error) {
+    console.warn('[campaigns] falha ao auditar edição:', error);
+  }
+
+  return { campaignId, scheduledAt };
 }
 
 export type CancelCampaignResult = { ok: boolean; message: string };

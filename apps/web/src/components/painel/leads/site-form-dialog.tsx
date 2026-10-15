@@ -14,7 +14,9 @@ import { SITE_KIND_LABELS, SITE_PLATFORM_LABELS } from '@/components/painel/labe
  * Dialog "Adicionar site" (Fase 9): URL → análise no servidor (guard
  * SSRF + rate limit) → preview com as ofertas candidatas → escolha da
  * oferta + override do tipo → salvar na biblioteca. O client só manda
- * url/kind/offerUrl — os dados da oferta vêm da análise do servidor.
+ * url/kind/offerUrl — os dados da oferta vêm da análise do servidor —
+ * e, quando a análise não acha candidatos, um link manual
+ * (manualOfferName/Url/Price) que entra como oferta PAGE escolhida.
  */
 
 type OfferCandidate = {
@@ -45,6 +47,11 @@ export function SiteFormDialog() {
   const [offerUrl, setOfferUrl] = useState<string>('');
   const [analyzing, setAnalyzing] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  // Link manual (quando a análise não acha candidatos): o site entra na
+  // biblioteca com uma oferta PAGE do próprio dono — nunca fica invinculável.
+  const [manualName, setManualName] = useState('');
+  const [manualUrl, setManualUrl] = useState('');
+  const [manualPrice, setManualPrice] = useState('');
 
   // Reset ao abrir: nada da análise anterior vaza para o próximo site.
   const [wasClosed, setWasClosed] = useState(true);
@@ -181,6 +188,9 @@ export function SiteFormDialog() {
                 <input type="hidden" name="url" value={url} />
                 <input type="hidden" name="kind" value={kind} />
                 <input type="hidden" name="offerUrl" value={offerUrl} />
+                <input type="hidden" name="manualOfferName" value={manualName} />
+                <input type="hidden" name="manualOfferUrl" value={manualUrl} />
+                <input type="hidden" name="manualOfferPrice" value={manualPrice} />
 
                 <div className="space-y-2">
                   <label htmlFor="site-kind" className="block text-sm font-medium">
@@ -235,6 +245,7 @@ export function SiteFormDialog() {
                               className="size-4 shrink-0 accent-primary"
                             />
                             {candidate.imageUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element -- imagem OG de host externo arbitrário (sem remotePatterns)
                               <img
                                 src={candidate.imageUrl}
                                 alt=""
@@ -258,10 +269,63 @@ export function SiteFormDialog() {
                     </div>
                   </fieldset>
                 ) : (
-                  <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
-                    Nenhuma {kind === 'ECOMMERCE' ? 'produto' : 'página'} encontrada nesta página.
-                    Você ainda pode salvar o site e reanalisar depois.
-                  </p>
+                  <div className="space-y-2 rounded-lg border border-dashed border-border px-3 py-3">
+                    <p className="text-xs text-muted-foreground">
+                      Nenhuma {kind === 'ECOMMERCE' ? 'produto' : 'página'} encontrada nesta página.
+                      Você pode cadastrar um link manual agora (ele já entra como oferta escolhida)
+                      ou salvar o site e adicionar depois.
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <label htmlFor="manual-name" className="block text-xs font-medium">
+                          Nome do link
+                        </label>
+                        <input
+                          id="manual-name"
+                          type="text"
+                          value={manualName}
+                          onChange={(event) => setManualName(event.target.value)}
+                          placeholder="Ex.: Página de agendamento"
+                          autoComplete="off"
+                          className="h-9 w-full rounded-lg border border-input bg-input/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="manual-price" className="block text-xs font-medium">
+                          Preço <span className="text-muted-foreground">(opcional)</span>
+                        </label>
+                        <input
+                          id="manual-price"
+                          type="text"
+                          value={manualPrice}
+                          onChange={(event) => setManualPrice(event.target.value)}
+                          placeholder="Ex.: R$ 249,90"
+                          autoComplete="off"
+                          className="h-9 w-full rounded-lg border border-input bg-input/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="manual-url" className="block text-xs font-medium">
+                        URL do link
+                      </label>
+                      <input
+                        id="manual-url"
+                        type="url"
+                        value={manualUrl}
+                        onChange={(event) => setManualUrl(event.target.value)}
+                        placeholder="https://…"
+                        autoComplete="off"
+                        className="h-9 w-full rounded-lg border border-input bg-input/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                      />
+                    </div>
+                    {state.errors?.manualOfferUrl ? (
+                      <p className="text-sm text-destructive">{state.errors.manualOfferUrl[0]}</p>
+                    ) : null}
+                    {state.errors?.manualOfferName ? (
+                      <p className="text-sm text-destructive">{state.errors.manualOfferName[0]}</p>
+                    ) : null}
+                  </div>
                 )}
 
                 {state.errors?.url ? (

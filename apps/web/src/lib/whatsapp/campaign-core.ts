@@ -248,11 +248,16 @@ export async function processWhatsAppCampaign(
     ? new Map<string, true>()
     : await loadWindowMap(campaign.tenantId, contactIds, now);
 
-  const offer: CampaignOffer = {
-    title: campaign.offerTitle ?? 'Oferta especial',
-    priceLabel: campaign.offerPriceLabel,
-    url: campaign.offerUrl ?? '',
-  };
+  // Oferta: snapshot dos 3 campos — sem link (offerTitle/offerUrl nulos,
+  // campanha criada/editada "sem link") o texto sai só com o custom.
+  const offer: CampaignOffer | null =
+    campaign.offerTitle && campaign.offerUrl
+      ? {
+          title: campaign.offerTitle,
+          priceLabel: campaign.offerPriceLabel,
+          url: campaign.offerUrl,
+        }
+      : null;
   const caption = buildOfferCaption(offer, campaign.content);
   const templateBody = buildTemplateBody(offer, campaign.content);
   const plainText = buildCompanyPageText(offer, campaign.content);
