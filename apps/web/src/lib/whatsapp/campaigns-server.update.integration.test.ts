@@ -310,4 +310,37 @@ describe('updateWhatsAppCampaign', () => {
       ),
     ).rejects.toThrow(CampaignScheduleError);
   });
+
+  it('emojis, acentos e quebras de linha sobrevivem ao schedule e à edição (byte a byte)', async () => {
+    const { tenantId, userId } = await makeTenant();
+    const contact = await makeContact(tenantId, 9);
+
+    const original = 'Olá, cliente! 🎉\nAproveite: até 50% OFF 😍✨\n— Equipe Café ☕';
+    const scheduled = await scheduleWhatsAppCampaign(
+      tenantId,
+      userId,
+      { contactIds: [contact.id], offerId: null, content: original, ...scheduleIn(NOW, 60) },
+      NOW,
+    );
+    queuedCampaignIds.push(scheduled.campaignId);
+
+    // O banco guarda o conteúdo EXATAMENTE como o dono digitou.
+    const stored = await prisma.campaign.findUniqueOrThrow({
+      where: { id: scheduled.campaignId },
+    });
+    expect(stored.content).toBe(original);
+
+    const edited = 'Reagendado ✅ — novo horário ⏰\nAté logo! 👋';
+    await updateWhatsAppCampaign(
+      tenantId,
+      userId,
+      scheduled.campaignId,
+      { offerId: null, content: edited, ...scheduleIn(NOW, 90) },
+      NOW,
+    );
+    const updated = await prisma.campaign.findUniqueOrThrow({
+      where: { id: scheduled.campaignId },
+    });
+    expect(updated.content).toBe(edited);
+  });
 });

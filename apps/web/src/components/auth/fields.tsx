@@ -18,6 +18,7 @@ export function TextField({
   value,
   onChange,
   errors,
+  trailing,
 }: {
   id: string;
   label: string;
@@ -30,13 +31,18 @@ export function TextField({
   value?: string;
   onChange?: (value: string) => void;
   errors?: string[] | undefined;
+  /** Nó extra à direita do label (ex.: seletor de emojis). */
+  trailing?: ReactNode;
 }) {
   const invalid = errors && errors.length > 0;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-medium text-foreground">
+          {label}
+        </label>
+        {trailing ?? null}
+      </div>
       <input
         id={id}
         name={name}

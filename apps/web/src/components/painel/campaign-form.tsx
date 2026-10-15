@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useMemo, useState, type ReactNode } from 'react';
 import { Button, cn } from '@smartatende/ui';
 
 import { sendCampaignAction, type CampaignFormState } from '@/app/actions/campaigns';
 import { FormMessage, TextField } from '@/components/auth/fields';
+import { EmojiPicker, useEmojiInsert } from '@/components/painel/emoji-picker';
 import { OfferPicker } from '@/components/painel/whatsapp-offer-picker';
 import type { CampaignFormOffer } from '@/components/painel/whatsapp-campaign-form';
 
@@ -29,6 +30,9 @@ function TextAreaField({
   placeholder,
   rows,
   errors,
+  value,
+  onChange,
+  trailing,
 }: {
   id: string;
   label: string;
@@ -36,18 +40,27 @@ function TextAreaField({
   placeholder?: string;
   rows?: number;
   errors?: string[] | undefined;
+  /** Controlado (necessário para o seletor de emojis inserir). */
+  value?: string;
+  onChange?: (value: string) => void;
+  trailing?: ReactNode;
 }) {
   const invalid = errors && errors.length > 0;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-medium text-foreground">
+          {label}
+        </label>
+        {trailing ?? null}
+      </div>
       <textarea
         id={id}
         name={name}
         rows={rows}
         placeholder={placeholder}
+        value={value}
+        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? `${id}-error` : undefined}
         className={cn(TEXTAREA_CLASS, invalid && 'border-destructive/60')}
@@ -80,6 +93,11 @@ export function CampaignForm({
     [offers],
   );
   const [offerId, setOfferId] = useState<string>(preferredId);
+  const [subject, setSubject] = useState('');
+  const [content, setContent] = useState('');
+
+  const insertSubjectEmoji = useEmojiInsert('subject', subject, setSubject);
+  const insertContentEmoji = useEmojiInsert('content', content, setContent);
 
   const reachedLimit = sentThisMonth >= monthlyLimit;
 
@@ -93,6 +111,9 @@ export function CampaignForm({
         name="subject"
         placeholder="Novidade da semana"
         autoComplete="off"
+        value={subject}
+        onChange={setSubject}
+        trailing={<EmojiPicker onPick={insertSubjectEmoji} />}
         errors={state.errors?.subject}
       />
 
@@ -102,6 +123,9 @@ export function CampaignForm({
         name="content"
         placeholder="Escreva a mensagem da campanha…"
         rows={6}
+        value={content}
+        onChange={setContent}
+        trailing={<EmojiPicker onPick={insertContentEmoji} />}
         errors={state.errors?.content}
       />
 

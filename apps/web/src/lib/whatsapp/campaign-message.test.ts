@@ -11,6 +11,7 @@ import {
   buildTemplateBody,
   MAX_IMAGE_CAPTION,
   MAX_TEMPLATE_BODY,
+  truncateSafe,
   type CampaignOffer,
 } from './campaign-message';
 
@@ -24,6 +25,16 @@ const PAGE: CampaignOffer = {
   priceLabel: null,
   url: 'https://site.invalid/empreendimentos',
 };
+
+/** UTF-16 bem-formado (sem surrogate isolado) — a Meta rejeita malformado. */
+function isWellFormed(text: string): boolean {
+  try {
+    encodeURIComponent(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 describe('buildOfferCaption', () => {
   it('monta oferta com emoji, preço e link', () => {
@@ -123,5 +134,44 @@ describe('campanha sem link (offer null)', () => {
     const caption = buildOfferCaption(null, custom);
     expect(caption.truncated).toBe(true);
     expect(caption.body.length).toBeLessThanOrEqual(MAX_IMAGE_CAPTION);
+  });
+});
+
+describe('emojis, acentos e quebras de linha (Feature emojis)', () => {
+  it('emojis/accentos/quebras passam INTACTOS pelo builder (sem truncar)', () => {
+    const custom = 'Olá, cliente! 🎉\nAproveite: até 50% OFF 😍✨\n— Equipe Café ☕';
+    const result = buildTemplateBody(PRODUCT, custom);
+    expect(result.truncated).toBe(false);
+    expect(result.body).toContain(custom);
+    expect(result.body).toContain('🔥 Oferta do dia: Tênis Runner Pro');
+    expect(result.body).toContain('R$ 249,90');
+  });
+
+  it('campanha sem link mantém o texto do dono byte a byte', () => {
+    const custom = 'Seu pedido #1234 🛍️ está pronto! ❤️';
+    const result = buildCompanyPageText(null, custom);
+    expect(result.truncated).toBe(false);
+    expect(result.body).toBe(custom);
+  });
+
+  it('truncateSafe nunca corta um emoji no meio (surrogate pair intacto)', () => {
+    const prefix = 'a'.repeat(10);
+    const text = prefix + '😀😀';
+    // max=11 cai no meio do 1º emoji (high surrogate em 11) — descarta o par.
+    const cut = truncateSafe(text, 11);
+    expect(cut).toBe(prefix);
+    expect(isWellFormed(cut)).toBe(true);
+    // Cortes exatos não perdem nada.
+    expect(truncateSafe('abc', 5)).toBe('abc');
+    expect(truncateSafe('a😀b', 3)).toBe('a😀');
+  });
+
+  it('caption no limite com emoji no corte sai bem-formada e dentro do limite', () => {
+    const custom = '🔥'.repeat(600); // 1200 unidades UTF-16 — estoura 1024
+    const result = buildOfferCaption(null, custom);
+    expect(result.truncated).toBe(true);
+    expect(result.body.length).toBeLessThanOrEqual(MAX_IMAGE_CAPTION);
+    expect(isWellFormed(result.body)).toBe(true);
+    expect(result.body.endsWith('🔥')).toBe(true);
   });
 });

@@ -108,6 +108,12 @@ test('campanhas: página no painel e envio honesto por ambiente', async ({ page 
 
   await page.getByLabel('Assunto').fill(`Campanha e2e ${runId}`);
   await page.getByLabel('Conteúdo').fill('Conteúdo da campanha de teste.');
+  // Seletor de emojis também nos campos de e-mail (assunto + conteúdo):
+  // o botão do ASSUNTO é o primeiro do formulário.
+  await page.getByLabel('Assunto').press('End');
+  await page.locator('button[aria-label="Abrir seletor de emojis"]').first().click();
+  await page.getByRole('button', { name: 'Inserir emoji: foguete' }).click();
+  await expect(page.getByLabel('Assunto')).toHaveValue(`Campanha e2e ${runId}🚀`);
   // exact: o label do consentimento também contém "destinatários".
   await page
     .getByLabel('Destinatários', { exact: true })

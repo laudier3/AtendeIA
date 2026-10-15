@@ -8,6 +8,7 @@ import { Globe, Loader2 } from 'lucide-react';
 
 import { createSiteAction, type SiteFormState } from '@/app/actions/sites';
 import { FormMessage } from '@/components/auth/fields';
+import { EmojiPicker, useEmojiInsert } from '@/components/painel/emoji-picker';
 import { SITE_KIND_LABELS, SITE_PLATFORM_LABELS } from '@/components/painel/labels';
 
 /**
@@ -52,6 +53,8 @@ export function SiteFormDialog() {
   const [manualName, setManualName] = useState('');
   const [manualUrl, setManualUrl] = useState('');
   const [manualPrice, setManualPrice] = useState('');
+
+  const insertManualNameEmoji = useEmojiInsert('manual-name', manualName, setManualName);
 
   // Reset ao abrir: nada da análise anterior vaza para o próximo site.
   const [wasClosed, setWasClosed] = useState(true);
@@ -277,9 +280,12 @@ export function SiteFormDialog() {
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <label htmlFor="manual-name" className="block text-xs font-medium">
-                          Nome do link
-                        </label>
+                        <div className="flex items-center justify-between gap-2">
+                          <label htmlFor="manual-name" className="block text-xs font-medium">
+                            Nome do link
+                          </label>
+                          <EmojiPicker onPick={insertManualNameEmoji} />
+                        </div>
                         <input
                           id="manual-name"
                           type="text"

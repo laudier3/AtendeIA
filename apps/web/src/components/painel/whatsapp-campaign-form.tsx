@@ -11,6 +11,7 @@ import {
   type ScheduleCampaignFormState,
 } from '@/app/actions/campaigns';
 import { FormMessage } from '@/components/auth/fields';
+import { EmojiPicker, useEmojiInsert } from '@/components/painel/emoji-picker';
 import { formatContactPhone } from '@/components/painel/labels';
 import { OfferPicker } from '@/components/painel/whatsapp-offer-picker';
 
@@ -86,6 +87,8 @@ export function WhatsAppCampaignForm({
   const [templateName, setTemplateName] = useState('');
   const [consented, setConsented] = useState(false);
 
+  const insertEmoji = useEmojiInsert('campaign-content', content, setContent);
+
   const contactCsv = useMemo(() => contacts.map((contact) => contact.id).join(','), [contacts]);
   const selectedOffer = offers.find((offer) => offer.id === offerId) ?? null;
   const usingTemplate = templateName.trim() !== '';
@@ -124,9 +127,12 @@ export function WhatsAppCampaignForm({
 
       <section aria-label="Mensagem" className="space-y-2">
         <h3 className="text-sm font-semibold tracking-tight">3 · Mensagem</h3>
-        <label htmlFor="campaign-content" className="block text-sm font-medium">
-          Texto adicional
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="campaign-content" className="block text-sm font-medium">
+            Texto adicional
+          </label>
+          <EmojiPicker onPick={insertEmoji} />
+        </div>
         <textarea
           id="campaign-content"
           name="content"

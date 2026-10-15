@@ -136,3 +136,31 @@ describe('marketing com link da biblioteca (bloco da oferta)', () => {
     expect(html).toContain('👉 Acessar');
   });
 });
+
+describe('emojis, acentos e quebras de linha no marketing', () => {
+  const base = {
+    subject: 'Oferta de sexta 🎉 — até 50% OFF',
+    content: 'Olá, cliente! 😍\nAproveite já: só até domingo ⏰',
+    optOutLink: 'http://localhost:3100/api/descadastro?token=opt',
+    offer: undefined as never,
+  };
+
+  it('emojis e acentos chegam intactos ao HTML (escapados só os caracteres HTML)', () => {
+    const { html } = renderMarketingEmail(base);
+    expect(html).toContain('Olá, cliente! 😍');
+    expect(html).toContain('só até domingo ⏰');
+    expect(html).toContain('<br>'); // quebra de linha vira <br>
+    expect(html).toContain('Oferta de sexta 🎉 — até 50% OFF');
+  });
+
+  it('caracteres HTML do conteúdo continuam escapados mesmo junto de emoji', () => {
+    const { html } = renderMarketingEmail({
+      ...base,
+      content: '<script>alert(1)</script> 🎉 & <b>negrito</b>',
+    });
+    expect(html).not.toContain('<script>alert(1)</script>');
+    expect(html).toContain(
+      '&lt;script&gt;alert(1)&lt;/script&gt; 🎉 &amp; &lt;b&gt;negrito&lt;/b&gt;',
+    );
+  });
+});

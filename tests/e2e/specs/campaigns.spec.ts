@@ -109,9 +109,9 @@ async function selectContactsAndOpenCampaign(page: Page): Promise<void> {
   await page.waitForURL(/\/painel\/campanhas\/nova\?contatos=/);
 }
 
-/** Preenche mensagem/agendamento/consentimento e agenda a campanha. */
-async function fillAndSchedule(page: Page, message: string): Promise<void> {
-  await waitForOverlay(page);
+/** Agenda no próximo slot :00/:30 de Brasília (mensagem já preenchida) e
+ * submete o formulário. */
+async function scheduleAndSubmit(page: Page): Promise<void> {
   // Agora + 10min arredondado para o próximo :00/:30 de Brasília
   // (UTC-3 fixo — o mesmo cálculo do scheduling-core). O arredondamento
   // garante a janela mínima de +5min mesmo com o tempo de submissão.
@@ -122,12 +122,18 @@ async function fillAndSchedule(page: Page, message: string): Promise<void> {
   const time = `${pad(slot.getUTCHours())}:${pad(slot.getUTCMinutes())}`;
   const date = `${slot.getUTCFullYear()}-${pad(slot.getUTCMonth() + 1)}-${pad(slot.getUTCDate())}`;
 
-  await page.getByLabel('Texto adicional').fill(message);
   await page.getByLabel('Dia').fill(date);
   await page.getByLabel('Hora (Brasília)').selectOption(time);
   await page.getByRole('checkbox', { name: /Confirmo que os contatos selecionados/ }).check();
   await page.getByRole('button', { name: 'Agendar campanha' }).click();
   await page.waitForURL('**/painel/campanhas');
+}
+
+/** Preenche mensagem/agendamento/consentimento e agenda a campanha. */
+async function fillAndSchedule(page: Page, message: string): Promise<void> {
+  await waitForOverlay(page);
+  await page.getByLabel('Texto adicional').fill(message);
+  await scheduleAndSubmit(page);
 }
 
 test('biblioteca de sites + campanha agendada + relatório + cancelamento', async ({ page }) => {
@@ -243,17 +249,29 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
   await expect(
     page.locator('section[aria-label="Resumo"]').getByText('sem link (só texto)'),
   ).toBeVisible();
-  await fillAndSchedule(page, msgB);
+
+  // Seletor visual de emojis: insere no cursor e o painel continua aberto
+  // para vários; a busca filtra por rótulo PT ("coracao" → coração).
+  await waitForOverlay(page);
+  await page.getByLabel('Texto adicional').fill(msgB);
+  await page.getByLabel('Texto adicional').press('End');
+  await page.getByRole('button', { name: 'Abrir seletor de emojis' }).click();
+  await page.getByRole('button', { name: 'Inserir emoji: fogo' }).click();
+  await page.getByLabel('Buscar emoji').fill('coracao');
+  await page.getByRole('button', { name: 'Inserir emoji: coração vermelho' }).click();
+  await expect(page.getByLabel('Texto adicional')).toHaveValue(`${msgB}🔥❤️`);
+  await scheduleAndSubmit(page);
 
   await expect(history(page).getByText('Agendada', { exact: true })).toHaveCount(1);
   await expect(history(page).getByText('Cancelada', { exact: true })).toHaveCount(1);
 
-  // Relatório de B: sem oferta vinculada → o card de oferta não existe.
+  // Relatório de B: sem oferta vinculada → o card de oferta não existe,
+  // e o texto (com os emojis do seletor) chega intacto ao banco.
   const rowB = history(page).locator(rowSel).filter({ hasText: 'Agendada' });
   await rowB.getByRole('link', { name: 'Relatório' }).click();
   await page.waitForURL(/\/painel\/campanhas\/[0-9a-f-]{36}/);
   await expect(page.locator('section[aria-label="Oferta da campanha"]')).toHaveCount(0);
-  await expect(page.getByText(msgB, { exact: true })).toBeVisible();
+  await expect(page.getByText(`${msgB}🔥❤️`, { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Voltar' }).click();
   await page.waitForURL('**/painel/campanhas');
   await waitForOverlay(page);

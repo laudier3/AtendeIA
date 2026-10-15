@@ -26,6 +26,18 @@ export const MAX_IMAGE_CAPTION = 1024;
 export const MAX_TEMPLATE_BODY = 4096;
 
 /**
+ * Corta sem partir um par surrogate no meio: um emoji de 4 bytes cortado
+ * vira U+FFFD e a Meta rejeita o parâmetro. Se o corte cai entre o high e
+ * o low surrogate, descarta o high — o emoji sai inteiro de cena.
+ */
+export function truncateSafe(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const last = cut.charCodeAt(cut.length - 1);
+  return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+}
+
+/**
  * Junta o texto base com o texto custom do usuário e corta para caber
  * no limite: primeiro o custom (o menos importante), só depois o base.
  * Sem base (campanha sem link), o corpo é só o custom — sem quebras
@@ -40,13 +52,13 @@ function joinWithCustom(
   const custom = (customText ?? '').trim();
   const combined = base ? (custom ? `${base}\n\n${custom}` : base) : custom;
   if (combined.length <= cap) return { body: combined, truncated: false };
-  if (!base) return { body: custom.slice(0, cap), truncated: true };
+  if (!base) return { body: truncateSafe(custom, cap), truncated: true };
 
   const budget = cap - base.length - 2;
   const body =
     custom && budget > 0
-      ? `${base}\n\n${custom.slice(0, budget)}`.slice(0, cap)
-      : base.slice(0, cap);
+      ? truncateSafe(`${base}\n\n${truncateSafe(custom, budget)}`, cap)
+      : truncateSafe(base, cap);
   return { body, truncated: true };
 }
 

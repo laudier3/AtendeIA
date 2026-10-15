@@ -11,6 +11,7 @@ import {
   type ScheduleCampaignFormState,
 } from '@/app/actions/campaigns';
 import { FormMessage } from '@/components/auth/fields';
+import { EmojiPicker, useEmojiInsert } from '@/components/painel/emoji-picker';
 import { OfferPicker } from '@/components/painel/whatsapp-offer-picker';
 import type { CampaignFormOffer } from '@/components/painel/whatsapp-campaign-form';
 
@@ -73,6 +74,7 @@ export function WhatsAppCampaignEditForm({
 
   const selectedOffer = offers.find((offer) => offer.id === offerId) ?? null;
   const usingTemplate = templateName.trim() !== '';
+  const insertEmoji = useEmojiInsert('edit-campaign-content', content, setContent);
 
   // Sucesso → lista de campanhas (a action já revalidou o path).
   useEffect(() => {
@@ -93,9 +95,12 @@ export function WhatsAppCampaignEditForm({
 
       <section aria-label="Mensagem" className="space-y-2">
         <h3 className="text-sm font-semibold tracking-tight">2 · Mensagem</h3>
-        <label htmlFor="edit-campaign-content" className="block text-sm font-medium">
-          Texto adicional
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="edit-campaign-content" className="block text-sm font-medium">
+            Texto adicional
+          </label>
+          <EmojiPicker onPick={insertEmoji} />
+        </div>
         <textarea
           id="edit-campaign-content"
           name="content"
