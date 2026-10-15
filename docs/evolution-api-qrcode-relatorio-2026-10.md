@@ -1,6 +1,6 @@
 # Relatório — Conexão do WhatsApp via QR Code (Evolution API)
 
-**Data:** 14/out/2026 · **Commit:** `a50d396` · **Status:** implementado, testado e **deployado em produção** (VPS, https://smartatende.com).
+**Data:** 14/out/2026 (atualizado 15/out) · **Commit:** `a50d396` → `562fc80` · **Status:** implementado, testado e **deployado em produção** (VPS, https://smartatende.com).
 
 ---
 
@@ -97,5 +97,6 @@ Validado contra a Evolution API real (container na VPS), instância criada pelo 
 2. **Parsing do QR em dois formatos** (c8149c4) — `/instance/connect` real devolve `{count:0}` sem imagem até o Baileys conectar, e depois `base64`+`count` NO TOPO (o webhook aninha em `qrcode`). Ausência de QR virou `null` suave (CONNECTING, sem erro) em vez de 502.
 3. **Cooldown de 30s no polling sem-QR** (4143009) — cada `GET /instance/connect` reinicia a tentativa do Baileys; o polling de 5s do card mantinha o count preso em 0. O cooldown vale só quando NÃO há QR gravado (o refresh por TTL de 45s e o botão "Gerar novo QR" seguem imediatos).
 4. **Imagem v2.2.3 → v2.3.7** (causa raiz do "QR não gera") — a 2.2.3 empacota um Baileys antigo (versão 2.3000.x do WhatsApp Web, `isBelowHard:true` no check-update): o WebSocket conectava mas o noise handshake caía em `decodeFrame` ("Connection Failure") a cada ~2s. Com a v2.3.7 (dez/2025), QR gerado em **~5s** e contrato do webhook revalidado.
+5. **QR em branco na 2.3.7 — contrato real do webhook muda em 4 pontos** (562fc80) — o payload capturado na VPS mostrou: (a) o base64 JÁ vem com o prefixo `data:image/png;base64,` e o painel montava o prefixo de novo → prefixo duplicado → imagem em branco; (b) os eventos passaram para caixa baixa pontuada (`connection.update`, `qrcode.updated`, `messages.upsert`…) — a rota normaliza (minúsculo, sem separadores) e aceita as duas grafias; (c) o QR aninha em `data.qrcode` e o webhook NÃO envia `count` — dedup passa a ser pela própria imagem (decrypt + comparação, contador local incrementa); (d) `connection.update` aninha o estado em `data.state` e `messages.upsert` aninha a mensagem sob `data` (âncora: campo `key`). Sem (b)/(d), o CONNECTED após o scan nunca seria aplicado. 8 testes novos; suíte completa 1077 verdes.
 
 Cadeia comprovada de ponta a ponta em produção: painel → create na Evolution (contrato certo) → webhook na URL exata com header → auth por hash → QR gravado encriptado no banco. Pendência única do dono: **escanear o QR no celular** para fechar CONNECTED → mensagem → resposta da IA.
