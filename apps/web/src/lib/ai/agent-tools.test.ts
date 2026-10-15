@@ -72,7 +72,7 @@ describe('sanitizeToolArgs', () => {
 });
 
 describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
-  it('expõe as 9 tools do agente, sem argumentos além dos documentados', () => {
+  it('expõe as 10 tools do agente, sem argumentos além dos documentados', () => {
     const names = ALL_AGENT_TOOL_DEFINITIONS.map((tool) => tool.function.name);
     expect(names).toEqual([
       'get_services',
@@ -80,6 +80,7 @@ describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
       'get_working_hours',
       'get_business_info',
       'get_available_slots',
+      'list_professionals',
       'book_appointment',
       'get_upcoming_appointments',
       'cancel_appointment',
@@ -92,7 +93,10 @@ describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
     const slots = ALL_AGENT_TOOL_DEFINITIONS.find(
       (tool) => tool.function.name === 'get_available_slots',
     );
-    expect(Object.keys(slots?.function.parameters.properties ?? {})).toEqual(['date']);
+    expect(Object.keys(slots?.function.parameters.properties ?? {})).toEqual([
+      'date',
+      'professional',
+    ]);
     expect(slots?.function.parameters.required).toBeUndefined();
 
     const book = ALL_AGENT_TOOL_DEFINITIONS.find(

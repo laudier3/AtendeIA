@@ -261,6 +261,8 @@ model Tenant {
   aiAgents            AIAgent[]
   agentCommands       AgentCommand[]
   services            Service[]
+  professionals       Professional[]
+  professionalBlocks  ProfessionalBlock[]
   faqItems            FaqItem[]
   agentKnowledgeItems AgentKnowledgeItem[]
   aiChatConversations AiChatConversation[]
@@ -695,6 +697,28 @@ model AgentCommand {
   @@index([tenantId])
 }
 
+/// Profissional do tenant (Feature 5 — agenda por profissional). Vincula
+/// serviços e tem janelas/bloqueios PRÓPRIOS; desativar NÃO apaga histórico
+/// (agendamentos e bloqueios ficam — a grade para de oferecê-lo). O nome é
+/// único por tenant (reative em vez de recadastrar).
+model Professional {
+  id           String               @id @default(uuid()) @db.Uuid
+  tenantId     String               @db.Uuid
+  tenant       Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name         String
+  role         String?
+  active       Boolean              @default(true)
+  services     Service[]
+  windows      AvailabilityWindow[]
+  blocks       ProfessionalBlock[]
+  appointments Appointment[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId, active])
+}
+
 /// Serviço/produto do tenant (Fase 6 — base futura da agenda). Consultado
 /// pela tool get_services da IA em tempo real (anti-alucinação: nunca no
 /// prompt estático).
@@ -709,6 +733,7 @@ model Service {
   active          Boolean       @default(true)
   sortOrder       Int           @default(0)
   appointments    Appointment[]
+  professionals   Professional[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -817,25 +842,53 @@ model AIUsage {
 /// (0=domingo…6=sábado) com faixa em MINUTOS desde a meia-noite (ex.: 480–1080
 /// = 08h–18h) — vale para TODAS as semanas, sem exceção por data. Os slots
 /// efetivos (30 min) são derivados das janelas no service layer.
+/// `professionalId` NULL = grade GERAL do tenant (fallback quando o
+/// profissional não tem grade própria; também o único uso de tenants sem
+/// profissionais cadastrados).
 model AvailabilityWindow {
-  id           String   @id @default(uuid()) @db.Uuid
-  tenantId     String   @db.Uuid
-  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  dayOfWeek    Int // 0=domingo … 6=sábado
-  startMinutes Int // 0–1440, múltiplo de 30
-  endMinutes   Int // > startMinutes, ≤ 1440, múltiplo de 30
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String        @id @default(uuid()) @db.Uuid
+  tenantId       String        @db.Uuid
+  tenant         Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  professionalId String?       @db.Uuid
+  professional   Professional? @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  dayOfWeek      Int // 0=domingo … 6=sábado
+  startMinutes   Int // 0–1440, múltiplo de 30
+  endMinutes     Int // > startMinutes, ≤ 1440, múltiplo de 30
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   @@index([tenantId])
+  @@index([tenantId, professionalId])
+}
+
+/// Bloqueio pontual de um profissional: dia inteiro (start/end nulos —
+/// férias/folga) ou faixa de horário (pausa/compromisso). Validação das
+/// faixas (múltiplos de 30, end > start) no service layer.
+model ProfessionalBlock {
+  id             String       @id @default(uuid()) @db.Uuid
+  tenantId       String       @db.Uuid
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  professionalId String       @db.Uuid
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  date           String // 'YYYY-MM-DD' (Brasília)
+  startMinutes   Int? // null = dia inteiro
+  endMinutes     Int? // null = dia inteiro
+  reason         String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([professionalId, date])
+  @@index([tenantId, date])
 }
 
 /// Agendamento confirmado (a IA marca direto — sem aprovação humana).
 /// `date` é 'YYYY-MM-DD' do fuso de BRASÍLIA (nunca UTC: 23h BRT já é o dia
 /// seguinte em UTC) e `startMinutes` o início do slot de 30 min. O unique
-/// (tenantId, date, startMinutes) é a proteção estrutural contra
-/// double-booking em corrida; cancelar = DELETE (o audit log guarda o
-/// histórico e o slot libera).
+/// (tenantId, date, startMinutes, professionalId) é a proteção estrutural
+/// contra double-booking em corrida; um índice parcial (raw SQL na
+/// migração) cobre o caso geral com professionalId NULL (Postgres trata
+/// NULLs como distintos em unique). Cancelar = DELETE (o audit log guarda
+/// o histórico e o slot libera).
 model Appointment {
   id             String         @id @default(uuid()) @db.Uuid
   tenantId       String         @db.Uuid
@@ -846,6 +899,8 @@ model Appointment {
   conversation   Conversation?  @relation(fields: [conversationId], references: [id], onDelete: SetNull)
   serviceId      String?        @db.Uuid
   service        Service?       @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  professionalId String?        @db.Uuid
+  professional   Professional?  @relation(fields: [professionalId], references: [id], onDelete: SetNull)
   date           String // 'YYYY-MM-DD' (Brasília)
   startMinutes   Int // início do slot de 30 min
   notes          String? // serviço/nome do cliente em texto livre para a lista
@@ -853,8 +908,9 @@ model Appointment {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
-  @@unique([tenantId, date, startMinutes])
+  @@unique([tenantId, date, startMinutes, professionalId])
   @@index([tenantId, date])
+  @@index([tenantId, date, professionalId])
 }
 
 /// Notificação do sino do painel que NÃO é conversa (hoje: agendamento feito

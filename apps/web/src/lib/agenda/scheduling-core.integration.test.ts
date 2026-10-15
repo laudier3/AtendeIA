@@ -71,7 +71,7 @@ describe('grade semanal (janelas)', () => {
 
 describe('slots livres', () => {
   it('sábado: janela 13:00–15:00 vira 4 slots (12:00 BRT já passou)', async () => {
-    expect(await getAvailableSlots(tenantId, SATURDAY, NOW)).toEqual([
+    expect(await getAvailableSlots(tenantId, SATURDAY, { now: NOW })).toEqual([
       '13:00',
       '13:30',
       '14:00',
@@ -80,20 +80,20 @@ describe('slots livres', () => {
   });
 
   it('domingo sem janela → vazio; data passada → vazio', async () => {
-    expect(await getAvailableSlots(tenantId, '2026-01-11', NOW)).toEqual([]);
-    expect(await getAvailableSlots(tenantId, '2026-01-09', NOW)).toEqual([]);
+    expect(await getAvailableSlots(tenantId, '2026-01-11', { now: NOW })).toEqual([]);
+    expect(await getAvailableSlots(tenantId, '2026-01-09', { now: NOW })).toEqual([]);
   });
 
   it('agendamento remove o slot dos livres', async () => {
     const booked = await bookAppointment(tenantId, { date: SATURDAY, time: '14:00' }, NOW);
     expect(booked.ok).toBe(true);
 
-    const free = await getAvailableSlots(tenantId, SATURDAY, NOW);
+    const free = await getAvailableSlots(tenantId, SATURDAY, { now: NOW });
     expect(free).toEqual(['13:00', '13:30', '14:30']);
   });
 
   it('getNextAvailableSlots agrupa por data com dia da semana (dias sem vaga somem)', async () => {
-    const days = await getNextAvailableSlots(tenantId, 3, NOW);
+    const days = await getNextAvailableSlots(tenantId, 3, { now: NOW });
     expect(days).toEqual([
       { data: SATURDAY, dia_semana: 'sábado', horarios: ['13:00', '13:30', '14:30'] },
       { data: MONDAY, dia_semana: 'segunda-feira', horarios: ['08:00', '08:30', '09:00', '09:30'] },
@@ -181,7 +181,7 @@ describe('cancelAppointment', () => {
 
     expect(await cancelAppointment(tenantId, booked.appointmentId)).toBe(true);
 
-    expect(await getAvailableSlots(tenantId, MONDAY, NOW)).toEqual([
+    expect(await getAvailableSlots(tenantId, MONDAY, { now: NOW })).toEqual([
       '08:00',
       '08:30',
       '09:00',
@@ -235,6 +235,7 @@ describe('getUpcomingAppointments (hoje real)', () => {
       startMinutes: 600,
       contactName: 'Cliente Agenda',
       serviceName: 'Consulta',
+      professionalName: null,
       notes: null,
     });
     expect(upcoming.some((row) => row.id === past.id)).toBe(false);

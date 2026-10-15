@@ -6,10 +6,11 @@
 // UTC). A grade é semanal recorrente (dias da semana × janelas de
 // horário) com slots de 30 min; agendamento confirmado na hora, sem
 // aprovação humana. Cancelar = DELETE (audit log guarda o histórico e o
-// slot libera) — o unique (tenantId, date, startMinutes) protege contra
-// double-booking em corrida (P2002).
+// slot libera). Feature 5: profissionais com grade/bloqueios próprios —
+// o unique (tenantId, date, startMinutes, professionalId) + o índice
+// parcial do caso geral protegem contra double-booking em corrida.
 
-import { prisma } from '@smartatende/database';
+import { prisma, Prisma } from '@smartatende/database';
 
 import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 
@@ -101,6 +102,73 @@ export function timeLabelToMinutes(label: string): number {
   return hour * 60 + minute;
 }
 
+// ─── Bloqueios de profissional (Feature 5) — helpers puros ─────────
+
+/**
+ * Valida a faixa de um bloqueio: ou dia inteiro (ambos nulos) ou faixa
+ * alinhada aos 30 min dentro do dia (início < fim). Devolve a mensagem
+ * de erro em pt-BR ou null quando válida.
+ */
+export function validateBlockRange(input: {
+  startMinutes?: number | null;
+  endMinutes?: number | null;
+}): string | null {
+  const { startMinutes, endMinutes } = input;
+  const fullDay = startMinutes === null && endMinutes === null;
+  const partial = typeof startMinutes === 'number' && typeof endMinutes === 'number';
+  if (!fullDay && !partial) {
+    return 'Informe os dois horários da pausa ou deixe ambos vazios para o dia inteiro.';
+  }
+  if (partial) {
+    if (startMinutes < 0 || endMinutes > 1440 || startMinutes >= endMinutes) {
+      return 'Horários inválidos: início antes do fim, dentro do dia (00:00–24:00).';
+    }
+    if (startMinutes % SLOT_MINUTES !== 0 || endMinutes % SLOT_MINUTES !== 0) {
+      return 'Os horários da pausa precisam ser alinhados aos 30 minutos.';
+    }
+  }
+  return null;
+}
+
+export type BlockRangeLike = {
+  date: string;
+  startMinutes: number | null;
+  endMinutes: number | null;
+};
+
+/** Um slot de 30 min (date+startMinutes) cai dentro de algum bloqueio? */
+export function isSlotBlocked(
+  blocks: readonly BlockRangeLike[],
+  date: string,
+  startMinutes: number,
+): boolean {
+  return blocks.some((block) => {
+    if (block.date !== date) return false;
+    if (block.startMinutes === null || block.endMinutes === null) return true; // dia inteiro
+    return startMinutes >= block.startMinutes && startMinutes + SLOT_MINUTES <= block.endMinutes;
+  });
+}
+
+/** Minutos de slot (alinhados aos 30) cobertos por bloqueios do
+ * profissional na data — usado para riscar horários livres. */
+async function getBlockedSlotMinutes(
+  tenantId: string,
+  professionalId: string,
+  dateStr: string,
+): Promise<Set<number>> {
+  const blocks = await prisma.professionalBlock.findMany({
+    where: { tenantId, professionalId, date: dateStr },
+    select: { startMinutes: true, endMinutes: true },
+  });
+  const set = new Set<number>();
+  for (const block of blocks) {
+    const from = block.startMinutes ?? 0;
+    const until = block.endMinutes ?? 1440;
+    for (let minutes = from; minutes < until; minutes += SLOT_MINUTES) set.add(minutes);
+  }
+  return set;
+}
+
 /** Minutos desde a meia-noite → 'HH:MM'. */
 export function minutesToTimeLabel(minutes: number): string {
   const hour = Math.floor(minutes / 60)
@@ -152,13 +220,27 @@ export function generateSlotsForDay(
     .map(minutesToTimeLabel);
 }
 
-/** Janelas de disponibilidade do tenant (ordenadas por dia/hora). */
-export async function getAvailabilityWindows(tenantId: string): Promise<AvailabilityWindowLike[]> {
-  return prisma.availabilityWindow.findMany({
-    where: { tenantId },
+/** Janelas de disponibilidade (ordenadas por dia/hora). Sem
+ * `professionalId` → grade GERAL do tenant (janelas com professionalId
+ * NULL); com → grade do profissional, com FALLBACK para a grade geral
+ * quando o profissional não tem grade própria. */
+export async function getAvailabilityWindows(
+  tenantId: string,
+  professionalId?: string,
+): Promise<AvailabilityWindowLike[]> {
+  const rows = await prisma.availabilityWindow.findMany({
+    where: { tenantId, professionalId: professionalId ?? null },
     orderBy: [{ dayOfWeek: 'asc' }, { startMinutes: 'asc' }],
     select: { dayOfWeek: true, startMinutes: true, endMinutes: true },
   });
+  if (professionalId && rows.length === 0) {
+    return prisma.availabilityWindow.findMany({
+      where: { tenantId, professionalId: null },
+      orderBy: [{ dayOfWeek: 'asc' }, { startMinutes: 'asc' }],
+      select: { dayOfWeek: true, startMinutes: true, endMinutes: true },
+    });
+  }
+  return rows;
 }
 
 /** Substitui a grade inteira do tenant (deleteMany + createMany — mesmo
@@ -168,7 +250,7 @@ export async function saveAvailabilityWindows(
   windows: readonly AvailabilityWindowLike[],
 ): Promise<void> {
   await prisma.$transaction([
-    prisma.availabilityWindow.deleteMany({ where: { tenantId } }),
+    prisma.availabilityWindow.deleteMany({ where: { tenantId, professionalId: null } }),
     prisma.availabilityWindow.createMany({
       data: windows.map((window) => ({
         tenantId,
@@ -180,20 +262,71 @@ export async function saveAvailabilityWindows(
   ]);
 }
 
-/** Horários livres de UMA data: slots das janelas menos agendamentos. */
+/** Substitui a grade de UM profissional (deleteMany + createMany escopados
+ * por professionalId — a grade geral do tenant não é tocada). Recusa
+ * profissional de OUTRO tenant (o FK sozinho não garante escopo). */
+export async function saveProfessionalWindows(
+  tenantId: string,
+  professionalId: string,
+  windows: readonly AvailabilityWindowLike[],
+): Promise<void> {
+  const professional = await prisma.professional.findFirst({
+    where: { id: professionalId, tenantId },
+    select: { id: true },
+  });
+  if (!professional) throw new Error('Profissional não encontrado.');
+
+  await prisma.$transaction([
+    prisma.availabilityWindow.deleteMany({ where: { tenantId, professionalId } }),
+    prisma.availabilityWindow.createMany({
+      data: windows.map((window) => ({
+        tenantId,
+        professionalId,
+        dayOfWeek: window.dayOfWeek,
+        startMinutes: window.startMinutes,
+        endMinutes: window.endMinutes,
+      })),
+    }),
+  ]);
+}
+
+export type SlotQueryOptions = {
+  /** Slots do PROFISSIONAL (grade própria com fallback geral + bloqueios).
+   * Sem ele: slots da agenda GERAL (professionalId NULL). */
+  professionalId?: string;
+  now?: Date;
+};
+
+/** Horários livres de UMA data: slots das janelas menos agendamentos (e,
+ * com profissional, menos bloqueios). Agendamento geral só ocupa o slot
+ * geral; agendamento de profissional ocupa o slot dele E o geral (um
+ * agendamento sem profissional toma o horário para qualquer um). */
 export async function getAvailableSlots(
   tenantId: string,
   dateStr: string,
-  now?: Date,
+  opts: SlotQueryOptions = {},
 ): Promise<string[]> {
-  const windows = await prisma.availabilityWindow.findMany({ where: { tenantId } });
+  const { professionalId, now } = opts;
+  const windows = await getAvailabilityWindows(tenantId, professionalId);
   const free = generateSlotsForDay(windows, dateStr, now);
   const booked = await prisma.appointment.findMany({
-    where: { tenantId, date: dateStr },
+    where: {
+      tenantId,
+      date: dateStr,
+      ...(professionalId
+        ? { OR: [{ professionalId }, { professionalId: null }] }
+        : { professionalId: null }),
+    },
     select: { startMinutes: true },
   });
   const bookedSet = new Set(booked.map((appointment) => appointment.startMinutes));
-  return free.filter((label) => !bookedSet.has(timeLabelToMinutes(label)));
+  const blocked = professionalId
+    ? await getBlockedSlotMinutes(tenantId, professionalId, dateStr)
+    : new Set<number>();
+  return free.filter((label) => {
+    const minutes = timeLabelToMinutes(label);
+    return !bookedSet.has(minutes) && !blocked.has(minutes);
+  });
 }
 
 export type AvailableDay = {
@@ -211,21 +344,36 @@ export type AvailableDay = {
 export async function getNextAvailableSlots(
   tenantId: string,
   days = 3,
-  now?: Date,
+  opts: SlotQueryOptions = {},
 ): Promise<AvailableDay[]> {
+  const { professionalId, now } = opts;
   const today = getBrazilDateParts(now);
-  const windows = await prisma.availabilityWindow.findMany({ where: { tenantId } });
+  const windows = await getAvailabilityWindows(tenantId, professionalId);
   const result: AvailableDay[] = [];
   for (let offset = 0; offset < days; offset++) {
     const dateStr = addDaysToDate(today.date, offset);
     const free = generateSlotsForDay(windows, dateStr, now);
     if (free.length === 0) continue;
     const booked = await prisma.appointment.findMany({
-      where: { tenantId, date: dateStr },
+      where: {
+        tenantId,
+        date: dateStr,
+        ...(professionalId
+          ? { OR: [{ professionalId }, { professionalId: null }] }
+          : { professionalId: null }),
+      },
       select: { startMinutes: true },
     });
     const bookedSet = new Set(booked.map((appointment) => appointment.startMinutes));
-    const horarios = free.filter((label) => !bookedSet.has(timeLabelToMinutes(label))).slice(0, 12);
+    const blocked = professionalId
+      ? await getBlockedSlotMinutes(tenantId, professionalId, dateStr)
+      : new Set<number>();
+    const horarios = free
+      .filter((label) => {
+        const minutes = timeLabelToMinutes(label);
+        return !bookedSet.has(minutes) && !blocked.has(minutes);
+      })
+      .slice(0, 12);
     if (horarios.length === 0) continue;
     result.push({
       data: dateStr,
@@ -242,6 +390,9 @@ export type BookAppointmentInput = {
   contactId?: string;
   conversationId?: string;
   serviceId?: string;
+  /** Profissional que atende (Feature 5). Tenant com profissionais ATIVOS
+   * exige um; sem profissionais o agendamento segue GERAL (NULL). */
+  professionalId?: string;
   /** Nome do cliente para exibição quando não há contato vinculado. */
   clientName?: string;
   /** Nome do serviço para exibição (a tool resolve antes de chamar). */
@@ -251,11 +402,26 @@ export type BookAppointmentInput = {
 export type BookAppointmentResult =
   { ok: true; appointmentId: string; date: string; time: string } | { ok: false; error: string };
 
+/** Erro interno: o slot foi ocupado ENTRE a checagem e o create (corrida
+ * profissional × geral — o retry do nível Serializable re-checa e chega
+ * aqui de novo; P2002 cobre a corrida do MESMO profissional). */
+class SlotTakenError extends Error {
+  constructor() {
+    super('slot ocupado em corrida');
+    this.name = 'SlotTakenError';
+  }
+}
+
 /**
- * Marca um horário (confirmado na hora). O unique (tenantId, date,
- * startMinutes) decide corridas: P2002 → 'esse horário acabou de ser
- * ocupado'. Notificação no sino + auditoria são best-effort — nunca
- * derrubam o agendamento.
+ * Marca um horário (confirmado na hora). Proteções de corrida:
+ * - unique (tenantId, date, startMinutes, professionalId) → P2002 para o
+ *   MESMO slot (geral × geral pelo índice parcial; profissional ×
+ *   profissional idêntico pelo unique);
+ * - profissional × geral: o par (NULL, X) não colide em índice — a
+ *   transação Serializable + pré-checagem fecha essa corrida (o retry
+ *   enxerga a linha vencedora e devolve 'ocupado').
+ * Notificação no sino + auditoria são best-effort — nunca derrubam o
+ * agendamento.
  */
 export async function bookAppointment(
   tenantId: string,
@@ -270,12 +436,49 @@ export async function bookAppointment(
   }
 
   const weekday = weekdayOfDate(input.date);
-  const windows = await prisma.availabilityWindow.findMany({
-    where: { tenantId, dayOfWeek: weekday },
-  });
+
+  // Profissional: valida existência/ativo, vínculo do serviço e bloqueios.
+  let professionalName: string | null = null;
+  if (input.professionalId) {
+    const professional = await prisma.professional.findFirst({
+      where: { id: input.professionalId, tenantId, active: true },
+      select: { name: true, services: { select: { id: true } } },
+    });
+    if (!professional) return { ok: false, error: 'profissional não encontrado ou inativo' };
+    professionalName = professional.name;
+    // Profissional com serviços vinculados só atende os VINCULADOS.
+    if (input.serviceId && professional.services.length > 0) {
+      if (!professional.services.some((service) => service.id === input.serviceId)) {
+        return { ok: false, error: 'esse serviço não é atendido por este profissional' };
+      }
+    }
+    const blocks = await prisma.professionalBlock.findMany({
+      where: { tenantId, professionalId: input.professionalId, date: input.date },
+      select: { date: true, startMinutes: true, endMinutes: true },
+    });
+    if (isSlotBlocked(blocks, input.date, startMinutes)) {
+      return { ok: false, error: 'esse horário não está disponível para este profissional' };
+    }
+  } else {
+    // Agenda GERAL: tenants com profissionais ativos agendam POR
+    // profissional (a grade geral não existe mais para eles na prática).
+    const hasProfessionals = await prisma.professional.count({
+      where: { tenantId, active: true },
+    });
+    if (hasProfessionals > 0) {
+      return {
+        ok: false,
+        error: 'esta empresa atende por profissionais — informe qual profissional vai atender',
+      };
+    }
+  }
+
+  const windows = await getAvailabilityWindows(tenantId, input.professionalId);
   const insideWindow = windows.some(
     (window) =>
-      startMinutes >= window.startMinutes && startMinutes + SLOT_MINUTES <= window.endMinutes,
+      window.dayOfWeek === weekday &&
+      startMinutes >= window.startMinutes &&
+      startMinutes + SLOT_MINUTES <= window.endMinutes,
   );
   if (!insideWindow) {
     return { ok: false, error: 'horário fora do horário de atendimento da empresa' };
@@ -283,22 +486,45 @@ export async function bookAppointment(
 
   let appointmentId: string;
   try {
-    const appointment = await prisma.appointment.create({
-      data: {
-        tenantId,
-        date: input.date,
-        startMinutes,
-        ...(input.contactId ? { contactId: input.contactId } : {}),
-        ...(input.conversationId ? { conversationId: input.conversationId } : {}),
-        ...(input.serviceId ? { serviceId: input.serviceId } : {}),
-        // Nome do cliente em texto livre quando não há contato vinculado
-        // (ex.: agendamento pelo chat da IA do painel).
-        ...(input.clientName && !input.contactId ? { notes: input.clientName } : {}),
+    const appointment = await prisma.$transaction(
+      async (tx) => {
+        const occupied = await tx.appointment.findFirst({
+          where: {
+            tenantId,
+            date: input.date,
+            startMinutes,
+            ...(input.professionalId
+              ? { OR: [{ professionalId: input.professionalId }, { professionalId: null }] }
+              : { professionalId: null }),
+          },
+          select: { id: true },
+        });
+        if (occupied) throw new SlotTakenError();
+        return tx.appointment.create({
+          data: {
+            tenantId,
+            date: input.date,
+            startMinutes,
+            ...(input.contactId ? { contactId: input.contactId } : {}),
+            ...(input.conversationId ? { conversationId: input.conversationId } : {}),
+            ...(input.serviceId ? { serviceId: input.serviceId } : {}),
+            ...(input.professionalId ? { professionalId: input.professionalId } : {}),
+            // Nome do cliente em texto livre quando não há contato vinculado
+            // (ex.: agendamento pelo chat da IA do painel).
+            ...(input.clientName && !input.contactId ? { notes: input.clientName } : {}),
+          },
+          select: { id: true },
+        });
       },
-      select: { id: true },
-    });
+      // Serializable: corrida profissional × geral vira P2034 → o retry
+      // re-checa e devolve 'ocupado' em vez de duplicar.
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
     appointmentId = appointment.id;
   } catch (error) {
+    if (error instanceof SlotTakenError) {
+      return { ok: false, error: 'esse horário acabou de ser ocupado' };
+    }
     if (isUniqueViolation(error)) return { ok: false, error: 'esse horário acabou de ser ocupado' };
     throw error;
   }
@@ -306,12 +532,13 @@ export async function bookAppointment(
   try {
     const clientLabel = input.clientName?.trim() || 'Cliente';
     const serviceSuffix = input.serviceName?.trim() ? ` — ${input.serviceName.trim()}` : '';
+    const professionalSuffix = professionalName ? ` com ${professionalName}` : '';
     await prisma.notification.create({
       data: {
         tenantId,
         kind: 'APPOINTMENT_BOOKED',
         title: 'Agendamento confirmado',
-        body: `${clientLabel} marcou para ${WEEKDAY_LABELS_PT[weekday]}, ${formatBrazilDate(input.date)} às ${input.time}${serviceSuffix}.`,
+        body: `${clientLabel} marcou para ${WEEKDAY_LABELS_PT[weekday]}, ${formatBrazilDate(input.date)} às ${input.time}${serviceSuffix}${professionalSuffix}.`,
         link: '/painel/agenda',
         appointmentId,
       },
@@ -402,12 +629,13 @@ export type UpcomingAppointmentView = {
   startMinutes: number;
   contactName: string | null;
   serviceName: string | null;
+  professionalName: string | null;
   /** Nome do cliente em texto livre quando não há contato vinculado. */
   notes: string | null;
 };
 
 /** Próximos agendamentos (a partir de hoje, Brasil) para a página da
- * agenda — contato/serviço resolvidos por join. */
+ * agenda — contato/serviço/profissional resolvidos por join. */
 export async function getUpcomingAppointments(
   tenantId: string,
   limit = 50,
@@ -420,6 +648,7 @@ export async function getUpcomingAppointments(
     include: {
       contact: { select: { name: true } },
       service: { select: { name: true } },
+      professional: { select: { name: true } },
     },
   });
   return rows.map((row) => ({
@@ -428,6 +657,7 @@ export async function getUpcomingAppointments(
     startMinutes: row.startMinutes,
     contactName: row.contact?.name ?? null,
     serviceName: row.service?.name ?? null,
+    professionalName: row.professional?.name ?? null,
     notes: row.notes,
   }));
 }

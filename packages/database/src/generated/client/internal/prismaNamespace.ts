@@ -413,6 +413,7 @@ export const ModelName = {
   WebhookEvent: 'WebhookEvent',
   AIAgent: 'AIAgent',
   AgentCommand: 'AgentCommand',
+  Professional: 'Professional',
   Service: 'Service',
   FaqItem: 'FaqItem',
   SupportFaqItem: 'SupportFaqItem',
@@ -421,6 +422,7 @@ export const ModelName = {
   AiChatMessage: 'AiChatMessage',
   AIUsage: 'AIUsage',
   AvailabilityWindow: 'AvailabilityWindow',
+  ProfessionalBlock: 'ProfessionalBlock',
   Appointment: 'Appointment',
   Notification: 'Notification',
   EmailLog: 'EmailLog',
@@ -454,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "evolutionInstance" | "webhookEvent" | "aIAgent" | "agentCommand" | "service" | "faqItem" | "supportFaqItem" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
+    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "evolutionInstance" | "webhookEvent" | "aIAgent" | "agentCommand" | "professional" | "service" | "faqItem" | "supportFaqItem" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "professionalBlock" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1642,6 +1644,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Professional: {
+      payload: Prisma.$ProfessionalPayload<ExtArgs>
+      fields: Prisma.ProfessionalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProfessionalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProfessionalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>
+        }
+        findFirst: {
+          args: Prisma.ProfessionalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProfessionalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>
+        }
+        findMany: {
+          args: Prisma.ProfessionalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>[]
+        }
+        create: {
+          args: Prisma.ProfessionalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>
+        }
+        createMany: {
+          args: Prisma.ProfessionalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProfessionalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>[]
+        }
+        delete: {
+          args: Prisma.ProfessionalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>
+        }
+        update: {
+          args: Prisma.ProfessionalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProfessionalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProfessionalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProfessionalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProfessionalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalPayload>
+        }
+        aggregate: {
+          args: Prisma.ProfessionalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProfessional>
+        }
+        groupBy: {
+          args: Prisma.ProfessionalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfessionalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProfessionalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfessionalCountAggregateOutputType> | number
+        }
+      }
+    }
     Service: {
       payload: Prisma.$ServicePayload<ExtArgs>
       fields: Prisma.ServiceFieldRefs
@@ -2231,6 +2307,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AvailabilityWindowCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AvailabilityWindowCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProfessionalBlock: {
+      payload: Prisma.$ProfessionalBlockPayload<ExtArgs>
+      fields: Prisma.ProfessionalBlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProfessionalBlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProfessionalBlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>
+        }
+        findFirst: {
+          args: Prisma.ProfessionalBlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProfessionalBlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>
+        }
+        findMany: {
+          args: Prisma.ProfessionalBlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>[]
+        }
+        create: {
+          args: Prisma.ProfessionalBlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>
+        }
+        createMany: {
+          args: Prisma.ProfessionalBlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProfessionalBlockCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>[]
+        }
+        delete: {
+          args: Prisma.ProfessionalBlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>
+        }
+        update: {
+          args: Prisma.ProfessionalBlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProfessionalBlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProfessionalBlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProfessionalBlockUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProfessionalBlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalBlockPayload>
+        }
+        aggregate: {
+          args: Prisma.ProfessionalBlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProfessionalBlock>
+        }
+        groupBy: {
+          args: Prisma.ProfessionalBlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfessionalBlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProfessionalBlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfessionalBlockCountAggregateOutputType> | number
         }
       }
     }
@@ -3875,6 +4025,19 @@ export const AgentCommandScalarFieldEnum = {
 export type AgentCommandScalarFieldEnum = (typeof AgentCommandScalarFieldEnum)[keyof typeof AgentCommandScalarFieldEnum]
 
 
+export const ProfessionalScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  name: 'name',
+  role: 'role',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfessionalScalarFieldEnum = (typeof ProfessionalScalarFieldEnum)[keyof typeof ProfessionalScalarFieldEnum]
+
+
 export const ServiceScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
@@ -3975,6 +4138,7 @@ export type AIUsageScalarFieldEnum = (typeof AIUsageScalarFieldEnum)[keyof typeo
 export const AvailabilityWindowScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
+  professionalId: 'professionalId',
   dayOfWeek: 'dayOfWeek',
   startMinutes: 'startMinutes',
   endMinutes: 'endMinutes',
@@ -3985,12 +4149,28 @@ export const AvailabilityWindowScalarFieldEnum = {
 export type AvailabilityWindowScalarFieldEnum = (typeof AvailabilityWindowScalarFieldEnum)[keyof typeof AvailabilityWindowScalarFieldEnum]
 
 
+export const ProfessionalBlockScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  professionalId: 'professionalId',
+  date: 'date',
+  startMinutes: 'startMinutes',
+  endMinutes: 'endMinutes',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfessionalBlockScalarFieldEnum = (typeof ProfessionalBlockScalarFieldEnum)[keyof typeof ProfessionalBlockScalarFieldEnum]
+
+
 export const AppointmentScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   contactId: 'contactId',
   conversationId: 'conversationId',
   serviceId: 'serviceId',
+  professionalId: 'professionalId',
   date: 'date',
   startMinutes: 'startMinutes',
   notes: 'notes',
@@ -4953,6 +5133,7 @@ export type GlobalOmitConfig = {
   webhookEvent?: Prisma.WebhookEventOmit
   aIAgent?: Prisma.AIAgentOmit
   agentCommand?: Prisma.AgentCommandOmit
+  professional?: Prisma.ProfessionalOmit
   service?: Prisma.ServiceOmit
   faqItem?: Prisma.FaqItemOmit
   supportFaqItem?: Prisma.SupportFaqItemOmit
@@ -4961,6 +5142,7 @@ export type GlobalOmitConfig = {
   aiChatMessage?: Prisma.AiChatMessageOmit
   aIUsage?: Prisma.AIUsageOmit
   availabilityWindow?: Prisma.AvailabilityWindowOmit
+  professionalBlock?: Prisma.ProfessionalBlockOmit
   appointment?: Prisma.AppointmentOmit
   notification?: Prisma.NotificationOmit
   emailLog?: Prisma.EmailLogOmit

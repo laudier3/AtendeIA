@@ -17,9 +17,11 @@ import type * as Prisma from "../internal/prismaNamespace"
  * Agendamento confirmado (a IA marca direto — sem aprovação humana).
  * `date` é 'YYYY-MM-DD' do fuso de BRASÍLIA (nunca UTC: 23h BRT já é o dia
  * seguinte em UTC) e `startMinutes` o início do slot de 30 min. O unique
- * (tenantId, date, startMinutes) é a proteção estrutural contra
- * double-booking em corrida; cancelar = DELETE (o audit log guarda o
- * histórico e o slot libera).
+ * (tenantId, date, startMinutes, professionalId) é a proteção estrutural
+ * contra double-booking em corrida; um índice parcial (raw SQL na
+ * migração) cobre o caso geral com professionalId NULL (Postgres trata
+ * NULLs como distintos em unique). Cancelar = DELETE (o audit log guarda
+ * o histórico e o slot libera).
  */
 export type AppointmentModel = runtime.Types.Result.DefaultSelection<Prisma.$AppointmentPayload>
 
@@ -45,6 +47,7 @@ export type AppointmentMinAggregateOutputType = {
   contactId: string | null
   conversationId: string | null
   serviceId: string | null
+  professionalId: string | null
   date: string | null
   startMinutes: number | null
   notes: string | null
@@ -58,6 +61,7 @@ export type AppointmentMaxAggregateOutputType = {
   contactId: string | null
   conversationId: string | null
   serviceId: string | null
+  professionalId: string | null
   date: string | null
   startMinutes: number | null
   notes: string | null
@@ -71,6 +75,7 @@ export type AppointmentCountAggregateOutputType = {
   contactId: number
   conversationId: number
   serviceId: number
+  professionalId: number
   date: number
   startMinutes: number
   notes: number
@@ -94,6 +99,7 @@ export type AppointmentMinAggregateInputType = {
   contactId?: true
   conversationId?: true
   serviceId?: true
+  professionalId?: true
   date?: true
   startMinutes?: true
   notes?: true
@@ -107,6 +113,7 @@ export type AppointmentMaxAggregateInputType = {
   contactId?: true
   conversationId?: true
   serviceId?: true
+  professionalId?: true
   date?: true
   startMinutes?: true
   notes?: true
@@ -120,6 +127,7 @@ export type AppointmentCountAggregateInputType = {
   contactId?: true
   conversationId?: true
   serviceId?: true
+  professionalId?: true
   date?: true
   startMinutes?: true
   notes?: true
@@ -220,6 +228,7 @@ export type AppointmentGroupByOutputType = {
   contactId: string | null
   conversationId: string | null
   serviceId: string | null
+  professionalId: string | null
   date: string
   startMinutes: number
   notes: string | null
@@ -256,6 +265,7 @@ export type AppointmentWhereInput = {
   contactId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   conversationId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   serviceId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
+  professionalId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   date?: Prisma.StringFilter<"Appointment"> | string
   startMinutes?: Prisma.IntFilter<"Appointment"> | number
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -265,6 +275,7 @@ export type AppointmentWhereInput = {
   contact?: Prisma.XOR<Prisma.ContactNullableScalarRelationFilter, Prisma.ContactWhereInput> | null
   conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
   service?: Prisma.XOR<Prisma.ServiceNullableScalarRelationFilter, Prisma.ServiceWhereInput> | null
+  professional?: Prisma.XOR<Prisma.ProfessionalNullableScalarRelationFilter, Prisma.ProfessionalWhereInput> | null
   notifications?: Prisma.NotificationListRelationFilter
 }
 
@@ -274,6 +285,7 @@ export type AppointmentOrderByWithRelationInput = {
   contactId?: Prisma.SortOrderInput | Prisma.SortOrder
   conversationId?: Prisma.SortOrderInput | Prisma.SortOrder
   serviceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  professionalId?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -283,12 +295,13 @@ export type AppointmentOrderByWithRelationInput = {
   contact?: Prisma.ContactOrderByWithRelationInput
   conversation?: Prisma.ConversationOrderByWithRelationInput
   service?: Prisma.ServiceOrderByWithRelationInput
+  professional?: Prisma.ProfessionalOrderByWithRelationInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
 }
 
 export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  tenantId_date_startMinutes?: Prisma.AppointmentTenantIdDateStartMinutesCompoundUniqueInput
+  tenantId_date_startMinutes_professionalId?: Prisma.AppointmentTenantIdDateStartMinutesProfessionalIdCompoundUniqueInput
   AND?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
   OR?: Prisma.AppointmentWhereInput[]
   NOT?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
@@ -296,6 +309,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   contactId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   conversationId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   serviceId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
+  professionalId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   date?: Prisma.StringFilter<"Appointment"> | string
   startMinutes?: Prisma.IntFilter<"Appointment"> | number
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -305,8 +319,9 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   contact?: Prisma.XOR<Prisma.ContactNullableScalarRelationFilter, Prisma.ContactWhereInput> | null
   conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
   service?: Prisma.XOR<Prisma.ServiceNullableScalarRelationFilter, Prisma.ServiceWhereInput> | null
+  professional?: Prisma.XOR<Prisma.ProfessionalNullableScalarRelationFilter, Prisma.ProfessionalWhereInput> | null
   notifications?: Prisma.NotificationListRelationFilter
-}, "id" | "tenantId_date_startMinutes">
+}, "id" | "tenantId_date_startMinutes_professionalId">
 
 export type AppointmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -314,6 +329,7 @@ export type AppointmentOrderByWithAggregationInput = {
   contactId?: Prisma.SortOrderInput | Prisma.SortOrder
   conversationId?: Prisma.SortOrderInput | Prisma.SortOrder
   serviceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  professionalId?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -335,6 +351,7 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   contactId?: Prisma.UuidNullableWithAggregatesFilter<"Appointment"> | string | null
   conversationId?: Prisma.UuidNullableWithAggregatesFilter<"Appointment"> | string | null
   serviceId?: Prisma.UuidNullableWithAggregatesFilter<"Appointment"> | string | null
+  professionalId?: Prisma.UuidNullableWithAggregatesFilter<"Appointment"> | string | null
   date?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   startMinutes?: Prisma.IntWithAggregatesFilter<"Appointment"> | number
   notes?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
@@ -353,6 +370,7 @@ export type AppointmentCreateInput = {
   contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
 }
 
@@ -362,6 +380,7 @@ export type AppointmentUncheckedCreateInput = {
   contactId?: string | null
   conversationId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -381,6 +400,7 @@ export type AppointmentUpdateInput = {
   contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
+  professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -390,6 +410,7 @@ export type AppointmentUncheckedUpdateInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -404,6 +425,7 @@ export type AppointmentCreateManyInput = {
   contactId?: string | null
   conversationId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -426,6 +448,7 @@ export type AppointmentUncheckedUpdateManyInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -443,10 +466,11 @@ export type AppointmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type AppointmentTenantIdDateStartMinutesCompoundUniqueInput = {
+export type AppointmentTenantIdDateStartMinutesProfessionalIdCompoundUniqueInput = {
   tenantId: string
   date: string
   startMinutes: number
+  professionalId: string
 }
 
 export type AppointmentCountOrderByAggregateInput = {
@@ -455,6 +479,7 @@ export type AppointmentCountOrderByAggregateInput = {
   contactId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
+  professionalId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -472,6 +497,7 @@ export type AppointmentMaxOrderByAggregateInput = {
   contactId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
+  professionalId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -485,6 +511,7 @@ export type AppointmentMinOrderByAggregateInput = {
   contactId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
+  professionalId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -627,6 +654,48 @@ export type AppointmentUncheckedUpdateManyWithoutConversationNestedInput = {
   deleteMany?: Prisma.AppointmentScalarWhereInput | Prisma.AppointmentScalarWhereInput[]
 }
 
+export type AppointmentCreateNestedManyWithoutProfessionalInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutProfessionalInput, Prisma.AppointmentUncheckedCreateWithoutProfessionalInput> | Prisma.AppointmentCreateWithoutProfessionalInput[] | Prisma.AppointmentUncheckedCreateWithoutProfessionalInput[]
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutProfessionalInput | Prisma.AppointmentCreateOrConnectWithoutProfessionalInput[]
+  createMany?: Prisma.AppointmentCreateManyProfessionalInputEnvelope
+  connect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+}
+
+export type AppointmentUncheckedCreateNestedManyWithoutProfessionalInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutProfessionalInput, Prisma.AppointmentUncheckedCreateWithoutProfessionalInput> | Prisma.AppointmentCreateWithoutProfessionalInput[] | Prisma.AppointmentUncheckedCreateWithoutProfessionalInput[]
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutProfessionalInput | Prisma.AppointmentCreateOrConnectWithoutProfessionalInput[]
+  createMany?: Prisma.AppointmentCreateManyProfessionalInputEnvelope
+  connect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+}
+
+export type AppointmentUpdateManyWithoutProfessionalNestedInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutProfessionalInput, Prisma.AppointmentUncheckedCreateWithoutProfessionalInput> | Prisma.AppointmentCreateWithoutProfessionalInput[] | Prisma.AppointmentUncheckedCreateWithoutProfessionalInput[]
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutProfessionalInput | Prisma.AppointmentCreateOrConnectWithoutProfessionalInput[]
+  upsert?: Prisma.AppointmentUpsertWithWhereUniqueWithoutProfessionalInput | Prisma.AppointmentUpsertWithWhereUniqueWithoutProfessionalInput[]
+  createMany?: Prisma.AppointmentCreateManyProfessionalInputEnvelope
+  set?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  disconnect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  delete?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  connect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  update?: Prisma.AppointmentUpdateWithWhereUniqueWithoutProfessionalInput | Prisma.AppointmentUpdateWithWhereUniqueWithoutProfessionalInput[]
+  updateMany?: Prisma.AppointmentUpdateManyWithWhereWithoutProfessionalInput | Prisma.AppointmentUpdateManyWithWhereWithoutProfessionalInput[]
+  deleteMany?: Prisma.AppointmentScalarWhereInput | Prisma.AppointmentScalarWhereInput[]
+}
+
+export type AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutProfessionalInput, Prisma.AppointmentUncheckedCreateWithoutProfessionalInput> | Prisma.AppointmentCreateWithoutProfessionalInput[] | Prisma.AppointmentUncheckedCreateWithoutProfessionalInput[]
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutProfessionalInput | Prisma.AppointmentCreateOrConnectWithoutProfessionalInput[]
+  upsert?: Prisma.AppointmentUpsertWithWhereUniqueWithoutProfessionalInput | Prisma.AppointmentUpsertWithWhereUniqueWithoutProfessionalInput[]
+  createMany?: Prisma.AppointmentCreateManyProfessionalInputEnvelope
+  set?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  disconnect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  delete?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  connect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  update?: Prisma.AppointmentUpdateWithWhereUniqueWithoutProfessionalInput | Prisma.AppointmentUpdateWithWhereUniqueWithoutProfessionalInput[]
+  updateMany?: Prisma.AppointmentUpdateManyWithWhereWithoutProfessionalInput | Prisma.AppointmentUpdateManyWithWhereWithoutProfessionalInput[]
+  deleteMany?: Prisma.AppointmentScalarWhereInput | Prisma.AppointmentScalarWhereInput[]
+}
+
 export type AppointmentCreateNestedManyWithoutServiceInput = {
   create?: Prisma.XOR<Prisma.AppointmentCreateWithoutServiceInput, Prisma.AppointmentUncheckedCreateWithoutServiceInput> | Prisma.AppointmentCreateWithoutServiceInput[] | Prisma.AppointmentUncheckedCreateWithoutServiceInput[]
   connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutServiceInput | Prisma.AppointmentCreateOrConnectWithoutServiceInput[]
@@ -695,6 +764,7 @@ export type AppointmentCreateWithoutTenantInput = {
   contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
 }
 
@@ -703,6 +773,7 @@ export type AppointmentUncheckedCreateWithoutTenantInput = {
   contactId?: string | null
   conversationId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -746,6 +817,7 @@ export type AppointmentScalarWhereInput = {
   contactId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   conversationId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   serviceId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
+  professionalId?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   date?: Prisma.StringFilter<"Appointment"> | string
   startMinutes?: Prisma.IntFilter<"Appointment"> | number
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -763,6 +835,7 @@ export type AppointmentCreateWithoutContactInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutAppointmentsInput
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
 }
 
@@ -771,6 +844,7 @@ export type AppointmentUncheckedCreateWithoutContactInput = {
   tenantId: string
   conversationId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -815,6 +889,7 @@ export type AppointmentCreateWithoutConversationInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutAppointmentsInput
   contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
 }
 
@@ -823,6 +898,7 @@ export type AppointmentUncheckedCreateWithoutConversationInput = {
   tenantId: string
   contactId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -857,6 +933,60 @@ export type AppointmentUpdateManyWithWhereWithoutConversationInput = {
   data: Prisma.XOR<Prisma.AppointmentUpdateManyMutationInput, Prisma.AppointmentUncheckedUpdateManyWithoutConversationInput>
 }
 
+export type AppointmentCreateWithoutProfessionalInput = {
+  id?: string
+  date: string
+  startMinutes: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutAppointmentsInput
+  contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
+  service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
+}
+
+export type AppointmentUncheckedCreateWithoutProfessionalInput = {
+  id?: string
+  tenantId: string
+  contactId?: string | null
+  conversationId?: string | null
+  serviceId?: string | null
+  date: string
+  startMinutes: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
+}
+
+export type AppointmentCreateOrConnectWithoutProfessionalInput = {
+  where: Prisma.AppointmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AppointmentCreateWithoutProfessionalInput, Prisma.AppointmentUncheckedCreateWithoutProfessionalInput>
+}
+
+export type AppointmentCreateManyProfessionalInputEnvelope = {
+  data: Prisma.AppointmentCreateManyProfessionalInput | Prisma.AppointmentCreateManyProfessionalInput[]
+  skipDuplicates?: boolean
+}
+
+export type AppointmentUpsertWithWhereUniqueWithoutProfessionalInput = {
+  where: Prisma.AppointmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.AppointmentUpdateWithoutProfessionalInput, Prisma.AppointmentUncheckedUpdateWithoutProfessionalInput>
+  create: Prisma.XOR<Prisma.AppointmentCreateWithoutProfessionalInput, Prisma.AppointmentUncheckedCreateWithoutProfessionalInput>
+}
+
+export type AppointmentUpdateWithWhereUniqueWithoutProfessionalInput = {
+  where: Prisma.AppointmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.AppointmentUpdateWithoutProfessionalInput, Prisma.AppointmentUncheckedUpdateWithoutProfessionalInput>
+}
+
+export type AppointmentUpdateManyWithWhereWithoutProfessionalInput = {
+  where: Prisma.AppointmentScalarWhereInput
+  data: Prisma.XOR<Prisma.AppointmentUpdateManyMutationInput, Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalInput>
+}
+
 export type AppointmentCreateWithoutServiceInput = {
   id?: string
   date: string
@@ -867,6 +997,7 @@ export type AppointmentCreateWithoutServiceInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutAppointmentsInput
   contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
 }
 
@@ -875,6 +1006,7 @@ export type AppointmentUncheckedCreateWithoutServiceInput = {
   tenantId: string
   contactId?: string | null
   conversationId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -920,6 +1052,7 @@ export type AppointmentCreateWithoutNotificationsInput = {
   contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
 }
 
 export type AppointmentUncheckedCreateWithoutNotificationsInput = {
@@ -928,6 +1061,7 @@ export type AppointmentUncheckedCreateWithoutNotificationsInput = {
   contactId?: string | null
   conversationId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -962,6 +1096,7 @@ export type AppointmentUpdateWithoutNotificationsInput = {
   contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
+  professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
 }
 
 export type AppointmentUncheckedUpdateWithoutNotificationsInput = {
@@ -970,6 +1105,7 @@ export type AppointmentUncheckedUpdateWithoutNotificationsInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -982,6 +1118,7 @@ export type AppointmentCreateManyTenantInput = {
   contactId?: string | null
   conversationId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -999,6 +1136,7 @@ export type AppointmentUpdateWithoutTenantInput = {
   contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
+  professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -1007,6 +1145,7 @@ export type AppointmentUncheckedUpdateWithoutTenantInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1020,6 +1159,7 @@ export type AppointmentUncheckedUpdateManyWithoutTenantInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1032,6 +1172,7 @@ export type AppointmentCreateManyContactInput = {
   tenantId: string
   conversationId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -1049,6 +1190,7 @@ export type AppointmentUpdateWithoutContactInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAppointmentsNestedInput
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
+  professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -1057,6 +1199,7 @@ export type AppointmentUncheckedUpdateWithoutContactInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1070,6 +1213,7 @@ export type AppointmentUncheckedUpdateManyWithoutContactInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1082,6 +1226,7 @@ export type AppointmentCreateManyConversationInput = {
   tenantId: string
   contactId?: string | null
   serviceId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -1099,6 +1244,7 @@ export type AppointmentUpdateWithoutConversationInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAppointmentsNestedInput
   contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
+  professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -1107,6 +1253,7 @@ export type AppointmentUncheckedUpdateWithoutConversationInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1120,6 +1267,61 @@ export type AppointmentUncheckedUpdateManyWithoutConversationInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.StringFieldUpdateOperationsInput | string
+  startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AppointmentCreateManyProfessionalInput = {
+  id?: string
+  tenantId: string
+  contactId?: string | null
+  conversationId?: string | null
+  serviceId?: string | null
+  date: string
+  startMinutes: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AppointmentUpdateWithoutProfessionalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.StringFieldUpdateOperationsInput | string
+  startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutAppointmentsNestedInput
+  contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
+  service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
+}
+
+export type AppointmentUncheckedUpdateWithoutProfessionalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.StringFieldUpdateOperationsInput | string
+  startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
+}
+
+export type AppointmentUncheckedUpdateManyWithoutProfessionalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1132,6 +1334,7 @@ export type AppointmentCreateManyServiceInput = {
   tenantId: string
   contactId?: string | null
   conversationId?: string | null
+  professionalId?: string | null
   date: string
   startMinutes: number
   notes?: string | null
@@ -1149,6 +1352,7 @@ export type AppointmentUpdateWithoutServiceInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAppointmentsNestedInput
   contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
+  professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -1157,6 +1361,7 @@ export type AppointmentUncheckedUpdateWithoutServiceInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1170,6 +1375,7 @@ export type AppointmentUncheckedUpdateManyWithoutServiceInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.StringFieldUpdateOperationsInput | string
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1214,6 +1420,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   contactId?: boolean
   conversationId?: boolean
   serviceId?: boolean
+  professionalId?: boolean
   date?: boolean
   startMinutes?: boolean
   notes?: boolean
@@ -1223,6 +1430,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   contact?: boolean | Prisma.Appointment$contactArgs<ExtArgs>
   conversation?: boolean | Prisma.Appointment$conversationArgs<ExtArgs>
   service?: boolean | Prisma.Appointment$serviceArgs<ExtArgs>
+  professional?: boolean | Prisma.Appointment$professionalArgs<ExtArgs>
   notifications?: boolean | Prisma.Appointment$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.AppointmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["appointment"]>
@@ -1233,6 +1441,7 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   contactId?: boolean
   conversationId?: boolean
   serviceId?: boolean
+  professionalId?: boolean
   date?: boolean
   startMinutes?: boolean
   notes?: boolean
@@ -1242,6 +1451,7 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   contact?: boolean | Prisma.Appointment$contactArgs<ExtArgs>
   conversation?: boolean | Prisma.Appointment$conversationArgs<ExtArgs>
   service?: boolean | Prisma.Appointment$serviceArgs<ExtArgs>
+  professional?: boolean | Prisma.Appointment$professionalArgs<ExtArgs>
 }, ExtArgs["result"]["appointment"]>
 
 export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1250,6 +1460,7 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   contactId?: boolean
   conversationId?: boolean
   serviceId?: boolean
+  professionalId?: boolean
   date?: boolean
   startMinutes?: boolean
   notes?: boolean
@@ -1259,6 +1470,7 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   contact?: boolean | Prisma.Appointment$contactArgs<ExtArgs>
   conversation?: boolean | Prisma.Appointment$conversationArgs<ExtArgs>
   service?: boolean | Prisma.Appointment$serviceArgs<ExtArgs>
+  professional?: boolean | Prisma.Appointment$professionalArgs<ExtArgs>
 }, ExtArgs["result"]["appointment"]>
 
 export type AppointmentSelectScalar = {
@@ -1267,6 +1479,7 @@ export type AppointmentSelectScalar = {
   contactId?: boolean
   conversationId?: boolean
   serviceId?: boolean
+  professionalId?: boolean
   date?: boolean
   startMinutes?: boolean
   notes?: boolean
@@ -1274,12 +1487,13 @@ export type AppointmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "conversationId" | "serviceId" | "date" | "startMinutes" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "conversationId" | "serviceId" | "professionalId" | "date" | "startMinutes" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.Appointment$contactArgs<ExtArgs>
   conversation?: boolean | Prisma.Appointment$conversationArgs<ExtArgs>
   service?: boolean | Prisma.Appointment$serviceArgs<ExtArgs>
+  professional?: boolean | Prisma.Appointment$professionalArgs<ExtArgs>
   notifications?: boolean | Prisma.Appointment$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.AppointmentCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1288,12 +1502,14 @@ export type AppointmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.
   contact?: boolean | Prisma.Appointment$contactArgs<ExtArgs>
   conversation?: boolean | Prisma.Appointment$conversationArgs<ExtArgs>
   service?: boolean | Prisma.Appointment$serviceArgs<ExtArgs>
+  professional?: boolean | Prisma.Appointment$professionalArgs<ExtArgs>
 }
 export type AppointmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.Appointment$contactArgs<ExtArgs>
   conversation?: boolean | Prisma.Appointment$conversationArgs<ExtArgs>
   service?: boolean | Prisma.Appointment$serviceArgs<ExtArgs>
+  professional?: boolean | Prisma.Appointment$professionalArgs<ExtArgs>
 }
 
 export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1303,6 +1519,7 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     contact: Prisma.$ContactPayload<ExtArgs> | null
     conversation: Prisma.$ConversationPayload<ExtArgs> | null
     service: Prisma.$ServicePayload<ExtArgs> | null
+    professional: Prisma.$ProfessionalPayload<ExtArgs> | null
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1311,6 +1528,7 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     contactId: string | null
     conversationId: string | null
     serviceId: string | null
+    professionalId: string | null
     date: string
     startMinutes: number
     notes: string | null
@@ -1714,6 +1932,7 @@ export interface Prisma__AppointmentClient<T, Null = never, ExtArgs extends runt
   contact<T extends Prisma.Appointment$contactArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$contactArgs<ExtArgs>>): Prisma.Prisma__ContactClient<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   conversation<T extends Prisma.Appointment$conversationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$conversationArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   service<T extends Prisma.Appointment$serviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$serviceArgs<ExtArgs>>): Prisma.Prisma__ServiceClient<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  professional<T extends Prisma.Appointment$professionalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$professionalArgs<ExtArgs>>): Prisma.Prisma__ProfessionalClient<runtime.Types.Result.GetResult<Prisma.$ProfessionalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   notifications<T extends Prisma.Appointment$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1749,6 +1968,7 @@ export interface AppointmentFieldRefs {
   readonly contactId: Prisma.FieldRef<"Appointment", 'String'>
   readonly conversationId: Prisma.FieldRef<"Appointment", 'String'>
   readonly serviceId: Prisma.FieldRef<"Appointment", 'String'>
+  readonly professionalId: Prisma.FieldRef<"Appointment", 'String'>
   readonly date: Prisma.FieldRef<"Appointment", 'String'>
   readonly startMinutes: Prisma.FieldRef<"Appointment", 'Int'>
   readonly notes: Prisma.FieldRef<"Appointment", 'String'>
@@ -2209,6 +2429,25 @@ export type Appointment$serviceArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.ServiceInclude<ExtArgs> | null
   where?: Prisma.ServiceWhereInput
+}
+
+/**
+ * Appointment.professional
+ */
+export type Appointment$professionalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Professional
+   */
+  select?: Prisma.ProfessionalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Professional
+   */
+  omit?: Prisma.ProfessionalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProfessionalInclude<ExtArgs> | null
+  where?: Prisma.ProfessionalWhereInput
 }
 
 /**

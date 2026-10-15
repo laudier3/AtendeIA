@@ -135,7 +135,7 @@ export async function PlansSection({
           </p>
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Sparkles className="size-3.5 shrink-0 text-fuchsia-400" aria-hidden="true" />
-            Pagamento mensal no cartão — a primeira cobrança acontece na hora da assinatura.
+            Pagamento mensal no cartão — a primeira cobrança acontece após os 7 dias grátis.
           </p>
         </div>
         <SubscriptionStatusBadge overview={overview} />

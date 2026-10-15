@@ -19,6 +19,7 @@ import {
   WEEKDAY_LABELS_PT,
   weekdayOfDate,
 } from '@/lib/agenda/scheduling-core';
+import { listProfessionals, resolveProfessionalByName } from '@/lib/agenda/professionals';
 import type { ChatToolDefinition } from '@/lib/ai/provider';
 
 const MAX_FAQ_RESULTS = 10;
@@ -82,7 +83,7 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
     function: {
       name: 'get_available_slots',
       description:
-        'Consulta a agenda da empresa e retorna os horários disponíveis para agendamento (fuso de Brasília). Use SEMPRE antes de oferecer QUALQUER horário ao cliente. Nunca invente horários.',
+        'Consulta a agenda da empresa e retorna os horários disponíveis para agendamento (fuso de Brasília). Use SEMPRE antes de oferecer QUALQUER horário ao cliente. Nunca invente horários. Se a empresa atende por profissionais e o cliente escolheu um, informe o nome em professional.',
       parameters: {
         type: 'object',
         properties: {
@@ -90,6 +91,11 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
             type: 'string',
             description:
               'Data opcional no formato YYYY-MM-DD. Sem data, retorna os próximos dias com horários livres.',
+          },
+          professional: {
+            type: 'string',
+            description:
+              'Nome do profissional escolhido pelo cliente (use list_professionals antes). Opcional: sem ele e havendo profissionais cadastrados, a resposta lista os profissionais.',
           },
         },
         additionalProperties: false,
@@ -99,9 +105,18 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
   {
     type: 'function',
     function: {
+      name: 'list_professionals',
+      description:
+        'Lista os profissionais que atendem nesta empresa (nome, cargo e serviços). Use quando a empresa atende por profissionais e o cliente precisa escolher com quem agendar.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'book_appointment',
       description:
-        'Marca um horário na agenda da empresa. Chame SOMENTE depois de o cliente confirmar explicitamente a data e o horário. Se a reserva falhar, reofereça ao cliente um dos horarios_disponiveis retornados.',
+        'Marca um horário na agenda da empresa. Chame SOMENTE depois de o cliente confirmar explicitamente a data e o horário. Se a reserva falhar, reofereça ao cliente um dos horarios_disponiveis retornados. Se a empresa atende por profissionais e o cliente escolheu um, informe o nome em professional.',
       parameters: {
         type: 'object',
         properties: {
@@ -115,6 +130,10 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
           },
           client_name: { type: 'string', description: 'Nome do cliente, se ele informou.' },
           service: { type: 'string', description: 'Serviço desejado, se o cliente informou.' },
+          professional: {
+            type: 'string',
+            description: 'Nome do profissional que vai atender (use list_professionals antes).',
+          },
         },
         required: ['date', 'time'],
         additionalProperties: false,
@@ -204,7 +223,12 @@ export function sanitizeToolArgs(
   if (name === 'get_available_slots') {
     const date =
       typeof args['date'] === 'string' && DATE_PATTERN.test(args['date']) ? args['date'] : '';
-    return date ? { date } : {};
+    const professional =
+      typeof args['professional'] === 'string' ? args['professional'].trim().slice(0, 120) : '';
+    const result: Record<string, unknown> = {};
+    if (date) result['date'] = date;
+    if (professional) result['professional'] = professional;
+    return result;
   }
   if (name === 'book_appointment') {
     const date =
@@ -214,11 +238,14 @@ export function sanitizeToolArgs(
     const clientName =
       typeof args['client_name'] === 'string' ? args['client_name'].trim().slice(0, 120) : '';
     const service = typeof args['service'] === 'string' ? args['service'].trim().slice(0, 120) : '';
+    const professional =
+      typeof args['professional'] === 'string' ? args['professional'].trim().slice(0, 120) : '';
     const result: Record<string, unknown> = {};
     if (date) result['date'] = date;
     if (time) result['time'] = time;
     if (clientName) result['client_name'] = clientName;
     if (service) result['service'] = service;
+    if (professional) result['professional'] = professional;
     return result;
   }
   if (name === 'cancel_appointment') {
@@ -356,11 +383,71 @@ async function runGetBusinessInfo(tenantId: string): Promise<ToolResult> {
   };
 }
 
+/** Profissionais ATIVOS do tenant — o LLM resolve por nome; a lib valida
+ * ativo+tenant na hora de agendar (nunca se confia na escolha do modelo). */
+async function runListProfessionals(tenantId: string): Promise<ToolResult> {
+  const professionals = await listProfessionals(tenantId);
+  return {
+    json: JSON.stringify({
+      total: professionals.length,
+      profissionais: professionals.map((professional) => ({
+        nome: professional.name,
+        ...(professional.role ? { cargo: professional.role } : {}),
+        ...(professional.services.length > 0
+          ? { servicos: professional.services.map((service) => service.name) }
+          : {}),
+      })),
+      ...(professionals.length === 0
+        ? { mensagem: 'Esta empresa não atende por profissionais.' }
+        : {}),
+    }),
+  };
+}
+
 /** Horários livres: com data → só aquele dia; sem data → próximos dias
- * agrupados (o LLM não faz aritmética de datas — recebe tudo pronto). */
-async function runGetAvailableSlots(tenantId: string, date?: string): Promise<ToolResult> {
+ * agrupados (o LLM não faz aritmética de datas — recebe tudo pronto).
+ * Com `professional`, os horários são os DO profissional (grade própria
+ * com fallback geral + bloqueios). Empresa com profissionais exige a
+ * escolha — a resposta traz a lista para o LLM perguntar ao cliente. */
+async function runGetAvailableSlots(
+  tenantId: string,
+  date?: string,
+  professional?: string,
+): Promise<ToolResult> {
+  let professionalId: string | undefined;
+  if (professional) {
+    const resolved = await resolveProfessionalByName(tenantId, professional);
+    if (!resolved) {
+      return {
+        json: JSON.stringify({
+          sucesso: false,
+          erro: `profissional "${professional}" não encontrado`,
+        }),
+      };
+    }
+    professionalId = resolved.id;
+  }
+
+  // Sem profissional informado e a empresa atende por profissionais, a
+  // resposta orienta a escolha (horários gerais não existem para ela).
+  const professionals = await listProfessionals(tenantId);
+  if (!professionalId && professionals.length > 0) {
+    return {
+      json: JSON.stringify({
+        mensagem:
+          'Esta empresa atende por profissionais — pergunte ao cliente com quem ele prefere agendar.',
+        profissionais: professionals.map((item) => ({
+          nome: item.name,
+          ...(item.role ? { cargo: item.role } : {}),
+        })),
+      }),
+    };
+  }
+
   if (date) {
-    const horarios = await getAvailableSlots(tenantId, date);
+    const horarios = await getAvailableSlots(tenantId, date, {
+      ...(professionalId ? { professionalId } : {}),
+    });
     return {
       json: JSON.stringify({
         data: date,
@@ -370,7 +457,9 @@ async function runGetAvailableSlots(tenantId: string, date?: string): Promise<To
       }),
     };
   }
-  const days = await getNextAvailableSlots(tenantId);
+  const days = await getNextAvailableSlots(tenantId, 3, {
+    ...(professionalId ? { professionalId } : {}),
+  });
   return {
     json: JSON.stringify({
       hoje_brasilia: getBrazilDateParts().date,
@@ -393,10 +482,33 @@ async function runGetAvailableSlots(tenantId: string, date?: string): Promise<To
 async function runBookAppointment(
   tenantId: string,
   ctx: AgentToolContext,
-  args: { date?: string; time?: string; client_name?: string; service?: string },
+  args: {
+    date?: string;
+    time?: string;
+    client_name?: string;
+    service?: string;
+    professional?: string;
+  },
 ): Promise<ToolResult> {
   if (!args.date || !args.time) {
     return { json: JSON.stringify({ sucesso: false, erro: 'data e horário são obrigatórios' }) };
+  }
+
+  // Profissional pelo NOME (o modelo não conhece ids). Sem profissional a
+  // lib exige quando o tenant atende por profissionais — erro honesto que
+  // volta ao modelo com os horários livres para reofertar.
+  let professionalId: string | undefined;
+  if (args.professional) {
+    const resolved = await resolveProfessionalByName(tenantId, args.professional);
+    if (!resolved) {
+      return {
+        json: JSON.stringify({
+          sucesso: false,
+          erro: `profissional "${args.professional}" não encontrado`,
+        }),
+      };
+    }
+    professionalId = resolved.id;
   }
 
   // Serviço pelo NOME (o modelo não conhece ids): match insensível a
@@ -423,12 +535,15 @@ async function runBookAppointment(
     ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
     ...(ctx.conversationId ? { conversationId: ctx.conversationId } : {}),
     ...(serviceId ? { serviceId } : {}),
+    ...(professionalId ? { professionalId } : {}),
     ...(clientName ? { clientName } : {}),
     ...(serviceLabel ? { serviceName: serviceLabel } : {}),
   });
 
   if (!result.ok) {
-    const horarios = await getAvailableSlots(tenantId, args.date);
+    const horarios = await getAvailableSlots(tenantId, args.date, {
+      ...(professionalId ? { professionalId } : {}),
+    });
     return {
       json: JSON.stringify({
         sucesso: false,
@@ -455,7 +570,12 @@ async function findClientAppointment(
   ctx: AgentToolContext,
   date: string,
   time: string,
-): Promise<{ id: string; serviceId: string | null; notes: string | null } | null> {
+): Promise<{
+  id: string;
+  serviceId: string | null;
+  professionalId: string | null;
+  notes: string | null;
+} | null> {
   const startMinutes = timeLabelToMinutes(time);
   return prisma.appointment.findFirst({
     where: {
@@ -464,7 +584,7 @@ async function findClientAppointment(
       startMinutes,
       ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
     },
-    select: { id: true, serviceId: true, notes: true },
+    select: { id: true, serviceId: true, professionalId: true, notes: true },
   });
 }
 
@@ -487,7 +607,12 @@ async function runGetUpcomingAppointments(
   const rows = await prisma.appointment.findMany({
     where: { tenantId, contactId: ctx.contactId, date: { gte: today } },
     orderBy: [{ date: 'asc' }, { startMinutes: 'asc' }],
-    select: { date: true, startMinutes: true, service: { select: { name: true } } },
+    select: {
+      date: true,
+      startMinutes: true,
+      service: { select: { name: true } },
+      professional: { select: { name: true } },
+    },
   });
   return {
     json: JSON.stringify({
@@ -496,6 +621,7 @@ async function runGetUpcomingAppointments(
         data: row.date,
         horario: minutesToTimeLabel(row.startMinutes),
         ...(row.service?.name ? { servico: row.service.name } : {}),
+        ...(row.professional?.name ? { profissional: row.professional.name } : {}),
       })),
       ...(rows.length === 0 ? { mensagem: 'O cliente não tem agendamentos futuros.' } : {}),
     }),
@@ -566,10 +692,15 @@ async function runRescheduleAppointment(
     ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
     ...(ctx.conversationId ? { conversationId: ctx.conversationId } : {}),
     ...(appointment.serviceId ? { serviceId: appointment.serviceId } : {}),
+    // Remarcar mantém o MESMO profissional (bookAppointment valida que
+    // ele segue ativo e com o slot livre na nova data).
+    ...(appointment.professionalId ? { professionalId: appointment.professionalId } : {}),
     ...(appointment.notes && !ctx.contactId ? { clientName: appointment.notes } : {}),
   });
   if (!booked.ok) {
-    const horarios = await getAvailableSlots(tenantId, args.new_date);
+    const horarios = await getAvailableSlots(tenantId, args.new_date, {
+      ...(appointment.professionalId ? { professionalId: appointment.professionalId } : {}),
+    });
     return {
       json: JSON.stringify({
         sucesso: false,
@@ -633,8 +764,12 @@ export async function executeAgentTool(
           await runGetAvailableSlots(
             tenantId,
             typeof sanitized['date'] === 'string' ? sanitized['date'] : undefined,
+            typeof sanitized['professional'] === 'string' ? sanitized['professional'] : undefined,
           )
         ).json;
+        break;
+      case 'list_professionals':
+        json = (await runListProfessionals(tenantId)).json;
         break;
       case 'book_appointment':
         json = (
@@ -645,6 +780,9 @@ export async function executeAgentTool(
               ? { client_name: sanitized['client_name'] }
               : {}),
             ...(typeof sanitized['service'] === 'string' ? { service: sanitized['service'] } : {}),
+            ...(typeof sanitized['professional'] === 'string'
+              ? { professional: sanitized['professional'] }
+              : {}),
           })
         ).json;
         break;

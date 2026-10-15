@@ -67,6 +67,7 @@ export const ModelName = {
   WebhookEvent: 'WebhookEvent',
   AIAgent: 'AIAgent',
   AgentCommand: 'AgentCommand',
+  Professional: 'Professional',
   Service: 'Service',
   FaqItem: 'FaqItem',
   SupportFaqItem: 'SupportFaqItem',
@@ -75,6 +76,7 @@ export const ModelName = {
   AiChatMessage: 'AiChatMessage',
   AIUsage: 'AIUsage',
   AvailabilityWindow: 'AvailabilityWindow',
+  ProfessionalBlock: 'ProfessionalBlock',
   Appointment: 'Appointment',
   Notification: 'Notification',
   EmailLog: 'EmailLog',
@@ -381,6 +383,19 @@ export const AgentCommandScalarFieldEnum = {
 export type AgentCommandScalarFieldEnum = (typeof AgentCommandScalarFieldEnum)[keyof typeof AgentCommandScalarFieldEnum]
 
 
+export const ProfessionalScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  name: 'name',
+  role: 'role',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfessionalScalarFieldEnum = (typeof ProfessionalScalarFieldEnum)[keyof typeof ProfessionalScalarFieldEnum]
+
+
 export const ServiceScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
@@ -481,6 +496,7 @@ export type AIUsageScalarFieldEnum = (typeof AIUsageScalarFieldEnum)[keyof typeo
 export const AvailabilityWindowScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
+  professionalId: 'professionalId',
   dayOfWeek: 'dayOfWeek',
   startMinutes: 'startMinutes',
   endMinutes: 'endMinutes',
@@ -491,12 +507,28 @@ export const AvailabilityWindowScalarFieldEnum = {
 export type AvailabilityWindowScalarFieldEnum = (typeof AvailabilityWindowScalarFieldEnum)[keyof typeof AvailabilityWindowScalarFieldEnum]
 
 
+export const ProfessionalBlockScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  professionalId: 'professionalId',
+  date: 'date',
+  startMinutes: 'startMinutes',
+  endMinutes: 'endMinutes',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfessionalBlockScalarFieldEnum = (typeof ProfessionalBlockScalarFieldEnum)[keyof typeof ProfessionalBlockScalarFieldEnum]
+
+
 export const AppointmentScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   contactId: 'contactId',
   conversationId: 'conversationId',
   serviceId: 'serviceId',
+  professionalId: 'professionalId',
   date: 'date',
   startMinutes: 'startMinutes',
   notes: 'notes',

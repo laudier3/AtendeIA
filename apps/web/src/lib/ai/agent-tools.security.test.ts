@@ -141,7 +141,12 @@ describe('comandos: isolamento estrutural entre tenants', () => {
 
 describe('auditoria: mínima e sem PII', () => {
   it('audit registra só {tool} no tenant correto — args/resultados nunca aparecem', async () => {
-    const before = await prisma.auditLog.count({ where: { action: 'ai.tool.executed' } });
+    // Escopo por tenant: arquivos rodando em paralelo (mesmo banco)
+    // executam tools em OUTROS tenants — sem o filtro o skip contaria
+    // linhas de testes vizinhos e flakaria.
+    const before = await prisma.auditLog.count({
+      where: { action: 'ai.tool.executed', tenantId: tenantA },
+    });
 
     // A query simula um cliente vazando CPF/telefone para o modelo; o
     // resultado simula a resposta vazando o preço confidencial.
@@ -151,7 +156,7 @@ describe('auditoria: mínima e sem PII', () => {
     await executeAgentTool(tenantA, 'get_services', {});
 
     const audits = await prisma.auditLog.findMany({
-      where: { action: 'ai.tool.executed' },
+      where: { action: 'ai.tool.executed', tenantId: tenantA },
       orderBy: { createdAt: 'asc' },
       skip: before,
     });

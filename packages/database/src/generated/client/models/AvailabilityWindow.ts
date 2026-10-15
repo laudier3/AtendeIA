@@ -18,6 +18,9 @@ import type * as Prisma from "../internal/prismaNamespace"
  * (0=domingo…6=sábado) com faixa em MINUTOS desde a meia-noite (ex.: 480–1080
  * = 08h–18h) — vale para TODAS as semanas, sem exceção por data. Os slots
  * efetivos (30 min) são derivados das janelas no service layer.
+ * `professionalId` NULL = grade GERAL do tenant (fallback quando o
+ * profissional não tem grade própria; também o único uso de tenants sem
+ * profissionais cadastrados).
  */
 export type AvailabilityWindowModel = runtime.Types.Result.DefaultSelection<Prisma.$AvailabilityWindowPayload>
 
@@ -44,6 +47,7 @@ export type AvailabilityWindowSumAggregateOutputType = {
 export type AvailabilityWindowMinAggregateOutputType = {
   id: string | null
   tenantId: string | null
+  professionalId: string | null
   dayOfWeek: number | null
   startMinutes: number | null
   endMinutes: number | null
@@ -54,6 +58,7 @@ export type AvailabilityWindowMinAggregateOutputType = {
 export type AvailabilityWindowMaxAggregateOutputType = {
   id: string | null
   tenantId: string | null
+  professionalId: string | null
   dayOfWeek: number | null
   startMinutes: number | null
   endMinutes: number | null
@@ -64,6 +69,7 @@ export type AvailabilityWindowMaxAggregateOutputType = {
 export type AvailabilityWindowCountAggregateOutputType = {
   id: number
   tenantId: number
+  professionalId: number
   dayOfWeek: number
   startMinutes: number
   endMinutes: number
@@ -88,6 +94,7 @@ export type AvailabilityWindowSumAggregateInputType = {
 export type AvailabilityWindowMinAggregateInputType = {
   id?: true
   tenantId?: true
+  professionalId?: true
   dayOfWeek?: true
   startMinutes?: true
   endMinutes?: true
@@ -98,6 +105,7 @@ export type AvailabilityWindowMinAggregateInputType = {
 export type AvailabilityWindowMaxAggregateInputType = {
   id?: true
   tenantId?: true
+  professionalId?: true
   dayOfWeek?: true
   startMinutes?: true
   endMinutes?: true
@@ -108,6 +116,7 @@ export type AvailabilityWindowMaxAggregateInputType = {
 export type AvailabilityWindowCountAggregateInputType = {
   id?: true
   tenantId?: true
+  professionalId?: true
   dayOfWeek?: true
   startMinutes?: true
   endMinutes?: true
@@ -205,6 +214,7 @@ export type AvailabilityWindowGroupByArgs<ExtArgs extends runtime.Types.Extensio
 export type AvailabilityWindowGroupByOutputType = {
   id: string
   tenantId: string
+  professionalId: string | null
   dayOfWeek: number
   startMinutes: number
   endMinutes: number
@@ -238,23 +248,27 @@ export type AvailabilityWindowWhereInput = {
   NOT?: Prisma.AvailabilityWindowWhereInput | Prisma.AvailabilityWindowWhereInput[]
   id?: Prisma.UuidFilter<"AvailabilityWindow"> | string
   tenantId?: Prisma.UuidFilter<"AvailabilityWindow"> | string
+  professionalId?: Prisma.UuidNullableFilter<"AvailabilityWindow"> | string | null
   dayOfWeek?: Prisma.IntFilter<"AvailabilityWindow"> | number
   startMinutes?: Prisma.IntFilter<"AvailabilityWindow"> | number
   endMinutes?: Prisma.IntFilter<"AvailabilityWindow"> | number
   createdAt?: Prisma.DateTimeFilter<"AvailabilityWindow"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AvailabilityWindow"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  professional?: Prisma.XOR<Prisma.ProfessionalNullableScalarRelationFilter, Prisma.ProfessionalWhereInput> | null
 }
 
 export type AvailabilityWindowOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  professionalId?: Prisma.SortOrderInput | Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   endMinutes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
+  professional?: Prisma.ProfessionalOrderByWithRelationInput
 }
 
 export type AvailabilityWindowWhereUniqueInput = Prisma.AtLeast<{
@@ -263,17 +277,20 @@ export type AvailabilityWindowWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.AvailabilityWindowWhereInput[]
   NOT?: Prisma.AvailabilityWindowWhereInput | Prisma.AvailabilityWindowWhereInput[]
   tenantId?: Prisma.UuidFilter<"AvailabilityWindow"> | string
+  professionalId?: Prisma.UuidNullableFilter<"AvailabilityWindow"> | string | null
   dayOfWeek?: Prisma.IntFilter<"AvailabilityWindow"> | number
   startMinutes?: Prisma.IntFilter<"AvailabilityWindow"> | number
   endMinutes?: Prisma.IntFilter<"AvailabilityWindow"> | number
   createdAt?: Prisma.DateTimeFilter<"AvailabilityWindow"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AvailabilityWindow"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  professional?: Prisma.XOR<Prisma.ProfessionalNullableScalarRelationFilter, Prisma.ProfessionalWhereInput> | null
 }, "id">
 
 export type AvailabilityWindowOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  professionalId?: Prisma.SortOrderInput | Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   endMinutes?: Prisma.SortOrder
@@ -292,6 +309,7 @@ export type AvailabilityWindowScalarWhereWithAggregatesInput = {
   NOT?: Prisma.AvailabilityWindowScalarWhereWithAggregatesInput | Prisma.AvailabilityWindowScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"AvailabilityWindow"> | string
   tenantId?: Prisma.UuidWithAggregatesFilter<"AvailabilityWindow"> | string
+  professionalId?: Prisma.UuidNullableWithAggregatesFilter<"AvailabilityWindow"> | string | null
   dayOfWeek?: Prisma.IntWithAggregatesFilter<"AvailabilityWindow"> | number
   startMinutes?: Prisma.IntWithAggregatesFilter<"AvailabilityWindow"> | number
   endMinutes?: Prisma.IntWithAggregatesFilter<"AvailabilityWindow"> | number
@@ -307,11 +325,13 @@ export type AvailabilityWindowCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutAvailabilityWindowsInput
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutWindowsInput
 }
 
 export type AvailabilityWindowUncheckedCreateInput = {
   id?: string
   tenantId: string
+  professionalId?: string | null
   dayOfWeek: number
   startMinutes: number
   endMinutes: number
@@ -327,11 +347,13 @@ export type AvailabilityWindowUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAvailabilityWindowsNestedInput
+  professional?: Prisma.ProfessionalUpdateOneWithoutWindowsNestedInput
 }
 
 export type AvailabilityWindowUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   endMinutes?: Prisma.IntFieldUpdateOperationsInput | number
@@ -342,6 +364,7 @@ export type AvailabilityWindowUncheckedUpdateInput = {
 export type AvailabilityWindowCreateManyInput = {
   id?: string
   tenantId: string
+  professionalId?: string | null
   dayOfWeek: number
   startMinutes: number
   endMinutes: number
@@ -361,6 +384,7 @@ export type AvailabilityWindowUpdateManyMutationInput = {
 export type AvailabilityWindowUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   endMinutes?: Prisma.IntFieldUpdateOperationsInput | number
@@ -381,6 +405,7 @@ export type AvailabilityWindowOrderByRelationAggregateInput = {
 export type AvailabilityWindowCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  professionalId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   endMinutes?: Prisma.SortOrder
@@ -397,6 +422,7 @@ export type AvailabilityWindowAvgOrderByAggregateInput = {
 export type AvailabilityWindowMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  professionalId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   endMinutes?: Prisma.SortOrder
@@ -407,6 +433,7 @@ export type AvailabilityWindowMaxOrderByAggregateInput = {
 export type AvailabilityWindowMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  professionalId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   startMinutes?: Prisma.SortOrder
   endMinutes?: Prisma.SortOrder
@@ -462,6 +489,48 @@ export type AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput = {
   deleteMany?: Prisma.AvailabilityWindowScalarWhereInput | Prisma.AvailabilityWindowScalarWhereInput[]
 }
 
+export type AvailabilityWindowCreateNestedManyWithoutProfessionalInput = {
+  create?: Prisma.XOR<Prisma.AvailabilityWindowCreateWithoutProfessionalInput, Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput> | Prisma.AvailabilityWindowCreateWithoutProfessionalInput[] | Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput[]
+  connectOrCreate?: Prisma.AvailabilityWindowCreateOrConnectWithoutProfessionalInput | Prisma.AvailabilityWindowCreateOrConnectWithoutProfessionalInput[]
+  createMany?: Prisma.AvailabilityWindowCreateManyProfessionalInputEnvelope
+  connect?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+}
+
+export type AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput = {
+  create?: Prisma.XOR<Prisma.AvailabilityWindowCreateWithoutProfessionalInput, Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput> | Prisma.AvailabilityWindowCreateWithoutProfessionalInput[] | Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput[]
+  connectOrCreate?: Prisma.AvailabilityWindowCreateOrConnectWithoutProfessionalInput | Prisma.AvailabilityWindowCreateOrConnectWithoutProfessionalInput[]
+  createMany?: Prisma.AvailabilityWindowCreateManyProfessionalInputEnvelope
+  connect?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+}
+
+export type AvailabilityWindowUpdateManyWithoutProfessionalNestedInput = {
+  create?: Prisma.XOR<Prisma.AvailabilityWindowCreateWithoutProfessionalInput, Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput> | Prisma.AvailabilityWindowCreateWithoutProfessionalInput[] | Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput[]
+  connectOrCreate?: Prisma.AvailabilityWindowCreateOrConnectWithoutProfessionalInput | Prisma.AvailabilityWindowCreateOrConnectWithoutProfessionalInput[]
+  upsert?: Prisma.AvailabilityWindowUpsertWithWhereUniqueWithoutProfessionalInput | Prisma.AvailabilityWindowUpsertWithWhereUniqueWithoutProfessionalInput[]
+  createMany?: Prisma.AvailabilityWindowCreateManyProfessionalInputEnvelope
+  set?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+  disconnect?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+  delete?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+  connect?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+  update?: Prisma.AvailabilityWindowUpdateWithWhereUniqueWithoutProfessionalInput | Prisma.AvailabilityWindowUpdateWithWhereUniqueWithoutProfessionalInput[]
+  updateMany?: Prisma.AvailabilityWindowUpdateManyWithWhereWithoutProfessionalInput | Prisma.AvailabilityWindowUpdateManyWithWhereWithoutProfessionalInput[]
+  deleteMany?: Prisma.AvailabilityWindowScalarWhereInput | Prisma.AvailabilityWindowScalarWhereInput[]
+}
+
+export type AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput = {
+  create?: Prisma.XOR<Prisma.AvailabilityWindowCreateWithoutProfessionalInput, Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput> | Prisma.AvailabilityWindowCreateWithoutProfessionalInput[] | Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput[]
+  connectOrCreate?: Prisma.AvailabilityWindowCreateOrConnectWithoutProfessionalInput | Prisma.AvailabilityWindowCreateOrConnectWithoutProfessionalInput[]
+  upsert?: Prisma.AvailabilityWindowUpsertWithWhereUniqueWithoutProfessionalInput | Prisma.AvailabilityWindowUpsertWithWhereUniqueWithoutProfessionalInput[]
+  createMany?: Prisma.AvailabilityWindowCreateManyProfessionalInputEnvelope
+  set?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+  disconnect?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+  delete?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+  connect?: Prisma.AvailabilityWindowWhereUniqueInput | Prisma.AvailabilityWindowWhereUniqueInput[]
+  update?: Prisma.AvailabilityWindowUpdateWithWhereUniqueWithoutProfessionalInput | Prisma.AvailabilityWindowUpdateWithWhereUniqueWithoutProfessionalInput[]
+  updateMany?: Prisma.AvailabilityWindowUpdateManyWithWhereWithoutProfessionalInput | Prisma.AvailabilityWindowUpdateManyWithWhereWithoutProfessionalInput[]
+  deleteMany?: Prisma.AvailabilityWindowScalarWhereInput | Prisma.AvailabilityWindowScalarWhereInput[]
+}
+
 export type AvailabilityWindowCreateWithoutTenantInput = {
   id?: string
   dayOfWeek: number
@@ -469,10 +538,12 @@ export type AvailabilityWindowCreateWithoutTenantInput = {
   endMinutes: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutWindowsInput
 }
 
 export type AvailabilityWindowUncheckedCreateWithoutTenantInput = {
   id?: string
+  professionalId?: string | null
   dayOfWeek: number
   startMinutes: number
   endMinutes: number
@@ -512,6 +583,7 @@ export type AvailabilityWindowScalarWhereInput = {
   NOT?: Prisma.AvailabilityWindowScalarWhereInput | Prisma.AvailabilityWindowScalarWhereInput[]
   id?: Prisma.UuidFilter<"AvailabilityWindow"> | string
   tenantId?: Prisma.UuidFilter<"AvailabilityWindow"> | string
+  professionalId?: Prisma.UuidNullableFilter<"AvailabilityWindow"> | string | null
   dayOfWeek?: Prisma.IntFilter<"AvailabilityWindow"> | number
   startMinutes?: Prisma.IntFilter<"AvailabilityWindow"> | number
   endMinutes?: Prisma.IntFilter<"AvailabilityWindow"> | number
@@ -519,8 +591,55 @@ export type AvailabilityWindowScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"AvailabilityWindow"> | Date | string
 }
 
+export type AvailabilityWindowCreateWithoutProfessionalInput = {
+  id?: string
+  dayOfWeek: number
+  startMinutes: number
+  endMinutes: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutAvailabilityWindowsInput
+}
+
+export type AvailabilityWindowUncheckedCreateWithoutProfessionalInput = {
+  id?: string
+  tenantId: string
+  dayOfWeek: number
+  startMinutes: number
+  endMinutes: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AvailabilityWindowCreateOrConnectWithoutProfessionalInput = {
+  where: Prisma.AvailabilityWindowWhereUniqueInput
+  create: Prisma.XOR<Prisma.AvailabilityWindowCreateWithoutProfessionalInput, Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput>
+}
+
+export type AvailabilityWindowCreateManyProfessionalInputEnvelope = {
+  data: Prisma.AvailabilityWindowCreateManyProfessionalInput | Prisma.AvailabilityWindowCreateManyProfessionalInput[]
+  skipDuplicates?: boolean
+}
+
+export type AvailabilityWindowUpsertWithWhereUniqueWithoutProfessionalInput = {
+  where: Prisma.AvailabilityWindowWhereUniqueInput
+  update: Prisma.XOR<Prisma.AvailabilityWindowUpdateWithoutProfessionalInput, Prisma.AvailabilityWindowUncheckedUpdateWithoutProfessionalInput>
+  create: Prisma.XOR<Prisma.AvailabilityWindowCreateWithoutProfessionalInput, Prisma.AvailabilityWindowUncheckedCreateWithoutProfessionalInput>
+}
+
+export type AvailabilityWindowUpdateWithWhereUniqueWithoutProfessionalInput = {
+  where: Prisma.AvailabilityWindowWhereUniqueInput
+  data: Prisma.XOR<Prisma.AvailabilityWindowUpdateWithoutProfessionalInput, Prisma.AvailabilityWindowUncheckedUpdateWithoutProfessionalInput>
+}
+
+export type AvailabilityWindowUpdateManyWithWhereWithoutProfessionalInput = {
+  where: Prisma.AvailabilityWindowScalarWhereInput
+  data: Prisma.XOR<Prisma.AvailabilityWindowUpdateManyMutationInput, Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalInput>
+}
+
 export type AvailabilityWindowCreateManyTenantInput = {
   id?: string
+  professionalId?: string | null
   dayOfWeek: number
   startMinutes: number
   endMinutes: number
@@ -535,10 +654,12 @@ export type AvailabilityWindowUpdateWithoutTenantInput = {
   endMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  professional?: Prisma.ProfessionalUpdateOneWithoutWindowsNestedInput
 }
 
 export type AvailabilityWindowUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   endMinutes?: Prisma.IntFieldUpdateOperationsInput | number
@@ -548,6 +669,47 @@ export type AvailabilityWindowUncheckedUpdateWithoutTenantInput = {
 
 export type AvailabilityWindowUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  endMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AvailabilityWindowCreateManyProfessionalInput = {
+  id?: string
+  tenantId: string
+  dayOfWeek: number
+  startMinutes: number
+  endMinutes: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AvailabilityWindowUpdateWithoutProfessionalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  endMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutAvailabilityWindowsNestedInput
+}
+
+export type AvailabilityWindowUncheckedUpdateWithoutProfessionalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  endMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AvailabilityWindowUncheckedUpdateManyWithoutProfessionalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   endMinutes?: Prisma.IntFieldUpdateOperationsInput | number
@@ -560,39 +722,46 @@ export type AvailabilityWindowUncheckedUpdateManyWithoutTenantInput = {
 export type AvailabilityWindowSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tenantId?: boolean
+  professionalId?: boolean
   dayOfWeek?: boolean
   startMinutes?: boolean
   endMinutes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  professional?: boolean | Prisma.AvailabilityWindow$professionalArgs<ExtArgs>
 }, ExtArgs["result"]["availabilityWindow"]>
 
 export type AvailabilityWindowSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tenantId?: boolean
+  professionalId?: boolean
   dayOfWeek?: boolean
   startMinutes?: boolean
   endMinutes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  professional?: boolean | Prisma.AvailabilityWindow$professionalArgs<ExtArgs>
 }, ExtArgs["result"]["availabilityWindow"]>
 
 export type AvailabilityWindowSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tenantId?: boolean
+  professionalId?: boolean
   dayOfWeek?: boolean
   startMinutes?: boolean
   endMinutes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  professional?: boolean | Prisma.AvailabilityWindow$professionalArgs<ExtArgs>
 }, ExtArgs["result"]["availabilityWindow"]>
 
 export type AvailabilityWindowSelectScalar = {
   id?: boolean
   tenantId?: boolean
+  professionalId?: boolean
   dayOfWeek?: boolean
   startMinutes?: boolean
   endMinutes?: boolean
@@ -600,25 +769,30 @@ export type AvailabilityWindowSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AvailabilityWindowOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "dayOfWeek" | "startMinutes" | "endMinutes" | "createdAt" | "updatedAt", ExtArgs["result"]["availabilityWindow"]>
+export type AvailabilityWindowOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "professionalId" | "dayOfWeek" | "startMinutes" | "endMinutes" | "createdAt" | "updatedAt", ExtArgs["result"]["availabilityWindow"]>
 export type AvailabilityWindowInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  professional?: boolean | Prisma.AvailabilityWindow$professionalArgs<ExtArgs>
 }
 export type AvailabilityWindowIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  professional?: boolean | Prisma.AvailabilityWindow$professionalArgs<ExtArgs>
 }
 export type AvailabilityWindowIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  professional?: boolean | Prisma.AvailabilityWindow$professionalArgs<ExtArgs>
 }
 
 export type $AvailabilityWindowPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AvailabilityWindow"
   objects: {
     tenant: Prisma.$TenantPayload<ExtArgs>
+    professional: Prisma.$ProfessionalPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     tenantId: string
+    professionalId: string | null
     dayOfWeek: number
     startMinutes: number
     endMinutes: number
@@ -1019,6 +1193,7 @@ readonly fields: AvailabilityWindowFieldRefs;
 export interface Prisma__AvailabilityWindowClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  professional<T extends Prisma.AvailabilityWindow$professionalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AvailabilityWindow$professionalArgs<ExtArgs>>): Prisma.Prisma__ProfessionalClient<runtime.Types.Result.GetResult<Prisma.$ProfessionalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1050,6 +1225,7 @@ export interface Prisma__AvailabilityWindowClient<T, Null = never, ExtArgs exten
 export interface AvailabilityWindowFieldRefs {
   readonly id: Prisma.FieldRef<"AvailabilityWindow", 'String'>
   readonly tenantId: Prisma.FieldRef<"AvailabilityWindow", 'String'>
+  readonly professionalId: Prisma.FieldRef<"AvailabilityWindow", 'String'>
   readonly dayOfWeek: Prisma.FieldRef<"AvailabilityWindow", 'Int'>
   readonly startMinutes: Prisma.FieldRef<"AvailabilityWindow", 'Int'>
   readonly endMinutes: Prisma.FieldRef<"AvailabilityWindow", 'Int'>
@@ -1453,6 +1629,25 @@ export type AvailabilityWindowDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many AvailabilityWindows to delete.
    */
   limit?: number
+}
+
+/**
+ * AvailabilityWindow.professional
+ */
+export type AvailabilityWindow$professionalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Professional
+   */
+  select?: Prisma.ProfessionalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Professional
+   */
+  omit?: Prisma.ProfessionalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProfessionalInclude<ExtArgs> | null
+  where?: Prisma.ProfessionalWhereInput
 }
 
 /**

@@ -18,6 +18,15 @@ export const ACTIVE_SUBSCRIPTION_STATUSES: readonly SubscriptionStatus[] = [
   'TRIALING',
 ];
 
+/** Lançado quando uma operação exige assinatura ativa e o tenant não tem.
+ * Definido no núcleo worker-safe — o worker de respostas também lança. */
+export class NoActiveSubscriptionError extends Error {
+  constructor() {
+    super('Nenhuma assinatura ativa para este tenant');
+    this.name = 'NoActiveSubscriptionError';
+  }
+}
+
 /** Gate de assinatura ativa com query direta (sem memoização). */
 export async function tenantHasActiveSubscription(tenantId: string): Promise<boolean> {
   const subscription = await prisma.subscription.findUnique({

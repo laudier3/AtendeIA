@@ -4,7 +4,11 @@ import { useActionState, useState, type FormEvent } from 'react';
 import { CirclePlus, Loader2, Trash2 } from 'lucide-react';
 
 import { Button } from '@smartatende/ui';
-import { saveAvailabilityAction, type AvailabilityState } from '@/app/actions/agenda';
+import {
+  saveAvailabilityAction,
+  saveProfessionalWindowsAction,
+  type AvailabilityState,
+} from '@/app/actions/agenda';
 import { Banner } from '@/components/auth/fields';
 
 /** Rótulos dos dias — duplicados aqui de propósito: scheduling-core
@@ -61,17 +65,19 @@ const MAX_WINDOWS = 70;
  * Grade semanal de horários disponíveis (7 dias × janelas início/fim em
  * slots de 30 min). Cada linha sempre carrega valores completos (selects);
  * a serialização só acontece no submit e a action revalida tudo com Zod.
- * A IA usa esta grade para oferecer horários no WhatsApp.
+ * A IA usa esta grade para oferecer horários no WhatsApp. Com
+ * `professionalId`, edita a grade PRÓPRIA de um profissional (a ação
+ * salva escopada por ele — a grade geral do tenant não é tocada).
  */
 export function AvailabilityForm({
   initial,
+  professionalId,
 }: {
   initial: readonly { dayOfWeek: number; startMinutes: number; endMinutes: number }[];
+  professionalId?: string;
 }) {
-  const [state, action, isPending] = useActionState<AvailabilityState, FormData>(
-    saveAvailabilityAction,
-    {},
-  );
+  const saveAction = professionalId ? saveProfessionalWindowsAction : saveAvailabilityAction;
+  const [state, action, isPending] = useActionState<AvailabilityState, FormData>(saveAction, {});
   const [windowsByDay, setWindowsByDay] = useState<WindowRow[][]>(() => groupByDay(initial));
   const [clientError, setClientError] = useState<string | null>(null);
 
@@ -132,6 +138,7 @@ export function AvailabilityForm({
 
   return (
     <form action={action} onSubmit={handleSubmit} noValidate className="space-y-5">
+      {professionalId ? <input type="hidden" name="professionalId" value={professionalId} /> : null}
       <input type="hidden" name="windowsJson" value={windowsJson} />
 
       {state.message ? (
@@ -230,6 +237,8 @@ export function AvailabilityForm({
               <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden="true" />
               Salvando…
             </>
+          ) : professionalId ? (
+            'Salvar grade do profissional'
           ) : (
             'Salvar grade de horários'
           )}

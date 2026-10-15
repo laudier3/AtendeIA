@@ -127,6 +127,14 @@ export type AIAgent = Prisma.AIAgentModel
  */
 export type AgentCommand = Prisma.AgentCommandModel
 /**
+ * Model Professional
+ * Profissional do tenant (Feature 5 — agenda por profissional). Vincula
+ * serviços e tem janelas/bloqueios PRÓPRIOS; desativar NÃO apaga histórico
+ * (agendamentos e bloqueios ficam — a grade para de oferecê-lo). O nome é
+ * único por tenant (reative em vez de recadastrar).
+ */
+export type Professional = Prisma.ProfessionalModel
+/**
  * Model Service
  * Serviço/produto do tenant (Fase 6 — base futura da agenda). Consultado
  * pela tool get_services da IA em tempo real (anti-alucinação: nunca no
@@ -175,16 +183,28 @@ export type AIUsage = Prisma.AIUsageModel
  * (0=domingo…6=sábado) com faixa em MINUTOS desde a meia-noite (ex.: 480–1080
  * = 08h–18h) — vale para TODAS as semanas, sem exceção por data. Os slots
  * efetivos (30 min) são derivados das janelas no service layer.
+ * `professionalId` NULL = grade GERAL do tenant (fallback quando o
+ * profissional não tem grade própria; também o único uso de tenants sem
+ * profissionais cadastrados).
  */
 export type AvailabilityWindow = Prisma.AvailabilityWindowModel
+/**
+ * Model ProfessionalBlock
+ * Bloqueio pontual de um profissional: dia inteiro (start/end nulos —
+ * férias/folga) ou faixa de horário (pausa/compromisso). Validação das
+ * faixas (múltiplos de 30, end > start) no service layer.
+ */
+export type ProfessionalBlock = Prisma.ProfessionalBlockModel
 /**
  * Model Appointment
  * Agendamento confirmado (a IA marca direto — sem aprovação humana).
  * `date` é 'YYYY-MM-DD' do fuso de BRASÍLIA (nunca UTC: 23h BRT já é o dia
  * seguinte em UTC) e `startMinutes` o início do slot de 30 min. O unique
- * (tenantId, date, startMinutes) é a proteção estrutural contra
- * double-booking em corrida; cancelar = DELETE (o audit log guarda o
- * histórico e o slot libera).
+ * (tenantId, date, startMinutes, professionalId) é a proteção estrutural
+ * contra double-booking em corrida; um índice parcial (raw SQL na
+ * migração) cobre o caso geral com professionalId NULL (Postgres trata
+ * NULLs como distintos em unique). Cancelar = DELETE (o audit log guarda
+ * o histórico e o slot libera).
  */
 export type Appointment = Prisma.AppointmentModel
 /**

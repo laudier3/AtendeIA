@@ -13,10 +13,12 @@ import {
   formatBrazilDateTime,
   generateSlotsForDay,
   getBrazilDateParts,
+  isSlotBlocked,
   MAX_SCHEDULE_AHEAD_MS,
   MIN_SCHEDULE_AHEAD_MS,
   minutesToTimeLabel,
   timeLabelToMinutes,
+  validateBlockRange,
   weekdayOfDate,
 } from '@/lib/agenda/scheduling-core';
 
@@ -152,5 +154,52 @@ describe('campanhas: BRT fixo (UTC-3, sem DST desde 2019)', () => {
   it('constantes do agendamento: +5min de antecedência e horizonte de 30 dias', () => {
     expect(MIN_SCHEDULE_AHEAD_MS).toBe(5 * 60 * 1000);
     expect(MAX_SCHEDULE_AHEAD_MS).toBe(30 * 24 * 60 * 60 * 1000);
+  });
+});
+
+describe('validateBlockRange (pausas/férias do profissional — puro)', () => {
+  it('dia inteiro (ambos nulos) é válido', () => {
+    expect(validateBlockRange({ startMinutes: null, endMinutes: null })).toBeNull();
+  });
+
+  it('faixa alinhada aos 30 min com início antes do fim é válida', () => {
+    expect(validateBlockRange({ startMinutes: 720, endMinutes: 780 })).toBeNull();
+    expect(validateBlockRange({ startMinutes: 0, endMinutes: 1440 })).toBeNull();
+  });
+
+  it('só um dos extremos informado → erro (ou ambos ou nenhum)', () => {
+    expect(validateBlockRange({ startMinutes: 720, endMinutes: null })).toMatch(/dois horários/);
+    expect(validateBlockRange({ startMinutes: null, endMinutes: 780 })).toMatch(/dois horários/);
+  });
+
+  it('início >= fim, fora do dia ou desalinhado dos 30 min → erro', () => {
+    expect(validateBlockRange({ startMinutes: 780, endMinutes: 780 })).toMatch(/inválidos/);
+    expect(validateBlockRange({ startMinutes: 800, endMinutes: 700 })).toMatch(/inválidos/);
+    expect(validateBlockRange({ startMinutes: -30, endMinutes: 60 })).toMatch(/inválidos/);
+    expect(validateBlockRange({ startMinutes: 1380, endMinutes: 1500 })).toMatch(/inválidos/);
+    expect(validateBlockRange({ startMinutes: 700, endMinutes: 770 })).toMatch(/30 minutos/);
+  });
+});
+
+describe('isSlotBlocked (puro)', () => {
+  const BLOCKS = [
+    { date: '2026-01-12', startMinutes: null, endMinutes: null }, // dia inteiro
+    { date: '2026-01-13', startMinutes: 600, endMinutes: 720 }, // 10:00–12:00
+  ];
+
+  it('dia inteiro bloqueia qualquer slot da data', () => {
+    expect(isSlotBlocked(BLOCKS, '2026-01-12', 0)).toBe(true);
+    expect(isSlotBlocked(BLOCKS, '2026-01-12', 1410)).toBe(true);
+  });
+
+  it('faixa parcial bloqueia só slots contidos nela (fim exclusivo)', () => {
+    expect(isSlotBlocked(BLOCKS, '2026-01-13', 600)).toBe(true); // 10:00
+    expect(isSlotBlocked(BLOCKS, '2026-01-13', 690)).toBe(true); // 11:30
+    expect(isSlotBlocked(BLOCKS, '2026-01-13', 570)).toBe(false); // 09:30 fora
+    expect(isSlotBlocked(BLOCKS, '2026-01-13', 720)).toBe(false); // 12:00 começa no fim
+  });
+
+  it('outra data ignora os bloqueios', () => {
+    expect(isSlotBlocked(BLOCKS, '2026-01-14', 600)).toBe(false);
   });
 });

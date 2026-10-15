@@ -16,15 +16,11 @@ import { refreshSubscriptionFromStripe } from '@/lib/billing/stripe';
 // Núcleo sem server-only (worker-safe) — re-exportado aqui para quem
 // importa de `subscription.ts` continuar funcionando sem mudanças.
 import { ACTIVE_SUBSCRIPTION_STATUSES } from './subscription-core';
-export { ACTIVE_SUBSCRIPTION_STATUSES, tenantHasActiveSubscription } from './subscription-core';
-
-/** Lançado quando uma operação exige assinatura ativa e o tenant não tem. */
-export class NoActiveSubscriptionError extends Error {
-  constructor() {
-    super('Nenhuma assinatura ativa para este tenant');
-    this.name = 'NoActiveSubscriptionError';
-  }
-}
+export {
+  ACTIVE_SUBSCRIPTION_STATUSES,
+  NoActiveSubscriptionError,
+  tenantHasActiveSubscription,
+} from './subscription-core';
 
 export type TenantSubscription = {
   status: 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'TRIALING';

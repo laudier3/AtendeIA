@@ -512,6 +512,50 @@ async function main(): Promise<void> {
     },
   });
 
+  // Tenant dedicado ao e2e da agenda com profissionais (Feature 5): o spec
+  // cria profissionais/bloqueios/agendamentos REAIS e o resíduo não pode
+  // contaminar a demo — o STARTER dá limite de 2 profissionais ativos.
+  const agendaE2ETenant = await prisma.tenant.upsert({
+    where: { slug: 'agenda-e2e' },
+    update: {},
+    create: {
+      slug: 'agenda-e2e',
+      name: 'Agenda E2E',
+      plan: { connect: { code: 'STARTER' } },
+    },
+  });
+
+  const agendaE2EUser = await prisma.user.upsert({
+    where: { email: 'owner@agenda-e2e.smartatende.local' },
+    update: { passwordHash: await hashPassword('Demo1234'), emailVerifiedAt: new Date() },
+    create: {
+      email: 'owner@agenda-e2e.smartatende.local',
+      name: 'Dono da Agenda E2E',
+      passwordHash: await hashPassword('Demo1234'),
+      emailVerifiedAt: new Date(),
+    },
+  });
+
+  await prisma.userTenant.upsert({
+    where: {
+      userId_tenantId: { userId: agendaE2EUser.id, tenantId: agendaE2ETenant.id },
+    },
+    update: {},
+    create: { userId: agendaE2EUser.id, tenantId: agendaE2ETenant.id, role: 'OWNER' },
+  });
+
+  await prisma.subscription.upsert({
+    where: { tenantId: agendaE2ETenant.id },
+    update: {},
+    create: {
+      tenantId: agendaE2ETenant.id,
+      planId: starterPlan.id,
+      status: 'ACTIVE',
+      currentPeriodStart: new Date(),
+      currentPeriodEnd: new Date(Date.now() + 30 * DAY_MS),
+    },
+  });
+
   // Agente de IA padrão da Clínica Demo (spec §9) — usado pelo chat /painel/ia.
   await prisma.aIAgent.upsert({
     where: { id: '00000000-0000-4000-8000-000000000001' },
