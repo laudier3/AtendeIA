@@ -49,6 +49,23 @@ export class EvolutionNotConfiguredError extends Error {
 /** QR do provedor expira em ~1 minuto; tratamos como vencido antes. */
 export const EVOLUTION_QR_TTL_MS = 45_000;
 
+/**
+ * Cooldown entre chamadas a /instance/connect quando o QR AINDA NÃO foi
+ * gerado. Cada GET /instance/connect na Evolution 2.2.3 real REINICIA a
+ * tentativa de conexão do Baileys (o ChannelStartupService sobe de novo)
+ * — o polling de 5s do card, sem cooldown, mata a sessão antes do QR
+ * nascer (observado em produção: startup em loop e count preso em 0).
+ * O QR gravado pelo webhook continua sendo servido em TODO poll: o
+ * cooldown poupa apenas a chamada ao provedor, não a leitura.
+ */
+const QR_FETCH_COOLDOWN_MS = 30_000;
+const lastQrFetchAt = new Map<string, number>();
+
+/** Zera o cooldown (testes/operação — um poll extra no pior caso). */
+export function resetQrFetchCooldown(): void {
+  lastQrFetchAt.clear();
+}
+
 /** Estados em que o QR pode (re)aparecer: aguardando scan ou desconectado. */
 const QR_REFRESHABLE_STATES = ['CONNECTING', 'DISCONNECTED'] as const;
 
@@ -132,6 +149,7 @@ function webhookUrlFor(instanceName: string): string {
 
 type EvolutionInstanceRow = {
   id: string;
+  tenantId: string;
   instanceName: string;
   tokenEncrypted: string | null;
   qrEncrypted: string | null;
@@ -160,6 +178,10 @@ async function fetchAndStoreQr(
   authSecret: string,
   instance: EvolutionInstanceRow,
 ): Promise<{ base64: string; count: number; generatedAt: Date } | null> {
+  // Marca ANTES da chamada: todo caminho que fala com /instance/connect
+  // (clique do usuário ou polling) conta para o cooldown do poll seguinte.
+  lastQrFetchAt.set(instance.tenantId, Date.now());
+
   let payload: unknown;
   try {
     payload = await evolutionFetchQrCode(config.baseUrl, config.apikey, instance.instanceName);
@@ -310,6 +332,7 @@ export async function connectEvolutionInstance(tenantId: string): Promise<Evolut
 
   const instance: EvolutionInstanceRow = {
     id: instanceId,
+    tenantId,
     instanceName,
     tokenEncrypted: encryptSecret(instanceToken, authSecret),
     qrEncrypted: null,
@@ -426,14 +449,23 @@ export async function getEvolutionQr(
       ? Date.now() - instance.qrGeneratedAt.getTime()
       : Number.POSITIVE_INFINITY;
     if (options.force || instance.qrEncrypted === null || age >= EVOLUTION_QR_TTL_MS) {
-      const config = evolutionConfig();
-      if (config) {
-        try {
-          await fetchAndStoreQr(config, requireAuthSecret(), instance);
-        } catch (error) {
-          // Evolution fora do ar: devolve o QR antigo (se houver) e o
-          // client mostra o aviso — nunca derruba o polling com 500.
-          console.warn('[evolution] falha ao atualizar QR (mantendo o atual):', error);
+      // Cooldown SÓ no caso sem-QR-gravado: cada connect reinicia a sessão
+      // do Baileys na Evolution real (churn mata o QR antes de nascer).
+      // Com QR já gravado, o TTL já limita a cadência ao ritmo de
+      // expiração do QR — refresh esperado, sem cooldown. `force` ignora.
+      const noQrYet = instance.qrEncrypted === null;
+      const last = lastQrFetchAt.get(tenantId) ?? 0;
+      const throttled = noQrYet && !options.force && Date.now() - last < QR_FETCH_COOLDOWN_MS;
+      if (!throttled) {
+        const config = evolutionConfig();
+        if (config) {
+          try {
+            await fetchAndStoreQr(config, requireAuthSecret(), instance);
+          } catch (error) {
+            // Evolution fora do ar: devolve o QR antigo (se houver) e o
+            // client mostra o aviso — nunca derruba o polling com 500.
+            console.warn('[evolution] falha ao atualizar QR (mantendo o atual):', error);
+          }
         }
       }
     }

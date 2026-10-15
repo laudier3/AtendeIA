@@ -25,6 +25,7 @@ import {
   disconnectEvolutionInstance,
   getEvolutionInstanceForWebhook,
   getEvolutionQr,
+  resetQrFetchCooldown,
   EvolutionNotConfiguredError,
 } from '@/lib/evolution/evolution-instance';
 import { EvolutionApiError } from '@/lib/evolution/evolution-client';
@@ -303,6 +304,52 @@ describe('connectEvolutionInstance', () => {
     const { instance, qr } = await getEvolutionQr(tenantId);
     expect(instance?.state).toBe('CONNECTING');
     expect(qr).toBeNull();
+  });
+
+  it('sem QR ainda, o polling respeita o cooldown (não reinicia o Baileys a cada poll)', async () => {
+    // Cada GET /instance/connect REINICIA a sessão do Baileys na Evolution
+    // real — o polling de 5s sem cooldown mata o QR antes de nascer (loop
+    // de ChannelStartupService + count preso em 0, visto em produção).
+    // O clique (connect) e o `force` SEMPRE falam com o provedor; só o
+    // polling sem-QR espera o cooldown.
+    let connectCalls = 0;
+    fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/instance/create')) {
+        return jsonResponse({ instance: { instanceName: 'criada' } });
+      }
+      if (url.includes('/webhook/set/')) {
+        return jsonResponse({ webhook: { url: 'ok' } });
+      }
+      if (url.includes('/instance/connect/')) {
+        connectCalls += 1;
+        return jsonResponse({ count: 0 });
+      }
+      throw new Error(`fetch inesperado no teste: ${String(init?.method)} ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const tenantId = await seedTenant('evo-cooldown');
+    await seedSubscription(tenantId);
+
+    await connectEvolutionInstance(tenantId); // connect #1 (marca o cooldown)
+    expect(connectCalls).toBe(1);
+
+    // Poll logo em seguida (card de 5s): NÃO repete o connect — sem isso,
+    // cada poll reiniciaria a sessão do Baileys antes do QR nascer.
+    const first = await getEvolutionQr(tenantId);
+    expect(first.qr).toBeNull();
+    expect(first.instance?.state).toBe('CONNECTING');
+    expect(connectCalls).toBe(1);
+
+    // force (botão "Gerar novo QR") IGNORA o cooldown.
+    await getEvolutionQr(tenantId, { force: true });
+    expect(connectCalls).toBe(2);
+
+    // Cooldown vencido: o polling volta a tentar sozinho.
+    resetQrFetchCooldown();
+    await getEvolutionQr(tenantId);
+    expect(connectCalls).toBe(3);
   });
 
   it('sem assinatura ativa → NoActiveSubscriptionError e NADA é criado (nem remoto)', async () => {
