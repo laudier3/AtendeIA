@@ -43,6 +43,50 @@ services:
       timeout: 3s
       retries: 10
 
+  # Evolution API — canal WhatsApp alternativo (QR Code / Baileys).
+  # A chave AUTHENTICATION_API_KEY precisa ser a MESMA do EVOLUTION_API_KEY
+  # do .env (o app autentica com ela). Fica SÓ na rede interna do compose
+  # (nenhuma porta pública): o web/worker chamam http://evolution:8080.
+  # 127.0.0.1:8090 é para debug/túnel SSH do dono — nunca expor na internet.
+  evolution:
+    image: evoapicloud/evolution-api:v2.2.3
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      SERVER_URL: http://evolution:8080
+      SERVER_PORT: '8080'
+      SERVER_TYPE: http
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:-}
+      DATABASE_PROVIDER: postgresql
+      # Banco separado (evolution_api) no MESMO postgres do stack — os
+      # backups existentes já cobrem. O banco é criado no host do deploy.
+      DATABASE_CONNECTION_URI: postgresql://smartatende:${POSTGRES_PASSWORD:-smartatende}@postgres:5432/evolution_api?schema=evolution_api
+      CACHE_REDIS_ENABLED: 'false'
+      LOG_LEVEL: 'ERROR,WARN,INFO'
+      LOG_BAILEYS: 'error'
+      TELEMETRY_ENABLED: 'false'
+    expose:
+      - '8080'
+    ports:
+      # Debug/túnel do dono (nunca 0.0.0.0 — a API autentica por apikey,
+      # mas QR/sessões de WhatsApp não têm motivo para ficar expostos).
+      - '127.0.0.1:8090:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # wget pode não existir na imagem — usa o próprio node (fetch global).
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "fetch(''http://127.0.0.1:8080/'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
   # One-shot: aplica migrations + seed e sai. Não reinicia.
   migrate:
     build:
