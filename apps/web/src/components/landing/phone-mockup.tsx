@@ -122,8 +122,9 @@ export function PhoneMockup() {
         </div>
       </div>
 
-      {/* Chips flutuantes */}
-      <FloatingChip icon={Zap} label="IA respondeu em 2s" className="-left-6 top-14 sm:-left-12" />
+      {/* Chips flutuantes: offsets negativos pendem do frame do celular;
+          no mobile a base é menor para o chip não escapar do viewport. */}
+      <FloatingChip icon={Zap} label="IA respondeu em 2s" className="-left-2 top-14 sm:-left-12" />
       <FloatingChip icon={Check} label="Lead capturado" className="-right-4 top-36 sm:-right-10" />
       <FloatingChip
         icon={MessageCircle}

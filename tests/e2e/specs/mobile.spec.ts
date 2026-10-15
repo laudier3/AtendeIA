@@ -37,6 +37,10 @@ const PAINEL_PAGES = [
   '/painel/integracoes',
   '/painel/configuracoes',
   '/painel/leads',
+  // Planos: a seção vive em /painel#planos (o carrossel mobile é
+  // auditado no teste dedicado). /painel/planos é 404 e /painel/planos/
+  // cartoes redireciona de volta para #planos quando não há customer
+  // Stripe — rota coberta por teste próprio abaixo.
 ];
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -77,10 +81,66 @@ async function expectNoHorizontalOverflow(page: Page): Promise<void> {
     .toBeLessThanOrEqual(1);
 }
 
+/** Auditoria visual elementar (Feature 6): nenhum elemento visível pode
+ * sangrar para fora do viewport na horizontal — o documento pode não
+ * rolar e ainda assim um card/texto escapar cortado. Carrosséis são a
+ * exceção declarada: filhos de container com overflow-x rolável ficam
+ * fora da checagem (é a mecânica deles). */
+async function expectNoElementBleed(page: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const vw = window.innerWidth;
+          const offenders: string[] = [];
+          for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+            const style = getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden') continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) continue;
+            // Decorativos (blobs, glows de fundo) sangram por design e são
+            // recortados — só conteúdo visível conta: texto, controles,
+            // links, mídia.
+            if (
+              (el.textContent ?? '').trim() === '' &&
+              !el.querySelector('input, select, textarea, button, a, img, video, iframe')
+            ) {
+              continue;
+            }
+            let parent = el.parentElement;
+            let scrollable = false;
+            while (parent && parent !== document.body) {
+              const ps = getComputedStyle(parent);
+              if (
+                /(auto|scroll)/.test(ps.overflowX) &&
+                parent.scrollWidth > parent.clientWidth + 1
+              ) {
+                scrollable = true;
+                break;
+              }
+              parent = parent.parentElement;
+            }
+            if (scrollable) continue;
+            if (rect.right > vw + 1 || rect.left < -1) {
+              const tag = el.tagName.toLowerCase();
+              const cls = typeof el.className === 'string' ? el.className.split(' ')[0] : 'svg';
+              offenders.push(
+                `<${tag}${cls ? `.${cls}` : ''}> left=${Math.round(rect.left)} right=${Math.round(rect.right)}`,
+              );
+            }
+          }
+          return offenders.slice(0, 5);
+        }),
+      { message: `elemento sangrando o viewport em ${page.url()}`, timeout: 10_000 },
+    )
+    .toHaveLength(0);
+}
+
 test('páginas do site sem rolagem horizontal em 390px', async ({ page }) => {
   for (const url of SITE_PAGES) {
     await page.goto(url);
     await expectNoHorizontalOverflow(page);
+    await expectNoElementBleed(page);
   }
 });
 
@@ -90,6 +150,7 @@ test('páginas do painel sem rolagem horizontal em 390px', async ({ page }) => {
   for (const url of PAINEL_PAGES) {
     await page.goto(url);
     await expectNoHorizontalOverflow(page);
+    await expectNoElementBleed(page);
   }
 
   // Detalhe de lead: usa o primeiro contato real do seed. goto em vez de
@@ -120,4 +181,81 @@ test('drawer mobile abre e navega para Agenda', async ({ page }) => {
 
   // Navegar pelo menu fecha o drawer.
   await expect(drawer).toHaveCount(0);
+});
+
+// ── Feature 6 (auditoria mobile/visual): tablet, carrossel e forms ──
+
+test.describe('tablet 768px', () => {
+  test.use({ viewport: { width: 768, height: 1024 } });
+
+  test('páginas do painel sem rolagem horizontal em 768px', async ({ page }) => {
+    await loginDemo(page);
+    for (const url of PAINEL_PAGES) {
+      await page.goto(url);
+      await expectNoHorizontalOverflow(page);
+      await expectNoElementBleed(page);
+    }
+  });
+});
+
+test('cartões sem customer Stripe voltam para os planos (#planos)', async ({ page }) => {
+  await loginDemo(page);
+  // O seed mantém stripeCustomerId NULL de propósito (nunca houve
+  // checkout): o redirect() do servidor vira navegação client-side para
+  // /painel#planos — espera a aterrissagem, não o goto.
+  await page.goto('/painel/planos/cartoes');
+  await page.waitForURL('**/painel#planos');
+  await expect(page.getByRole('heading', { name: 'Planos', level: 2 })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});
+
+test('carrossel de planos no mobile: desliza até o último plano sem vazar o documento', async ({
+  page,
+}) => {
+  await loginDemo(page);
+  await page.goto('/painel#planos');
+  await expectNoHorizontalOverflow(page);
+
+  const carousel = page.locator('section[aria-label="Planos"] .overflow-x-auto');
+  await expect(carousel).toBeVisible();
+
+  // Em 390px há mais card do que tela: o carrossel é deslizável.
+  await expect
+    .poll(() => carousel.evaluate((el) => el.scrollWidth - el.clientWidth), {
+      message: 'carrossel deveria ter conteúdo além da largura em 390px',
+      timeout: 10_000,
+    })
+    .toBeGreaterThan(0);
+
+  // O último plano é alcançável deslizando (scrollIntoView rola o
+  // container) e o documento continua sem rolagem horizontal.
+  const lastCard = carousel.locator('.snap-start').last();
+  await lastCard.scrollIntoViewIfNeeded();
+  await expect(lastCard).toBeInViewport();
+  await expectNoHorizontalOverflow(page);
+});
+
+test('agenda no mobile: cadastro de profissional abre com campos empilhados', async ({ page }) => {
+  await loginDemo(page);
+  await page.goto('/painel/agenda');
+  await expectNoHorizontalOverflow(page);
+
+  // Abre o formulário de cadastro (não submete — a demo permanece limpa)
+  // e confere que nome/cargo estão visíveis sem quebrar o layout.
+  const novo = page.getByRole('button', { name: 'Novo profissional' });
+  await expect(novo).toBeVisible();
+  await novo.click();
+  await expect(page.getByLabel('Nome')).toBeVisible();
+  await expect(page.getByLabel('Cargo (opcional)')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  // O formulário de agendamento manual também empilha sem overflow.
+  // (Role textbox: 'Horário' também casa o título da seção "Horários
+  // disponíveis" — o escopo desambigua.)
+  await expect(
+    page
+      .locator('section[aria-label="Agendar manualmente"]')
+      .getByRole('textbox', { name: 'Horário' }),
+  ).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 });
