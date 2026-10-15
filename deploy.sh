@@ -129,6 +129,10 @@ OVERRIDE="$APP_DIR/infra/docker/docker-compose.override.yml"
 # Chave publicável da Stripe (checkout embutido): NEXT_PUBLIC_* é inlinado
 # no BUILD do web — sem isso o botão de assinar aparece desabilitado.
 STRIPE_PK=$(grep -E '^NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=[^[:space:]]+' "$ENV_FILE" | tail -1 | cut -d= -f2- || true)
+# Chave da Evolution API (canal WhatsApp alternativo): o serviço evolution
+# exige o nome AUTHENTICATION_API_KEY — o .env guarda como EVOLUTION_API_KEY
+# e o override converte. Vazia = serviço fica com o default do compose (dev).
+EVOLUTION_KEY=$(grep -E '^EVOLUTION_API_KEY=[^[:space:]]+' "$ENV_FILE" | tail -1 | cut -d= -f2- || true)
 cat > "$OVERRIDE" <<EOF
 # GERADO pelo deploy.sh — NÃO editar nem commitar (contém secrets).
 services:
@@ -157,6 +161,17 @@ services:
   nginx:
     ports: !override ['127.0.0.1:${NGINX_INTERNAL_PORT}:80']
 EOF
+# Evolution API (canal WhatsApp alternativo): a chave do .env e a senha do
+# banco entram SÓ aqui (o compose principal usa defaults de dev — o compose
+# não interpola ${POSTGRES_PASSWORD} do .env da raiz, só env_file).
+if [ -n "${EVOLUTION_KEY:-}" ]; then
+  cat >> "$OVERRIDE" <<INNER
+  evolution:
+    environment:
+      AUTHENTICATION_API_KEY: ${EVOLUTION_KEY}
+      DATABASE_CONNECTION_URI: postgresql://smartatende:${DB_PASSWORD}@postgres:5432/evolution_api?schema=evolution_api
+INNER
+fi
 chmod 600 "$OVERRIDE"
 ok "override gravado (⚠ trocar POSTGRES_PASSWORD depois do 1º up exige recriar o volume: docker compose down -v)"
 

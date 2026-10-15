@@ -51,9 +51,11 @@ services:
   evolution:
     image: evoapicloud/evolution-api:v2.2.3
     restart: unless-stopped
-    env_file:
-      - ../../.env
     environment:
+      # Sem env_file aqui de propósito: o container NÃO recebe os secrets
+      # do app (Stripe/WhatsApp do .env). A chave e a senha do banco de
+      # produção entram via docker-compose.override.yml (gerado pelo
+      # deploy.sh) — abaixo ficam os defaults de DEV.
       SERVER_URL: http://evolution:8080
       SERVER_PORT: '8080'
       SERVER_TYPE: http
@@ -61,7 +63,7 @@ services:
       DATABASE_PROVIDER: postgresql
       # Banco separado (evolution_api) no MESMO postgres do stack — os
       # backups existentes já cobrem. O banco é criado no host do deploy.
-      DATABASE_CONNECTION_URI: postgresql://smartatende:${POSTGRES_PASSWORD:-smartatende}@postgres:5432/evolution_api?schema=evolution_api
+      DATABASE_CONNECTION_URI: postgresql://smartatende:smartatende@postgres:5432/evolution_api?schema=evolution_api
       CACHE_REDIS_ENABLED: 'false'
       LOG_LEVEL: 'ERROR,WARN,INFO'
       LOG_BAILEYS: 'error'
