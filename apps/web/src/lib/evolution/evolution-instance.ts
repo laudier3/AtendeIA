@@ -12,9 +12,10 @@ import {
   evolutionSetInstanceWebhook,
   EvolutionApiError,
 } from '@/lib/evolution/evolution-client';
-import type {
-  ParsedEvolutionConnection,
-  ParsedEvolutionQr,
+import {
+  parseEvolutionQr,
+  type ParsedEvolutionConnection,
+  type ParsedEvolutionQr,
 } from '@/lib/evolution/evolution-message';
 import { ACTIVE_SUBSCRIPTION_STATUSES, NoActiveSubscriptionError } from '@/lib/subscription';
 import { encryptSecret, decryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
@@ -195,16 +196,13 @@ async function fetchAndStoreQr(
     throw error;
   }
 
-  // O formato real do /instance/connect (Evolution 2.2.3) traz base64 e
-  // count no TOPO; o webhook QRCODE_UPDATED aninha em `qrcode`. Os dois
-  // são aceitos (defensivo — o payload do provedor nunca é confiável).
-  const record = (payload as Record<string, unknown> | null) ?? {};
-  const qrcode = record['qrcode'];
-  const nested = (qrcode as Record<string, unknown> | null | undefined) ?? {};
-  const base64 = typeof record['base64'] === 'string' ? record['base64'] : nested['base64'];
-  const count = typeof record['count'] === 'number' ? record['count'] : nested['count'];
-
-  if (typeof base64 !== 'string' || base64.length === 0 || typeof count !== 'number') {
+  // O formato real varia por versão: o webhook aninha em `qrcode` (2.2.x)
+  // ou `data.qrcode` (2.3.7); /instance/connect responde base64+count NO
+  // TOPO — e a 2.3.7 entrega a imagem JÁ com o prefixo data URI. O parser
+  // único aceita os três formatos e normaliza o base64 (defensivo — o
+  // payload do provedor nunca é confiável).
+  const parsed = parseEvolutionQr(payload);
+  if (!parsed) {
     // QR ainda não nasceu: mantém CONNECTING sem erro e sem QR gravado.
     await prisma.evolutionInstance.update({
       where: { id: instance.id },
@@ -213,18 +211,21 @@ async function fetchAndStoreQr(
     return null;
   }
 
+  // Sem count (não esperado no connect, mas tolerado): incrementa o local.
+  const count = parsed.count ?? instance.qrCount + 1;
+
   const generatedAt = new Date();
   await prisma.evolutionInstance.update({
     where: { id: instance.id },
     data: {
-      qrEncrypted: encryptSecret(base64, authSecret),
+      qrEncrypted: encryptSecret(parsed.base64, authSecret),
       qrGeneratedAt: generatedAt,
       qrCount: count,
       state: 'CONNECTING',
       lastError: null,
     },
   });
-  return { base64, count, generatedAt };
+  return { base64: parsed.base64, count, generatedAt };
 }
 
 export type EvolutionQrView = { base64: string; count: number; generatedAt: Date };
@@ -548,19 +549,39 @@ export async function applyEvolutionConnectionUpdate(
   });
 }
 
-/** QRCODE_UPDATED: grava o QR NOVO (count maior que o guardado). */
+/** QRCODE_UPDATED / qrcode.updated: grava o QR NOVO. Com `count`, só
+ * aceita count MAIOR que o guardado (QR antigo nunca sobrescreve novo);
+ * sem `count` (o webhook da 2.3.7 não envia), o dedup é pela própria
+ * imagem (decrypt + comparação) e o contador local incrementa. */
 export async function applyEvolutionQrUpdate(
   instanceId: string,
   parsed: ParsedEvolutionQr,
 ): Promise<void> {
   const authSecret = process.env.AUTH_SECRET;
   if (!authSecret) return; // sem chave não há como persistir — falha-fechada
-  await prisma.evolutionInstance.updateMany({
-    where: { id: instanceId, qrCount: { lt: parsed.count } },
+
+  const current = await prisma.evolutionInstance.findUnique({
+    where: { id: instanceId },
+    select: { qrCount: true, qrEncrypted: true },
+  });
+  if (!current) return;
+
+  if (parsed.count === null) {
+    // 2.3.7: count ausente — dedup pela imagem já gravada (se houver).
+    const storedBase64 = current.qrEncrypted
+      ? decryptSecret(current.qrEncrypted, authSecret)
+      : null;
+    if (storedBase64 === parsed.base64) return; // mesmo QR, nada a fazer
+  } else if (current.qrCount >= parsed.count) {
+    return; // QR antigo/repetido — nunca regride
+  }
+
+  await prisma.evolutionInstance.update({
+    where: { id: instanceId },
     data: {
       qrEncrypted: encryptSecret(parsed.base64, authSecret),
       qrGeneratedAt: new Date(),
-      qrCount: parsed.count,
+      qrCount: parsed.count ?? current.qrCount + 1,
       state: 'CONNECTING',
       lastError: null,
     },

@@ -282,7 +282,9 @@ export function EvolutionConnectCard({
                   integração (a rota de polling revalida a sessão). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`data:image/png;base64,${qr.base64}`}
+                src={
+                  qr.base64.startsWith('data:') ? qr.base64 : `data:image/png;base64,${qr.base64}`
+                }
                 alt="QR Code de pareamento do WhatsApp"
                 className="mx-auto size-56 rounded-lg border border-border/60 bg-white p-2 sm:size-64"
               />

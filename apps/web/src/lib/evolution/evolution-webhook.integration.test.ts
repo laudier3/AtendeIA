@@ -22,7 +22,7 @@ vi.mock('@/lib/whatsapp/reply-queue', () => queueMock);
 
 import { prisma } from '@smartatende/database';
 import { POST } from '@/app/api/webhooks/evolution/[instanceName]/route';
-import { encryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
+import { encryptSecret, decryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
 import { closeRealtimePublisher } from '@/lib/whatsapp/realtime';
 
 const runId = randomUUID().slice(0, 8);
@@ -302,6 +302,95 @@ describe('CONNECTION_UPDATE e QRCODE_UPDATED', () => {
     expect(older.status).toBe(200);
     row = await prisma.evolutionInstance.findUniqueOrThrow({ where: { id: instanceId } });
     expect(row.qrCount).toBe(10);
+  });
+
+  it('2.3.7: qrcode.updated (evento pontuado, data.qrcode, base64 prefixado, SEM count)', async () => {
+    // Contrato REAL da v2.3.7: nome do evento em caixa baixa pontuada,
+    // payload aninhado em data.qrcode, imagem JÁ com o prefixo data URI
+    // (o client montaria o prefixo de novo → imagem em branco) e o
+    // webhook NÃO envia count — o dedup é pela própria imagem.
+    await prisma.evolutionInstance.update({
+      where: { id: instanceId },
+      data: { state: 'CONNECTING', qrEncrypted: null, qrGeneratedAt: null, qrCount: 0 },
+    });
+
+    const payload = {
+      event: 'qrcode.updated',
+      instance: INSTANCE_NAME,
+      data: {
+        qrcode: { instance: INSTANCE_NAME, base64: 'data:image/png;base64,QR_237_PNG', code: 'x' },
+      },
+    };
+    const first = await deliver(payload);
+    expect(first.status).toBe(200);
+
+    let row = await prisma.evolutionInstance.findUniqueOrThrow({ where: { id: instanceId } });
+    expect(row.state).toBe('CONNECTING');
+    expect(row.qrCount).toBe(1);
+    expect(row.qrEncrypted).toMatch(/^v1\./);
+    // Grava o base64 CRU (sem prefixo) — o client monta o src data URI.
+    expect(decryptSecret(row.qrEncrypted!, AUTH_SECRET)).toBe('QR_237_PNG');
+
+    // Replay do MESMO QR (mesma imagem, sem count): dedup — nada muda.
+    const replay = await deliver(payload);
+    expect(replay.status).toBe(200);
+    const afterReplay = await prisma.evolutionInstance.findUniqueOrThrow({
+      where: { id: instanceId },
+    });
+    expect(afterReplay.qrCount).toBe(1);
+    expect(afterReplay.qrEncrypted).toBe(row.qrEncrypted);
+
+    // QR NOVO (outra imagem, sem count): grava e incrementa o local.
+    const next = await deliver({
+      event: 'qrcode.updated',
+      instance: INSTANCE_NAME,
+      data: {
+        qrcode: {
+          instance: INSTANCE_NAME,
+          base64: 'data:image/png;base64,QR_237_PNG_2',
+          code: 'x',
+        },
+      },
+    });
+    expect(next.status).toBe(200);
+    row = await prisma.evolutionInstance.findUniqueOrThrow({ where: { id: instanceId } });
+    expect(row.qrCount).toBe(2);
+    expect(decryptSecret(row.qrEncrypted!, AUTH_SECRET)).toBe('QR_237_PNG_2');
+
+    // Devolve a instância ao estado CONNECTED (testes seguintes assumem).
+    await prisma.evolutionInstance.update({
+      where: { id: instanceId },
+      data: { state: 'CONNECTED', phone: WA_ID },
+    });
+  });
+
+  it('2.3.7: connection.update com estado em data.state conecta e limpa o QR', async () => {
+    await prisma.evolutionInstance.update({
+      where: { id: instanceId },
+      data: {
+        state: 'CONNECTING',
+        qrEncrypted: encryptSecret('QR_237', AUTH_SECRET),
+        qrGeneratedAt: new Date(),
+        qrCount: 1,
+      },
+    });
+
+    const open = await deliver({
+      event: 'connection.update',
+      instance: INSTANCE_NAME,
+      data: {
+        instance: INSTANCE_NAME,
+        state: 'open',
+        statusReason: 200,
+        remoteJid: `${WA_ID}@s.whatsapp.net`,
+      },
+    });
+    expect(open.status).toBe(200);
+
+    const row = await prisma.evolutionInstance.findUniqueOrThrow({ where: { id: instanceId } });
+    expect(row.state).toBe('CONNECTED');
+    expect(row.phone).toBe(WA_ID);
+    expect(row.qrEncrypted).toBeNull();
   });
 });
 

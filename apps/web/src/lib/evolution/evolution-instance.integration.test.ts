@@ -31,7 +31,7 @@ import {
 import { EvolutionApiError } from '@/lib/evolution/evolution-client';
 import { NoActiveSubscriptionError } from '@/lib/subscription';
 import { WhatsAppLimitReachedError } from '@/lib/whatsapp/connection';
-import { encryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
+import { encryptSecret, decryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
 
 const runId = randomUUID().slice(0, 8);
 const AUTH_SECRET = process.env.AUTH_SECRET ?? '';
@@ -576,6 +576,36 @@ describe('estado da conexão', () => {
     expect(current.qrEncrypted).toMatch(/^v1\./);
     expect(current.qrEncrypted).not.toContain('QR_NOVO');
     expect(current.state).toBe('CONNECTING');
+  });
+
+  it('sem count (webhook da 2.3.7): dedup pela imagem; imagem nova incrementa o local', async () => {
+    const tenantId = await seedTenant('evo-qrnull');
+    await seedSubscription(tenantId);
+    const row = await prisma.evolutionInstance.create({
+      data: {
+        tenantId,
+        instanceName: `st-qrnull-${runId}`,
+        webhookSecretHash: hashVerifyToken('segredo-qrnull'),
+        qrEncrypted: encryptSecret('QR_A', AUTH_SECRET),
+        qrGeneratedAt: new Date(),
+        qrCount: 3,
+        state: 'CONNECTING',
+      },
+    });
+
+    // Mesma imagem, sem count: dedup — nada muda.
+    await applyEvolutionQrUpdate(row.id, { base64: 'QR_A', count: null });
+    let current = await prisma.evolutionInstance.findUniqueOrThrow({ where: { tenantId } });
+    expect(current.qrCount).toBe(3);
+    expect(current.qrEncrypted).toBe(row.qrEncrypted);
+
+    // Imagem diferente, sem count: grava com o contador local incrementado.
+    await applyEvolutionQrUpdate(row.id, { base64: 'QR_B', count: null });
+    current = await prisma.evolutionInstance.findUniqueOrThrow({ where: { tenantId } });
+    expect(current.qrCount).toBe(4);
+    expect(current.qrEncrypted).toMatch(/^v1\./);
+    expect(current.qrEncrypted).not.toContain('QR_B');
+    expect(decryptSecret(current.qrEncrypted!, AUTH_SECRET)).toBe('QR_B');
   });
 });
 

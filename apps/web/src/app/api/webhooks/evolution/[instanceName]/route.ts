@@ -33,10 +33,12 @@ export const dynamic = 'force-dynamic';
  * verify token da Meta. Falha-fechada:
  * - segredo ausente/inválido → 401; instância do segredo ≠ instância da
  *   URL → 404; JSON inválido → 400.
- * Eventos por tipo (payload.event):
- * - CONNECTION_UPDATE → espelha o estado real do WhatsApp Web (open/
- *   connecting/close) na instância — conectou = limpa o QR;
- * - QRCODE_UPDATED → grava o QR novo (count maior) ENCRIPTADO;
+ * Eventos por tipo (payload.event — 2.2.x em CAIXA ALTA, 2.3.7 em caixa
+ * baixa pontuada; o match normaliza os dois):
+ * - CONNECTION_UPDATE / connection.update → espelha o estado real do
+ *   WhatsApp Web (open/connecting/close) na instância — conectou = limpa o QR;
+ * - QRCODE_UPDATED / qrcode.updated → grava o QR novo ENCRIPTADO (count
+ *   maior, ou dedup pela imagem quando o provedor não manda count);
  * - MESSAGES_UPSERT → Contact → Conversation → Message INBOUND (mesmo
  *   pipeline de atendimento da Meta: a IA responde pelo MESMO canal) —
  *   externalId = `ev:<instância>:<id>` (ids Baileys não são únicos entre
@@ -89,10 +91,14 @@ export async function POST(
     return NextResponse.json({ error: 'Corpo do webhook não é JSON válido.' }, { status: 400 });
   }
 
-  const event =
+  const rawEvent =
     typeof body === 'object' && body !== null ? (body as { event?: unknown }).event : null;
+  // 2.2.x manda CONNECTION_UPDATE/QRCODE_UPDATED; a 2.3.7 manda os MESMOS
+  // eventos em caixa baixa pontuada (connection.update, qrcode.updated…).
+  // Compara normalizado (minúsculo, sem separadores): as duas formas casam.
+  const event = typeof rawEvent === 'string' ? rawEvent.replace(/[._-]/g, '').toLowerCase() : null;
 
-  if (event === 'CONNECTION_UPDATE') {
+  if (event === 'connectionupdate') {
     const parsed = parseEvolutionConnectionState(body);
     if (parsed) {
       try {
@@ -104,7 +110,7 @@ export async function POST(
     return NextResponse.json({ received: true });
   }
 
-  if (event === 'QRCODE_UPDATED') {
+  if (event === 'qrcodeupdated') {
     const parsed = parseEvolutionQr(body);
     if (parsed) {
       try {
@@ -116,7 +122,7 @@ export async function POST(
     return NextResponse.json({ received: true });
   }
 
-  if (event === 'MESSAGES_UPSERT') {
+  if (event === 'messagesupsert') {
     const parsed = parseEvolutionMessage(body);
     // Grupos/mídia/fromMe/malformado → ack sem processar.
     if (!parsed) return NextResponse.json({ received: true, messages: 0 });
@@ -194,7 +200,7 @@ export async function POST(
     }
   }
 
-  if (event === 'MESSAGES_UPDATE') {
+  if (event === 'messagesupdate') {
     const parsed = parseEvolutionMessageUpdate(body);
     if (!parsed) return NextResponse.json({ received: true, statuses: 0 });
 

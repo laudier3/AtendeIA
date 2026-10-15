@@ -52,17 +52,28 @@ function extractTextContent(content: unknown): string | null {
  */
 export function parseEvolutionMessage(payload: unknown): EvolutionInboundMessage | null {
   if (typeof payload !== 'object' || payload === null) return null;
-  const message = (payload as { message?: unknown }).message;
+  const record = payload as Record<string, unknown>;
+  const data = record['data'];
+  const dataRecord =
+    typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : null;
+  // 2.2.x: mensagem no topo do payload; 2.3.7 (messages.upsert): o evento
+  // aninha sob `data` — às vezes `data` É a mensagem, às vezes a mensagem
+  // vem em `data.message`. A âncora é o campo `key` (só a mensagem tem key
+  // — o conteúdo de texto em `message` nunca tem).
+  const candidates = [record['message'], dataRecord?.['message'], record['data']];
+  const message = candidates.find(
+    (candidate) => typeof candidate === 'object' && candidate !== null && 'key' in candidate,
+  );
   if (typeof message !== 'object' || message === null) return null;
 
-  const record = message as Record<string, unknown>;
+  const messageRecord = message as Record<string, unknown>;
 
   // fromMe: eco do que NÓS enviamos — descartado (self-originated). A
   // Evolution coloca o flag no topo do message OU dentro de key conforme
   // a versão do payload — os dois são checados (defensivo).
-  if (record['fromMe'] === true) return null;
+  if (messageRecord['fromMe'] === true) return null;
 
-  const key = record['key'];
+  const key = messageRecord['key'];
   if (typeof key !== 'object' || key === null) return null;
   const keyRecord = key as Record<string, unknown>;
   if (keyRecord['fromMe'] === true) return null;
@@ -72,15 +83,15 @@ export function parseEvolutionMessage(payload: unknown): EvolutionInboundMessage
   const messageId = keyRecord['id'];
   if (typeof messageId !== 'string' || messageId.length === 0) return null;
 
-  const text = extractTextContent(record['message']);
+  const text = extractTextContent(messageRecord['message']);
   if (text === null) return null;
 
   const from = remoteJid.slice(0, remoteJid.indexOf('@'));
 
-  const pushName = record['pushName'];
+  const pushName = messageRecord['pushName'];
   const senderName = typeof pushName === 'string' ? pushName : '';
 
-  const rawTimestamp = record['messageTimestamp'];
+  const rawTimestamp = messageRecord['messageTimestamp'];
   const timestamp =
     typeof rawTimestamp === 'number' && rawTimestamp > 0
       ? // Baileys emite em segundos (long); alguns forks em ms — normaliza.
@@ -107,17 +118,20 @@ export type ParsedEvolutionConnection = {
 export function parseEvolutionConnectionState(payload: unknown): ParsedEvolutionConnection | null {
   if (typeof payload !== 'object' || payload === null) return null;
   const record = payload as Record<string, unknown>;
-  const raw = record['state'];
+  const data = record['data'];
+  const dataRecord =
+    typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : null;
+  // 2.3.7: `data.state` (connection.update); 2.2.x: `state` no topo.
+  const raw = dataRecord?.['state'] ?? record['state'];
   if (typeof raw !== 'string' || raw.length === 0) return null;
 
   const state = raw.toLowerCase();
   if (state === 'open') {
     // O número conectado vem em `data.remoteJid`/`instanceData.remoteJid`
     // conforme a versão — lido defensivamente, nunca inventamos o número.
-    const data = record['data'];
     const instanceData = record['instanceData'];
     let jid: string | null = null;
-    for (const source of [data, instanceData]) {
+    for (const source of [dataRecord, instanceData]) {
       if (typeof source === 'object' && source !== null) {
         const candidate = (source as Record<string, unknown>)['remoteJid'];
         if (typeof candidate === 'string' && DM_JID_RE.test(candidate)) {
@@ -183,25 +197,60 @@ export function parseEvolutionMessageUpdate(payload: unknown): EvolutionMessageU
 }
 
 /**
- * QR do webhook QRCODE_UPDATED: `qrcode.base64` (imagem) + `qrcode.count`
- * (contador global do servidor, aumenta a cada novo QR). null se malformado
- * — o endpoint de polling continua sendo a fonte primária do QR.
+ * Normaliza o base64 do QR do provedor: a Evolution 2.3.7 entrega a
+ * imagem JÁ com o prefixo data URI (`data:image/png;base64,`), enquanto
+ * o client monta o `src` esperando base64 CRU — o prefixo duplicado
+ * deixa a imagem em branco. Aqui o valor é armazenado SEMPRE cru; o
+ * client também tolera prefixo (defesa em profundidade, caso um valor
+ * antigo ainda esteja gravado).
+ */
+export function normalizeQrBase64(base64: string): string {
+  return base64.replace(/^data:image\/[a-z+.-]+;base64,/i, '');
+}
+
+/**
+ * QR do webhook QRCODE_UPDATED (v2.2.x, aninhado em `qrcode`) ou do
+ * evento `qrcode.updated` da 2.3.7 (aninhado em `data.qrcode` e SEM o
+ * campo `count` — a 2.3.7 não o envia no webhook). `count` null sinaliza
+ * ao service layer para deduplicar pela própria imagem. null se
+ * malformado — o endpoint de polling continua sendo fonte primária do QR.
  */
 export type ParsedEvolutionQr = {
-  /** Imagem PNG do QR em base64 (data URI montada no client). */
+  /** Imagem PNG do QR em base64 CRU (data URI montada no client). */
   base64: string;
-  /** Contador do QR na Evolution (detecta QR novo sem comparar imagem). */
-  count: number;
+  /** Contador do QR na Evolution (detecta QR novo sem comparar imagem)
+   * — null quando o provedor não informa (webhook da 2.3.7). */
+  count: number | null;
 };
 
 export function parseEvolutionQr(payload: unknown): ParsedEvolutionQr | null {
   if (typeof payload !== 'object' || payload === null) return null;
-  const qrcode = (payload as { qrcode?: unknown }).qrcode;
+  const record = payload as Record<string, unknown>;
+  const data = record['data'];
+  const dataRecord =
+    typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : null;
+  // 2.2.x: qrcode no topo; 2.3.7: data.qrcode; /instance/connect:
+  // base64+count NO TOPO do payload (sem wrapper). Os três são aceitos.
+  const rawQrcode = record['qrcode'] ?? dataRecord?.['qrcode'];
+  const qrcode =
+    rawQrcode ??
+    (typeof record['base64'] === 'string' && record['base64'].length > 0 ? record : null);
   if (typeof qrcode !== 'object' || qrcode === null) return null;
-  const record = qrcode as Record<string, unknown>;
-  const base64 = record['base64'];
-  const count = record['count'];
-  if (typeof base64 !== 'string' || base64.length === 0) return null;
-  if (typeof count !== 'number') return null;
+  const qrRecord = qrcode as Record<string, unknown>;
+  const rawBase64 = qrRecord['base64'];
+  if (typeof rawBase64 !== 'string' || rawBase64.length === 0) return null;
+  const base64 = normalizeQrBase64(rawBase64);
+  if (base64.length === 0) return null;
+  const rawCount = qrRecord['count'];
+  // 2.3.7 não envia count no webhook → null (dedup pela imagem no service).
+  // Count PRESENTE porém de tipo errado (string etc.) = malformado → null.
+  let count: number | null;
+  if (rawCount === undefined || rawCount === null) {
+    count = null;
+  } else if (typeof rawCount === 'number' && Number.isFinite(rawCount)) {
+    count = rawCount;
+  } else {
+    return null;
+  }
   return { base64, count };
 }

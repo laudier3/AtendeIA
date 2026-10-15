@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  normalizeQrBase64,
   parseEvolutionConnectionState,
   parseEvolutionMessage,
   parseEvolutionMessageUpdate,
@@ -100,6 +101,35 @@ describe('parseEvolutionMessage (MESSAGES_UPSERT)', () => {
     }
   });
 
+  it('2.3.7 (messages.upsert): mensagem sob `data` (ou `data.message`) é aceita', () => {
+    // Contrato real da v2.3.7: o evento aninha a mensagem sob `data`
+    // (às vezes `data` É a mensagem, às vezes ela vem em `data.message`).
+    const message = {
+      key: { remoteJid: `${WA_ID}@s.whatsapp.net`, fromMe: false, id: 'MSG2' },
+      message: { conversation: 'Olá da 2.3.7' },
+      pushName: 'Cliente Novo',
+      messageTimestamp: 1700000001,
+    };
+    expect(
+      parseEvolutionMessage({ event: 'messages.upsert', instance: 'st-x', data: message }),
+    ).toEqual({
+      messageId: 'MSG2',
+      from: WA_ID,
+      senderName: 'Cliente Novo',
+      text: 'Olá da 2.3.7',
+      timestamp: 1700000001 * 1000,
+    });
+    expect(
+      parseEvolutionMessage({ event: 'messages.upsert', instance: 'st-x', data: { message } }),
+    ).toEqual({
+      messageId: 'MSG2',
+      from: WA_ID,
+      senderName: 'Cliente Novo',
+      text: 'Olá da 2.3.7',
+      timestamp: 1700000001 * 1000,
+    });
+  });
+
   it('malformado (sem key, sem id, payload não-objeto) → null sem lançar', () => {
     expect(parseEvolutionMessage(null)).toBeNull();
     expect(parseEvolutionMessage('texto')).toBeNull();
@@ -167,6 +197,29 @@ describe('parseEvolutionConnectionState (CONNECTION_UPDATE)', () => {
     }
   });
 
+  it('2.3.7 (connection.update): estado aninhado em `data.state`', () => {
+    // Contrato real da v2.3.7: o evento é `connection.update` e o estado
+    // vem DENTRO de `data` (com o remoteJid junto).
+    expect(
+      parseEvolutionConnectionState({
+        event: 'connection.update',
+        instance: 'st-x',
+        data: {
+          instance: 'st-x',
+          state: 'open',
+          statusReason: 200,
+          remoteJid: `${WA_ID}@s.whatsapp.net`,
+        },
+      }),
+    ).toEqual({ state: 'CONNECTED', remoteJid: WA_ID });
+    expect(
+      parseEvolutionConnectionState({
+        event: 'connection.update',
+        data: { state: 'connecting' },
+      }),
+    ).toEqual({ state: 'CONNECTING', remoteJid: null });
+  });
+
   it('caixa alta é aceita (normalização) e malformado → null', () => {
     expect(parseEvolutionConnectionState({ state: 'OPEN' })?.state).toBe('CONNECTED');
     expect(parseEvolutionConnectionState({})).toBeNull();
@@ -180,6 +233,36 @@ describe('parseEvolutionQr (QRCODE_UPDATED)', () => {
     expect(
       parseEvolutionQr({ event: 'QRCODE_UPDATED', qrcode: { base64: 'iVBORw0KGgo', count: 7 } }),
     ).toEqual({ base64: 'iVBORw0KGgo', count: 7 });
+  });
+
+  it('2.3.7 (qrcode.updated): data.qrcode, base64 COM prefixo data URI, sem count', () => {
+    // Contrato real da v2.3.7: aninhado em `data.qrcode`, a imagem vem JÁ
+    // com o prefixo data URI (o client montaria prefixo duplicado → branco)
+    // e o webhook NÃO manda `count` (dedup fica por conta do service layer).
+    expect(
+      parseEvolutionQr({
+        event: 'qrcode.updated',
+        instance: 'st-x',
+        data: {
+          qrcode: { instance: 'st-x', base64: 'data:image/png;base64,iVBORw0KGgo', code: 'x' },
+        },
+      }),
+    ).toEqual({ base64: 'iVBORw0KGgo', count: null });
+  });
+
+  it('resposta do /instance/connect (base64+count no TOPO, sem wrapper) é aceita', () => {
+    expect(parseEvolutionQr({ base64: 'iVBORw0KGgoAAA', count: 2 })).toEqual({
+      base64: 'iVBORw0KGgoAAA',
+      count: 2,
+    });
+    // { count: 0 } sem imagem = QR ainda não nasceu → null suave.
+    expect(parseEvolutionQr({ count: 0 })).toBeNull();
+  });
+
+  it('normalizeQrBase64 tira o prefixo data URI; base64 cru fica intacto', () => {
+    expect(normalizeQrBase64('data:image/png;base64,iVBORw0KGgo')).toBe('iVBORw0KGgo');
+    expect(normalizeQrBase64('data:image/jpeg;base64,AAAA')).toBe('AAAA');
+    expect(normalizeQrBase64('iVBORw0KGgo')).toBe('iVBORw0KGgo');
   });
 
   it('malformado (sem imagem, count não-numérico) → null', () => {
