@@ -24,6 +24,7 @@ import {
   MAX_SCHEDULE_AHEAD_MS,
   MIN_SCHEDULE_AHEAD_MS,
 } from '@/lib/agenda/scheduling-core';
+import { readPlanLimit } from '@/lib/plan-limits';
 import { checkCampaignRateLimit } from '@/lib/rate-limit';
 import { scheduleCampaignJob, removeCampaignJob } from '@/lib/whatsapp/campaign-queue';
 import { loadWindowMap } from '@/lib/whatsapp/campaign-core';
@@ -159,7 +160,7 @@ export async function getMonthlyQuota(tenantId: string): Promise<{ limit: number
       },
     }),
   ]);
-  return { limit: Number(limits['campaignsPerMonth'] ?? 0), used: emailUsed + whatsappUsed };
+  return { limit: readPlanLimit(limits, 'campaignsPerMonth'), used: emailUsed + whatsappUsed };
 }
 
 /**

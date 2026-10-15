@@ -6,6 +6,7 @@ import { prisma } from '@smartatende/database';
 
 import { encryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
 import { ACTIVE_SUBSCRIPTION_STATUSES, NoActiveSubscriptionError } from '@/lib/subscription';
+import { readPlanLimit } from '@/lib/plan-limits';
 
 /**
  * Conexões com a WhatsApp Cloud API (Fase 4). Regras de segurança:
@@ -191,7 +192,7 @@ export async function createWhatsAppConnection(
       throw new NoActiveSubscriptionError();
     }
 
-    const limit = (subscription.plan.limits as Record<string, number>).whatsappNumbers ?? 1;
+    const limit = readPlanLimit(subscription.plan.limits, 'whatsappNumbers');
     const count = await tx.whatsAppConnection.count({ where: { tenantId: input.tenantId } });
     if (count >= limit) throw new WhatsAppLimitReachedError(limit);
 

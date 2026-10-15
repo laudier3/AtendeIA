@@ -13,6 +13,7 @@ import { getBaseUrl, isMailerConfigured, MailerNotConfiguredError } from '@/lib/
 import { sendEmail } from '@/lib/email/service';
 import { emailHash, generateEmailToken, hashToken } from '@/lib/email/tokens';
 import { checkCampaignRateLimit } from '@/lib/rate-limit';
+import { readPlanLimit } from '@/lib/plan-limits';
 
 /** sha256 do e-mail normalizado (minúsculas) — chave de opt-out (LGPD). */
 export const emailHashOf = emailHash;
@@ -89,7 +90,7 @@ export async function dispatchCampaign(
 
   // limits é Json no Prisma: cast antes do acesso (sem índice implícito).
   const limits = (tenant.plan.limits ?? {}) as Record<string, unknown>;
-  const monthlyLimit = Number(limits['campaignsPerMonth'] ?? 0);
+  const monthlyLimit = readPlanLimit(limits, 'campaignsPerMonth');
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const sentThisMonth = await prisma.campaign.count({

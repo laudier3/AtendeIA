@@ -178,17 +178,19 @@ describe('biblioteca de sites — integração', () => {
     expect(await prisma.site.count({ where: { id: siteB.id } })).toBe(0);
   });
 
-  it('análise por tenant: 10/h e depois estoura (rate limit real)', async () => {
-    // Impl PERSISTENTE: o cache set é fire-and-forget — um miss eventual
-    // do cache ainda precisa de resposta do mock.
+  it('análise por tenant: 10 análises distintas/h e depois estoura (rate limit real)', async () => {
+    // Contrato atual (store.ts): cache ANTES do rate limit — hits de
+    // cache não consomem a cota. Para exercer a porta de rede, cada
+    // tentativa usa uma URL distinta (busta o cache por URL); o limite é
+    // por TENANT, então todas contam no mesmo balde.
     guardMock.safeFetchSiteHtml.mockResolvedValue({
       finalUrl: URL_C,
       html: ECOMMERCE_FIXTURE_HTML,
     });
     for (let attempt = 0; attempt < 10; attempt++) {
-      await analyzeSiteForTenant(tenantC, URL_C);
+      await analyzeSiteForTenant(tenantC, `${URL_C}?attempt=${attempt}`);
     }
-    await expect(analyzeSiteForTenant(tenantC, URL_C)).rejects.toBeInstanceOf(
+    await expect(analyzeSiteForTenant(tenantC, `${URL_C}?attempt=11`)).rejects.toBeInstanceOf(
       FixedWindowRateLimitError,
     );
   });

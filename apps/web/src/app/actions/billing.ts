@@ -7,7 +7,12 @@ import { subscribePlanSchema } from '@smartatende/validation';
 
 import { getCurrentUser } from '@/lib/auth';
 import { canManageTenant } from '@/lib/analytics';
-import { BillingConfigError, createCheckoutSession } from '@/lib/billing/stripe';
+import {
+  BillingConfigError,
+  changeSubscriptionPlan,
+  createCheckoutSession,
+  PlanChangeError,
+} from '@/lib/billing/stripe';
 import { setSubscriptionCancellationAtPeriodEnd } from '@/lib/billing/payment-methods';
 import { setPlansModalDismissed } from '@/lib/plan-modal';
 import { ACTIVE_SUBSCRIPTION_STATUSES, getSubscriptionForTenant } from '@/lib/subscription';
@@ -53,17 +58,20 @@ export async function subscribeAction(
   if (!plan || !plan.active) return { message: 'Plano não encontrado.' };
 
   const current = await getSubscriptionForTenant(user.tenant.id);
-  if (
-    current &&
-    ACTIVE_SUBSCRIPTION_STATUSES.includes(current.status) &&
-    current.plan.code === plan.code
-  ) {
-    return { message: 'Você já é assinante deste plano.' };
-  }
-  if (current && current.status === 'TRIALING') {
+  // Feature 4: assinatura ativa (ACTIVE/PAST_DUE/TRIALING) não inicia
+  // checkout — um segundo checkout criaria subscription órfã na Stripe.
+  // Mesmo plano: nada a fazer; outro plano: o caminho é a troca via
+  // "Mudar de plano" (changeSubscriptionPlan atualiza a MESMA subscription
+  // com prorata, e a UI mostra esse botão exatamente nesses casos).
+  if (current && ACTIVE_SUBSCRIPTION_STATUSES.includes(current.status)) {
+    if (current.plan.code === plan.code) {
+      return { message: 'Você já é assinante deste plano.' };
+    }
     return {
       message:
-        'Você já está no teste grátis deste plano. O pagamento começa automaticamente ao fim dos 7 dias.',
+        current.status === 'TRIALING'
+          ? 'Você está no teste grátis. Para trocar de plano, use "Mudar de plano" na seção Planos.'
+          : 'Você já tem assinatura ativa. Use "Mudar de plano" na seção Planos para trocar sem nova cobrança indevida.',
     };
   }
 
@@ -156,4 +164,70 @@ export async function cancelSubscriptionAction(
   revalidatePath('/painel/configuracoes');
 
   return { ok: true };
+}
+
+export type ChangePlanState = {
+  message?: string;
+  ok?: boolean;
+  /** Upgrade cobrado na hora (prorata) — downgrade vale no ciclo seguinte. */
+  prorated?: boolean;
+  /** A troca desfez um cancelamento agendado no fim do período. */
+  cancelScheduledCleared?: boolean;
+};
+
+const GENERIC_CHANGE_ERROR = 'Não foi possível trocar de plano. Tente novamente em instantes.';
+
+/**
+ * Troca o plano da assinatura ativa (Feature 4): atualiza a MESMA
+ * subscription na Stripe — upgrade com prorata cobrada na hora,
+ * downgrade valendo a partir do próximo ciclo — e sincroniza o estado
+ * local imediatamente (não depende do webhook chegar). Só o planCode
+ * entra (Zod); preço e limites vêm do banco no servidor.
+ */
+export async function changePlanAction(
+  _prevState: ChangePlanState,
+  formData: FormData,
+): Promise<ChangePlanState> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/entrar');
+
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Seu perfil não tem permissão para trocar de plano.', ok: false };
+  }
+
+  const parsed = subscribePlanSchema.safeParse({ planCode: formData.get('planCode') });
+  if (!parsed.success) return { message: 'Plano inválido.', ok: false };
+
+  const plan = await prisma.plan.findUnique({ where: { code: parsed.data.planCode } });
+  if (!plan || !plan.active) return { message: 'Plano não encontrado.', ok: false };
+
+  const current = await getSubscriptionForTenant(user.tenant.id);
+  if (!current || !ACTIVE_SUBSCRIPTION_STATUSES.includes(current.status)) {
+    return {
+      message: 'Você não tem assinatura ativa. Use o botão "Assinar" para começar.',
+      ok: false,
+    };
+  }
+  if (current.plan.code === plan.code) {
+    return { message: 'Você já está neste plano.', ok: false };
+  }
+
+  let result: Awaited<ReturnType<typeof changeSubscriptionPlan>>;
+  try {
+    result = await changeSubscriptionPlan(user.tenant.id, plan.code);
+  } catch (error) {
+    if (error instanceof PlanChangeError) return { message: error.message, ok: false };
+    if (error instanceof BillingConfigError) return { message: error.message, ok: false };
+    console.error('[billing] falha ao trocar de plano:', error);
+    return { message: GENERIC_CHANGE_ERROR, ok: false };
+  }
+
+  revalidatePath('/painel');
+  revalidatePath('/painel/configuracoes');
+  return {
+    ok: true,
+    prorated: result.prorated,
+    cancelScheduledCleared: result.cancelScheduledCleared,
+    message: `Plano alterado para ${plan.name}.`,
+  };
 }

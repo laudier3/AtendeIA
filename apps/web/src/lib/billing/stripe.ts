@@ -37,6 +37,14 @@ export class BillingConfigError extends Error {
   }
 }
 
+/** Pré-condições da troca de plano violadas (mensagem segura para o client). */
+export class PlanChangeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PlanChangeError';
+  }
+}
+
 let stripeClient: Stripe | null = null;
 
 /** Cliente Stripe lazy — null (falha-fechada) sem chave no servidor. */
@@ -362,6 +370,100 @@ async function applySubscriptionState(input: {
 
 /** Intervalo mínimo entre auto-curas da MESMA assinatura (por linha). */
 const SUBSCRIPTION_REFRESH_THROTTLE_MS = 5 * 60_000;
+
+export type PlanChangeResult = {
+  changed: boolean;
+  /** Upgrade pago na hora (prorata) — downgrade/trial só no ciclo seguinte. */
+  prorated: boolean;
+  /** A troca desfez um cancelamento agendado no fim do período. */
+  cancelScheduledCleared: boolean;
+  targetPlanCode: string;
+};
+
+/** Status Stripe nos quais a assinatura pode trocar de plano. */
+const PLAN_CHANGE_ALLOWED_STATUSES = new Set(['active', 'trialing', 'past_due']);
+
+/**
+ * Troca o plano da assinatura REAL na Stripe (Feature 4). Regras:
+ * - Upgrade (preço maior): prorata criada e cobrada NA HORA
+ *   (proration_behavior 'create_prorations') — o benefício libera já;
+ * - Downgrade (preço menor): proration_behavior 'none' — vale a partir do
+ *   PRÓXIMO ciclo (nada é cobrado agora; o período pago segue até o fim);
+ * - Em TRIAL: nunca cobra (change fica para o fim do teste);
+ * - Trocar de plano limpa cancel_at_period_end (intenção de continuar);
+ * - O estado local é sincronizado IMEDIATAMENTE do objeto retornado
+ *   (mesmo caminho da tela de sucesso) — não depende do webhook chegar;
+ *   os eventos que chegarem depois são idempotentes (upsert + replay).
+ */
+export async function changeSubscriptionPlan(
+  tenantId: string,
+  targetPlanCode: string,
+): Promise<PlanChangeResult> {
+  const stripe = getStripe();
+  if (!stripe) throw new BillingConfigError();
+
+  const targetPlan = await prisma.plan.findUnique({ where: { code: targetPlanCode } });
+  if (!targetPlan || !targetPlan.active) throw new PlanChangeError('Plano não encontrado.');
+
+  const row = await prisma.subscription.findUnique({
+    where: { tenantId },
+    include: { plan: true },
+  });
+  if (!row?.stripeSubscriptionId || !row.stripeCustomerId) {
+    throw new PlanChangeError(
+      'Você ainda não tem uma assinatura ativa. Use o botão "Assinar" para começar.',
+    );
+  }
+  if (row.plan.code === targetPlanCode) throw new PlanChangeError('Você já está neste plano.');
+
+  const sub = await stripe.subscriptions.retrieve(row.stripeSubscriptionId);
+  if (!PLAN_CHANGE_ALLOWED_STATUSES.has(sub.status)) {
+    throw new PlanChangeError('A assinatura atual não permite troca de plano agora.');
+  }
+
+  const item = sub.items.data[0];
+  if (!item) throw new PlanChangeError('Não foi possível identificar o item da assinatura.');
+
+  const priceId = await ensurePriceForPlan(targetPlan.id);
+
+  const upgrade = targetPlan.priceCents > row.plan.priceCents;
+  // Trial nunca cobra na hora (a 1ª fatura real nasce no fim do teste);
+  // upgrade em ACTIVE/PAST_DUE cobra a prorata imediatamente.
+  const prorated = upgrade && sub.status !== 'trialing';
+
+  const metadata = { ...(sub.metadata ?? {}) };
+  metadata.tenantId = tenantId;
+  metadata.planCode = targetPlanCode;
+
+  await stripe.subscriptions.update(row.stripeSubscriptionId, {
+    items: [{ id: item.id, price: priceId }],
+    proration_behavior: prorated ? 'create_prorations' : 'none',
+    // A troca manifesta intenção de continuar: um cancelamento agendado
+    // no fim do período perde o sentido e é desfeito junto.
+    cancel_at_period_end: false,
+    metadata,
+  });
+
+  // Sincroniza o estado local AGORA a partir do objeto retornado — o
+  // webhook pode estar atrasado/mal configurado (histórico real do
+  // projeto); os eventos posteriores são idempotentes.
+  const updated = await stripe.subscriptions.retrieve(row.stripeSubscriptionId);
+  const applied = await applySubscriptionState({
+    tenantId,
+    subscription: updated as unknown as StripeSubscriptionLike,
+    planCode: targetPlanCode,
+    stripeCustomerId: row.stripeCustomerId,
+    auditAction: 'billing.plan_changed',
+  });
+  if (!applied) throw new PlanChangeError('A assinatura mudou recentemente. Tente de novo.');
+
+  return {
+    changed: true,
+    prorated,
+    cancelScheduledCleared: row.cancelAtPeriodEnd,
+    targetPlanCode,
+  };
+}
 
 /**
  * Auto-cura da assinatura (independente do webhook): confere o estado

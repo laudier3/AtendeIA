@@ -12,6 +12,7 @@ import {
   evolutionSetInstanceWebhook,
   EvolutionApiError,
 } from '@/lib/evolution/evolution-client';
+import { readPlanLimit } from '@/lib/plan-limits';
 import {
   parseEvolutionQr,
   type ParsedEvolutionConnection,
@@ -301,7 +302,7 @@ export async function connectEvolutionInstance(tenantId: string): Promise<Evolut
 
       // Limite COMPARTILHADO com a Meta (whatsappNumbers do plano): o
       // tenant não ganha número extra por trocar de canal.
-      const limit = (subscription.plan.limits as Record<string, number>).whatsappNumbers ?? 1;
+      const limit = readPlanLimit(subscription.plan.limits, 'whatsappNumbers');
       const metaCount = await tx.whatsAppConnection.count({ where: { tenantId } });
       const evolutionCount = await tx.evolutionInstance.count({ where: { tenantId } });
       if (metaCount + evolutionCount >= limit) throw new WhatsAppLimitReachedError(limit);

@@ -14,6 +14,7 @@ import { canManageTenant } from '@/lib/analytics';
 import type { SessionUser } from '@/lib/auth';
 import { formatPrice } from '@/lib/format';
 import { getBillingOverview } from '@/lib/subscription';
+import { ChangePlanForm } from './change-plan-form';
 import { LIMIT_LABELS } from './labels';
 import { SubscribePlanForm } from './subscribe-plan-form';
 
@@ -149,7 +150,12 @@ export async function PlansSection({
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
         {overview.plans.map((plan) => {
           const isCurrent = hasActive && overview.subscription?.plan.code === plan.code;
+          // Sem assinatura (ou cancelada): checkout de assinatura nova.
+          // Com assinatura ativa/trial em OUTRO plano: troca na MESMA
+          // subscription (Feature 4) — nunca um segundo checkout.
           const showSubscribe = !hasActive;
+          const showChange = hasActive && !isCurrent;
+          const trialing = overview.subscription?.status === 'TRIALING';
           const limits = Object.entries(plan.limits)
             .filter(([key]) => LIMIT_LABELS[key] !== undefined)
             .map(([key, value]) => ({ label: LIMIT_LABELS[key], value }));
@@ -201,11 +207,21 @@ export async function PlansSection({
                       Apenas Dono, Admin e Gerente podem assinar planos.
                     </p>
                   )
-                ) : isCurrent ? null : (
-                  <p className="pt-1 text-xs text-muted-foreground">
-                    Para trocar de plano, fale com nosso suporte pelo WhatsApp comercial.
-                  </p>
-                )}
+                ) : showChange ? (
+                  canSubscribe ? (
+                    <ChangePlanForm
+                      planCode={plan.code}
+                      planName={plan.name}
+                      priceCents={plan.priceCents}
+                      currentPriceCents={overview.currentPlan.priceCents}
+                      trialing={trialing}
+                    />
+                  ) : (
+                    <p className="pt-1 text-xs text-muted-foreground">
+                      Apenas Dono, Admin e Gerente podem trocar de plano.
+                    </p>
+                  )
+                ) : null}
               </CardContent>
             </Card>
           );
