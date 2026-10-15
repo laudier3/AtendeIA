@@ -49,6 +49,19 @@ const envSchema = z.object({
   ),
   WHATSAPP_ACCESS_TOKEN: z.string().optional(),
   WHATSAPP_VERIFY_TOKEN: z.string().optional(),
+  // Evolution API (WhatsApp via QR Code — alternativa à Cloud API da Meta).
+  // URL base sem barra final (ex.: https://evo.exemplo.com) + apikey global
+  // da Evolution (gerenciamento de instâncias). Vazio = ausente: mantém o
+  // placeholder no `.env` sem quebrar o boot até o usuário configurar; sem
+  // os dois, o card do Evolution fica desabilitado com aviso honesto.
+  EVOLUTION_API_URL: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().url('EVOLUTION_API_URL deve ser uma URL válida').optional(),
+  ),
+  EVOLUTION_API_KEY: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().optional(),
+  ),
   // Com APP_ID+APP_SECRET: webhook automático, descoberta estável (debug_token
   // com app token) e o login "Entrar com Facebook" (OAuth).
   WHATSAPP_APP_ID: z.string().optional(),

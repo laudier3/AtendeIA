@@ -19,6 +19,7 @@ import {
   WHATSAPP_REPLY_RATE_LIMIT,
   WHATSAPP_REPLY_WINDOW_SECONDS,
   whatsappReplyRateLimitKey,
+  evolutionReplyRateLimitKey,
   type RateLimitScope,
   type RateLimitStore,
 } from './rate-limit-core';
@@ -231,6 +232,19 @@ export async function checkCampaignRateLimit(tenantId: string): Promise<void> {
 export async function checkWhatsAppReplyRateLimit(connectionId: string): Promise<void> {
   await enforceFixedWindowRateLimit(
     whatsappReplyRateLimitKey(connectionId),
+    WHATSAPP_REPLY_RATE_LIMIT,
+    WHATSAPP_REPLY_WINDOW_SECONDS,
+  );
+}
+
+/**
+ * Respostas automáticas da IA via Evolution (QR): mesmo teto/escopo da
+ * Meta, chave separada por instância — o limite protege o custo do LLM
+ * em QUALQUER canal (espec: nunca remover a proteção existente).
+ */
+export async function checkEvolutionReplyRateLimit(instanceId: string): Promise<void> {
+  await enforceFixedWindowRateLimit(
+    evolutionReplyRateLimitKey(instanceId),
     WHATSAPP_REPLY_RATE_LIMIT,
     WHATSAPP_REPLY_WINDOW_SECONDS,
   );

@@ -88,6 +88,24 @@ export type Subscription = Prisma.SubscriptionModel
  */
 export type WhatsAppConnection = Prisma.WhatsAppConnectionModel
 /**
+ * Model EvolutionInstance
+ * Instância de WhatsApp conectada via Evolution API (QR Code / Baileys —
+ * Fase 10). Alternativa à WhatsApp Cloud API oficial: o tenant escaneia um
+ * QR Code e o número conecta sem app na Meta. UMA instância por tenant
+ * (@@unique estrutural, anti-corrida): mais números continuam no caminho
+ * oficial da Meta. Secrets ficam ENCRIPTADOS (AES-256-GCM, chave derivada
+ * de AUTH_SECRET — mesmo padrão de WhatsAppConnection) e nunca devolvidos
+ * ao client:
+ * - `tokenEncrypted` = token da instância gerado por nós (a Evolution o
+ * usa como apikey da instância e o ecoa no campo `apikey` dos webhooks);
+ * - `webhookSecretHash` = SHA-256 do segredo próprio do webhook (enviado
+ * pela Evolution no header customizado de cada entrega — autenticação
+ * por hash, mesmo espírito do verify token da Meta);
+ * - `qrEncrypted` = último QR Code (base64 PNG) — credencial de sessão
+ * temporária, encriptada e nunca logada.
+ */
+export type EvolutionInstance = Prisma.EvolutionInstanceModel
+/**
  * Model WebhookEvent
  * Evento de webhook recebido — só identidade para idempotência
  * (nunca processar 2× o mesmo evento; LGPD: sem payload armazenado).

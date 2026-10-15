@@ -63,6 +63,7 @@ export const ModelName = {
   Payment: 'Payment',
   Subscription: 'Subscription',
   WhatsAppConnection: 'WhatsAppConnection',
+  EvolutionInstance: 'EvolutionInstance',
   WebhookEvent: 'WebhookEvent',
   AIAgent: 'AIAgent',
   AgentCommand: 'AgentCommand',
@@ -234,6 +235,7 @@ export const ConversationScalarFieldEnum = {
   deletedAt: 'deletedAt',
   deletedById: 'deletedById',
   connectionId: 'connectionId',
+  evolutionInstanceId: 'evolutionInstanceId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -311,6 +313,27 @@ export const WhatsAppConnectionScalarFieldEnum = {
 } as const
 
 export type WhatsAppConnectionScalarFieldEnum = (typeof WhatsAppConnectionScalarFieldEnum)[keyof typeof WhatsAppConnectionScalarFieldEnum]
+
+
+export const EvolutionInstanceScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  instanceName: 'instanceName',
+  tokenEncrypted: 'tokenEncrypted',
+  webhookSecretHash: 'webhookSecretHash',
+  qrEncrypted: 'qrEncrypted',
+  qrGeneratedAt: 'qrGeneratedAt',
+  qrCount: 'qrCount',
+  state: 'state',
+  remoteJid: 'remoteJid',
+  phone: 'phone',
+  name: 'name',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EvolutionInstanceScalarFieldEnum = (typeof EvolutionInstanceScalarFieldEnum)[keyof typeof EvolutionInstanceScalarFieldEnum]
 
 
 export const WebhookEventScalarFieldEnum = {

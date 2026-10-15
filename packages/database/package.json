@@ -13,6 +13,7 @@
     "db:migrate": "prisma generate && prisma migrate dev --name \"$(date +%Y%m%d%H%M%S)_auto\"",
     "db:seed": "prisma db seed",
     "create-admin": "tsx scripts/create-admin.ts",
+    "ai-cost": "tsx scripts/ai-usage-cost.ts",
     "db:studio": "prisma studio"
   },
   "dependencies": {

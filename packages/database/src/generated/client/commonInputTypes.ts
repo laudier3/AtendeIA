@@ -545,6 +545,23 @@ export type EnumWhatsAppConnectionStatusWithAggregatesFilter<$PrismaModel = neve
   _max?: Prisma.NestedEnumWhatsAppConnectionStatusFilter<$PrismaModel>
 }
 
+export type EnumEvolutionConnectionStateFilter<$PrismaModel = never> = {
+  equals?: $Enums.EvolutionConnectionState | Prisma.EnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  in?: $Enums.EvolutionConnectionState[] | Prisma.ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EvolutionConnectionState[] | Prisma.ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEvolutionConnectionStateFilter<$PrismaModel> | $Enums.EvolutionConnectionState
+}
+
+export type EnumEvolutionConnectionStateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EvolutionConnectionState | Prisma.EnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  in?: $Enums.EvolutionConnectionState[] | Prisma.ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EvolutionConnectionState[] | Prisma.ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEvolutionConnectionStateWithAggregatesFilter<$PrismaModel> | $Enums.EvolutionConnectionState
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEvolutionConnectionStateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEvolutionConnectionStateFilter<$PrismaModel>
+}
+
 export type EnumWebhookSourceFilter<$PrismaModel = never> = {
   equals?: $Enums.WebhookSource | Prisma.EnumWebhookSourceFieldRefInput<$PrismaModel>
   in?: $Enums.WebhookSource[] | Prisma.ListEnumWebhookSourceFieldRefInput<$PrismaModel>
@@ -1345,6 +1362,23 @@ export type NestedEnumWhatsAppConnectionStatusWithAggregatesFilter<$PrismaModel 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWhatsAppConnectionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWhatsAppConnectionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumEvolutionConnectionStateFilter<$PrismaModel = never> = {
+  equals?: $Enums.EvolutionConnectionState | Prisma.EnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  in?: $Enums.EvolutionConnectionState[] | Prisma.ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EvolutionConnectionState[] | Prisma.ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEvolutionConnectionStateFilter<$PrismaModel> | $Enums.EvolutionConnectionState
+}
+
+export type NestedEnumEvolutionConnectionStateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EvolutionConnectionState | Prisma.EnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  in?: $Enums.EvolutionConnectionState[] | Prisma.ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EvolutionConnectionState[] | Prisma.ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEvolutionConnectionStateWithAggregatesFilter<$PrismaModel> | $Enums.EvolutionConnectionState
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEvolutionConnectionStateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEvolutionConnectionStateFilter<$PrismaModel>
 }
 
 export type NestedEnumWebhookSourceFilter<$PrismaModel = never> = {

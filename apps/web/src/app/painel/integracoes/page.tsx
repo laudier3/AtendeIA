@@ -5,9 +5,11 @@ import { CheckCircle2, CircleDashed, ExternalLink, Lock, LogIn, PauseCircle } fr
 
 import { CopyButton } from '@/components/painel/copy-button';
 import { DeleteConnectionButton } from '@/components/painel/delete-connection-button';
+import { EvolutionConnectCard } from '@/components/painel/evolution-connect-card';
 import { WhatsAppConnectionForm } from '@/components/painel/whatsapp-connection-form';
 import { isSuperAdmin } from '@/lib/admin/authz';
 import { getIntegrationsStatus, requireTenantSession } from '@/lib/analytics';
+import { getEvolutionInstance } from '@/lib/evolution/evolution-instance';
 import { hasActiveSubscription } from '@/lib/subscription';
 import { getWhatsAppConnections, tokenExpiryState } from '@/lib/whatsapp/connection';
 import { decryptSecret } from '@/lib/whatsapp/crypto';
@@ -94,12 +96,15 @@ export default async function IntegracoesPage({
     ? getIntegrationsStatus().filter((integration) => integration.key !== 'whatsapp')
     : [];
   const connections = await getWhatsAppConnections(user.tenant.id);
+  const evolutionInstance = await getEvolutionInstance(user.tenant.id);
   const hasSubscription = await hasActiveSubscription(user.tenant.id);
   const { oauth, motivo } = await searchParams;
   const banner = oauthBanner(oauth, motivo);
 
+  // Limite COMPARTILHADO entre Meta e Evolution (whatsappNumbers do
+  // plano): o canal por QR não dá número extra ao tenant.
   const whatsappLimit = user.tenant.plan.limits['whatsappNumbers'] ?? 1;
-  const used = connections.length;
+  const used = connections.length + (evolutionInstance ? 1 : 0);
   const reachedLimit = used >= whatsappLimit;
 
   const baseUrl = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? '';
@@ -211,7 +216,7 @@ export default async function IntegracoesPage({
 
               {connections.length > 0 && (
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold tracking-tight">Conexões</h4>
+                  <h4 className="text-sm font-semibold tracking-tight">Conexões</h4>{' '}
                   {connections.map((connection) => {
                     // Token de verificação decriptado SÓ para exibir/copiar —
                     // é o valor que a Meta exige na configuração manual do
@@ -347,6 +352,24 @@ export default async function IntegracoesPage({
                   })}
                 </div>
               )}
+
+              {/* WhatsApp via QR Code (Evolution API) — canal ALTERNATIVO à
+                  Cloud API da Meta, mesmo atendimento de IA. O card é
+                  client: faz polling do estado e mostra o QR ao vivo. */}
+              <div className="mt-2 space-y-3 border-t border-border/60 pt-4">
+                <div className="max-w-xl">
+                  <h4 className="text-sm font-semibold tracking-tight">WhatsApp via QR Code</h4>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Alternativa à Business API: conecte um número escaneando um QR Code com o
+                    WhatsApp (sem token e sem configuração na Meta). A IA atende normalmente — um
+                    canal não exclui o outro.
+                  </p>
+                </div>
+                <EvolutionConnectCard
+                  hasSubscription={hasSubscription}
+                  reachedLimit={reachedLimit}
+                />
+              </div>
             </>
           )}
         </div>

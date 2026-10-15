@@ -83,6 +83,12 @@ export function whatsappReplyRateLimitKey(connectionId: string): string {
   return `ratelimit:whatsapp-replies:${connectionId}`;
 }
 
+/** Chave de respostas automáticas de UMA instância Evolution (30/10min) —
+ * mesmo teto da Meta, mas escopo separado (canais independentes). */
+export function evolutionReplyRateLimitKey(instanceId: string): string {
+  return `ratelimit:evolution-replies:${instanceId}`;
+}
+
 /**
  * Lança AuthRateLimitError se algum contador já estourou o limite.
  * Erros de TRANSPORTE são tratados pelo chamador (rate-limit.ts), que

@@ -38,15 +38,19 @@ export type ConversationStatusValue =
  * furando o bloqueio dos 60 minutos. Retorna também o status para o caller
  * preservar o estado na escrita do INBOUND.
  *
- * `connectionId` (opcional — só o webhook tem): grava na criação e
- * atualiza na reutilização quando o cliente escreve de OUTRO número do
- * mesmo tenant. É a fonte da resposta do humano sair do mesmo número que
- * o cliente usou (lista de destinatários permitidos é por número/Meta).
+ * `connectionId` / `evolutionInstanceId` (opcionais — só o webhook tem):
+ * grava o CANAL na criação e atualiza na reutilização quando o cliente
+ * escreve de outro número do mesmo tenant. Regra "última escrita vence":
+ * mensagem nova pela Meta grava connectionId e limpa evolutionInstanceId;
+ * mensagem nova pela Evolution grava evolutionInstanceId e limpa
+ * connectionId. É a fonte da resposta (humana e da IA) sair do MESMO
+ * número que o cliente usou.
  */
 export async function getOrCreateOpenConversation(
   tenantId: string,
   contactId: string,
   connectionId?: string,
+  evolutionInstanceId?: string,
 ): Promise<{ id: string; status: ConversationStatusValue }> {
   const existing = await prisma.conversation.findFirst({
     // deletedAt: null — conversa apagada no painel NÃO revive: inbound
@@ -58,20 +62,33 @@ export async function getOrCreateOpenConversation(
       deletedAt: null,
     },
     orderBy: { lastMessageAt: 'desc' },
-    select: { id: true, status: true, connectionId: true },
+    select: { id: true, status: true, connectionId: true, evolutionInstanceId: true },
   });
   if (existing) {
-    if (connectionId && existing.connectionId !== connectionId) {
-      await prisma.conversation.update({
-        where: { id: existing.id },
-        data: { connectionId },
-      });
+    if (connectionId) {
+      if (existing.connectionId !== connectionId || existing.evolutionInstanceId !== null) {
+        await prisma.conversation.update({
+          where: { id: existing.id },
+          data: { connectionId, evolutionInstanceId: null },
+        });
+      }
+    } else if (evolutionInstanceId) {
+      if (existing.evolutionInstanceId !== evolutionInstanceId || existing.connectionId !== null) {
+        await prisma.conversation.update({
+          where: { id: existing.id },
+          data: { evolutionInstanceId, connectionId: null },
+        });
+      }
     }
     return { id: existing.id, status: existing.status };
   }
 
   const created = await prisma.conversation.create({
-    data: { tenantId, contactId, ...(connectionId ? { connectionId } : {}) },
+    data: {
+      tenantId,
+      contactId,
+      ...(connectionId ? { connectionId } : evolutionInstanceId ? { evolutionInstanceId } : {}),
+    },
     select: { id: true, status: true },
   });
   return created;

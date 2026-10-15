@@ -1,21 +1,26 @@
-// ─── Núcleo da resposta automática do WhatsApp (Fase 4 + Fase 6) ──
+// ─── Núcleo da resposta automática do WhatsApp (Fase 4 + Fase 6 + Evolution) ──
 // Worker-safe (sem server-only/next/*): importado pelo bundle do worker E
 // pelo fallback síncrono da rota do webhook. Espelha `processEmailLog`:
 // skips retornam `{ id: 'skip:<motivo>' }`, falhas retryáveis LANÇAM (o
-// BullMQ agenda o retry) e nada relança DEPOIS do envio no Graph (retry
+// BullMQ agenda o retry) e nada relança DEPOIS do envio (retry
 // reenviaria a mensagem — a janela envio→persistência é aceita, como no
 // e-mail).
 //
+// Fase Evolution — provider adapter: o pipeline é UM só para os dois
+// canais (Meta Cloud API e Evolution/Baileys via QR); `load*ReplyChannel`
+// (reply-channel.ts) resolve conexão/instância, secrets e a função de
+// envio do provedor. NENHUMA lógica de IA/gates é duplicada por canal.
+//
 // Fase 6 — ordem do pipeline (todos os caminhos compartilham o mesmo
 // envio+persistência via sendReplyAndPersist):
-//   gates de conexão/assinatura/token → validação conversa+inbound →
+//   gates de canal/assinatura → validação conversa+inbound →
 //   opt-out keyword (ANTES dos gates de estado — política Meta: PARE/
 //   SAIR/STOP vale mesmo com a conversa em mãos humanas ou apagada) →
 //   skip AWAITING_HUMAN/HUMAN_ACTIVE (60min) → dedupe já-respondida →
 //   handoff keyword → comando → rate limit (só IA) → memória → IA com
 //   tools → envio (+handoff LLM)
 // O envio é protegido por checkAiSendAllowed imediatamente antes do
-// Graph (spec §19): estado da conversa mudou durante o LLM → nada sai.
+// canal (spec §19): estado da conversa mudou durante o LLM → nada sai.
 
 import { prisma } from '@smartatende/database';
 
@@ -29,24 +34,24 @@ import {
   updateContactMemoryFromMessage,
 } from '@/lib/ai/contact-memory';
 import {
+  checkEvolutionReplyRateLimit,
   checkWhatsAppReplyRateLimit,
   enforceFixedWindowRateLimit,
   FixedWindowRateLimitError,
 } from '@/lib/rate-limit-service';
 import {
+  evolutionReplyRateLimitKey,
   WHATSAPP_REPLY_RATE_LIMIT,
   WHATSAPP_REPLY_WINDOW_SECONDS,
   whatsappReplyRateLimitKey,
 } from '@/lib/rate-limit-core';
 import { tenantHasActiveSubscription } from '@/lib/subscription-core';
-import { decryptSecret } from '@/lib/whatsapp/crypto';
 import {
   appendMessageAndTouch,
   checkAiSendAllowed,
   getRecentConversationMessages,
   hasOutboundAfter,
 } from '@/lib/whatsapp/conversation-core';
-import { sendWhatsAppTextMessage } from '@/lib/whatsapp/graph';
 import {
   DEFAULT_HANDOFF_MESSAGE,
   detectHandoffRequest,
@@ -63,10 +68,15 @@ import {
   registerWhatsAppOptOut,
 } from '@/lib/whatsapp/marketing-opt-out';
 import { publishConversationEvent } from '@/lib/whatsapp/realtime';
+import {
+  loadEvolutionReplyChannel,
+  loadMetaReplyChannel,
+  type ReplyChannel,
+} from '@/lib/whatsapp/reply-channel';
 import type { WhatsAppReplyJobData } from '@/lib/whatsapp/reply-queue';
 
 export type WhatsAppReplyDeps = {
-  /** Limite de respostas por conexão na janela (teste injeta baixo). */
+  /** Limite de respostas por canal na janela (teste injeta baixo). */
   replyLimit?: number;
   replyWindowSeconds?: number;
 };
@@ -75,24 +85,41 @@ export type WhatsAppReplyDeps = {
 export type WhatsAppReplyJobInput = { data: WhatsAppReplyJobData };
 
 /**
- * Política padrão (30/10min por conexão) ou janela injetada pelo teste —
+ * Política padrão (30/10min por canal) ou janela injetada pelo teste —
  * ambas passam pelo mesmo caminho de janela fixa com fallback em memória.
+ * Cada provider usa a própria chave de escopo (Meta × Evolution).
  */
-async function enforceReplyRateLimit(connectionId: string, deps: WhatsAppReplyDeps): Promise<void> {
+async function enforceReplyRateLimit(
+  channel: ReplyChannel,
+  deps: WhatsAppReplyDeps,
+): Promise<void> {
+  if (channel.provider === 'evolution') {
+    if (deps.replyLimit !== undefined || deps.replyWindowSeconds !== undefined) {
+      await enforceFixedWindowRateLimit(
+        evolutionReplyRateLimitKey(channel.rateLimitId),
+        deps.replyLimit ?? WHATSAPP_REPLY_RATE_LIMIT,
+        deps.replyWindowSeconds ?? WHATSAPP_REPLY_WINDOW_SECONDS,
+      );
+    } else {
+      await checkEvolutionReplyRateLimit(channel.rateLimitId);
+    }
+    return;
+  }
+  // Meta: caminho original inalterado.
   if (deps.replyLimit !== undefined || deps.replyWindowSeconds !== undefined) {
     await enforceFixedWindowRateLimit(
-      whatsappReplyRateLimitKey(connectionId),
+      whatsappReplyRateLimitKey(channel.rateLimitId),
       deps.replyLimit ?? WHATSAPP_REPLY_RATE_LIMIT,
       deps.replyWindowSeconds ?? WHATSAPP_REPLY_WINDOW_SECONDS,
     );
   } else {
-    await checkWhatsAppReplyRateLimit(connectionId);
+    await checkWhatsAppReplyRateLimit(channel.rateLimitId);
   }
 }
 
 type SendReplyInput = {
-  accessToken: string;
-  phoneNumberId: string;
+  /** Canal resolved do provider (send já captura os secrets do provedor). */
+  channel: ReplyChannel;
   to: string;
   tenantId: string;
   conversationId: string;
@@ -110,13 +137,13 @@ type SendReplyInput = {
 };
 
 /**
- * Envio real no Graph + persistência do OUTBOUND — o caminho único de
- * todos os fluxos (comando, handoff, IA). Daqui em diante NADA relança
- * (retry reenviaria a mensagem): falha de persistência não invalida o
- * envio. Retorna o id da Meta para log/retorno — ou o literal
- * `skip:ai-blocked` quando a conversa mudou de estado durante o
+ * Envio real no canal do provider + persistência do OUTBOUND — o caminho
+ * único de todos os fluxos (comando, handoff, IA). Daqui em diante NADA
+ * relança (retry reenviaria a mensagem): falha de persistência não
+ * invalida o envio. Retorna o id no provedor para log/retorno — ou o
+ * literal `skip:ai-blocked` quando a conversa mudou de estado durante o
  * processamento (corrida IA × humano, spec §19: re-check imediatamente
- * antes do Graph; a janela leitura→envio não é atômica por design —
+ * antes do envio; a janela leitura→envio não é atômica por design —
  * travar o banco ao longo de uma chamada de rede seria pior).
  */
 async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
@@ -141,12 +168,7 @@ async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
     return 'skip:ai-blocked';
   }
 
-  const sent = await sendWhatsAppTextMessage({
-    accessToken: input.accessToken,
-    phoneNumberId: input.phoneNumberId,
-    to: input.to,
-    body: input.body,
-  });
+  const messageId = await input.channel.send(input.to, input.body);
 
   try {
     await appendMessageAndTouch({
@@ -155,7 +177,7 @@ async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
       body: input.body,
       preview: previewFromBody(input.body),
       status: input.status,
-      externalId: sent.messageId,
+      externalId: messageId,
       preserveUnread: true,
     });
     // Tempo real do painel: a linha OUTBOUND já está no banco — o refetch
@@ -169,7 +191,7 @@ async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
     console.error('[whatsapp] falha ao persistir resposta enviada:', error);
   }
 
-  return sent.messageId;
+  return messageId;
 }
 
 /**
@@ -207,49 +229,34 @@ async function logUsageIfReal(
 }
 
 /**
- * Processa UMA mensagem inbound: valida conexão/assinatura/token/conversa
- * (falha-fechada), resolve camada determinística (handoff keyword e
- * comandos) e gera a resposta com o agente do tenant (DeepSeek com tools
- * por tenant e fallback honesto), enviando via Graph API.
+ * Processa UMA mensagem inbound: resolve o canal do provider (Meta ou
+ * Evolution — falha-fechada), valida assinatura/conversa, resolve camada
+ * determinística (handoff keyword e comandos) e gera a resposta com o
+ * agente do tenant (DeepSeek com tools por tenant e fallback honesto),
+ * enviando pelo MESMO canal por onde o cliente escreveu.
  */
 export async function processWhatsAppReply(
   job: WhatsAppReplyJobInput,
   deps: WhatsAppReplyDeps = {},
 ): Promise<{ id: string }> {
-  const { connectionId, conversationId, inboundMessageId } = job.data;
+  const { conversationId, inboundMessageId } = job.data;
 
-  // 1. Conexão: inexistente → erro retryável (corrida com o webhook);
-  //    ≠ ACTIVE → skip silencioso.
-  const connection = await prisma.whatsAppConnection.findUnique({
-    where: { id: connectionId },
-    include: { tenant: { select: { name: true } } },
-  });
-  if (!connection) {
-    throw new Error('Conexão WhatsApp não encontrada para a resposta automática.');
-  }
-  if (connection.status !== 'ACTIVE') return { id: 'skip:connection' };
-
-  // Token expirado na Meta (debug_token, Fase 9): a IA para de responder
-  // em vez de falhar silenciosa no envio — o painel pede reconexão.
-  // null = sem data conhecida (tokens que não expiram ou app sem creds).
-  if (connection.tokenExpiresAt !== null && connection.tokenExpiresAt.getTime() <= Date.now()) {
-    console.warn(`[whatsapp] token expirado — resposta pulada (conexão ${connectionId}).`);
-    return { id: 'skip:token-expired' };
-  }
+  // 1. Canal do provider (provider adapter): conexão Meta ou instância
+  //    Evolution. Inexistente → erro retryável (corrida com o webhook);
+  //    provider não usável → skip silencioso.
+  const loaded =
+    job.data.evolutionInstanceId !== undefined
+      ? await loadEvolutionReplyChannel(job.data.evolutionInstanceId)
+      : await loadMetaReplyChannel(job.data.connectionId ?? '');
+  if ('skip' in loaded) return { id: loaded.skip };
+  const channel = loaded.channel;
 
   // 2. A IA só atende tenant com assinatura ativa.
-  if (!(await tenantHasActiveSubscription(connection.tenantId))) {
+  if (!(await tenantHasActiveSubscription(channel.tenantId))) {
     return { id: 'skip:subscription' };
   }
 
-  // 3. Token encriptado → decrypt falha-fechada (nunca envia sem token).
-  const authSecret = process.env.AUTH_SECRET;
-  const accessToken = authSecret
-    ? decryptSecret(connection.accessTokenEncrypted, authSecret)
-    : null;
-  if (!accessToken) return { id: 'skip:token' };
-
-  // 4. Conversa do MESMO tenant da conexão (anti-IDOR) com o contato
+  // 3. Conversa do MESMO tenant do canal (anti-IDOR) com o contato
   //    (memória fica em Contact.preferences — lida com parser defensivo).
   //    Deletada no painel → skip:deleted: job em voo não envia para uma
   //    conversa que o usuário apagou (inbound novo abre conversa nova).
@@ -259,11 +266,11 @@ export async function processWhatsAppReply(
       contact: { select: { phone: true, id: true, name: true, preferences: true } },
     },
   });
-  if (!conversation || conversation.tenantId !== connection.tenantId) {
+  if (!conversation || conversation.tenantId !== channel.tenantId) {
     return { id: 'skip:conversation' };
   }
 
-  // 5. Mensagem inbound deste job (existe, é desta conversa e é INBOUND).
+  // 4. Mensagem inbound deste job (existe, é desta conversa e é INBOUND).
   const inbound = await prisma.message.findUnique({
     where: { id: inboundMessageId },
     select: { conversationId: true, direction: true, createdAt: true, body: true },
@@ -275,7 +282,7 @@ export async function processWhatsAppReply(
   const to = conversation.contact.phone;
   if (!to) return { id: 'skip:contact' };
 
-  // 5b. Opt-out de marketing (Fase 9 + auditoria): PARE/SAIR/STOP em texto
+  // 4b. Opt-out de marketing (Fase 9 + auditoria): PARE/SAIR/STOP em texto
   //     curto remove o contato das campanhas NA HORA — política da Meta.
   //     PRIORIDADE MÁXIMA: roda ANTES dos gates de estado da conversa e
   //     do guard de "já respondida" — cliente em atendimento humano (ou
@@ -283,17 +290,16 @@ export async function processWhatsAppReply(
   //     o fluxo anterior pulava HUMAN_ACTIVE/AWAITING_HUMAN e o opt-out
   //     ficava perdido (falha de conformidade com a política da Meta).
   if (detectOptOutRequest(inbound.body)) {
-    await registerWhatsAppOptOut(connection.tenantId, to);
+    await registerWhatsAppOptOut(channel.tenantId, to);
     if (conversation.deletedAt !== null) {
       // Conversa apagada: o crítico é o REGISTRO do opt-out (feito acima);
       // não há conversa visível para a confirmação — nada a responder.
       return { id: 'skip:deleted' };
     }
     const sentId = await sendReplyAndPersist({
-      accessToken,
-      phoneNumberId: connection.phoneNumberId,
+      channel,
       to,
-      tenantId: connection.tenantId,
+      tenantId: channel.tenantId,
       conversationId,
       body: MARKETING_OPT_OUT_REPLY,
       status: 'OPEN',
@@ -306,7 +312,7 @@ export async function processWhatsAppReply(
     return { id: 'skip:deleted' };
   }
 
-  // 6. Conversa aguardando humano: IA pausada — a não ser que o cliente
+  // 5. Conversa aguardando humano: IA pausada — a não ser que o cliente
   //    peça EXPLICITAMENTE para voltar para a IA (reabre a conversa e o
   //    pipeline segue: a IA responde a própria mensagem). Falha ao
   //    reativar mantém a pausa (o retry da fila tenta de novo).
@@ -315,14 +321,14 @@ export async function processWhatsAppReply(
       return { id: 'skip:awaiting-human' };
     }
     try {
-      await resumeConversationFromAwaitingHuman(connection.tenantId, conversationId);
+      await resumeConversationFromAwaitingHuman(channel.tenantId, conversationId);
     } catch (error) {
       console.warn('[whatsapp] falha ao reativar IA da conversa:', error);
       return { id: 'skip:awaiting-human' };
     }
   }
 
-  // 6b. Conversa em atendimento humano (o HUMANO respondeu): a IA fica
+  // 5b. Conversa em atendimento humano (o HUMANO respondeu): a IA fica
   //     COMPLETAMENTE silenciosa (spec §15/§16). Reassume só quando:
   //     (a) o cliente pede EXPLICITAMENTE para voltar para a IA (mesma
   //     keyword do AWAITING_HUMAN — intenção claramente configurada);
@@ -332,14 +338,14 @@ export async function processWhatsAppReply(
   if (conversation.status === 'HUMAN_ACTIVE') {
     if (detectResumeAiRequest(inbound.body)) {
       try {
-        await resumeConversationFromHumanActive(connection.tenantId, conversationId, 'keyword');
+        await resumeConversationFromHumanActive(channel.tenantId, conversationId, 'keyword');
       } catch (error) {
         console.warn('[whatsapp] falha ao devolver conversa para a IA:', error);
         return { id: 'skip:human-active' };
       }
     } else if (
       !(await resumeConversationFromHumanActiveIfExpired(
-        connection.tenantId,
+        channel.tenantId,
         conversationId,
         conversation.lastHumanMessageAt,
       ))
@@ -348,13 +354,13 @@ export async function processWhatsAppReply(
     }
   }
 
-  // 7. Já respondida DEPOIS desta mensagem? Guarda do caminho fila +
+  // 6. Já respondida DEPOIS desta mensagem? Guarda do caminho fila +
   //    fallback síncrono (a mesma mensagem pode gerar job E chamada).
   if (await hasOutboundAfter(conversationId, inbound.createdAt)) {
     return { id: 'skip:already-answered' };
   }
 
-  // 8. Handoff por keyword (determinístico, ANTES da IA e do rate limit —
+  // 7. Handoff por keyword (determinístico, ANTES da IA e do rate limit —
   //    o rate limit existe para custo de LLM, não para acolher humano).
   //    Envio falho lança → retry; pós-envio nada relança.
   if (detectHandoffRequest(inbound.body)) {
@@ -362,10 +368,9 @@ export async function processWhatsAppReply(
     // markConversationAwaitingHuman — se o envio falhar e o job retentar,
     // nada mudou de estado ainda. Pós-envio nada relança.
     const sentId = await sendReplyAndPersist({
-      accessToken,
-      phoneNumberId: connection.phoneNumberId,
+      channel,
       to,
-      tenantId: connection.tenantId,
+      tenantId: channel.tenantId,
       conversationId,
       body: DEFAULT_HANDOFF_MESSAGE,
       status: 'OPEN',
@@ -374,7 +379,7 @@ export async function processWhatsAppReply(
     // estado novo prevalece; handoff já atendido/assumido não é perdido).
     if (!sentId.startsWith('skip:')) {
       try {
-        await markConversationAwaitingHuman(connection.tenantId, conversationId, 'keyword');
+        await markConversationAwaitingHuman(channel.tenantId, conversationId, 'keyword');
       } catch (error) {
         console.warn('[whatsapp] falha ao marcar conversa aguardando humano:', error);
       }
@@ -382,15 +387,14 @@ export async function processWhatsAppReply(
     return { id: sentId };
   }
 
-  // 10. Comandos (camada determinística pré-IA, sem tokens e sem rate
+  // 8. Comandos (camada determinística pré-IA, sem tokens e sem rate
   //    limit): mensagem em formato de comando nunca chega ao LLM.
-  const command = await resolveTenantCommand(connection.tenantId, inbound.body);
+  const command = await resolveTenantCommand(channel.tenantId, inbound.body);
   if (command.type !== 'not-command') {
     const sentId = await sendReplyAndPersist({
-      accessToken,
-      phoneNumberId: connection.phoneNumberId,
+      channel,
       to,
-      tenantId: connection.tenantId,
+      tenantId: channel.tenantId,
       conversationId,
       body: command.body,
       status: 'OPEN',
@@ -398,16 +402,16 @@ export async function processWhatsAppReply(
     return { id: sentId };
   }
 
-  // 11. Rate limit por conexão — protege SÓ o caminho da IA (um cliente
-  //     pode floodar o LLM; comandos/handoff passam antes de propósito).
+  // 9. Rate limit por canal — protege SÓ o caminho da IA (um cliente
+  //    pode floodar o LLM; comandos/handoff passam antes de propósito).
   try {
-    await enforceReplyRateLimit(connectionId, deps);
+    await enforceReplyRateLimit(channel, deps);
   } catch (error) {
     if (error instanceof FixedWindowRateLimitError) return { id: 'skip:rate-limit' };
     throw error;
   }
 
-  // 12. Memória determinística do contato (extração por regex) + bloco
+  // 10. Memória determinística do contato (extração por regex) + bloco
   //     para o prompt. A própria mensagem já aparece na memória do turno
   //     (o update devolve o merge; o snapshot antigo é só fallback).
   //     Melhoria, não contrato — nunca derruba o turno.
@@ -420,19 +424,19 @@ export async function processWhatsAppReply(
     console.warn('[whatsapp] falha ao atualizar memória do contato:', error);
   }
 
-  // 13. Agente do tenant + histórico (INBOUND→user, OUTBOUND→assistant) e
+  // 11. Agente do tenant + histórico (INBOUND→user, OUTBOUND→assistant) e
   //     tools SÓ quando o tenant tem dados de negócio configurados. O ctx
   //     liga o agendamento da IA ao contato/conversa desta mensagem.
-  const agent = await getOrCreateDefaultAgent(connection.tenantId, connection.tenant.name);
+  const agent = await getOrCreateDefaultAgent(channel.tenantId, channel.tenantName);
   const recent = await getRecentConversationMessages(conversationId, 10);
   const history = recent.map((message) => ({
     role: message.direction === 'INBOUND' ? ('user' as const) : ('assistant' as const),
     content: message.body,
   }));
 
-  const hasKnowledge = await hasAgentKnowledge(connection.tenantId);
+  const hasKnowledge = await hasAgentKnowledge(channel.tenantId);
   const tools = hasKnowledge
-    ? buildAgentToolSet(connection.tenantId, {
+    ? buildAgentToolSet(channel.tenantId, {
         conversationId,
         contactId: conversation.contact.id,
         contactName: conversation.contact.name,
@@ -441,7 +445,7 @@ export async function processWhatsAppReply(
 
   const result = await runAgentTurn({
     agent: { ...agent, responseLength: normalizeResponseLength(agent.responseLength) },
-    tenantName: connection.tenant.name,
+    tenantName: channel.tenantName,
     history,
     ...(tools ? { tools } : {}),
     ...(memoryBlock ? { memoryBlock } : {}),
@@ -449,31 +453,30 @@ export async function processWhatsAppReply(
     companyDataUnavailable: !hasKnowledge,
   });
 
-  // 14. Handoff pedido pelo LLM ([HANDOFF]): texto limpo (ou a mensagem
+  // 12. Handoff pedido pelo LLM ([HANDOFF]): texto limpo (ou a mensagem
   //     padrão quando vazio) + transição AWAITING_HUMAN. O uso do LLM é
   //     registrado normalmente — o modelo rodou.
   if (result.handoff) {
     // Mesma ordem do handoff por keyword: envia (OPEN) e só então transiciona
     // + audita — retry do job antes da transição não corrompe o estado.
     const sentId = await sendReplyAndPersist({
-      accessToken,
-      phoneNumberId: connection.phoneNumberId,
+      channel,
       to,
-      tenantId: connection.tenantId,
+      tenantId: channel.tenantId,
       conversationId,
       body: result.content || DEFAULT_HANDOFF_MESSAGE,
       status: 'OPEN',
     });
     if (!sentId.startsWith('skip:')) {
       try {
-        await markConversationAwaitingHuman(connection.tenantId, conversationId, 'llm');
+        await markConversationAwaitingHuman(channel.tenantId, conversationId, 'llm');
       } catch (error) {
         console.warn('[whatsapp] falha ao marcar conversa aguardando humano:', error);
       }
     }
-    await logUsageIfReal(connection.tenantId, conversationId, result);
+    await logUsageIfReal(channel.tenantId, conversationId, result);
     if (!sentId.startsWith('skip:')) {
-      await auditAiResponse(connection.tenantId, conversationId, {
+      await auditAiResponse(channel.tenantId, conversationId, {
         degraded: result.degraded,
         handoff: true,
       });
@@ -481,19 +484,18 @@ export async function processWhatsAppReply(
     return { id: sentId };
   }
 
-  // 15. Caminho normal: resposta da IA enviada e registrada.
+  // 13. Caminho normal: resposta da IA enviada e registrada.
   const sentId = await sendReplyAndPersist({
-    accessToken,
-    phoneNumberId: connection.phoneNumberId,
+    channel,
     to,
-    tenantId: connection.tenantId,
+    tenantId: channel.tenantId,
     conversationId,
     body: result.content,
     status: 'OPEN',
   });
-  await logUsageIfReal(connection.tenantId, conversationId, result);
+  await logUsageIfReal(channel.tenantId, conversationId, result);
   if (!sentId.startsWith('skip:')) {
-    await auditAiResponse(connection.tenantId, conversationId, { degraded: result.degraded });
+    await auditAiResponse(channel.tenantId, conversationId, { degraded: result.degraded });
   }
 
   return { id: sentId };

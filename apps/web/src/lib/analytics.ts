@@ -581,7 +581,7 @@ export const getTenantSettings = cache(async (tenantId: string) =>
 );
 
 export type IntegrationStatus = {
-  key: 'whatsapp' | 'deepseek' | 'stripe' | 'resend';
+  key: 'whatsapp' | 'evolution' | 'deepseek' | 'stripe' | 'resend';
   name: string;
   description: string;
   configured: boolean;
@@ -602,6 +602,14 @@ export function getIntegrationsStatus(): IntegrationStatus[] {
         'Recebe mensagens do WhatsApp e responde com a IA. Necessário para o atendimento funcionar.',
       configured: Boolean(env.WHATSAPP_ACCESS_TOKEN),
       envNames: ['WHATSAPP_ACCESS_TOKEN', 'WHATSAPP_VERIFY_TOKEN', 'WHATSAPP_APP_SECRET'],
+    },
+    {
+      key: 'evolution',
+      name: 'Evolution API (WhatsApp via QR)',
+      description:
+        'Canal alternativo de WhatsApp via QR Code (WhatsApp Web). Exige URL e apikey global do servidor Evolution.',
+      configured: Boolean(env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY),
+      envNames: ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY'],
     },
     {
       key: 'deepseek',

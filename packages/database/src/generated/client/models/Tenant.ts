@@ -214,6 +214,7 @@ export type TenantWhereInput = {
   payments?: Prisma.PaymentListRelationFilter
   subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   whatsappConnections?: Prisma.WhatsAppConnectionListRelationFilter
+  evolutionInstances?: Prisma.EvolutionInstanceListRelationFilter
   aiAgents?: Prisma.AIAgentListRelationFilter
   agentCommands?: Prisma.AgentCommandListRelationFilter
   services?: Prisma.ServiceListRelationFilter
@@ -249,6 +250,7 @@ export type TenantOrderByWithRelationInput = {
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   subscription?: Prisma.SubscriptionOrderByWithRelationInput
   whatsappConnections?: Prisma.WhatsAppConnectionOrderByRelationAggregateInput
+  evolutionInstances?: Prisma.EvolutionInstanceOrderByRelationAggregateInput
   aiAgents?: Prisma.AIAgentOrderByRelationAggregateInput
   agentCommands?: Prisma.AgentCommandOrderByRelationAggregateInput
   services?: Prisma.ServiceOrderByRelationAggregateInput
@@ -287,6 +289,7 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   payments?: Prisma.PaymentListRelationFilter
   subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   whatsappConnections?: Prisma.WhatsAppConnectionListRelationFilter
+  evolutionInstances?: Prisma.EvolutionInstanceListRelationFilter
   aiAgents?: Prisma.AIAgentListRelationFilter
   agentCommands?: Prisma.AgentCommandListRelationFilter
   services?: Prisma.ServiceListRelationFilter
@@ -349,6 +352,7 @@ export type TenantCreateInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -383,6 +387,7 @@ export type TenantUncheckedCreateInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -417,6 +422,7 @@ export type TenantUpdateInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -451,6 +457,7 @@ export type TenantUncheckedUpdateInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -708,6 +715,20 @@ export type TenantUpdateOneRequiredWithoutWhatsappConnectionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutWhatsappConnectionsInput, Prisma.TenantUpdateWithoutWhatsappConnectionsInput>, Prisma.TenantUncheckedUpdateWithoutWhatsappConnectionsInput>
 }
 
+export type TenantCreateNestedOneWithoutEvolutionInstancesInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutEvolutionInstancesInput, Prisma.TenantUncheckedCreateWithoutEvolutionInstancesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutEvolutionInstancesInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutEvolutionInstancesNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutEvolutionInstancesInput, Prisma.TenantUncheckedCreateWithoutEvolutionInstancesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutEvolutionInstancesInput
+  upsert?: Prisma.TenantUpsertWithoutEvolutionInstancesInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutEvolutionInstancesInput, Prisma.TenantUpdateWithoutEvolutionInstancesInput>, Prisma.TenantUncheckedUpdateWithoutEvolutionInstancesInput>
+}
+
 export type TenantCreateNestedOneWithoutAiAgentsInput = {
   create?: Prisma.XOR<Prisma.TenantCreateWithoutAiAgentsInput, Prisma.TenantUncheckedCreateWithoutAiAgentsInput>
   connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAiAgentsInput
@@ -951,6 +972,7 @@ export type TenantCreateWithoutPlanInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -984,6 +1006,7 @@ export type TenantUncheckedCreateWithoutPlanInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -1057,6 +1080,7 @@ export type TenantCreateWithoutUsersInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -1090,6 +1114,7 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -1139,6 +1164,7 @@ export type TenantUpdateWithoutUsersInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -1172,6 +1198,7 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1205,6 +1232,7 @@ export type TenantCreateWithoutAuditLogsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -1238,6 +1266,7 @@ export type TenantUncheckedCreateWithoutAuditLogsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -1287,6 +1316,7 @@ export type TenantUpdateWithoutAuditLogsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -1320,6 +1350,7 @@ export type TenantUncheckedUpdateWithoutAuditLogsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1353,6 +1384,7 @@ export type TenantCreateWithoutContactsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -1386,6 +1418,7 @@ export type TenantUncheckedCreateWithoutContactsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -1435,6 +1468,7 @@ export type TenantUpdateWithoutContactsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -1468,6 +1502,7 @@ export type TenantUncheckedUpdateWithoutContactsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1501,6 +1536,7 @@ export type TenantCreateWithoutConversationsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -1534,6 +1570,7 @@ export type TenantUncheckedCreateWithoutConversationsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -1583,6 +1620,7 @@ export type TenantUpdateWithoutConversationsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -1616,6 +1654,7 @@ export type TenantUncheckedUpdateWithoutConversationsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1649,6 +1688,7 @@ export type TenantCreateWithoutPaymentsInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -1682,6 +1722,7 @@ export type TenantUncheckedCreateWithoutPaymentsInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -1731,6 +1772,7 @@ export type TenantUpdateWithoutPaymentsInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -1764,6 +1806,7 @@ export type TenantUncheckedUpdateWithoutPaymentsInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1797,6 +1840,7 @@ export type TenantCreateWithoutSubscriptionInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -1830,6 +1874,7 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -1879,6 +1924,7 @@ export type TenantUpdateWithoutSubscriptionInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -1912,6 +1958,7 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1945,6 +1992,7 @@ export type TenantCreateWithoutWhatsappConnectionsInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -1978,6 +2026,7 @@ export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -2027,6 +2076,7 @@ export type TenantUpdateWithoutWhatsappConnectionsInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -2060,6 +2110,159 @@ export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutEvolutionInstancesInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutEvolutionInstancesInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutEvolutionInstancesInput, Prisma.TenantUncheckedCreateWithoutEvolutionInstancesInput>
+}
+
+export type TenantUpsertWithoutEvolutionInstancesInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutEvolutionInstancesInput, Prisma.TenantUncheckedUpdateWithoutEvolutionInstancesInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutEvolutionInstancesInput, Prisma.TenantUncheckedCreateWithoutEvolutionInstancesInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutEvolutionInstancesInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutEvolutionInstancesInput, Prisma.TenantUncheckedUpdateWithoutEvolutionInstancesInput>
+}
+
+export type TenantUpdateWithoutEvolutionInstancesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -2094,6 +2297,7 @@ export type TenantCreateWithoutAiAgentsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
   faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
@@ -2127,6 +2331,7 @@ export type TenantUncheckedCreateWithoutAiAgentsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
   faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
@@ -2176,6 +2381,7 @@ export type TenantUpdateWithoutAiAgentsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
   faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
@@ -2209,6 +2415,7 @@ export type TenantUncheckedUpdateWithoutAiAgentsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
   faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
@@ -2242,6 +2449,7 @@ export type TenantCreateWithoutAgentCommandsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
   faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
@@ -2275,6 +2483,7 @@ export type TenantUncheckedCreateWithoutAgentCommandsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
   faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
@@ -2324,6 +2533,7 @@ export type TenantUpdateWithoutAgentCommandsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
   faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
@@ -2357,6 +2567,7 @@ export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
   faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
@@ -2390,6 +2601,7 @@ export type TenantCreateWithoutServicesInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
@@ -2423,6 +2635,7 @@ export type TenantUncheckedCreateWithoutServicesInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
@@ -2472,6 +2685,7 @@ export type TenantUpdateWithoutServicesInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
@@ -2505,6 +2719,7 @@ export type TenantUncheckedUpdateWithoutServicesInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
@@ -2538,6 +2753,7 @@ export type TenantCreateWithoutFaqItemsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -2571,6 +2787,7 @@ export type TenantUncheckedCreateWithoutFaqItemsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -2620,6 +2837,7 @@ export type TenantUpdateWithoutFaqItemsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -2653,6 +2871,7 @@ export type TenantUncheckedUpdateWithoutFaqItemsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -2686,6 +2905,7 @@ export type TenantCreateWithoutAgentKnowledgeItemsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -2719,6 +2939,7 @@ export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -2768,6 +2989,7 @@ export type TenantUpdateWithoutAgentKnowledgeItemsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -2801,6 +3023,7 @@ export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -2834,6 +3057,7 @@ export type TenantCreateWithoutAiChatConversationsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -2867,6 +3091,7 @@ export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -2916,6 +3141,7 @@ export type TenantUpdateWithoutAiChatConversationsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -2949,6 +3175,7 @@ export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -2982,6 +3209,7 @@ export type TenantCreateWithoutAiUsagesInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -3015,6 +3243,7 @@ export type TenantUncheckedCreateWithoutAiUsagesInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -3064,6 +3293,7 @@ export type TenantUpdateWithoutAiUsagesInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -3097,6 +3327,7 @@ export type TenantUncheckedUpdateWithoutAiUsagesInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3130,6 +3361,7 @@ export type TenantCreateWithoutAvailabilityWindowsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -3163,6 +3395,7 @@ export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -3212,6 +3445,7 @@ export type TenantUpdateWithoutAvailabilityWindowsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -3245,6 +3479,7 @@ export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3278,6 +3513,7 @@ export type TenantCreateWithoutAppointmentsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -3311,6 +3547,7 @@ export type TenantUncheckedCreateWithoutAppointmentsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -3360,6 +3597,7 @@ export type TenantUpdateWithoutAppointmentsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -3393,6 +3631,7 @@ export type TenantUncheckedUpdateWithoutAppointmentsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3426,6 +3665,7 @@ export type TenantCreateWithoutNotificationsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -3459,6 +3699,7 @@ export type TenantUncheckedCreateWithoutNotificationsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -3508,6 +3749,7 @@ export type TenantUpdateWithoutNotificationsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -3541,6 +3783,7 @@ export type TenantUncheckedUpdateWithoutNotificationsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3574,6 +3817,7 @@ export type TenantCreateWithoutEmailLogsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -3607,6 +3851,7 @@ export type TenantUncheckedCreateWithoutEmailLogsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -3656,6 +3901,7 @@ export type TenantUpdateWithoutEmailLogsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -3689,6 +3935,7 @@ export type TenantUncheckedUpdateWithoutEmailLogsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3722,6 +3969,7 @@ export type TenantCreateWithoutCampaignsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -3755,6 +4003,7 @@ export type TenantUncheckedCreateWithoutCampaignsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -3804,6 +4053,7 @@ export type TenantUpdateWithoutCampaignsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -3837,6 +4087,7 @@ export type TenantUncheckedUpdateWithoutCampaignsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3870,6 +4121,7 @@ export type TenantCreateWithoutMarketingOptOutsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -3903,6 +4155,7 @@ export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -3952,6 +4205,7 @@ export type TenantUpdateWithoutMarketingOptOutsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -3985,6 +4239,7 @@ export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4018,6 +4273,7 @@ export type TenantCreateWithoutEmailUsagesInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -4051,6 +4307,7 @@ export type TenantUncheckedCreateWithoutEmailUsagesInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -4100,6 +4357,7 @@ export type TenantUpdateWithoutEmailUsagesInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -4133,6 +4391,7 @@ export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4166,6 +4425,7 @@ export type TenantCreateWithoutSitesInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -4199,6 +4459,7 @@ export type TenantUncheckedCreateWithoutSitesInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -4248,6 +4509,7 @@ export type TenantUpdateWithoutSitesInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -4281,6 +4543,7 @@ export type TenantUncheckedUpdateWithoutSitesInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4314,6 +4577,7 @@ export type TenantCreateWithoutReferralsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
@@ -4347,6 +4611,7 @@ export type TenantUncheckedCreateWithoutReferralsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
   agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
@@ -4396,6 +4661,7 @@ export type TenantUpdateWithoutReferralsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -4429,6 +4695,7 @@ export type TenantUncheckedUpdateWithoutReferralsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4471,6 +4738,7 @@ export type TenantUpdateWithoutPlanInput = {
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
@@ -4504,6 +4772,7 @@ export type TenantUncheckedUpdateWithoutPlanInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
   agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4544,6 +4813,7 @@ export type TenantCountOutputType = {
   conversations: number
   payments: number
   whatsappConnections: number
+  evolutionInstances: number
   aiAgents: number
   agentCommands: number
   services: number
@@ -4569,6 +4839,7 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   conversations?: boolean | TenantCountOutputTypeCountConversationsArgs
   payments?: boolean | TenantCountOutputTypeCountPaymentsArgs
   whatsappConnections?: boolean | TenantCountOutputTypeCountWhatsappConnectionsArgs
+  evolutionInstances?: boolean | TenantCountOutputTypeCountEvolutionInstancesArgs
   aiAgents?: boolean | TenantCountOutputTypeCountAiAgentsArgs
   agentCommands?: boolean | TenantCountOutputTypeCountAgentCommandsArgs
   services?: boolean | TenantCountOutputTypeCountServicesArgs
@@ -4637,6 +4908,13 @@ export type TenantCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types
  */
 export type TenantCountOutputTypeCountWhatsappConnectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WhatsAppConnectionWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountEvolutionInstancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvolutionInstanceWhereInput
 }
 
 /**
@@ -4769,6 +5047,7 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   payments?: boolean | Prisma.Tenant$paymentsArgs<ExtArgs>
   subscription?: boolean | Prisma.Tenant$subscriptionArgs<ExtArgs>
   whatsappConnections?: boolean | Prisma.Tenant$whatsappConnectionsArgs<ExtArgs>
+  evolutionInstances?: boolean | Prisma.Tenant$evolutionInstancesArgs<ExtArgs>
   aiAgents?: boolean | Prisma.Tenant$aiAgentsArgs<ExtArgs>
   agentCommands?: boolean | Prisma.Tenant$agentCommandsArgs<ExtArgs>
   services?: boolean | Prisma.Tenant$servicesArgs<ExtArgs>
@@ -4833,6 +5112,7 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   payments?: boolean | Prisma.Tenant$paymentsArgs<ExtArgs>
   subscription?: boolean | Prisma.Tenant$subscriptionArgs<ExtArgs>
   whatsappConnections?: boolean | Prisma.Tenant$whatsappConnectionsArgs<ExtArgs>
+  evolutionInstances?: boolean | Prisma.Tenant$evolutionInstancesArgs<ExtArgs>
   aiAgents?: boolean | Prisma.Tenant$aiAgentsArgs<ExtArgs>
   agentCommands?: boolean | Prisma.Tenant$agentCommandsArgs<ExtArgs>
   services?: boolean | Prisma.Tenant$servicesArgs<ExtArgs>
@@ -4869,6 +5149,7 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     subscription: Prisma.$SubscriptionPayload<ExtArgs> | null
     whatsappConnections: Prisma.$WhatsAppConnectionPayload<ExtArgs>[]
+    evolutionInstances: Prisma.$EvolutionInstancePayload<ExtArgs>[]
     aiAgents: Prisma.$AIAgentPayload<ExtArgs>[]
     agentCommands: Prisma.$AgentCommandPayload<ExtArgs>[]
     services: Prisma.$ServicePayload<ExtArgs>[]
@@ -5305,6 +5586,7 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   payments<T extends Prisma.Tenant$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscription<T extends Prisma.Tenant$subscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$subscriptionArgs<ExtArgs>>): Prisma.Prisma__SubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   whatsappConnections<T extends Prisma.Tenant$whatsappConnectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$whatsappConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WhatsAppConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evolutionInstances<T extends Prisma.Tenant$evolutionInstancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$evolutionInstancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvolutionInstancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiAgents<T extends Prisma.Tenant$aiAgentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$aiAgentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AIAgentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   agentCommands<T extends Prisma.Tenant$agentCommandsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$agentCommandsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentCommandPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   services<T extends Prisma.Tenant$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5919,6 +6201,30 @@ export type Tenant$whatsappConnectionsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.WhatsAppConnectionScalarFieldEnum | Prisma.WhatsAppConnectionScalarFieldEnum[]
+}
+
+/**
+ * Tenant.evolutionInstances
+ */
+export type Tenant$evolutionInstancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EvolutionInstance
+   */
+  select?: Prisma.EvolutionInstanceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EvolutionInstance
+   */
+  omit?: Prisma.EvolutionInstanceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvolutionInstanceInclude<ExtArgs> | null
+  where?: Prisma.EvolutionInstanceWhereInput
+  orderBy?: Prisma.EvolutionInstanceOrderByWithRelationInput | Prisma.EvolutionInstanceOrderByWithRelationInput[]
+  cursor?: Prisma.EvolutionInstanceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvolutionInstanceScalarFieldEnum | Prisma.EvolutionInstanceScalarFieldEnum[]
 }
 
 /**

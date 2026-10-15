@@ -1,19 +1,26 @@
 // ─── Fila BullMQ de respostas do WhatsApp (Fase 4) ───────────────
-// jobId = id da mensagem na Meta: replay/corrida da mesma mensagem nunca
-// duplica o job. attempts 5 + backoff exponencial 5s; removeOnComplete/Fail
-// limitam o crescimento do Redis. Sem server-only/next/*: este módulo é
-// importado pelo bundle do worker E pelo fallback síncrono da rota do
-// webhook (padrão de `lib/email/queue.ts`).
+// jobId = id da mensagem na Meta/Evolution: replay/corrida da mesma
+// mensagem nunca duplica o job. attempts 5 + backoff exponencial 5s;
+// removeOnComplete/Fail limitam o crescimento do Redis. Sem
+// server-only/next/*: este módulo é importado pelo bundle do worker E
+// pelo fallback síncrono da rota do webhook (padrão de `lib/email/queue.ts`).
+//
+// O canal do envio é UM dos dois (provider adapter do reply-core): job da
+// Meta carrega connectionId, job do Evolution carrega evolutionInstanceId
+// — o pipeline compartilhado (gates de estado, IA, handoff, opt-out,
+// comandos) é o MESMO para ambos.
 
 import { getEnv, QUEUES } from '@smartatende/config';
 import { Queue } from 'bullmq';
 import { createRedisConnection } from '@/lib/redis';
 
-export interface WhatsAppReplyJobData {
-  connectionId: string;
+export type WhatsAppReplyJobData = {
   conversationId: string;
   inboundMessageId: string;
-}
+} & (
+  | { connectionId: string; evolutionInstanceId?: never }
+  | { connectionId?: never; evolutionInstanceId: string }
+);
 
 // BullMQ 5.81: `blockingConnection: false` não cobre Queue.add — com o
 // Redis fora, o add esperaria para sempre (maxRetriesPerRequest: null).

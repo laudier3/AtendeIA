@@ -409,6 +409,7 @@ export const ModelName = {
   Payment: 'Payment',
   Subscription: 'Subscription',
   WhatsAppConnection: 'WhatsAppConnection',
+  EvolutionInstance: 'EvolutionInstance',
   WebhookEvent: 'WebhookEvent',
   AIAgent: 'AIAgent',
   AgentCommand: 'AgentCommand',
@@ -453,7 +454,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "webhookEvent" | "aIAgent" | "agentCommand" | "service" | "faqItem" | "supportFaqItem" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
+    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "evolutionInstance" | "webhookEvent" | "aIAgent" | "agentCommand" | "service" | "faqItem" | "supportFaqItem" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1342,6 +1343,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WhatsAppConnectionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WhatsAppConnectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    EvolutionInstance: {
+      payload: Prisma.$EvolutionInstancePayload<ExtArgs>
+      fields: Prisma.EvolutionInstanceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EvolutionInstanceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EvolutionInstanceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>
+        }
+        findFirst: {
+          args: Prisma.EvolutionInstanceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EvolutionInstanceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>
+        }
+        findMany: {
+          args: Prisma.EvolutionInstanceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>[]
+        }
+        create: {
+          args: Prisma.EvolutionInstanceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>
+        }
+        createMany: {
+          args: Prisma.EvolutionInstanceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EvolutionInstanceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>[]
+        }
+        delete: {
+          args: Prisma.EvolutionInstanceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>
+        }
+        update: {
+          args: Prisma.EvolutionInstanceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>
+        }
+        deleteMany: {
+          args: Prisma.EvolutionInstanceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EvolutionInstanceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EvolutionInstanceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>[]
+        }
+        upsert: {
+          args: Prisma.EvolutionInstanceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvolutionInstancePayload>
+        }
+        aggregate: {
+          args: Prisma.EvolutionInstanceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEvolutionInstance>
+        }
+        groupBy: {
+          args: Prisma.EvolutionInstanceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvolutionInstanceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EvolutionInstanceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvolutionInstanceCountAggregateOutputType> | number
         }
       }
     }
@@ -3654,6 +3729,7 @@ export const ConversationScalarFieldEnum = {
   deletedAt: 'deletedAt',
   deletedById: 'deletedById',
   connectionId: 'connectionId',
+  evolutionInstanceId: 'evolutionInstanceId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3731,6 +3807,27 @@ export const WhatsAppConnectionScalarFieldEnum = {
 } as const
 
 export type WhatsAppConnectionScalarFieldEnum = (typeof WhatsAppConnectionScalarFieldEnum)[keyof typeof WhatsAppConnectionScalarFieldEnum]
+
+
+export const EvolutionInstanceScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  instanceName: 'instanceName',
+  tokenEncrypted: 'tokenEncrypted',
+  webhookSecretHash: 'webhookSecretHash',
+  qrEncrypted: 'qrEncrypted',
+  qrGeneratedAt: 'qrGeneratedAt',
+  qrCount: 'qrCount',
+  state: 'state',
+  remoteJid: 'remoteJid',
+  phone: 'phone',
+  name: 'name',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EvolutionInstanceScalarFieldEnum = (typeof EvolutionInstanceScalarFieldEnum)[keyof typeof EvolutionInstanceScalarFieldEnum]
 
 
 export const WebhookEventScalarFieldEnum = {
@@ -4438,6 +4535,20 @@ export type ListEnumWhatsAppConnectionStatusFieldRefInput<$PrismaModel> = FieldR
 
 
 /**
+ * Reference to a field of type 'EvolutionConnectionState'
+ */
+export type EnumEvolutionConnectionStateFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvolutionConnectionState'>
+    
+
+
+/**
+ * Reference to a field of type 'EvolutionConnectionState[]'
+ */
+export type ListEnumEvolutionConnectionStateFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvolutionConnectionState[]'>
+    
+
+
+/**
  * Reference to a field of type 'WebhookSource'
  */
 export type EnumWebhookSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WebhookSource'>
@@ -4837,6 +4948,7 @@ export type GlobalOmitConfig = {
   payment?: Prisma.PaymentOmit
   subscription?: Prisma.SubscriptionOmit
   whatsAppConnection?: Prisma.WhatsAppConnectionOmit
+  evolutionInstance?: Prisma.EvolutionInstanceOmit
   webhookEvent?: Prisma.WebhookEventOmit
   aIAgent?: Prisma.AIAgentOmit
   agentCommand?: Prisma.AgentCommandOmit

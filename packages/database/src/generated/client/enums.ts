@@ -176,10 +176,21 @@ export type WhatsAppConnectionStatus = (typeof WhatsAppConnectionStatus)[keyof t
 
 export const WebhookSource = {
   STRIPE: 'STRIPE',
-  WHATSAPP: 'WHATSAPP'
+  WHATSAPP: 'WHATSAPP',
+  EVOLUTION: 'EVOLUTION'
 } as const
 
 export type WebhookSource = (typeof WebhookSource)[keyof typeof WebhookSource]
+
+
+export const EvolutionConnectionState = {
+  DISCONNECTED: 'DISCONNECTED',
+  CONNECTING: 'CONNECTING',
+  CONNECTED: 'CONNECTED',
+  ERROR: 'ERROR'
+} as const
+
+export type EvolutionConnectionState = (typeof EvolutionConnectionState)[keyof typeof EvolutionConnectionState]
 
 
 export const AiChatRole = {

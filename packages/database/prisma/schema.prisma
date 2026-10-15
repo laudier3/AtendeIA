@@ -153,6 +153,18 @@ enum WhatsAppConnectionStatus {
 enum WebhookSource {
   STRIPE
   WHATSAPP
+  EVOLUTION
+}
+
+/// Estado da conexão WhatsApp via Evolution API (QR Code / Baileys).
+/// DISCONNECTED = instância existe, sem sessão; CONNECTING = QR emitido,
+/// aguardando leitura; CONNECTED = sessão ativa (state "open" da Evolution);
+/// ERROR = falha em operação iniciada pelo usuário (criar/atualizar QR).
+enum EvolutionConnectionState {
+  DISCONNECTED
+  CONNECTING
+  CONNECTED
+  ERROR
 }
 
 /// Papel de uma mensagem no chat com a IA do painel.
@@ -227,120 +239,121 @@ enum CampaignRecipientStatus {
 
 /// Empresa (tenant). Todo dado de negócio referencia um tenant.
 model Tenant {
-  id            String         @id @default(uuid()) @db.Uuid
-  slug          String         @unique
-  name          String
+  id                  String               @id @default(uuid()) @db.Uuid
+  slug                String               @unique
+  name                String
   /// Número do WhatsApp da empresa (E.164, ex.: +5511999998888) que irá
   /// responder e receber as conversas. Opcional — a Fase 4 consome.
-  whatsappNumber String?
+  whatsappNumber      String?
   /// Horário de atendimento (ex.: "Seg a Sex 8h–18h, Sáb 8h–12h") — texto
   /// livre da empresa, consumido pela tool get_working_hours da IA.
-  workingHours  String?
-  planId        String         @db.Uuid
-  plan          Plan           @relation(fields: [planId], references: [id])
-  users         UserTenant[]
-  auditLogs     AuditLog[]
-  contacts      Contact[]
-  conversations Conversation[]
-  payments      Payment[]
-  subscription  Subscription?
+  workingHours        String?
+  planId              String               @db.Uuid
+  plan                Plan                 @relation(fields: [planId], references: [id])
+  users               UserTenant[]
+  auditLogs           AuditLog[]
+  contacts            Contact[]
+  conversations       Conversation[]
+  payments            Payment[]
+  subscription        Subscription?
   whatsappConnections WhatsAppConnection[]
-  aiAgents      AIAgent[]
-  agentCommands AgentCommand[]
-  services      Service[]
-  faqItems      FaqItem[]
+  evolutionInstances  EvolutionInstance[]
+  aiAgents            AIAgent[]
+  agentCommands       AgentCommand[]
+  services            Service[]
+  faqItems            FaqItem[]
   agentKnowledgeItems AgentKnowledgeItem[]
   aiChatConversations AiChatConversation[]
-  aiUsages      AIUsage[]
+  aiUsages            AIUsage[]
   availabilityWindows AvailabilityWindow[]
-  appointments  Appointment[]
-  notifications Notification[]
-  emailLogs     EmailLog[]
-  campaigns     Campaign[]
-  marketingOptOuts MarketingOptOut[]
-  emailUsages   EmailUsage[]
-  sites         Site[]
-  referrals     Referral[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  appointments        Appointment[]
+  notifications       Notification[]
+  emailLogs           EmailLog[]
+  campaigns           Campaign[]
+  marketingOptOuts    MarketingOptOut[]
+  emailUsages         EmailUsage[]
+  sites               Site[]
+  referrals           Referral[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 
   @@index([planId])
 }
 
 /// Planos de assinatura. Preços e limites vivem no banco — nunca no frontend.
 model Plan {
-  id         String   @id @default(uuid()) @db.Uuid
-  code       String   @unique
-  name       String
-  priceCents Int
-  currency   String   @default("BRL")
-  limits     Json
+  id            String         @id @default(uuid()) @db.Uuid
+  code          String         @unique
+  name          String
+  priceCents    Int
+  currency      String         @default("BRL")
+  limits        Json
   /// Inativo = fora do catálogo (não aparece no checkout/registro; admin).
-  active     Boolean  @default(true)
+  active        Boolean        @default(true)
   /// ID do Price recorrente correspondente na Stripe — criado sob demanda
   /// no primeiro checkout e persistido aqui (spec §34: preço no servidor).
-  stripePriceId String? @unique
-  tenants    Tenant[]
+  stripePriceId String?        @unique
+  tenants       Tenant[]
   subscriptions Subscription[]
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 }
 
 /// Usuário global (pode pertencer a vários tenants).
 model User {
-  id              String       @id @default(uuid()) @db.Uuid
-  email           String       @unique
-  name            String
-  passwordHash    String?
-  emailVerifiedAt DateTime?
+  id                      String                   @id @default(uuid()) @db.Uuid
+  email                   String                   @unique
+  name                    String
+  passwordHash            String?
+  emailVerifiedAt         DateTime?
   /// Identificador do Google (sub do OpenID Connect) — identificador
   /// interno do vínculo OAuth. NUNCA confiar apenas no e-mail: o sub é
   /// estável por conta Google e globalmente único (@unique evita o
   /// mesmo Google vinculado a dois usuários). Criado no login/cadastro
   /// com Google ou na vinculação manual pelo usuário logado.
-  googleId        String?      @unique
+  googleId                String?                  @unique
   /// Caminho público relativo do avatar (ex.: /uploads/avatars/x.png),
   /// servido de public/ — o arquivo vive fora do banco.
-  avatarUrl       String?
+  avatarUrl               String?
   /// Preferências de UI por usuário (ex.: {"theme": "dark" | "light"}).
-  preferences     Json?
+  preferences             Json?
   /// Telefone brasileiro SÓ com dígitos (10–11), sem máscara.
-  phone           String?
+  phone                   String?
   /// Documento fiscal (CPF | CNPJ) + número SÓ com dígitos, sem máscara.
-  documentType    DocumentType?
-  document        String?
+  documentType            DocumentType?
+  document                String?
   /// Endereço fiscal: CEP só dígitos (8), UF com 2 letras maiúsculas.
-  zipCode         String?
-  address         String?
-  addressNumber   String?
-  complement      String?
-  neighborhood    String?
-  city            String?
-  state           String?
-  country         String?
-  tenants         UserTenant[]
-  sessions        Session[]
-  auditLogs       AuditLog[]
-  aiChatConversations AiChatConversation[]
-  aiUsages        AIUsage[]
+  zipCode                 String?
+  address                 String?
+  addressNumber           String?
+  complement              String?
+  neighborhood            String?
+  city                    String?
+  state                   String?
+  country                 String?
+  tenants                 UserTenant[]
+  sessions                Session[]
+  auditLogs               AuditLog[]
+  aiChatConversations     AiChatConversation[]
+  aiUsages                AIUsage[]
   emailVerificationTokens EmailVerificationToken[]
-  passwordResetTokens PasswordResetToken[]
-  emailLogs       EmailLog[]
-  campaigns       Campaign[]
-  deletedMessages Message[]
-  deletedConversations Conversation[]
+  passwordResetTokens     PasswordResetToken[]
+  emailLogs               EmailLog[]
+  campaigns               Campaign[]
+  deletedMessages         Message[]
+  deletedConversations    Conversation[]
   /// Papel global (admin do SaaS). Null = usuário comum; papéis de tenant
   /// nunca conferem acesso a /admin.
-  globalRole      GlobalRole?
+  globalRole              GlobalRole?
   /// Bloqueio administrativo: bloqueado = sem login e sessões inválidas
   /// (checado em getCurrentUser — revogação efetiva imediata).
-  blockedAt       DateTime?
-  affiliate       Affiliate?
+  blockedAt               DateTime?
+  affiliate               Affiliate?
   /// Indicação que trouxe este usuário (se algum link o atribuiu no cadastro).
-  referredBy      Referral?          @relation("ReferralReferredUser")
-  processedPayouts AffiliatePayout[] @relation("PayoutProcessedBy")
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  referredBy              Referral?                @relation("ReferralReferredUser")
+  processedPayouts        AffiliatePayout[]        @relation("PayoutProcessedBy")
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
 }
 
 /// Associação usuário↔tenant com papel (RBAC).
@@ -393,31 +406,31 @@ model AuditLog {
 
 /// Contato capturado no WhatsApp (Fase 4). Lead vira CLIENT ao converter.
 model Contact {
-  id            String         @id @default(uuid()) @db.Uuid
-  tenantId      String         @db.Uuid
-  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  name          String
-  phone         String?
-  email         String? // sem unique: família pode compartilhar e-mail
-  type          ContactType    @default(LEAD)
-  source        ContactSource  @default(WHATSAPP)
+  id                 String              @id @default(uuid()) @db.Uuid
+  tenantId           String              @db.Uuid
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name               String
+  phone              String?
+  email              String? // sem unique: família pode compartilhar e-mail
+  type               ContactType         @default(LEAD)
+  source             ContactSource       @default(WHATSAPP)
   /// Anotações manuais do dono/agente (editadas no painel).
-  notes         String?
+  notes              String?
   /// Perfil do cliente gerado por IA (Fase 9): { summary, interests,
   /// intent, generatedAt } — conteúdo originado de LLM, ler SEMPRE com
   /// parser defensivo.
-  profile       Json?
+  profile            Json?
   /// Memória determinística do cliente (Fase 6): extraída por regex das
   /// mensagens, nunca por LLM. Shape estável { name?, sizes[], interests[],
   /// dislikes[], priceMin?, priceMax?, updatedAt } — ler SEMPRE com parser
   /// defensivo (conteúdo originado do usuário, não confiável).
-  preferences   Json?
-  conversations Conversation[]
-  payments      Payment[]
-  appointments  Appointment[]
+  preferences        Json?
+  conversations      Conversation[]
+  payments           Payment[]
+  appointments       Appointment[]
   campaignRecipients CampaignRecipient[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
   @@unique([tenantId, phone])
   @@index([tenantId, type])
@@ -427,37 +440,42 @@ model Contact {
 /// Conversa entre um contato e a IA. lastMessagePreview é desnormalizado
 /// (atualizado no write path) para listas e busca sem join com mensagens.
 model Conversation {
-  id                String             @id @default(uuid()) @db.Uuid
-  tenantId          String             @db.Uuid
-  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  contactId         String             @db.Uuid
-  contact           Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
-  status            ConversationStatus @default(OPEN)
+  id                  String              @id @default(uuid()) @db.Uuid
+  tenantId            String              @db.Uuid
+  tenant              Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId           String              @db.Uuid
+  contact             Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  status              ConversationStatus  @default(OPEN)
   /// Última mensagem enviada pelo HUMANO no painel. Governa a regra dos
   /// 60 minutos: enquanto HUMAN_ACTIVE, a IA só reassume quando
   /// now - lastHumanMessageAt >= 60min (ou o cliente pede explicitamente).
   /// Null = nunca houve resposta humana (só a rota do painel escreve).
-  lastHumanMessageAt DateTime?
-  rating            Int? // 1–5, dado pelo cliente (satisfação)
-  lastMessagePreview String?
-  lastMessageAt     DateTime           @default(now())
-  messages          Message[]
-  appointments      Appointment[]
+  lastHumanMessageAt  DateTime?
+  rating              Int? // 1–5, dado pelo cliente (satisfação)
+  lastMessagePreview  String?
+  lastMessageAt       DateTime            @default(now())
+  messages            Message[]
+  appointments        Appointment[]
   /// Soft delete pelo painel (espelha Message.deletedAt): a conversa some
   /// do painel/sino/busca, as mensagens ficam preservadas e a IA não
   /// responde mais nela. Inbound novo do cliente abre conversa NOVA.
-  deletedAt         DateTime?
-  deletedById       String?            @db.Uuid
-  deletedBy         User?              @relation(fields: [deletedById], references: [id], onDelete: SetNull)
+  deletedAt           DateTime?
+  deletedById         String?             @db.Uuid
+  deletedBy           User?               @relation(fields: [deletedById], references: [id], onDelete: SetNull)
   /// Conexão do WhatsApp por onde o cliente escreveu: a resposta do
   /// humano sai do MESMO número (cada número tem a sua própria lista de
   /// destinatários permitidos na Meta — outro número dá #131030). Null em
   /// conversas antigas/outras origens: o painel cai para a ACTIVE mais
   /// antiga (e tem fallback para as demais no envio).
-  connectionId      String?            @db.Uuid
-  connection        WhatsAppConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  connectionId        String?             @db.Uuid
+  connection          WhatsAppConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  /// Instância Evolution por onde o cliente escreveu (quando o canal é o
+  /// QR Code): a resposta do humano sai da MESMA sessão/número. Null em
+  /// conversas do caminho oficial da Meta.
+  evolutionInstanceId String?             @db.Uuid
+  evolutionInstance   EvolutionInstance?  @relation(fields: [evolutionInstanceId], references: [id], onDelete: SetNull)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
 
   @@index([tenantId, lastMessageAt])
   @@index([tenantId, status])
@@ -467,29 +485,29 @@ model Conversation {
 
 /// Mensagem individual de uma conversa (Fase 4 — painel).
 model Message {
-  id             String           @id @default(uuid()) @db.Uuid
-  conversationId String           @db.Uuid
-  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  id             String                 @id @default(uuid()) @db.Uuid
+  conversationId String                 @db.Uuid
+  conversation   Conversation           @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   direction      MessageDirection
   body           String
   /// Id da mensagem na Meta (idempotência de linha no webhook — replay/corrida
   /// não duplicam; OUTBOUND guarda o id retornado pelo Graph). Null nas
   /// fixtures de teste/campanhas.
-  externalId     String?          @unique
+  externalId     String?                @unique
   /// Edição/apagamento pelo painel (soft delete): a mensagem NUNCA é
   /// reescrita no WhatsApp — a Cloud API não edita/remove mensagem já
   /// enviada. `externalId` fica intacto; a IA filtra `deletedAt` do
   /// contexto e o painel mostra o indicador "editada"/"Mensagem apagada".
   editedAt       DateTime?
   deletedAt      DateTime?
-  deletedById    String?          @db.Uuid
-  deletedBy      User?            @relation(fields: [deletedById], references: [id], onDelete: SetNull)
+  deletedById    String?                @db.Uuid
+  deletedBy      User?                  @relation(fields: [deletedById], references: [id], onDelete: SetNull)
   /// Confirmação de entrega/leitura (webhook `statuses` da Meta). Só
   /// OUTBOUND; null = sem confirmação ainda. Escrita por `externalId`.
   deliveryStatus MessageDeliveryStatus?
   deliveredAt    DateTime?
   readAt         DateTime?
-  createdAt      DateTime         @default(now())
+  createdAt      DateTime               @default(now())
 
   @@index([conversationId, createdAt])
   @@index([deletedAt])
@@ -518,23 +536,23 @@ model Payment {
 /// no máximo UMA linha por tenant (Prisma não tem partial unique index) —
 /// toda escrita passa por upsert no service layer, nunca create direto.
 model Subscription {
-  id                   String             @id @default(uuid()) @db.Uuid
-  tenantId             String             @unique @db.Uuid
-  tenant               Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  planId               String             @db.Uuid
-  plan                 Plan               @relation(fields: [planId], references: [id])
-  status               SubscriptionStatus @default(ACTIVE)
-  stripeCustomerId     String?            @unique
-  stripeSubscriptionId String?            @unique
+  id                   String                @id @default(uuid()) @db.Uuid
+  tenantId             String                @unique @db.Uuid
+  tenant               Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  planId               String                @db.Uuid
+  plan                 Plan                  @relation(fields: [planId], references: [id])
+  status               SubscriptionStatus    @default(ACTIVE)
+  stripeCustomerId     String?               @unique
+  stripeSubscriptionId String?               @unique
   currentPeriodStart   DateTime?
   currentPeriodEnd     DateTime?
   /// Fim do teste grátis (só preenchido enquanto status = TRIALING).
   trialEndsAt          DateTime?
-  cancelAtPeriodEnd    Boolean            @default(false)
+  cancelAtPeriodEnd    Boolean               @default(false)
   canceledAt           DateTime?
   commissions          AffiliateCommission[]
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
   @@index([status])
 }
@@ -574,6 +592,53 @@ model WhatsAppConnection {
   @@index([tenantId])
 }
 
+/// Instância de WhatsApp conectada via Evolution API (QR Code / Baileys —
+/// Fase 10). Alternativa à WhatsApp Cloud API oficial: o tenant escaneia um
+/// QR Code e o número conecta sem app na Meta. UMA instância por tenant
+/// (@@unique estrutural, anti-corrida): mais números continuam no caminho
+/// oficial da Meta. Secrets ficam ENCRIPTADOS (AES-256-GCM, chave derivada
+/// de AUTH_SECRET — mesmo padrão de WhatsAppConnection) e nunca devolvidos
+/// ao client:
+/// - `tokenEncrypted` = token da instância gerado por nós (a Evolution o
+///   usa como apikey da instância e o ecoa no campo `apikey` dos webhooks);
+/// - `webhookSecretHash` = SHA-256 do segredo próprio do webhook (enviado
+///   pela Evolution no header customizado de cada entrega — autenticação
+///   por hash, mesmo espírito do verify token da Meta);
+/// - `qrEncrypted` = último QR Code (base64 PNG) — credencial de sessão
+///   temporária, encriptada e nunca logada.
+model EvolutionInstance {
+  id                String                   @id @default(uuid()) @db.Uuid
+  tenantId          String                   @unique @db.Uuid
+  tenant            Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// Nome da instância NA EVOLUTION (global no servidor da Evolution):
+  /// derivado do tenantId — estável e sem dados sensíveis.
+  instanceName      String                   @unique
+  tokenEncrypted    String?
+  /// Hash ÚNICO: o webhook é autenticado por lookup do hash do segredo
+  /// (findUnique — mesma técnica do verifyTokenHash da Meta).
+  webhookSecretHash String                   @unique
+  qrEncrypted       String?
+  qrGeneratedAt     DateTime?
+  /// Contador de QR da Evolution (incrementa a cada QR novo) — o webhook
+  /// `qrcode.updated` atualiza o QR automaticamente quando expira.
+  qrCount           Int                      @default(0)
+  state             EvolutionConnectionState @default(DISCONNECTED)
+  /// JID remoto da sessão (ex.: 5511999999999@s.whatsapp.net) — só
+  /// preenchido com a sessão conectada (nunca inventamos).
+  remoteJid         String?
+  /// Telefone E.164 amigável (derivado do remoteJid) e nome de perfil.
+  phone             String?
+  name              String?
+  /// Última falha sanitizada de operação iniciada pelo usuário — nunca
+  /// secrets nem corpo de payload.
+  lastError         String?
+  conversations     Conversation[]
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  @@index([tenantId])
+}
+
 /// Evento de webhook recebido — só identidade para idempotência
 /// (nunca processar 2× o mesmo evento; LGPD: sem payload armazenado).
 model WebhookEvent {
@@ -588,23 +653,23 @@ model WebhookEvent {
 /// Agente de IA do tenant (spec §9): identidade, personalidade e objetivo
 /// usados no prompt do chat e, na Fase 4, no atendimento do WhatsApp.
 model AIAgent {
-  id          String   @id @default(uuid()) @db.Uuid
-  tenantId    String   @db.Uuid
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  name        String
-  personality String
-  tone        String
-  language    String   @default("pt-BR")
-  objective   String
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name           String
+  personality    String
+  tone           String
+  language       String   @default("pt-BR")
+  objective      String
   /// Uso de emojis nas respostas (spec §7): true = com moderação.
-  useEmojis   Boolean  @default(true)
+  useEmojis      Boolean  @default(true)
   /// Tamanho das respostas (spec §7): curto | medio | longo.
-  responseLength String @default("medio")
-  active      Boolean  @default(true)
-  model       String? // modelo de LLM opcional (default do provider quando null)
-  temperature Float? // 0–2; default do provider quando null
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  responseLength String   @default("medio")
+  active         Boolean  @default(true)
+  model          String? // modelo de LLM opcional (default do provider quando null)
+  temperature    Float? // 0–2; default do provider quando null
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@index([tenantId])
 }
@@ -634,18 +699,18 @@ model AgentCommand {
 /// pela tool get_services da IA em tempo real (anti-alucinação: nunca no
 /// prompt estático).
 model Service {
-  id             String   @id @default(uuid()) @db.Uuid
-  tenantId       String   @db.Uuid
-  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  name           String
-  description    String?
-  priceCents     Int? // preço em centavos; null = "sob consulta"
+  id              String        @id @default(uuid()) @db.Uuid
+  tenantId        String        @db.Uuid
+  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name            String
+  description     String?
+  priceCents      Int? // preço em centavos; null = "sob consulta"
   durationMinutes Int? // duração típica; null = não informada
-  active         Boolean  @default(true)
-  sortOrder      Int      @default(0)
-  appointments   Appointment[]
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  active          Boolean       @default(true)
+  sortOrder       Int           @default(0)
+  appointments    Appointment[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
   @@index([tenantId, active])
 }
@@ -686,32 +751,32 @@ model SupportFaqItem {
 /// consultado pela tool get_business_info. Espelha o KnowledgeBaseItem do
 /// projeto de referência.
 model AgentKnowledgeItem {
-  id        String            @id @default(uuid()) @db.Uuid
-  tenantId  String            @db.Uuid
-  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id        String             @id @default(uuid()) @db.Uuid
+  tenantId  String             @db.Uuid
+  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   kind      AgentKnowledgeKind
   title     String
   content   String
-  active    Boolean           @default(true)
-  sortOrder Int               @default(0)
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  active    Boolean            @default(true)
+  sortOrder Int                @default(0)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
 
   @@index([tenantId, kind, active])
 }
 
 /// Conversa do chat com a IA no painel (por usuário, dentro do tenant).
 model AiChatConversation {
-  id            String           @id @default(uuid()) @db.Uuid
-  tenantId      String           @db.Uuid
-  tenant        Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  userId        String           @db.Uuid
-  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String          @id @default(uuid()) @db.Uuid
+  tenantId      String          @db.Uuid
+  tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId        String          @db.Uuid
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   title         String?
-  lastMessageAt DateTime         @default(now())
+  lastMessageAt DateTime        @default(now())
   messages      AiChatMessage[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 
   @@index([tenantId, userId])
   @@index([tenantId, lastMessageAt])
@@ -772,21 +837,21 @@ model AvailabilityWindow {
 /// double-booking em corrida; cancelar = DELETE (o audit log guarda o
 /// histórico e o slot libera).
 model Appointment {
-  id             String        @id @default(uuid()) @db.Uuid
-  tenantId       String        @db.Uuid
-  tenant         Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  contactId      String?       @db.Uuid
-  contact        Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  conversationId String?       @db.Uuid
-  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
-  serviceId      String?       @db.Uuid
-  service        Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  id             String         @id @default(uuid()) @db.Uuid
+  tenantId       String         @db.Uuid
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId      String?        @db.Uuid
+  contact        Contact?       @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  conversationId String?        @db.Uuid
+  conversation   Conversation?  @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  serviceId      String?        @db.Uuid
+  service        Service?       @relation(fields: [serviceId], references: [id], onDelete: SetNull)
   date           String // 'YYYY-MM-DD' (Brasília)
   startMinutes   Int // início do slot de 30 min
   notes          String? // serviço/nome do cliente em texto livre para a lista
   notifications  Notification[]
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   @@unique([tenantId, date, startMinutes])
   @@index([tenantId, date])
@@ -868,32 +933,32 @@ model PasswordResetToken {
 /// Destinatários digitados manualmente com consentimento explícito por
 /// destinatário (LGPD §12). WHATSAPP: destinatários são contatos do CRM.
 model Campaign {
-  id         String              @id @default(uuid()) @db.Uuid
-  tenantId   String              @db.Uuid
-  tenant     Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  channel    CampaignChannel     @default(EMAIL)
-  subject    String? // EMAIL: assunto; WHATSAPP: null
-  content    String // EMAIL: corpo; WHATSAPP: texto custom (≤900)
-  status     CampaignStatus      @default(SENT)
-  sentAt     DateTime? // EMAIL: envio; WHATSAPP: início real do envio (claim)
-  scheduledAt DateTime? // WHATSAPP: agendamento (UTC, convertido de Brasília)
+  id               String              @id @default(uuid()) @db.Uuid
+  tenantId         String              @db.Uuid
+  tenant           Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  channel          CampaignChannel     @default(EMAIL)
+  subject          String? // EMAIL: assunto; WHATSAPP: null
+  content          String // EMAIL: corpo; WHATSAPP: texto custom (≤900)
+  status           CampaignStatus      @default(SENT)
+  sentAt           DateTime? // EMAIL: envio; WHATSAPP: início real do envio (claim)
+  scheduledAt      DateTime? // WHATSAPP: agendamento (UTC, convertido de Brasília)
   /// Template aprovado na Meta (business-initiated SEM janela de 24h).
   /// Sem template, o envio só alcança contatos com inbound recente.
   templateName     String?
   templateLanguage String?
   /// Snapshot da oferta escolhida (sobrevive a rescan/delete do site).
-  offerId         String?              @db.Uuid
-  offer           SiteOffer?           @relation(fields: [offerId], references: [id], onDelete: SetNull)
-  offerKind       String? // 'PRODUCT' | 'PAGE'
-  offerTitle      String?
-  offerImageUrl   String?
-  offerPriceLabel String?
-  offerUrl        String?
-  sentBy     String?             @db.Uuid
-  sender     User?               @relation(fields: [sentBy], references: [id], onDelete: SetNull)
-  recipients CampaignRecipient[]
-  createdAt  DateTime            @default(now())
-  updatedAt  DateTime            @updatedAt
+  offerId          String?             @db.Uuid
+  offer            SiteOffer?          @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  offerKind        String? // 'PRODUCT' | 'PAGE'
+  offerTitle       String?
+  offerImageUrl    String?
+  offerPriceLabel  String?
+  offerUrl         String?
+  sentBy           String?             @db.Uuid
+  sender           User?               @relation(fields: [sentBy], references: [id], onDelete: SetNull)
+  recipients       CampaignRecipient[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
 
   @@index([tenantId, createdAt])
   @@index([tenantId, status, scheduledAt])
@@ -1005,11 +1070,11 @@ model SiteOffer {
 /// de AUTH_SECRET — mesmo padrão de WhatsAppConnection.accessTokenEncrypted)
 /// e nunca retorna completa ao frontend depois de salva (só máscara).
 model Affiliate {
-  id              String          @id @default(uuid()) @db.Uuid
-  userId          String          @unique @db.Uuid
-  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  code            String          @unique
-  status          AffiliateStatus @default(ACTIVE)
+  id              String                   @id @default(uuid()) @db.Uuid
+  userId          String                   @unique @db.Uuid
+  user            User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code            String                   @unique
+  status          AffiliateStatus          @default(ACTIVE)
   pixKeyEncrypted String?
   pixKeyType      PixKeyType?
   /// Máscara da chave atual (ex.: jo***@email.com) — exibição sem decriptar.
@@ -1020,8 +1085,8 @@ model Affiliate {
   commissions     AffiliateCommission[]
   payouts         AffiliatePayout[]
   pixKeyHistory   AffiliatePixKeyHistory[]
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
 
   @@index([status])
 }
@@ -1060,20 +1125,20 @@ model AffiliateClick {
 /// @unique`: um visitante = uma linha (último clique vence enquanto
 /// ATTRIBUTED; depois de reivindicada, imutável).
 model Referral {
-  id             String         @id @default(uuid()) @db.Uuid
-  affiliateId    String         @db.Uuid
-  affiliate      Affiliate      @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
-  visitorHash    String         @unique
-  referredUserId String?        @unique @db.Uuid
-  referredUser   User?          @relation("ReferralReferredUser", fields: [referredUserId], references: [id], onDelete: SetNull)
+  id             String                @id @default(uuid()) @db.Uuid
+  affiliateId    String                @db.Uuid
+  affiliate      Affiliate             @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  visitorHash    String                @unique
+  referredUserId String?               @unique @db.Uuid
+  referredUser   User?                 @relation("ReferralReferredUser", fields: [referredUserId], references: [id], onDelete: SetNull)
   /// Tenant criado no cadastro do indicado — vínculo para a comissão.
-  tenantId       String?        @db.Uuid
-  tenant         Tenant?        @relation(fields: [tenantId], references: [id], onDelete: SetNull)
-  status         ReferralStatus @default(ATTRIBUTED)
-  attributedAt   DateTime       @default(now())
+  tenantId       String?               @db.Uuid
+  tenant         Tenant?               @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  status         ReferralStatus        @default(ATTRIBUTED)
+  attributedAt   DateTime              @default(now())
   signedUpAt     DateTime?
   convertedAt    DateTime?
-  createdAt      DateTime       @default(now())
+  createdAt      DateTime              @default(now())
   commissions    AffiliateCommission[]
 
   @@index([affiliateId, status])
@@ -1119,24 +1184,24 @@ model AffiliateCommission {
 /// (tipo + máscara) no momento do pedido. `amountCents` é calculado no
 /// BACKEND (soma das comissões reservadas) — nunca vem do frontend.
 model AffiliatePayout {
-  id                String               @id @default(uuid()) @db.Uuid
-  affiliateId       String               @db.Uuid
-  affiliate         Affiliate            @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  id                String                @id @default(uuid()) @db.Uuid
+  affiliateId       String                @db.Uuid
+  affiliate         Affiliate             @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
   amountCents       Int
-  currency          String               @default("BRL")
-  status            PayoutStatus         @default(REQUESTED)
+  currency          String                @default("BRL")
+  status            PayoutStatus          @default(REQUESTED)
   pixKeyType        PixKeyType
   pixKeyMasked      String
-  requestedAt       DateTime             @default(now())
+  requestedAt       DateTime              @default(now())
   processedAt       DateTime?
-  processedById     String?              @db.Uuid
-  processedBy       User?                @relation("PayoutProcessedBy", fields: [processedById], references: [id], onDelete: SetNull)
+  processedById     String?               @db.Uuid
+  processedBy       User?                 @relation("PayoutProcessedBy", fields: [processedById], references: [id], onDelete: SetNull)
   /// Comprovante/identificador da operação PIX manual do admin (opcional).
   externalReference String?
   notes             String?
   commissions       AffiliateCommission[]
-  createdAt         DateTime             @default(now())
-  updatedAt         DateTime             @updatedAt
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
 
   @@index([affiliateId, status])
   @@index([status, requestedAt])

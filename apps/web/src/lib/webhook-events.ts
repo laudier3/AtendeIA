@@ -11,7 +11,7 @@ import { prisma } from '@smartatende/database';
  * (as escritas são upserts idempotentes).
  */
 
-export type WebhookSourceName = 'STRIPE' | 'WHATSAPP';
+export type WebhookSourceName = 'STRIPE' | 'WHATSAPP' | 'EVOLUTION';
 
 /** Já recebido? (checagem de replay ANTES de processar). */
 export async function webhookEventExists(

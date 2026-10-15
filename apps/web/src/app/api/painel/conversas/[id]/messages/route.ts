@@ -5,6 +5,8 @@ import { humanReplySchema, uuidSchema } from '@smartatende/validation';
 
 import { getConversationMessagesWithStatus } from '@/lib/analytics';
 import { getCurrentUser } from '@/lib/auth';
+import { evolutionSendText, EvolutionApiError } from '@/lib/evolution/evolution-client';
+import { evolutionConfig } from '@/lib/evolution/evolution-instance';
 import { appendMessageAndTouch } from '@/lib/whatsapp/conversation-core';
 import { decryptSecret } from '@/lib/whatsapp/crypto';
 import { sendWhatsAppTextMessage, WhatsAppGraphApiError } from '@/lib/whatsapp/graph';
@@ -85,7 +87,7 @@ export async function POST(
   // como HUMAN_ACTIVE: a IA fica bloqueada 60 min, spec §15/§16).
   const conversation = await prisma.conversation.findFirst({
     where: { id, tenantId: user.tenant.id, deletedAt: null },
-    select: { connectionId: true, contact: { select: { phone: true } } },
+    select: { connectionId: true, evolutionInstanceId: true, contact: { select: { phone: true } } },
   });
   if (!conversation) {
     return NextResponse.json({ error: 'Conversa não encontrada.' }, { status: 404 });
@@ -98,12 +100,30 @@ export async function POST(
     );
   }
 
-  // Conexões candidatas ao envio, na ordem: a MESMA por onde o cliente
-  // escreveu (cada número do WhatsApp tem a sua própria lista de
-  // destinatários permitidos na Meta — outro número responde #131030) e
-  // depois as demais ACTIVE do tenant (mais antigas primeiro). Conversas
-  // antigas sem connectionId usam a ordem antiga (ACTIVE mais antiga).
-  const candidates = (
+  // Canal por onde o cliente escreveu por último (regra "última escrita
+  // vence" de conversation-core): Evolution → instância CONNECTED; Meta →
+  // connectionId. O fallback são os demais canais ACTIVE do tenant.
+  const evolutionChannel = conversation.evolutionInstanceId
+    ? await prisma.evolutionInstance.findFirst({
+        where: {
+          id: conversation.evolutionInstanceId,
+          tenantId: user.tenant.id,
+          state: 'CONNECTED',
+        },
+        select: { id: true, instanceName: true },
+      })
+    : null;
+
+  type HumanSendCandidate =
+    | { kind: 'meta'; phoneNumberId: string; accessTokenEncrypted: string }
+    | { kind: 'evolution'; instanceId: string; instanceName: string };
+
+  // Conexões candidatas ao envio, na ordem: o MESMO canal por onde o
+  // cliente escreveu (cada número do WhatsApp tem a sua própria lista de
+  // destinatários permitidos — outro número responde #131030 na Meta) e
+  // depois os demais ACTIVE do tenant (mais antigos primeiro). Conversas
+  // antigas sem canal usam a ordem antiga (ACTIVE mais antiga).
+  const metaCandidates: HumanSendCandidate[] = (
     conversation.connectionId
       ? [
           await prisma.whatsAppConnection.findFirst({
@@ -125,7 +145,30 @@ export async function POST(
           orderBy: { createdAt: 'asc' },
           select: { phoneNumberId: true, accessTokenEncrypted: true },
         })
-  ).filter((candidate): candidate is NonNullable<typeof candidate> => candidate !== null);
+  )
+    .filter((candidate): candidate is NonNullable<typeof candidate> => candidate !== null)
+    .map((candidate): HumanSendCandidate => ({
+      kind: 'meta',
+      phoneNumberId: candidate.phoneNumberId,
+      accessTokenEncrypted: candidate.accessTokenEncrypted,
+    }));
+
+  const evolutionCandidates: HumanSendCandidate[] =
+    evolutionChannel && evolutionConfig()
+      ? [
+          {
+            kind: 'evolution',
+            instanceId: evolutionChannel.id,
+            instanceName: evolutionChannel.instanceName,
+          },
+        ]
+      : [];
+
+  // MESMO canal primeiro; o outro canal entra como fallback (mesma
+  // política do #131030: outro número ativo tenta entregar).
+  const candidates: HumanSendCandidate[] = conversation.evolutionInstanceId
+    ? [...evolutionCandidates, ...metaCandidates]
+    : [...metaCandidates, ...evolutionCandidates];
 
   if (candidates.length === 0) {
     return NextResponse.json(
@@ -138,22 +181,40 @@ export async function POST(
   }
 
   const authSecret = process.env.AUTH_SECRET;
+  const evolution = evolutionConfig();
 
-  // Envio ANTES de persistir: se o Graph falhar, nada é gravado (a
+  // Envio ANTES de persistir: se o canal falhar, nada é gravado (a
   // mensagem não "some" no feed sem ter sido entregue). Tenta os
   // candidatos na ordem: #131030 (telefone fora da lista de permitidos
-  // DESTA conexão — a Meta restringe por número) pula para a próxima;
-  // token inválido/indecifrável idem; qualquer outro erro para a busca.
+  // DESTA conexão — a Meta restringe por número) e 404 da Evolution
+  // (instância sumiu) pulam para o próximo; token inválido/indecifrável
+  // idem; qualquer outro erro para a busca.
   let externalId: string | undefined;
   let friendlyMessage = 'Não foi possível enviar a mensagem agora. Tente novamente em instantes.';
   for (const candidate of candidates) {
-    const accessToken = authSecret
-      ? decryptSecret(candidate.accessTokenEncrypted, authSecret)
-      : null;
-    if (!accessToken) {
-      continue;
-    }
     try {
+      if (candidate.kind === 'evolution') {
+        if (!evolution) continue;
+        const payload = await evolutionSendText(evolution.baseUrl, evolution.apikey, {
+          instanceName: candidate.instanceName,
+          number: to,
+          text: parsed.data.body,
+        });
+        const key = (payload as { key?: unknown }).key;
+        const messageId = (key as { id?: unknown } | null | undefined)?.id;
+        if (typeof messageId !== 'string' || messageId.length === 0) {
+          throw new EvolutionApiError(502, 'Resposta de envio da Evolution sem id de mensagem.');
+        }
+        externalId = `ev:${candidate.instanceId}:${messageId}`;
+        break;
+      }
+
+      const accessToken = authSecret
+        ? decryptSecret(candidate.accessTokenEncrypted, authSecret)
+        : null;
+      if (!accessToken) {
+        continue;
+      }
       const sent = await sendWhatsAppTextMessage({
         accessToken,
         phoneNumberId: candidate.phoneNumberId,
@@ -164,6 +225,10 @@ export async function POST(
       break;
     } catch (error) {
       console.error('[painel] falha ao enviar mensagem do humano:', error);
+      if (error instanceof EvolutionApiError) {
+        friendlyMessage = error.message;
+        if (error.status === 404) continue;
+      }
       if (error instanceof WhatsAppGraphApiError) {
         friendlyMessage = error.message;
         if (error.status === 400 && error.message.includes('#131030')) continue;
