@@ -100,6 +100,8 @@ test('conversa real (fixture do teste) abre o detalhe com mensagens reais', asyn
   const { prisma } = await import('@smartatende/database');
   const demo = await prisma.tenant.findUniqueOrThrow({ where: { slug: 'demo' } });
   const contact = await prisma.contact.findFirstOrThrow({ where: { tenantId: demo.id } });
+  // Thread longa de propósito: página rolável para provar o cabeçalho
+  // do contato FIXO ao rolar (spec: operador sempre sabe com quem fala).
   const conversation = await prisma.conversation.create({
     data: {
       tenantId: demo.id,
@@ -107,10 +109,10 @@ test('conversa real (fixture do teste) abre o detalhe com mensagens reais', asyn
       status: 'OPEN',
       lastMessagePreview: `mensagem-e2e-${runId}`,
       messages: {
-        create: [
-          { direction: 'INBOUND', body: `Olá e2e ${runId}` },
-          { direction: 'OUTBOUND', body: `Resposta e2e ${runId}` },
-        ],
+        create: Array.from({ length: 36 }, (_, index) => ({
+          direction: index % 2 === 0 ? 'INBOUND' : 'OUTBOUND',
+          body: `Mensagem e2e ${runId} #${index}`,
+        })),
       },
     },
   });
@@ -132,6 +134,20 @@ test('conversa real (fixture do teste) abre o detalhe com mensagens reais', asyn
         'Nenhuma conexão do WhatsApp ativa — sem ela não é possível enviar mensagens pelo painel.',
       ),
     ).toBeVisible();
+
+    // Cabeçalho do contato FIXO ao rolar: rola até o fim da thread e o
+    // cartão continua colado sob o header do painel (top-16 = 64px), com
+    // o nome à vista — nunca se perde com quem se está falando.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.getByRole('region', { name: 'Contato da conversa' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: contact.name })).toBeVisible();
+    const contactBox = await page
+      .locator('section[aria-label="Contato da conversa"]')
+      .boundingBox();
+    expect(contactBox).not.toBeNull();
+    // Folga de subpixel: preso aos 64px do header, nunca rolado para fora.
+    expect(contactBox!.y).toBeGreaterThanOrEqual(60);
+    expect(contactBox!.y).toBeLessThan(70);
   } finally {
     await prisma.message.deleteMany({ where: { conversationId: conversation.id } });
     await prisma.conversation.deleteMany({ where: { id: conversation.id } });

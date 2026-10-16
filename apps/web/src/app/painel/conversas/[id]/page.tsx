@@ -64,10 +64,12 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
         Voltar para conversas
       </Link>
 
-      {/* Cabeçalho do contato */}
+      {/* Cabeçalho do contato — STICKY abaixo do header do painel (top-16 =
+          64px): ao rolar a conversa, o operador sempre vê com quem fala.
+          Fundo quase sólido + blur para as mensagens não vazarem por trás. */}
       <section
         aria-label="Contato da conversa"
-        className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/60 bg-card/60 px-5 py-4"
+        className="sticky top-16 z-30 flex flex-wrap items-center gap-4 rounded-2xl border border-border/60 bg-card/95 px-5 py-4 backdrop-blur-xl"
       >
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/12 text-base font-semibold text-primary ring-1 ring-primary/20">
           <span aria-hidden="true">{initialsOf(conversation.contact.name)}</span>
