@@ -115,22 +115,31 @@ test('profissional: cadastro, grade, bloqueio, agendamento manual e desativaçã
   await expect(page.getByText('Bloqueio salvo.')).toBeVisible();
   await expect(page.getByText('Férias E2E')).toBeVisible();
 
-  // Agendamento manual na data bloqueada → recusado com mensagem honesta.
+  // Agendamento manual na data bloqueada: a lista de horários vem do
+  // backend (grade + bloqueios) e fica VAZIA — o select só oferece o
+  // placeholder. É a regra de backend refletida na hora, sem fill manual.
   const bookingSection = page.locator('section[aria-label="Agendar manualmente"]');
-  await bookingSection.getByLabel('Data').fill(monday);
-  await bookingSection.getByLabel('Horário').fill('09:00');
-  await bookingSection.getByLabel('Cliente (opcional)').fill('Paciente E2E');
-  await bookingSection.getByLabel('Profissional').selectOption(professionalName);
-  await bookingSection.getByRole('button', { name: 'Agendar manualmente' }).click();
-  await expect(
-    page.getByText('Esse horário não está disponível para este profissional'),
-  ).toBeVisible();
+  // exact: o placeholder do select de horário ("Escolha a DATA primeiro")
+  // contém "data" e casaria o getByLabel solto.
+  await bookingSection.getByLabel('Data', { exact: true }).fill(monday);
+  await expect(bookingSection.getByLabel('Horário')).toBeEnabled();
+  await expect(bookingSection.getByLabel('Horário').locator('option')).toHaveCount(1);
+  await expect(bookingSection.getByLabel('Horário').locator('option')).toHaveText(
+    'Nenhum horário livre nesta data',
+  );
 
-  // Remove o bloqueio e agenda de novo → sucesso, com o nome na lista.
+  // Remove o bloqueio e recarrega a lista (a data não mudou — o botão
+  // "Atualizar horários" re-dispara o fetch) → agenda de novo com sucesso.
   await card.getByRole('button', { name: `Remover bloqueio de ${monday}` }).click();
   await expect(page.getByText('Bloqueio removido.')).toBeVisible();
-  await bookingSection.getByLabel('Data').fill(monday);
-  await bookingSection.getByLabel('Horário').fill('09:00');
+  await bookingSection.getByRole('button', { name: 'Atualizar horários' }).click();
+  await bookingSection.getByLabel('Horário').selectOption('09:00');
+  // Vínculo hora→funcionário: com UM profissional livre na hora, o select
+  // de profissional é preenchido automaticamente.
+  await expect(bookingSection.getByLabel('Profissional').locator('option:checked')).toHaveText(
+    professionalName,
+  );
+  await bookingSection.getByLabel('Cliente (opcional)').fill('Paciente E2E');
   await bookingSection.getByRole('button', { name: 'Agendar manualmente' }).click();
   await expect(page.getByText(`Agendado para ${monday} às 09:00.`)).toBeVisible();
   await expect(

@@ -250,12 +250,12 @@ test('agenda no mobile: cadastro de profissional abre com campos empilhados', as
   await expectNoHorizontalOverflow(page);
 
   // O formulário de agendamento manual também empilha sem overflow.
-  // (Role textbox: 'Horário' também casa o título da seção "Horários
+  // (Role combobox: 'Horário' também casa o título da seção "Horários
   // disponíveis" — o escopo desambigua.)
   await expect(
     page
       .locator('section[aria-label="Agendar manualmente"]')
-      .getByRole('textbox', { name: 'Horário' }),
+      .getByRole('combobox', { name: 'Horário' }),
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

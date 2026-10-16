@@ -384,6 +384,63 @@ export async function getNextAvailableSlots(
   return result;
 }
 
+export type SlotWithProfessionals = {
+  /** 'HH:MM' livre na data. */
+  time: string;
+  /** Profissionais ATIVOS disponíveis neste slot (vazio = agenda geral,
+   * tenant sem profissionais). */
+  professionals: { id: string; name: string }[];
+};
+
+/**
+ * Horários livres da data COM quem atende em cada um — a base do vínculo
+ * hora→funcionário no agendamento manual. União dos slots de cada
+ * profissional ATIVO (grade própria com fallback geral + bloqueios +
+ * ocupação — mesmo cálculo de getAvailableSlots, que também considera um
+ * agendamento geral como ocupação para todos). `serviceId` filtra
+ * profissionais com serviços vinculados que NÃO atendem o serviço (mesma
+ * regra de bookAppointment). Tenant sem profissionais ativos → agenda
+ * geral (professionals: [] em todos os slots).
+ */
+export async function getAvailableSlotsWithProfessionals(
+  tenantId: string,
+  dateStr: string,
+  opts: { serviceId?: string; now?: Date } = {},
+): Promise<SlotWithProfessionals[]> {
+  const professionals = await prisma.professional.findMany({
+    where: { tenantId, active: true },
+    select: { id: true, name: true, services: { select: { id: true } } },
+    orderBy: { name: 'asc' },
+  });
+  if (professionals.length === 0) {
+    const general = await getAvailableSlots(tenantId, dateStr, opts);
+    return general.map((time) => ({ time, professionals: [] }));
+  }
+
+  const byTime = new Map<string, { id: string; name: string }[]>();
+  for (const professional of professionals) {
+    if (
+      opts.serviceId &&
+      professional.services.length > 0 &&
+      !professional.services.some((service) => service.id === opts.serviceId)
+    ) {
+      continue;
+    }
+    const slots = await getAvailableSlots(tenantId, dateStr, {
+      professionalId: professional.id,
+      ...(opts.now ? { now: opts.now } : {}),
+    });
+    for (const time of slots) {
+      const list = byTime.get(time) ?? [];
+      list.push({ id: professional.id, name: professional.name });
+      byTime.set(time, list);
+    }
+  }
+  return [...byTime.entries()]
+    .map(([time, professionals]) => ({ time, professionals }))
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
+
 export type BookAppointmentInput = {
   date: string; // 'YYYY-MM-DD'
   time: string; // 'HH:MM' alinhado a 30 min
