@@ -371,6 +371,7 @@ describe('connectEvolutionInstance', () => {
         name: 'Evolution Limit',
         priceCents: 9900,
         limits: { whatsappNumbers: 1 },
+        active: false,
       },
     });
     planIds.push(plan.id);

@@ -46,6 +46,7 @@ beforeAll(async () => {
       priceCents: 0,
       currency: 'BRL',
       limits: {},
+      active: false,
     },
   });
   planId = plan.id;

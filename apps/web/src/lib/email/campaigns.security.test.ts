@@ -40,6 +40,7 @@ beforeAll(async () => {
 
   // Plano próprio com cota folgada — o teste de limite mensal não interfere
   // nos despachos de segurança (que focam opt-out/isolamento).
+  // active:false — fixture nunca aparece no catálogo (landing/painel).
   const plan = await prisma.plan.create({
     data: {
       code: `sec-camp-${runId}`,
@@ -47,6 +48,7 @@ beforeAll(async () => {
       priceCents: 0,
       currency: 'BRL',
       limits: { campaignsPerMonth: 5 },
+      active: false,
     },
   });
   planId = plan.id;
