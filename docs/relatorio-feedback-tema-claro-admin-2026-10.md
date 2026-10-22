@@ -72,7 +72,13 @@
 ## 8. Deploy na VPS
 
 - Caminho real confirmado: **`/opt/smartatende`** (o stack de produção; `/home/AtendeIA` é cópia antiga — os containers ativos apontam para `/opt/smartatende/infra/docker`).
-- Fluxo usado: `git pull --ff-only` + `bash deploy.sh` (regenera override, roda `migrate`, rebuilda web/worker, reload do nginx). Migração `20261022022413_feedback` aplicada em produção; home/health verificados.
+- Fluxo usado: `git pull --ff-only` + `bash deploy.sh` (regenera override, roda `migrate`, rebuilda web/worker, reload do nginx). Commit `2df8f9a` publicado no `main` e deployado.
+- **Verificado em produção (22/out):**
+  - Migração `20261022022413_feedback` aplicada (`_prisma_migrations` do banco de prod);
+  - `https://smartatende.com` → 200, `<html>` **sem** `dark` (tema claro por padrão em prod);
+  - `POST /api/feedback` sem sessão → **401**;
+  - `GET /admin/feedback` sem sessão → **307 → /entrar** (requireSuperAdmin).
+  - Containers web/worker/nginx/migrate saudáveis; deploy.sh concluiu com "✅ Deploy concluído".
 
 ## 9. Pendências
 
