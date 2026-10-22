@@ -216,6 +216,14 @@ test('som de notificação: badge ao vivo e anúncio só quando a contagem aumen
   let afterLogin: { id: string } | null = null;
 
   try {
+    // Registra a espera ANTES do login: o EventSource abre junto com a
+    // montagem do /painel e a resposta chega logo em seguida — registrar
+    // depois do login poderia perder o response. A rota agora envia um
+    // chunk imediato ("conectado"), então a conexão fecha em ~100ms.
+    const streamConnected = page.waitForResponse(
+      (response) => response.url().includes('/api/painel/notifications/stream'),
+      { timeout: 15_000 },
+    );
     await loginDemo(page);
 
     const bell = page.getByRole('button', { name: /^Notificações:/ });
@@ -223,6 +231,7 @@ test('som de notificação: badge ao vivo e anúncio só quando a contagem aumen
     // na montagem (contagem anterior desconhecida não dispara o chime).
     await expect(bell).toContainText('1');
     await expect(page.getByText(/Nova notificação/)).toHaveCount(0);
+    await streamConnected;
 
     afterLogin = await prisma.conversation.create({
       data: {

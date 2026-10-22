@@ -156,6 +156,10 @@ describe('GET /api/painel/notifications/stream', () => {
     const frames = createFrameCollector(response);
     const channel = tenantEventsChannel(tenantAId);
 
+    // Primeiro chunk IMEDIATO (contrato do EventSource): abre a conexão
+    // na hora em vez de esperar o 1º heartbeat de 25s.
+    expect(await frames.nextFrame(2000)).toContain('conectado');
+
     // ✓✓ de entrega: filtrado pela rota (não muda o sino).
     await publisher.publish(channel, JSON.stringify({ type: 'status' }));
     expect(await frames.nextFrame(400)).toBeNull();
@@ -194,6 +198,9 @@ describe('GET /api/painel/notifications/stream', () => {
     expect(response.status).toBe(200);
     const frames = createFrameCollector(response);
     const channel = tenantEventsChannel(tenantAId);
+
+    // Primeiro chunk imediato chega antes de qualquer publish.
+    expect(await frames.nextFrame(2000)).toContain('conectado');
 
     // Sanidade: com o stream vivo, o evento chega.
     await publisher.publish(channel, JSON.stringify({ type: 'notification' }));

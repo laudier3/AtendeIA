@@ -220,7 +220,8 @@ export const FeedbackCategory = {
   SUGGESTION: 'SUGGESTION',
   BUG: 'BUG',
   COMPLAINT: 'COMPLAINT',
-  PRAISE: 'PRAISE'
+  PRAISE: 'PRAISE',
+  RATING: 'RATING'
 } as const
 
 export type FeedbackCategory = (typeof FeedbackCategory)[keyof typeof FeedbackCategory]

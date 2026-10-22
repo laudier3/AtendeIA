@@ -105,6 +105,16 @@ export async function GET(
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
+      // Primeiro chunk IMEDIATO: sem ele, o servidor não envia os headers
+      // até o 1º heartbeat (25s) — o EventSource ficaria em CONNECTING e
+      // mensagens novas da conversa aberta só chegariam no heartbeat.
+      try {
+        controller.enqueue(encoder.encode(': conectado\n\n'));
+      } catch {
+        cleanup();
+        return;
+      }
+
       subscriber.on('message', (receivedChannel, raw) => {
         if (receivedChannel !== channel) return;
         let event: ConversationEventPayload;

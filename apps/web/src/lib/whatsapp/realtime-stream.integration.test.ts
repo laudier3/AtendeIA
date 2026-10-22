@@ -212,6 +212,10 @@ describe('GET /api/painel/conversas/[id]/stream', () => {
     const frames = createFrameCollector(response);
     const channel = tenantEventsChannel(tenantAId);
 
+    // Primeiro chunk IMEDIATO (contrato do EventSource): abre a conexão
+    // na hora em vez de esperar o 1º heartbeat de 25s.
+    expect(await frames.nextFrame(2000)).toContain('conectado');
+
     // Outra conversa do MESMO tenant: filtrada pela rota.
     await publisher.publish(
       channel,
@@ -247,6 +251,9 @@ describe('GET /api/painel/conversas/[id]/stream', () => {
     expect(response.status).toBe(200);
     const frames = createFrameCollector(response);
     const channel = tenantEventsChannel(tenantAId);
+
+    // Primeiro chunk imediato chega antes de qualquer publish.
+    expect(await frames.nextFrame(2000)).toContain('conectado');
 
     // Sanidade: com o stream vivo, o evento chega.
     await publisher.publish(

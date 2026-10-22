@@ -193,6 +193,7 @@ enum FeedbackCategory {
   BUG // problema/erro encontrado
   COMPLAINT // reclamação
   PRAISE // elogio
+  RATING // avaliação (modal de satisfação — envio automático com nota)
 }
 
 /// Prioridade informada pelo autor do feedback (triagem inicial).

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Inbox, Search } from 'lucide-react';
 
 import { Badge } from '@smartatende/ui';
 import { cn } from '@smartatende/ui';
@@ -28,7 +29,7 @@ export function AdminPageHeader({
 /** Lista em linhas (mesma linguagem visual das listas do painel). */
 export function AdminList({ children }: { children: ReactNode }) {
   return (
-    <div className="divide-y divide-border/50 rounded-2xl border border-border/60 bg-card/60 px-2 py-1">
+    <div className="divide-y divide-border/50 rounded-2xl border border-border/60 bg-card/60 px-2 py-1 shadow-sm">
       {children}
     </div>
   );
@@ -37,7 +38,13 @@ export function AdminList({ children }: { children: ReactNode }) {
 /** Estado vazio padrão. */
 export function AdminEmpty({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/40 px-4 py-16 text-center">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-4 py-16 text-center">
+      <span
+        aria-hidden="true"
+        className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <Inbox className="size-5" />
+      </span>
       <p className="text-sm font-medium text-foreground">{title}</p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
@@ -58,17 +65,23 @@ export function AdminSearchForm({
 }) {
   return (
     <form action={action} method="GET" className="flex w-full max-w-md items-center gap-2">
-      <input
-        type="search"
-        name="q"
-        defaultValue={defaultValue}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        className={cn(
-          'h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none',
-          'placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
-        )}
-      />
+      <label className="relative w-full">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          name="q"
+          defaultValue={defaultValue}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className={cn(
+            'h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none',
+            'placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+          )}
+        />
+      </label>
       <button
         type="submit"
         className={cn(
@@ -164,5 +177,9 @@ export function AdminBadge({
   variant?: 'default' | 'outline' | 'secondary' | 'destructive';
   children: ReactNode;
 }) {
-  return <Badge variant={BADGE_VARIANTS[variant]}>{children}</Badge>;
+  return (
+    <Badge variant={BADGE_VARIANTS[variant]} className="rounded-full px-2.5">
+      {children}
+    </Badge>
+  );
 }

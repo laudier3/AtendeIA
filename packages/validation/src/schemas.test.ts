@@ -19,6 +19,7 @@ import {
   companyServiceSchema,
   feedbackAdminUpdateSchema,
   feedbackCreateSchema,
+  ratingPromptSchema,
   whatsAppConnectionSchema,
 } from './schemas';
 
@@ -560,5 +561,44 @@ describe('feedbackAdminUpdateSchema (triagem do admin)', () => {
     expect(() => feedbackAdminUpdateSchema.parse({ id })).toThrow(/Nada para atualizar/);
     expect(() => feedbackAdminUpdateSchema.parse({ id: 'abc', status: 'COMPLETED' })).toThrow();
     expect(() => feedbackAdminUpdateSchema.parse({ id, status: 'FIXED' })).toThrow();
+  });
+});
+
+describe('ratingPromptSchema (modal de avaliação do painel)', () => {
+  it('aceita dismiss e submit com nota 1–5, com ou sem comentário', () => {
+    expect(ratingPromptSchema.parse({ action: 'dismiss' })).toEqual({ action: 'dismiss' });
+    expect(ratingPromptSchema.parse({ action: 'submit', rating: 4 })).toEqual({
+      action: 'submit',
+      rating: 4,
+    });
+    expect(ratingPromptSchema.parse({ action: 'submit', rating: 5, comment: 'Ótimo!' })).toEqual({
+      action: 'submit',
+      rating: 5,
+      comment: 'Ótimo!',
+    });
+  });
+
+  it('sanitiza caracteres de controle e aplica trim no comentário', () => {
+    const parsed = ratingPromptSchema.parse({
+      action: 'submit',
+      rating: 3,
+      comment: '  Muito bom\u0007 no geral\n  ',
+    });
+    if (parsed.action === 'dismiss') throw new Error('esperava submit');
+    expect(parsed.comment).toBe('Muito bom no geral');
+  });
+
+  it('rejeita submit sem nota, nota fora de 1–5/não inteira e ação desconhecida', () => {
+    expect(() => ratingPromptSchema.parse({ action: 'submit' })).toThrow();
+    expect(() => ratingPromptSchema.parse({ action: 'submit', rating: 0 })).toThrow(/entre 1 e 5/);
+    expect(() => ratingPromptSchema.parse({ action: 'submit', rating: 6 })).toThrow();
+    expect(() => ratingPromptSchema.parse({ action: 'submit', rating: 3.5 })).toThrow();
+    expect(() => ratingPromptSchema.parse({ action: 'other' })).toThrow();
+  });
+
+  it('rejeita comentário com mais de 2000 caracteres', () => {
+    expect(() =>
+      ratingPromptSchema.parse({ action: 'submit', rating: 2, comment: 'x'.repeat(2001) }),
+    ).toThrow(/máx\. 2000/);
   });
 });

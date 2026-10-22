@@ -311,6 +311,24 @@ export const feedbackAdminUpdateSchema = z
 
 export type FeedbackAdminUpdateInput = z.infer<typeof feedbackAdminUpdateSchema>;
 
+/** Modal de avaliação do painel (out/2026): aparece 1x/dia e some de vez
+ * quando o usuário avalia. `submit` exige nota 1–5; o comentário é
+ * opcional e passa pela MESMA sanitização dos textos de feedback. */
+export const ratingPromptSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('dismiss') }),
+  z.object({
+    action: z.literal('submit'),
+    rating: z.number().int().min(1, 'Nota entre 1 e 5').max(5, 'Nota entre 1 e 5'),
+    comment: z
+      .string()
+      .transform(sanitizeFeedbackText)
+      .pipe(z.string().max(2000, 'Comentário muito longo (máx. 2000 caracteres)'))
+      .optional(),
+  }),
+]);
+
+export type RatingPromptInput = z.infer<typeof ratingPromptSchema>;
+
 /** Pedido de recuperação de senha: só o e-mail (anti-enumeração na ação). */
 export const requestPasswordResetSchema = z.object({
   email: emailSchema,

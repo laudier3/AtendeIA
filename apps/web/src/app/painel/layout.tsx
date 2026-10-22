@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import { PlansModal } from '@/components/painel/plans-modal';
+import { RatingPromptDialog } from '@/components/painel/rating-dialog';
 import { PainelShell } from '@/components/painel/shell';
 import { FeedbackDialog } from '@/components/shared/feedback-dialog';
 import { SupportChatWidget } from '@/components/shared/support-chat-widget';
 import { canManageTenant, getUnreadConversations, requireTenantSession } from '@/lib/analytics';
 import { getUnreadNotifications } from '@/lib/notifications-core';
 import { isPlansModalDismissed } from '@/lib/plan-modal';
+import { getRatingPromptStatus } from '@/lib/rating/rating-core';
 import { getPlans, hasActiveSubscription } from '@/lib/subscription';
 import { listSupportFaqItems } from '@/lib/support-faq';
 
@@ -41,6 +43,9 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   ]);
   const showPlansModal = !hasSubscription && !dismissed;
   const plans = showPlansModal ? await getPlans() : [];
+  // Modal de avaliação: estado no SERVIDOR (User.preferences) — avaliou,
+  // nunca mais; "Agora não", só amanhã. Decidido por request, no servidor.
+  const showRatingPrompt = (await getRatingPromptStatus(user.id)) === 'show' && !showPlansModal;
 
   return (
     <>
@@ -65,6 +70,9 @@ export default async function PainelLayout({ children }: { children: ReactNode }
        * link do chat de suporte; montado no layout para sobreviver à
        * navegação). */}
       <FeedbackDialog />
+      {/* Modal de avaliação do painel — 1x por dia, para sempre após
+       * avaliar (estado no servidor, decidido acima). */}
+      <RatingPromptDialog shouldShow={showRatingPrompt} />
     </>
   );
 }

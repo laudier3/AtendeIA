@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import {
@@ -11,6 +12,7 @@ import {
   MessageSquareHeart,
   Search,
   Settings,
+  ShieldCheck,
   UserRound,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
@@ -351,6 +353,18 @@ export function PainelHeader({
         </p>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          {/* Atalho do super admin para o painel administrativo — visível
+           * SÓ para SUPER_ADMIN (papel global da sessão, nunca do tenant). */}
+          {user.globalRole === 'SUPER_ADMIN' && (
+            <Link
+              href="/admin"
+              aria-label="Painel administrativo"
+              title="Painel administrativo"
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <ShieldCheck className="size-5" aria-hidden="true" />
+            </Link>
+          )}
           <ThemeToggle />
           <label className="relative">
             <Search

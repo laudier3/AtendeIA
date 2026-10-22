@@ -4,7 +4,7 @@
  * pesados: client e server importam daqui.
  */
 
-export type FeedbackCategory = 'SUGGESTION' | 'BUG' | 'COMPLAINT' | 'PRAISE';
+export type FeedbackCategory = 'SUGGESTION' | 'BUG' | 'COMPLAINT' | 'PRAISE' | 'RATING';
 export type FeedbackPriority = 'LOW' | 'MEDIUM' | 'HIGH';
 export type FeedbackStatus = 'RECEIVED' | 'IN_ANALYSIS' | 'COMPLETED' | 'REJECTED';
 
@@ -13,6 +13,7 @@ export const FEEDBACK_CATEGORY_LABELS: Record<FeedbackCategory, string> = {
   BUG: 'Bug',
   COMPLAINT: 'Reclamação',
   PRAISE: 'Elogio',
+  RATING: 'Avaliação',
 };
 
 export const FEEDBACK_CATEGORY_ORDER: FeedbackCategory[] = [
@@ -20,6 +21,7 @@ export const FEEDBACK_CATEGORY_ORDER: FeedbackCategory[] = [
   'BUG',
   'COMPLAINT',
   'PRAISE',
+  'RATING',
 ];
 
 export const FEEDBACK_PRIORITY_LABELS: Record<FeedbackPriority, string> = {
@@ -72,4 +74,5 @@ export const FEEDBACK_CATEGORY_VARIANTS: Record<
   BUG: 'destructive',
   COMPLAINT: 'secondary',
   PRAISE: 'outline',
+  RATING: 'secondary',
 };

@@ -9,7 +9,10 @@ import { seedCookieConsentOnly } from '../helpers/consent';
  * (localStorage vazio), navega com Próximo/Voltar, fecha com Concluir ou
  * Pular tour — e NUNCA volta depois disso (persistência em localStorage).
  * Aqui o consentimento é semeado SEM a chave do tour (seedCookieConsentOnly)
- * de propósito: o spec valida o fluxo real de primeira visita.
+ * de propósito: o spec valida o fluxo real de primeira visita. O modal de
+ * AVALIAÇÃO é suprimido (rating.suppress): ele esperaria o tour terminar
+ * e abriria 1,6s depois, quebrando o `toHaveCount(0)` do dialog genérico
+ * pós-reload — o fluxo real da avaliação é coberto pelo rating.spec.
  */
 
 loadEnvFile({ path: path.resolve(__dirname, '../../../.env') });
@@ -19,6 +22,9 @@ const DEMO_PASSWORD = 'Demo1234';
 
 test.beforeEach(async ({ page }) => {
   await seedCookieConsentOnly(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('smartatende.rating.suppress', '1');
+  });
 });
 
 async function loginDemo(page: Page): Promise<void> {
@@ -29,8 +35,9 @@ async function loginDemo(page: Page): Promise<void> {
   await page.waitForURL('**/painel');
 }
 
-/** O tour é o ÚNICO dialog do painel do demo (tenant com assinatura ativa
- *  — sem modal de planos; o drawer mobile só abre sob demanda). */
+/** O tour é o ÚNICO dialog do painel do demo durante este spec (tenant com
+ *  assinatura ativa — sem modal de planos; avaliação suprimida acima; o
+ *  drawer mobile só abre sob demanda). */
 function tourDialog(page: Page) {
   return page.getByRole('dialog');
 }
