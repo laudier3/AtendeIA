@@ -123,9 +123,17 @@ npx vitest run --project security apps/web/src/lib/whatsapp/campaigns-server.sec
 | Typecheck | `npx tsc --noEmit -p apps/web/tsconfig.json` | ✅ saída vazia, exit 0 |
 | Lint | `npx eslint` nos 17 arquivos alterados | ✅ sem erros |
 | Build | `npm run build --workspace @smartatende/web` | ✅ exit 0 |
-| E2E | `E2E_CHANNEL=chrome npm run test:e2e` (build de produção local, `next start` 3100) | ✅ **63 aprovados / 1 ignorado** em 3,5 min, exit 0 |
+| E2E | `E2E_CHANNEL=chrome npm run test:e2e` (build de produção local, `next start` 3100) | ✅ **63 aprovados / 1 ignorado** em 3,5 min, exit 0. O ignorado é o login Google OAuth (`auth.spec.ts`), pulado por design quando `GOOGLE_CLIENT_ID/SECRET` não estão no `.env` (bloqueio de credenciais, não defeito) |
 
 **Implantação na VPS (verificada):** `git pull` → build → `up -d` do stack em `/opt/smartatende` — containers `web`/`worker`/`migrate` recriados a partir de `85798c8` e **healthy**; 31 migrações aplicadas; `/api/ready` respondeu na 1ª tentativa; nginx recarregado. As 2 campanhas `FAILED` seguem no banco de produção (`958c1eb3-…` e `a855e77c-…`) e agora exibem o botão "Tentar novamente".
+
+**Verificação pós-deploy (observabilidade, 22/out ~22:50 BRT):**
+
+- `/` → 200 em 260ms · `/entrar` → 200 em 150ms · `/api/health` → 200 em 102ms
+- Logs de `web` e `worker` desde o deploy: **0 erros/stack traces**
+- Fila `whatsapp-campaigns`: 0 aguardando / 0 agendadas (nenhum job preso)
+- Recursos: web 134 MiB, worker 79 MiB de 3,72 GiB; CPU ociosa
+- Migrações em prod: 31 aplicadas (`_prisma_migrations`), Postgres 18 + Redis 8 + Evolution API v2.3.7 saudáveis
 
 **Bloqueios/limitações:** nenhum teste automatizado envia mensagem real para a Meta (credenciais e janela de template são do dono). Envio real fica como validação manual do dono (§G).
 
@@ -156,7 +164,7 @@ Estado por funcionalidade — classificação: ✅ Aprovada · 🟡 Parcial · �
 | Campanhas de e-mail | ✅ | testes integração/segurança `email/campaigns.*` verdes |
 | Conexão WhatsApp (Meta Cloud API oficial, v23.0, raw fetch) | ✅ | Fase 4 + C.4; integração direta com a API oficial (sem intermediário no envio) |
 | Canal alternativo Evolution API (QR Code) | 🟡 | a50d396+d33e6db implantado; validação real pendente (`EVOLUTION_API_URL/KEY` no .env) |
-| IA atendente (conhecimento, personalidade, tools, HUMAN_ACTIVE 60min) | ✅ | dd8561f→6922480 implantado; suítes de prompt-injection/agent-tools verdes |
+| IA atendente (conhecimento, personalidade, tools, HUMAN_ACTIVE 60min) | ✅ | dd8561f→6922480 implantado; 14 testes de segurança de IA verdes (prompt-injection, support-chat-injection, agent-tools); conhecimento/FAQ consultados **sempre por `tenantId` derivado no servidor, nunca de parâmetro do client** (`knowledge-core.ts`); handoff humano via `[HANDOFF]` no prompt |
 | Handoff humano × IA (keyword de retorno, mesmo número) | ✅ | 752c587+6fbb95f implantados |
 | Agenda (vínculo hora→funcionário, auto-vínculo) | ✅ | 51fbbb8+51fbbb8 implantados, verificado em prod |
 | Conversas em tempo real (SSE + Redis pub/sub) + sino | ✅ | a27f6a5, 6928194; e2e com 36 mensagens |
