@@ -6,7 +6,10 @@
 export const THEME_COOKIE = 'smartatende_theme';
 export const THEME_COOKIE_MAX_AGE = 365 * 24 * 60 * 60; // 1 ano
 
-export const DEFAULT_THEME = 'dark';
+/// Padrão inicial CLARO desde out/2026: usuários sem cookie/preferência
+/// salvos começam no claro; quem já escolheu mantém o cookie com o valor
+/// salvo (o script anti-flash e o ThemeToggle leem o cookie real).
+export const DEFAULT_THEME = 'light';
 export type Theme = 'light' | 'dark';
 
 export function isTheme(value: unknown): value is Theme {

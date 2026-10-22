@@ -21,26 +21,30 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#060a14',
+  // Padrão inicial claro (o ThemeSync reajusta para '#060a14' após a
+  // hidratação quando o cookie salvo diz "dark").
+  themeColor: '#f4f4f1',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         {/* Tema ANTES do paint: lê o cookie não-httpOnly e ajusta a classe
             do <html>. O layout permanece estático (ler cookies() no servidor
-            tornaria toda rota dinâmica) — a classe dark fica como render
-            SSR default e o suppressHydrationWarning cobre a divergência
-            quando o cookie diz "light" (doc: preventing-flash-before-hydration). */}
+            tornaria toda rota dinâmica) — o padrão CLARO fica como render
+            SSR default (sem classe `dark`) e o script adiciona a classe
+            quando o cookie salvo diz "dark"; o suppressHydrationWarning
+            cobre a divergência nesse caso (doc:
+            preventing-flash-before-hydration). */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              '(function(){try{var m=document.cookie.match(/(?:^|; )smartatende_theme=([^;]*)/);var t=m?decodeURIComponent(m[1]):"";document.documentElement.classList.toggle("dark",t!=="light")}catch(e){}})()',
+              '(function(){try{var m=document.cookie.match(/(?:^|; )smartatende_theme=([^;]*)/);var t=m?decodeURIComponent(m[1]):"";document.documentElement.classList.toggle("dark",t==="dark")}catch(e){}})()',
           }}
         />
       </head>

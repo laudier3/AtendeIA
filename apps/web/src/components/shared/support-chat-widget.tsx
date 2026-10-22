@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Badge, cn } from '@smartatende/ui';
 import { Loader2, MessageCircleQuestion, SendHorizontal, X } from 'lucide-react';
 
+import { dispatchOpenFeedback } from '@/components/shared/feedback-dialog';
+
 /**
  * Chat de suporte do SaaS (tira-dúvidas dos clientes da smartatende) —
  * bolha flutuante no painel (montada no layout, o estado da conversa
@@ -28,7 +30,15 @@ const WELCOME_MESSAGE: UiMessage = {
     'Olá! Eu sou o suporte da smartatende. Posso tirar dúvidas sobre o produto com base nas perguntas frequentes abaixo — ou escreva sua pergunta diretamente. Se eu não souber, indico o e-mail da nossa equipe.',
 };
 
-export function SupportChatWidget({ faq }: { faq: SupportFaqChip[] }) {
+export function SupportChatWidget({
+  faq,
+  feedbackLink = false,
+}: {
+  faq: SupportFaqChip[];
+  /** Painel (usuário autenticado) também oferece o envio de feedback —
+   * a home pública fica só com o chat (o envio exige sessão). */
+  feedbackLink?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<UiMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
@@ -222,6 +232,18 @@ export function SupportChatWidget({ faq }: { faq: SupportFaqChip[] }) {
               </a>{' '}
               — respondemos em até 1 dia útil.
             </p>
+            {feedbackLink && (
+              <p className="mt-1.5 text-center text-xs text-muted-foreground">
+                Tem uma sugestão ou encontrou um problema?{' '}
+                <button
+                  type="button"
+                  onClick={() => dispatchOpenFeedback()}
+                  className="font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  Enviar feedback
+                </button>
+              </p>
+            )}
           </div>
         </section>
       )}

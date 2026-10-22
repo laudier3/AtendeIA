@@ -156,6 +156,15 @@ export type FaqItem = Prisma.FaqItemModel
  */
 export type SupportFaqItem = Prisma.SupportFaqItemModel
 /**
+ * Model Feedback
+ * Feedback de usuário do painel sobre o PRODUTO (out/2026) — o canal dos
+ * clientes da smartatende falarem com o time do SaaS. Sempre vinculado ao
+ * autor autenticado (sem envio anônimo; anti-abuso por rate limit no POST
+ * /api/feedback). NUNCA apagado: o admin só transiciona status (auditado
+ * no AuditLog) e o registro permanece como histórico do produto.
+ */
+export type Feedback = Prisma.FeedbackModel
+/**
  * Model AgentKnowledgeItem
  * Item de conhecimento do agente (política/regra/info da empresa) —
  * consultado pela tool get_business_info. Espelha o KnowledgeBaseItem do

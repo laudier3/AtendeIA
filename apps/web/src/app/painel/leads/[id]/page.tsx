@@ -163,7 +163,10 @@ export default async function ContactDetailPage({ params }: { params: PageParams
         className="rounded-2xl border border-border/60 bg-card/60 p-5"
       >
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <MessageSquare className="size-4 text-emerald-400" aria-hidden="true" />
+          <MessageSquare
+            className="size-4 text-emerald-600 dark:text-emerald-400"
+            aria-hidden="true"
+          />
           Conversas
         </h3>
         {contact.conversations.length === 0 ? (

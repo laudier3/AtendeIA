@@ -336,6 +336,8 @@ export type UserWhereInput = {
   affiliate?: Prisma.XOR<Prisma.AffiliateNullableScalarRelationFilter, Prisma.AffiliateWhereInput> | null
   referredBy?: Prisma.XOR<Prisma.ReferralNullableScalarRelationFilter, Prisma.ReferralWhereInput> | null
   processedPayouts?: Prisma.AffiliatePayoutListRelationFilter
+  feedbacks?: Prisma.FeedbackListRelationFilter
+  feedbackStatusChanges?: Prisma.FeedbackListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -376,6 +378,8 @@ export type UserOrderByWithRelationInput = {
   affiliate?: Prisma.AffiliateOrderByWithRelationInput
   referredBy?: Prisma.ReferralOrderByWithRelationInput
   processedPayouts?: Prisma.AffiliatePayoutOrderByRelationAggregateInput
+  feedbacks?: Prisma.FeedbackOrderByRelationAggregateInput
+  feedbackStatusChanges?: Prisma.FeedbackOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -419,6 +423,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   affiliate?: Prisma.XOR<Prisma.AffiliateNullableScalarRelationFilter, Prisma.AffiliateWhereInput> | null
   referredBy?: Prisma.XOR<Prisma.ReferralNullableScalarRelationFilter, Prisma.ReferralWhereInput> | null
   processedPayouts?: Prisma.AffiliatePayoutListRelationFilter
+  feedbacks?: Prisma.FeedbackListRelationFilter
+  feedbackStatusChanges?: Prisma.FeedbackListRelationFilter
 }, "id" | "email" | "googleId">
 
 export type UserOrderByWithAggregationInput = {
@@ -517,6 +523,8 @@ export type UserCreateInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -557,6 +565,8 @@ export type UserUncheckedCreateInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUpdateInput = {
@@ -597,6 +607,8 @@ export type UserUpdateInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -637,6 +649,8 @@ export type UserUncheckedUpdateInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -891,6 +905,38 @@ export type UserUpdateOneWithoutDeletedMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDeletedMessagesInput, Prisma.UserUpdateWithoutDeletedMessagesInput>, Prisma.UserUncheckedUpdateWithoutDeletedMessagesInput>
 }
 
+export type UserCreateNestedOneWithoutFeedbacksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbacksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutFeedbackStatusChangesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbackStatusChangesInput, Prisma.UserUncheckedCreateWithoutFeedbackStatusChangesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbackStatusChangesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutFeedbacksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbacksInput
+  upsert?: Prisma.UserUpsertWithoutFeedbacksInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFeedbacksInput, Prisma.UserUpdateWithoutFeedbacksInput>, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
+}
+
+export type UserUpdateOneWithoutFeedbackStatusChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbackStatusChangesInput, Prisma.UserUncheckedCreateWithoutFeedbackStatusChangesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbackStatusChangesInput
+  upsert?: Prisma.UserUpsertWithoutFeedbackStatusChangesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFeedbackStatusChangesInput, Prisma.UserUpdateWithoutFeedbackStatusChangesInput>, Prisma.UserUncheckedUpdateWithoutFeedbackStatusChangesInput>
+}
+
 export type UserCreateNestedOneWithoutAiChatConversationsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAiChatConversationsInput, Prisma.UserUncheckedCreateWithoutAiChatConversationsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiChatConversationsInput
@@ -1062,6 +1108,8 @@ export type UserCreateWithoutTenantsInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutTenantsInput = {
@@ -1101,6 +1149,8 @@ export type UserUncheckedCreateWithoutTenantsInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutTenantsInput = {
@@ -1156,6 +1206,8 @@ export type UserUpdateWithoutTenantsInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTenantsInput = {
@@ -1195,6 +1247,8 @@ export type UserUncheckedUpdateWithoutTenantsInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1234,6 +1288,8 @@ export type UserCreateWithoutSessionsInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1273,6 +1329,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1328,6 +1386,8 @@ export type UserUpdateWithoutSessionsInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1367,6 +1427,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -1406,6 +1468,8 @@ export type UserCreateWithoutAuditLogsInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -1445,6 +1509,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -1500,6 +1566,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -1539,6 +1607,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutDeletedConversationsInput = {
@@ -1578,6 +1648,8 @@ export type UserCreateWithoutDeletedConversationsInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutDeletedConversationsInput = {
@@ -1617,6 +1689,8 @@ export type UserUncheckedCreateWithoutDeletedConversationsInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutDeletedConversationsInput = {
@@ -1672,6 +1746,8 @@ export type UserUpdateWithoutDeletedConversationsInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeletedConversationsInput = {
@@ -1711,6 +1787,8 @@ export type UserUncheckedUpdateWithoutDeletedConversationsInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutDeletedMessagesInput = {
@@ -1750,6 +1828,8 @@ export type UserCreateWithoutDeletedMessagesInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutDeletedMessagesInput = {
@@ -1789,6 +1869,8 @@ export type UserUncheckedCreateWithoutDeletedMessagesInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutDeletedMessagesInput = {
@@ -1844,6 +1926,8 @@ export type UserUpdateWithoutDeletedMessagesInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeletedMessagesInput = {
@@ -1883,6 +1967,368 @@ export type UserUncheckedUpdateWithoutDeletedMessagesInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
+}
+
+export type UserCreateWithoutFeedbacksInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  emailVerifiedAt?: Date | string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: string | null
+  documentType?: $Enums.DocumentType | null
+  document?: string | null
+  zipCode?: string | null
+  address?: string | null
+  addressNumber?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  globalRole?: $Enums.GlobalRole | null
+  blockedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenants?: Prisma.UserTenantCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutUserInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutUserInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutSenderInput
+  deletedMessages?: Prisma.MessageCreateNestedManyWithoutDeletedByInput
+  deletedConversations?: Prisma.ConversationCreateNestedManyWithoutDeletedByInput
+  affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
+  referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
+  processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
+}
+
+export type UserUncheckedCreateWithoutFeedbacksInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  emailVerifiedAt?: Date | string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: string | null
+  documentType?: $Enums.DocumentType | null
+  document?: string | null
+  zipCode?: string | null
+  address?: string | null
+  addressNumber?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  globalRole?: $Enums.GlobalRole | null
+  blockedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenants?: Prisma.UserTenantUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutUserInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutUserInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutSenderInput
+  deletedMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutDeletedByInput
+  deletedConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutDeletedByInput
+  affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
+  referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
+  processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
+}
+
+export type UserCreateOrConnectWithoutFeedbacksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
+}
+
+export type UserCreateWithoutFeedbackStatusChangesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  emailVerifiedAt?: Date | string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: string | null
+  documentType?: $Enums.DocumentType | null
+  document?: string | null
+  zipCode?: string | null
+  address?: string | null
+  addressNumber?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  globalRole?: $Enums.GlobalRole | null
+  blockedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenants?: Prisma.UserTenantCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutUserInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutUserInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutSenderInput
+  deletedMessages?: Prisma.MessageCreateNestedManyWithoutDeletedByInput
+  deletedConversations?: Prisma.ConversationCreateNestedManyWithoutDeletedByInput
+  affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
+  referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
+  processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutFeedbackStatusChangesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  emailVerifiedAt?: Date | string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: string | null
+  documentType?: $Enums.DocumentType | null
+  document?: string | null
+  zipCode?: string | null
+  address?: string | null
+  addressNumber?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  globalRole?: $Enums.GlobalRole | null
+  blockedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenants?: Prisma.UserTenantUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutUserInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutUserInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutSenderInput
+  deletedMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutDeletedByInput
+  deletedConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutDeletedByInput
+  affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
+  referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
+  processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutFeedbackStatusChangesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbackStatusChangesInput, Prisma.UserUncheckedCreateWithoutFeedbackStatusChangesInput>
+}
+
+export type UserUpsertWithoutFeedbacksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutFeedbacksInput, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutFeedbacksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutFeedbacksInput, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
+}
+
+export type UserUpdateWithoutFeedbacksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalRole?: Prisma.NullableEnumGlobalRoleFieldUpdateOperationsInput | $Enums.GlobalRole | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenants?: Prisma.UserTenantUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutUserNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutUserNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutSenderNestedInput
+  deletedMessages?: Prisma.MessageUpdateManyWithoutDeletedByNestedInput
+  deletedConversations?: Prisma.ConversationUpdateManyWithoutDeletedByNestedInput
+  affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
+  referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
+  processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutFeedbacksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalRole?: Prisma.NullableEnumGlobalRoleFieldUpdateOperationsInput | $Enums.GlobalRole | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenants?: Prisma.UserTenantUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutUserNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutSenderNestedInput
+  deletedMessages?: Prisma.MessageUncheckedUpdateManyWithoutDeletedByNestedInput
+  deletedConversations?: Prisma.ConversationUncheckedUpdateManyWithoutDeletedByNestedInput
+  affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
+  referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
+  processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
+}
+
+export type UserUpsertWithoutFeedbackStatusChangesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutFeedbackStatusChangesInput, Prisma.UserUncheckedUpdateWithoutFeedbackStatusChangesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbackStatusChangesInput, Prisma.UserUncheckedCreateWithoutFeedbackStatusChangesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutFeedbackStatusChangesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutFeedbackStatusChangesInput, Prisma.UserUncheckedUpdateWithoutFeedbackStatusChangesInput>
+}
+
+export type UserUpdateWithoutFeedbackStatusChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalRole?: Prisma.NullableEnumGlobalRoleFieldUpdateOperationsInput | $Enums.GlobalRole | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenants?: Prisma.UserTenantUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutUserNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutUserNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutSenderNestedInput
+  deletedMessages?: Prisma.MessageUpdateManyWithoutDeletedByNestedInput
+  deletedConversations?: Prisma.ConversationUpdateManyWithoutDeletedByNestedInput
+  affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
+  referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
+  processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutFeedbackStatusChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalRole?: Prisma.NullableEnumGlobalRoleFieldUpdateOperationsInput | $Enums.GlobalRole | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenants?: Prisma.UserTenantUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutUserNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutSenderNestedInput
+  deletedMessages?: Prisma.MessageUncheckedUpdateManyWithoutDeletedByNestedInput
+  deletedConversations?: Prisma.ConversationUncheckedUpdateManyWithoutDeletedByNestedInput
+  affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
+  referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
+  processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiChatConversationsInput = {
@@ -1922,6 +2368,8 @@ export type UserCreateWithoutAiChatConversationsInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutAiChatConversationsInput = {
@@ -1961,6 +2409,8 @@ export type UserUncheckedCreateWithoutAiChatConversationsInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutAiChatConversationsInput = {
@@ -2016,6 +2466,8 @@ export type UserUpdateWithoutAiChatConversationsInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiChatConversationsInput = {
@@ -2055,6 +2507,8 @@ export type UserUncheckedUpdateWithoutAiChatConversationsInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutAiUsagesInput = {
@@ -2094,6 +2548,8 @@ export type UserCreateWithoutAiUsagesInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutAiUsagesInput = {
@@ -2133,6 +2589,8 @@ export type UserUncheckedCreateWithoutAiUsagesInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutAiUsagesInput = {
@@ -2188,6 +2646,8 @@ export type UserUpdateWithoutAiUsagesInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiUsagesInput = {
@@ -2227,6 +2687,8 @@ export type UserUncheckedUpdateWithoutAiUsagesInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutEmailLogsInput = {
@@ -2266,6 +2728,8 @@ export type UserCreateWithoutEmailLogsInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutEmailLogsInput = {
@@ -2305,6 +2769,8 @@ export type UserUncheckedCreateWithoutEmailLogsInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutEmailLogsInput = {
@@ -2360,6 +2826,8 @@ export type UserUpdateWithoutEmailLogsInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailLogsInput = {
@@ -2399,6 +2867,8 @@ export type UserUncheckedUpdateWithoutEmailLogsInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutEmailVerificationTokensInput = {
@@ -2438,6 +2908,8 @@ export type UserCreateWithoutEmailVerificationTokensInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
@@ -2477,6 +2949,8 @@ export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
@@ -2532,6 +3006,8 @@ export type UserUpdateWithoutEmailVerificationTokensInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
@@ -2571,6 +3047,8 @@ export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -2610,6 +3088,8 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -2649,6 +3129,8 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -2704,6 +3186,8 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -2743,6 +3227,8 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutCampaignsInput = {
@@ -2782,6 +3268,8 @@ export type UserCreateWithoutCampaignsInput = {
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutCampaignsInput = {
@@ -2821,6 +3309,8 @@ export type UserUncheckedCreateWithoutCampaignsInput = {
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutCampaignsInput = {
@@ -2876,6 +3366,8 @@ export type UserUpdateWithoutCampaignsInput = {
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCampaignsInput = {
@@ -2915,6 +3407,8 @@ export type UserUncheckedUpdateWithoutCampaignsInput = {
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutAffiliateInput = {
@@ -2954,6 +3448,8 @@ export type UserCreateWithoutAffiliateInput = {
   deletedConversations?: Prisma.ConversationCreateNestedManyWithoutDeletedByInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutAffiliateInput = {
@@ -2993,6 +3489,8 @@ export type UserUncheckedCreateWithoutAffiliateInput = {
   deletedConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutDeletedByInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutAffiliateInput = {
@@ -3048,6 +3546,8 @@ export type UserUpdateWithoutAffiliateInput = {
   deletedConversations?: Prisma.ConversationUpdateManyWithoutDeletedByNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAffiliateInput = {
@@ -3087,6 +3587,8 @@ export type UserUncheckedUpdateWithoutAffiliateInput = {
   deletedConversations?: Prisma.ConversationUncheckedUpdateManyWithoutDeletedByNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutReferredByInput = {
@@ -3126,6 +3628,8 @@ export type UserCreateWithoutReferredByInput = {
   deletedConversations?: Prisma.ConversationCreateNestedManyWithoutDeletedByInput
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutReferredByInput = {
@@ -3165,6 +3669,8 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   deletedConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutDeletedByInput
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutReferredByInput = {
@@ -3220,6 +3726,8 @@ export type UserUpdateWithoutReferredByInput = {
   deletedConversations?: Prisma.ConversationUpdateManyWithoutDeletedByNestedInput
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReferredByInput = {
@@ -3259,6 +3767,8 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   deletedConversations?: Prisma.ConversationUncheckedUpdateManyWithoutDeletedByNestedInput
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserCreateWithoutProcessedPayoutsInput = {
@@ -3298,6 +3808,8 @@ export type UserCreateWithoutProcessedPayoutsInput = {
   deletedConversations?: Prisma.ConversationCreateNestedManyWithoutDeletedByInput
   affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserUncheckedCreateWithoutProcessedPayoutsInput = {
@@ -3337,6 +3849,8 @@ export type UserUncheckedCreateWithoutProcessedPayoutsInput = {
   deletedConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutDeletedByInput
   affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
   referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
 }
 
 export type UserCreateOrConnectWithoutProcessedPayoutsInput = {
@@ -3392,6 +3906,8 @@ export type UserUpdateWithoutProcessedPayoutsInput = {
   deletedConversations?: Prisma.ConversationUpdateManyWithoutDeletedByNestedInput
   affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProcessedPayoutsInput = {
@@ -3431,6 +3947,8 @@ export type UserUncheckedUpdateWithoutProcessedPayoutsInput = {
   deletedConversations?: Prisma.ConversationUncheckedUpdateManyWithoutDeletedByNestedInput
   affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
   referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
 }
 
 
@@ -3451,6 +3969,8 @@ export type UserCountOutputType = {
   deletedMessages: number
   deletedConversations: number
   processedPayouts: number
+  feedbacks: number
+  feedbackStatusChanges: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3466,6 +3986,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   deletedMessages?: boolean | UserCountOutputTypeCountDeletedMessagesArgs
   deletedConversations?: boolean | UserCountOutputTypeCountDeletedConversationsArgs
   processedPayouts?: boolean | UserCountOutputTypeCountProcessedPayoutsArgs
+  feedbacks?: boolean | UserCountOutputTypeCountFeedbacksArgs
+  feedbackStatusChanges?: boolean | UserCountOutputTypeCountFeedbackStatusChangesArgs
 }
 
 /**
@@ -3562,6 +4084,20 @@ export type UserCountOutputTypeCountProcessedPayoutsArgs<ExtArgs extends runtime
   where?: Prisma.AffiliatePayoutWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFeedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FeedbackWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFeedbackStatusChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FeedbackWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3601,6 +4137,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   affiliate?: boolean | Prisma.User$affiliateArgs<ExtArgs>
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
   processedPayouts?: boolean | Prisma.User$processedPayoutsArgs<ExtArgs>
+  feedbacks?: boolean | Prisma.User$feedbacksArgs<ExtArgs>
+  feedbackStatusChanges?: boolean | Prisma.User$feedbackStatusChangesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3698,6 +4236,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   affiliate?: boolean | Prisma.User$affiliateArgs<ExtArgs>
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
   processedPayouts?: boolean | Prisma.User$processedPayoutsArgs<ExtArgs>
+  feedbacks?: boolean | Prisma.User$feedbacksArgs<ExtArgs>
+  feedbackStatusChanges?: boolean | Prisma.User$feedbackStatusChangesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3723,6 +4263,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      */
     referredBy: Prisma.$ReferralPayload<ExtArgs> | null
     processedPayouts: Prisma.$AffiliatePayoutPayload<ExtArgs>[]
+    feedbacks: Prisma.$FeedbackPayload<ExtArgs>[]
+    feedbackStatusChanges: Prisma.$FeedbackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4187,6 +4729,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   affiliate<T extends Prisma.User$affiliateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$affiliateArgs<ExtArgs>>): Prisma.Prisma__AffiliateClient<runtime.Types.Result.GetResult<Prisma.$AffiliatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   referredBy<T extends Prisma.User$referredByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$referredByArgs<ExtArgs>>): Prisma.Prisma__ReferralClient<runtime.Types.Result.GetResult<Prisma.$ReferralPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   processedPayouts<T extends Prisma.User$processedPayoutsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$processedPayoutsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AffiliatePayoutPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  feedbacks<T extends Prisma.User$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  feedbackStatusChanges<T extends Prisma.User$feedbackStatusChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$feedbackStatusChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4955,6 +5499,54 @@ export type User$processedPayoutsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.AffiliatePayoutScalarFieldEnum | Prisma.AffiliatePayoutScalarFieldEnum[]
+}
+
+/**
+ * User.feedbacks
+ */
+export type User$feedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Feedback
+   */
+  select?: Prisma.FeedbackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Feedback
+   */
+  omit?: Prisma.FeedbackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeedbackInclude<ExtArgs> | null
+  where?: Prisma.FeedbackWhereInput
+  orderBy?: Prisma.FeedbackOrderByWithRelationInput | Prisma.FeedbackOrderByWithRelationInput[]
+  cursor?: Prisma.FeedbackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FeedbackScalarFieldEnum | Prisma.FeedbackScalarFieldEnum[]
+}
+
+/**
+ * User.feedbackStatusChanges
+ */
+export type User$feedbackStatusChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Feedback
+   */
+  select?: Prisma.FeedbackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Feedback
+   */
+  omit?: Prisma.FeedbackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeedbackInclude<ExtArgs> | null
+  where?: Prisma.FeedbackWhereInput
+  orderBy?: Prisma.FeedbackOrderByWithRelationInput | Prisma.FeedbackOrderByWithRelationInput[]
+  cursor?: Prisma.FeedbackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FeedbackScalarFieldEnum | Prisma.FeedbackScalarFieldEnum[]
 }
 
 /**

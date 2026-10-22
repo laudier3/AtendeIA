@@ -71,6 +71,7 @@ export const ModelName = {
   Service: 'Service',
   FaqItem: 'FaqItem',
   SupportFaqItem: 'SupportFaqItem',
+  Feedback: 'Feedback',
   AgentKnowledgeItem: 'AgentKnowledgeItem',
   AiChatConversation: 'AiChatConversation',
   AiChatMessage: 'AiChatMessage',
@@ -437,6 +438,26 @@ export const SupportFaqItemScalarFieldEnum = {
 } as const
 
 export type SupportFaqItemScalarFieldEnum = (typeof SupportFaqItemScalarFieldEnum)[keyof typeof SupportFaqItemScalarFieldEnum]
+
+
+export const FeedbackScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  userId: 'userId',
+  category: 'category',
+  title: 'title',
+  description: 'description',
+  priority: 'priority',
+  satisfaction: 'satisfaction',
+  status: 'status',
+  sourcePage: 'sourcePage',
+  lastStatusChangedAt: 'lastStatusChangedAt',
+  lastStatusChangedById: 'lastStatusChangedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FeedbackScalarFieldEnum = (typeof FeedbackScalarFieldEnum)[keyof typeof FeedbackScalarFieldEnum]
 
 
 export const AgentKnowledgeItemScalarFieldEnum = {

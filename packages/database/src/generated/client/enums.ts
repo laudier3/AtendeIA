@@ -216,6 +216,35 @@ export const DocumentType = {
 export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType]
 
 
+export const FeedbackCategory = {
+  SUGGESTION: 'SUGGESTION',
+  BUG: 'BUG',
+  COMPLAINT: 'COMPLAINT',
+  PRAISE: 'PRAISE'
+} as const
+
+export type FeedbackCategory = (typeof FeedbackCategory)[keyof typeof FeedbackCategory]
+
+
+export const FeedbackPriority = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH'
+} as const
+
+export type FeedbackPriority = (typeof FeedbackPriority)[keyof typeof FeedbackPriority]
+
+
+export const FeedbackStatus = {
+  RECEIVED: 'RECEIVED',
+  IN_ANALYSIS: 'IN_ANALYSIS',
+  COMPLETED: 'COMPLETED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus]
+
+
 export const EmailTemplate = {
   WELCOME: 'WELCOME',
   VERIFY_EMAIL: 'VERIFY_EMAIL',

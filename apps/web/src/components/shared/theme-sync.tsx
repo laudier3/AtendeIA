@@ -12,7 +12,7 @@ import { dispatchThemeChange, readThemeFromCookie } from '@/lib/theme-cookie';
  */
 export function ThemeSync() {
   useLayoutEffect(() => {
-    const isDark = readThemeFromCookie() !== 'light';
+    const isDark = readThemeFromCookie() === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
     document
       .querySelector('meta[name="theme-color"]')

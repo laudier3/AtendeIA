@@ -44,69 +44,69 @@ const TOUR_STEPS: TourStep[] = [
     description:
       'Aqui você acompanha o atendimento automatizado por IA no WhatsApp da sua empresa. Este rápido tour mostra o que cada área faz.',
     icon: LayoutDashboard,
-    iconColor: 'text-sky-400',
+    iconColor: 'text-sky-600 dark:text-sky-400',
   },
   {
     title: 'Visão geral',
     description:
       'O resumo do atendimento: conversas, leads, vendas e receita, com gráfico por período. Os planos disponíveis ficam nesta página também.',
     icon: LayoutDashboard,
-    iconColor: 'text-sky-400',
+    iconColor: 'text-sky-600 dark:text-sky-400',
   },
   {
     title: 'Conversas',
     description:
       'Acompanhe em tempo real as conversas dos clientes com a IA e assuma o atendimento quando quiser — a conversa continua no mesmo número.',
     icon: MessagesSquare,
-    iconColor: 'text-emerald-400',
+    iconColor: 'text-emerald-600 dark:text-emerald-400',
   },
   {
     title: 'Agenda',
     description:
       'A IA agenda compromissos durante as conversas. Aqui você vê a grade semanal e gerencia os agendamentos — o sino avisa quando chega um novo.',
     icon: CalendarDays,
-    iconColor: 'text-violet-400',
+    iconColor: 'text-violet-600 dark:text-violet-400',
   },
   {
     title: 'Leads',
     description:
       'Clientes capturados nas conversas viram leads com nome e contato. Acompanhe o histórico de cada um e exporte a lista quando precisar.',
     icon: Users,
-    iconColor: 'text-amber-400',
+    iconColor: 'text-amber-600 dark:text-amber-400',
   },
   {
     title: 'Campanhas',
     description:
       'Envie campanhas de WhatsApp para a sua base: ofertas, novidades e agendamento — com o envio respeitando a janela permitida.',
     icon: Megaphone,
-    iconColor: 'text-rose-400',
+    iconColor: 'text-rose-600 dark:text-rose-400',
   },
   {
     title: 'Relatórios',
     description:
       'Veja o volume de conversas por semana e seus contatos mais ativos para acompanhar o desempenho do atendimento.',
     icon: BarChart3,
-    iconColor: 'text-cyan-400',
+    iconColor: 'text-cyan-600 dark:text-cyan-400',
   },
   {
     title: 'IA de atendimento',
     description:
       'Configure como a IA atende: instruções, tom de voz e o treinamento com os dados da sua empresa.',
     icon: Sparkles,
-    iconColor: 'text-fuchsia-400',
+    iconColor: 'text-fuchsia-600 dark:text-fuchsia-400',
   },
   {
     title: 'Integrações',
     description:
       'Conecte o WhatsApp Business API para a IA começar a atender — com passo a passo em vídeo para facilitar a configuração.',
     icon: Plug,
-    iconColor: 'text-indigo-400',
+    iconColor: 'text-indigo-600 dark:text-indigo-400',
   },
   {
     title: 'Configurações',
     description: 'Gerencie seu perfil, os dados da empresa, a equipe e a assinatura do plano.',
     icon: Settings,
-    iconColor: 'text-teal-400',
+    iconColor: 'text-teal-600 dark:text-teal-400',
   },
   {
     title: 'Tudo pronto!',

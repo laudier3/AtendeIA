@@ -187,6 +187,30 @@ enum DocumentType {
   CNPJ
 }
 
+/// Categoria de um feedback enviado pelo usuário do painel (out/2026).
+enum FeedbackCategory {
+  SUGGESTION // ideia de melhoria
+  BUG // problema/erro encontrado
+  COMPLAINT // reclamação
+  PRAISE // elogio
+}
+
+/// Prioridade informada pelo autor do feedback (triagem inicial).
+enum FeedbackPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+/// Ciclo de vida administrativo do feedback. Transições são reversíveis e
+/// auditadas (AuditLog) — feedback NUNCA é apagado.
+enum FeedbackStatus {
+  RECEIVED // novo, aguardando triagem
+  IN_ANALYSIS // em análise pela equipe
+  COMPLETED // resolvido/entregue
+  REJECTED // recusado (fora de escopo/duplicado…)
+}
+
 /// Template de e-mail (spec §14 — Fase 8). Os templates de agendamento e
 /// convite de equipe chegam junto das Fases 3 e de convites.
 enum EmailTemplate {
@@ -276,6 +300,7 @@ model Tenant {
   emailUsages         EmailUsage[]
   sites               Site[]
   referrals           Referral[]
+  feedbacks           Feedback[]
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
@@ -354,6 +379,8 @@ model User {
   /// Indicação que trouxe este usuário (se algum link o atribuiu no cadastro).
   referredBy              Referral?                @relation("ReferralReferredUser")
   processedPayouts        AffiliatePayout[]        @relation("PayoutProcessedBy")
+  feedbacks               Feedback[]
+  feedbackStatusChanges   Feedback[]               @relation("FeedbackLastStatusChangeBy")
   createdAt               DateTime                 @default(now())
   updatedAt               DateTime                 @updatedAt
 }
@@ -770,6 +797,43 @@ model SupportFaqItem {
   updatedAt DateTime @updatedAt
 
   @@index([active, sortOrder])
+}
+
+/// Feedback de usuário do painel sobre o PRODUTO (out/2026) — o canal dos
+/// clientes da smartatende falarem com o time do SaaS. Sempre vinculado ao
+/// autor autenticado (sem envio anônimo; anti-abuso por rate limit no POST
+/// /api/feedback). NUNCA apagado: o admin só transiciona status (auditado
+/// no AuditLog) e o registro permanece como histórico do produto.
+model Feedback {
+  id          String           @id @default(uuid()) @db.Uuid
+  /// Tenant do autor no momento do envio (contexto de origem).
+  tenantId    String?          @db.Uuid
+  tenant      Tenant?          @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  userId      String?          @db.Uuid
+  user        User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category    FeedbackCategory
+  title       String
+  description String
+  /// Prioridade informada pelo autor — ponto de partida da triagem.
+  priority     FeedbackPriority @default(MEDIUM)
+  /// Nota de satisfação opcional (1–5) dada junto com o envio.
+  satisfaction Int?
+  status       FeedbackStatus   @default(RECEIVED)
+  /// Página do painel de onde o feedback saiu (ex.: /painel/conversas) —
+  /// contexto declarado pelo client, validado no servidor (≤200, começa com /).
+  sourcePage   String?
+  /// Última transição administrativa de status (histórico completo no
+  /// AuditLog — aqui só o snapshot do estado atual para a listagem).
+  lastStatusChangedAt  DateTime?
+  lastStatusChangedById String?  @db.Uuid
+  lastStatusChangedBy   User?    @relation("FeedbackLastStatusChangeBy", fields: [lastStatusChangedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([category, createdAt])
+  @@index([tenantId, createdAt])
+  @@index([userId, createdAt])
 }
 
 /// Item de conhecimento do agente (política/regra/info da empresa) —

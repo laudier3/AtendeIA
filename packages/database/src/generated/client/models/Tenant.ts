@@ -233,6 +233,7 @@ export type TenantWhereInput = {
   emailUsages?: Prisma.EmailUsageListRelationFilter
   sites?: Prisma.SiteListRelationFilter
   referrals?: Prisma.ReferralListRelationFilter
+  feedbacks?: Prisma.FeedbackListRelationFilter
 }
 
 export type TenantOrderByWithRelationInput = {
@@ -271,6 +272,7 @@ export type TenantOrderByWithRelationInput = {
   emailUsages?: Prisma.EmailUsageOrderByRelationAggregateInput
   sites?: Prisma.SiteOrderByRelationAggregateInput
   referrals?: Prisma.ReferralOrderByRelationAggregateInput
+  feedbacks?: Prisma.FeedbackOrderByRelationAggregateInput
 }
 
 export type TenantWhereUniqueInput = Prisma.AtLeast<{
@@ -312,6 +314,7 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   emailUsages?: Prisma.EmailUsageListRelationFilter
   sites?: Prisma.SiteListRelationFilter
   referrals?: Prisma.ReferralListRelationFilter
+  feedbacks?: Prisma.FeedbackListRelationFilter
 }, "id" | "slug">
 
 export type TenantOrderByWithAggregationInput = {
@@ -377,6 +380,7 @@ export type TenantCreateInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateInput = {
@@ -414,6 +418,7 @@ export type TenantUncheckedCreateInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUpdateInput = {
@@ -451,6 +456,7 @@ export type TenantUpdateInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateInput = {
@@ -488,6 +494,7 @@ export type TenantUncheckedUpdateInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyInput = {
@@ -813,6 +820,22 @@ export type TenantUpdateOneRequiredWithoutFaqItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutFaqItemsInput, Prisma.TenantUpdateWithoutFaqItemsInput>, Prisma.TenantUncheckedUpdateWithoutFaqItemsInput>
 }
 
+export type TenantCreateNestedOneWithoutFeedbacksInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutFeedbacksInput, Prisma.TenantUncheckedCreateWithoutFeedbacksInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutFeedbacksInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneWithoutFeedbacksNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutFeedbacksInput, Prisma.TenantUncheckedCreateWithoutFeedbacksInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutFeedbacksInput
+  upsert?: Prisma.TenantUpsertWithoutFeedbacksInput
+  disconnect?: Prisma.TenantWhereInput | boolean
+  delete?: Prisma.TenantWhereInput | boolean
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutFeedbacksInput, Prisma.TenantUpdateWithoutFeedbacksInput>, Prisma.TenantUncheckedUpdateWithoutFeedbacksInput>
+}
+
 export type TenantCreateNestedOneWithoutAgentKnowledgeItemsInput = {
   create?: Prisma.XOR<Prisma.TenantCreateWithoutAgentKnowledgeItemsInput, Prisma.TenantUncheckedCreateWithoutAgentKnowledgeItemsInput>
   connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAgentKnowledgeItemsInput
@@ -1033,6 +1056,7 @@ export type TenantCreateWithoutPlanInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPlanInput = {
@@ -1069,6 +1093,7 @@ export type TenantUncheckedCreateWithoutPlanInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPlanInput = {
@@ -1145,6 +1170,7 @@ export type TenantCreateWithoutUsersInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutUsersInput = {
@@ -1181,6 +1207,7 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutUsersInput = {
@@ -1233,6 +1260,7 @@ export type TenantUpdateWithoutUsersInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutUsersInput = {
@@ -1269,6 +1297,7 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAuditLogsInput = {
@@ -1305,6 +1334,7 @@ export type TenantCreateWithoutAuditLogsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAuditLogsInput = {
@@ -1341,6 +1371,7 @@ export type TenantUncheckedCreateWithoutAuditLogsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAuditLogsInput = {
@@ -1393,6 +1424,7 @@ export type TenantUpdateWithoutAuditLogsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAuditLogsInput = {
@@ -1429,6 +1461,7 @@ export type TenantUncheckedUpdateWithoutAuditLogsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutContactsInput = {
@@ -1465,6 +1498,7 @@ export type TenantCreateWithoutContactsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutContactsInput = {
@@ -1501,6 +1535,7 @@ export type TenantUncheckedCreateWithoutContactsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutContactsInput = {
@@ -1553,6 +1588,7 @@ export type TenantUpdateWithoutContactsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutContactsInput = {
@@ -1589,6 +1625,7 @@ export type TenantUncheckedUpdateWithoutContactsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutConversationsInput = {
@@ -1625,6 +1662,7 @@ export type TenantCreateWithoutConversationsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutConversationsInput = {
@@ -1661,6 +1699,7 @@ export type TenantUncheckedCreateWithoutConversationsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutConversationsInput = {
@@ -1713,6 +1752,7 @@ export type TenantUpdateWithoutConversationsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutConversationsInput = {
@@ -1749,6 +1789,7 @@ export type TenantUncheckedUpdateWithoutConversationsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutPaymentsInput = {
@@ -1785,6 +1826,7 @@ export type TenantCreateWithoutPaymentsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPaymentsInput = {
@@ -1821,6 +1863,7 @@ export type TenantUncheckedCreateWithoutPaymentsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPaymentsInput = {
@@ -1873,6 +1916,7 @@ export type TenantUpdateWithoutPaymentsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPaymentsInput = {
@@ -1909,6 +1953,7 @@ export type TenantUncheckedUpdateWithoutPaymentsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutSubscriptionInput = {
@@ -1945,6 +1990,7 @@ export type TenantCreateWithoutSubscriptionInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSubscriptionInput = {
@@ -1981,6 +2027,7 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSubscriptionInput = {
@@ -2033,6 +2080,7 @@ export type TenantUpdateWithoutSubscriptionInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSubscriptionInput = {
@@ -2069,6 +2117,7 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutWhatsappConnectionsInput = {
@@ -2105,6 +2154,7 @@ export type TenantCreateWithoutWhatsappConnectionsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
@@ -2141,6 +2191,7 @@ export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutWhatsappConnectionsInput = {
@@ -2193,6 +2244,7 @@ export type TenantUpdateWithoutWhatsappConnectionsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
@@ -2229,6 +2281,7 @@ export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEvolutionInstancesInput = {
@@ -2265,6 +2318,7 @@ export type TenantCreateWithoutEvolutionInstancesInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
@@ -2301,6 +2355,7 @@ export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEvolutionInstancesInput = {
@@ -2353,6 +2408,7 @@ export type TenantUpdateWithoutEvolutionInstancesInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
@@ -2389,6 +2445,7 @@ export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiAgentsInput = {
@@ -2425,6 +2482,7 @@ export type TenantCreateWithoutAiAgentsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiAgentsInput = {
@@ -2461,6 +2519,7 @@ export type TenantUncheckedCreateWithoutAiAgentsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiAgentsInput = {
@@ -2513,6 +2572,7 @@ export type TenantUpdateWithoutAiAgentsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiAgentsInput = {
@@ -2549,6 +2609,7 @@ export type TenantUncheckedUpdateWithoutAiAgentsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAgentCommandsInput = {
@@ -2585,6 +2646,7 @@ export type TenantCreateWithoutAgentCommandsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAgentCommandsInput = {
@@ -2621,6 +2683,7 @@ export type TenantUncheckedCreateWithoutAgentCommandsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAgentCommandsInput = {
@@ -2673,6 +2736,7 @@ export type TenantUpdateWithoutAgentCommandsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
@@ -2709,6 +2773,7 @@ export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalsInput = {
@@ -2745,6 +2810,7 @@ export type TenantCreateWithoutProfessionalsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalsInput = {
@@ -2781,6 +2847,7 @@ export type TenantUncheckedCreateWithoutProfessionalsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalsInput = {
@@ -2833,6 +2900,7 @@ export type TenantUpdateWithoutProfessionalsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalsInput = {
@@ -2869,6 +2937,7 @@ export type TenantUncheckedUpdateWithoutProfessionalsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutServicesInput = {
@@ -2905,6 +2974,7 @@ export type TenantCreateWithoutServicesInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutServicesInput = {
@@ -2941,6 +3011,7 @@ export type TenantUncheckedCreateWithoutServicesInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutServicesInput = {
@@ -2993,6 +3064,7 @@ export type TenantUpdateWithoutServicesInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutServicesInput = {
@@ -3029,6 +3101,7 @@ export type TenantUncheckedUpdateWithoutServicesInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutFaqItemsInput = {
@@ -3065,6 +3138,7 @@ export type TenantCreateWithoutFaqItemsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutFaqItemsInput = {
@@ -3101,6 +3175,7 @@ export type TenantUncheckedCreateWithoutFaqItemsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutFaqItemsInput = {
@@ -3153,6 +3228,7 @@ export type TenantUpdateWithoutFaqItemsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutFaqItemsInput = {
@@ -3177,6 +3253,171 @@ export type TenantUncheckedUpdateWithoutFaqItemsInput = {
   services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
   professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
   professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutFeedbacksInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutFeedbacksInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutFeedbacksInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutFeedbacksInput, Prisma.TenantUncheckedCreateWithoutFeedbacksInput>
+}
+
+export type TenantUpsertWithoutFeedbacksInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutFeedbacksInput, Prisma.TenantUncheckedUpdateWithoutFeedbacksInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutFeedbacksInput, Prisma.TenantUncheckedCreateWithoutFeedbacksInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutFeedbacksInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutFeedbacksInput, Prisma.TenantUncheckedUpdateWithoutFeedbacksInput>
+}
+
+export type TenantUpdateWithoutFeedbacksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutFeedbacksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
   agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
   aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
@@ -3225,6 +3466,7 @@ export type TenantCreateWithoutAgentKnowledgeItemsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
@@ -3261,6 +3503,7 @@ export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAgentKnowledgeItemsInput = {
@@ -3313,6 +3556,7 @@ export type TenantUpdateWithoutAgentKnowledgeItemsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
@@ -3349,6 +3593,7 @@ export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiChatConversationsInput = {
@@ -3385,6 +3630,7 @@ export type TenantCreateWithoutAiChatConversationsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
@@ -3421,6 +3667,7 @@ export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiChatConversationsInput = {
@@ -3473,6 +3720,7 @@ export type TenantUpdateWithoutAiChatConversationsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
@@ -3509,6 +3757,7 @@ export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiUsagesInput = {
@@ -3545,6 +3794,7 @@ export type TenantCreateWithoutAiUsagesInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiUsagesInput = {
@@ -3581,6 +3831,7 @@ export type TenantUncheckedCreateWithoutAiUsagesInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiUsagesInput = {
@@ -3633,6 +3884,7 @@ export type TenantUpdateWithoutAiUsagesInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiUsagesInput = {
@@ -3669,6 +3921,7 @@ export type TenantUncheckedUpdateWithoutAiUsagesInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAvailabilityWindowsInput = {
@@ -3705,6 +3958,7 @@ export type TenantCreateWithoutAvailabilityWindowsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
@@ -3741,6 +3995,7 @@ export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAvailabilityWindowsInput = {
@@ -3793,6 +4048,7 @@ export type TenantUpdateWithoutAvailabilityWindowsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
@@ -3829,6 +4085,7 @@ export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalBlocksInput = {
@@ -3865,6 +4122,7 @@ export type TenantCreateWithoutProfessionalBlocksInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalBlocksInput = {
@@ -3901,6 +4159,7 @@ export type TenantUncheckedCreateWithoutProfessionalBlocksInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalBlocksInput = {
@@ -3953,6 +4212,7 @@ export type TenantUpdateWithoutProfessionalBlocksInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalBlocksInput = {
@@ -3989,6 +4249,7 @@ export type TenantUncheckedUpdateWithoutProfessionalBlocksInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAppointmentsInput = {
@@ -4025,6 +4286,7 @@ export type TenantCreateWithoutAppointmentsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAppointmentsInput = {
@@ -4061,6 +4323,7 @@ export type TenantUncheckedCreateWithoutAppointmentsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAppointmentsInput = {
@@ -4113,6 +4376,7 @@ export type TenantUpdateWithoutAppointmentsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAppointmentsInput = {
@@ -4149,6 +4413,7 @@ export type TenantUncheckedUpdateWithoutAppointmentsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutNotificationsInput = {
@@ -4185,6 +4450,7 @@ export type TenantCreateWithoutNotificationsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutNotificationsInput = {
@@ -4221,6 +4487,7 @@ export type TenantUncheckedCreateWithoutNotificationsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutNotificationsInput = {
@@ -4273,6 +4540,7 @@ export type TenantUpdateWithoutNotificationsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutNotificationsInput = {
@@ -4309,6 +4577,7 @@ export type TenantUncheckedUpdateWithoutNotificationsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEmailLogsInput = {
@@ -4345,6 +4614,7 @@ export type TenantCreateWithoutEmailLogsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEmailLogsInput = {
@@ -4381,6 +4651,7 @@ export type TenantUncheckedCreateWithoutEmailLogsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEmailLogsInput = {
@@ -4433,6 +4704,7 @@ export type TenantUpdateWithoutEmailLogsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEmailLogsInput = {
@@ -4469,6 +4741,7 @@ export type TenantUncheckedUpdateWithoutEmailLogsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutCampaignsInput = {
@@ -4505,6 +4778,7 @@ export type TenantCreateWithoutCampaignsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutCampaignsInput = {
@@ -4541,6 +4815,7 @@ export type TenantUncheckedCreateWithoutCampaignsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutCampaignsInput = {
@@ -4593,6 +4868,7 @@ export type TenantUpdateWithoutCampaignsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutCampaignsInput = {
@@ -4629,6 +4905,7 @@ export type TenantUncheckedUpdateWithoutCampaignsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutMarketingOptOutsInput = {
@@ -4665,6 +4942,7 @@ export type TenantCreateWithoutMarketingOptOutsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
@@ -4701,6 +4979,7 @@ export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutMarketingOptOutsInput = {
@@ -4753,6 +5032,7 @@ export type TenantUpdateWithoutMarketingOptOutsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
@@ -4789,6 +5069,7 @@ export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEmailUsagesInput = {
@@ -4825,6 +5106,7 @@ export type TenantCreateWithoutEmailUsagesInput = {
   marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEmailUsagesInput = {
@@ -4861,6 +5143,7 @@ export type TenantUncheckedCreateWithoutEmailUsagesInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEmailUsagesInput = {
@@ -4913,6 +5196,7 @@ export type TenantUpdateWithoutEmailUsagesInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
@@ -4949,6 +5233,7 @@ export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutSitesInput = {
@@ -4985,6 +5270,7 @@ export type TenantCreateWithoutSitesInput = {
   marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSitesInput = {
@@ -5021,6 +5307,7 @@ export type TenantUncheckedCreateWithoutSitesInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSitesInput = {
@@ -5073,6 +5360,7 @@ export type TenantUpdateWithoutSitesInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSitesInput = {
@@ -5109,6 +5397,7 @@ export type TenantUncheckedUpdateWithoutSitesInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutReferralsInput = {
@@ -5145,6 +5434,7 @@ export type TenantCreateWithoutReferralsInput = {
   marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutReferralsInput = {
@@ -5181,6 +5471,7 @@ export type TenantUncheckedCreateWithoutReferralsInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutReferralsInput = {
@@ -5233,6 +5524,7 @@ export type TenantUpdateWithoutReferralsInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutReferralsInput = {
@@ -5269,6 +5561,7 @@ export type TenantUncheckedUpdateWithoutReferralsInput = {
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyPlanInput = {
@@ -5315,6 +5608,7 @@ export type TenantUpdateWithoutPlanInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPlanInput = {
@@ -5351,6 +5645,7 @@ export type TenantUncheckedUpdateWithoutPlanInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateManyWithoutPlanInput = {
@@ -5394,6 +5689,7 @@ export type TenantCountOutputType = {
   emailUsages: number
   sites: number
   referrals: number
+  feedbacks: number
 }
 
 export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5422,6 +5718,7 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   emailUsages?: boolean | TenantCountOutputTypeCountEmailUsagesArgs
   sites?: boolean | TenantCountOutputTypeCountSitesArgs
   referrals?: boolean | TenantCountOutputTypeCountReferralsArgs
+  feedbacks?: boolean | TenantCountOutputTypeCountFeedbacksArgs
 }
 
 /**
@@ -5609,6 +5906,13 @@ export type TenantCountOutputTypeCountReferralsArgs<ExtArgs extends runtime.Type
   where?: Prisma.ReferralWhereInput
 }
 
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountFeedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FeedbackWhereInput
+}
+
 
 export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5646,6 +5950,7 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   emailUsages?: boolean | Prisma.Tenant$emailUsagesArgs<ExtArgs>
   sites?: boolean | Prisma.Tenant$sitesArgs<ExtArgs>
   referrals?: boolean | Prisma.Tenant$referralsArgs<ExtArgs>
+  feedbacks?: boolean | Prisma.Tenant$feedbacksArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
@@ -5713,6 +6018,7 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   emailUsages?: boolean | Prisma.Tenant$emailUsagesArgs<ExtArgs>
   sites?: boolean | Prisma.Tenant$sitesArgs<ExtArgs>
   referrals?: boolean | Prisma.Tenant$referralsArgs<ExtArgs>
+  feedbacks?: boolean | Prisma.Tenant$feedbacksArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5752,6 +6058,7 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     emailUsages: Prisma.$EmailUsagePayload<ExtArgs>[]
     sites: Prisma.$SitePayload<ExtArgs>[]
     referrals: Prisma.$ReferralPayload<ExtArgs>[]
+    feedbacks: Prisma.$FeedbackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6191,6 +6498,7 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   emailUsages<T extends Prisma.Tenant$emailUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$emailUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sites<T extends Prisma.Tenant$sitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$sitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   referrals<T extends Prisma.Tenant$referralsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$referralsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  feedbacks<T extends Prisma.Tenant$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7245,6 +7553,30 @@ export type Tenant$referralsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ReferralScalarFieldEnum | Prisma.ReferralScalarFieldEnum[]
+}
+
+/**
+ * Tenant.feedbacks
+ */
+export type Tenant$feedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Feedback
+   */
+  select?: Prisma.FeedbackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Feedback
+   */
+  omit?: Prisma.FeedbackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeedbackInclude<ExtArgs> | null
+  where?: Prisma.FeedbackWhereInput
+  orderBy?: Prisma.FeedbackOrderByWithRelationInput | Prisma.FeedbackOrderByWithRelationInput[]
+  cursor?: Prisma.FeedbackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FeedbackScalarFieldEnum | Prisma.FeedbackScalarFieldEnum[]
 }
 
 /**

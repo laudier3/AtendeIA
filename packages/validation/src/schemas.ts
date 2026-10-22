@@ -252,6 +252,65 @@ export const supportFaqUpdateSchema = supportFaqItemSchema.extend({
 });
 export type SupportFaqUpdateInput = z.infer<typeof supportFaqUpdateSchema>;
 
+// ─── Feedback (envio pelo usuário do painel + triagem do admin) ──────────
+
+/** Remove caracteres de controle (mantém \n e \t) — anti-injeção de lixo
+ * invisível nos textos livres; o XSS é coberto pela renderização (React). */
+function sanitizeFeedbackText(value: string): string {
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+}
+
+export const feedbackCategorySchema = z.enum(['SUGGESTION', 'BUG', 'COMPLAINT', 'PRAISE'], {
+  message: 'Categoria inválida',
+});
+export const feedbackPrioritySchema = z.enum(['LOW', 'MEDIUM', 'HIGH'], {
+  message: 'Prioridade inválida',
+});
+export const feedbackStatusSchema = z.enum(['RECEIVED', 'IN_ANALYSIS', 'COMPLETED', 'REJECTED'], {
+  message: 'Status inválido',
+});
+
+/** Envio de feedback pelo usuário autenticado do painel (POST /api/feedback).
+ * sourcePage é declarado pelo client (pathname atual) e validado: o servidor
+ * NUNCA confia cegamente no valor recebido. */
+export const feedbackCreateSchema = z.object({
+  category: feedbackCategorySchema,
+  title: z
+    .string()
+    .transform(sanitizeFeedbackText)
+    .pipe(z.string().min(5, 'Título muito curto (mín. 5 caracteres)'))
+    .pipe(z.string().max(120, 'Título muito longo (máx. 120 caracteres)')),
+  description: z
+    .string()
+    .transform(sanitizeFeedbackText)
+    .pipe(z.string().min(10, 'Descrição muito curta (mín. 10 caracteres)'))
+    .pipe(z.string().max(5000, 'Descrição muito longa (máx. 5000 caracteres)')),
+  priority: feedbackPrioritySchema.optional(),
+  /** Nota de satisfação opcional (1–5) — clique de novo remove. */
+  satisfaction: z.number().int().min(1, 'Nota entre 1 e 5').max(5, 'Nota entre 1 e 5').optional(),
+  sourcePage: z
+    .string()
+    .trim()
+    .max(200, 'Origem inválida')
+    .refine((value) => value === '' || value.startsWith('/'), 'Origem inválida')
+    .optional(),
+});
+
+export type FeedbackCreateInput = z.infer<typeof feedbackCreateSchema>;
+
+/** Triagem administrativa (server action do detalhe em /admin/feedback). */
+export const feedbackAdminUpdateSchema = z
+  .object({
+    id: uuidSchema,
+    status: feedbackStatusSchema.optional(),
+    priority: feedbackPrioritySchema.optional(),
+  })
+  .refine((data) => data.status !== undefined || data.priority !== undefined, {
+    message: 'Nada para atualizar',
+  });
+
+export type FeedbackAdminUpdateInput = z.infer<typeof feedbackAdminUpdateSchema>;
+
 /** Pedido de recuperação de senha: só o e-mail (anti-enumeração na ação). */
 export const requestPasswordResetSchema = z.object({
   email: emailSchema,

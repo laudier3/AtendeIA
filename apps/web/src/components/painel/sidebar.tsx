@@ -24,36 +24,43 @@ import type { SessionUser } from '@/lib/auth';
 import { UserAvatar } from './user-avatar';
 
 // Cada item tem sua cor fixa de ícone (mesma linha de cores do header do
-// painel) — o ícone fica colorido sempre, ativo ou não.
+// painel) — o ícone fica colorido sempre, ativo ou não. Tom 600 no tema
+// claro e 400 no escuro: contraste legível sobre os DOIS fundos da sidebar.
 const NAV_ITEMS = [
   {
     href: '/painel',
     label: 'Visão geral',
     icon: LayoutDashboard,
     exact: true,
-    color: 'text-sky-400',
+    color: 'text-sky-600 dark:text-sky-400',
   },
   {
     href: '/painel/conversas',
     label: 'Conversas',
     icon: MessagesSquare,
     exact: false,
-    color: 'text-emerald-400',
+    color: 'text-emerald-600 dark:text-emerald-400',
   },
   {
     href: '/painel/agenda',
     label: 'Agenda',
     icon: CalendarDays,
     exact: false,
-    color: 'text-violet-400',
+    color: 'text-violet-600 dark:text-violet-400',
   },
-  { href: '/painel/leads', label: 'Leads', icon: Users, exact: false, color: 'text-amber-400' },
+  {
+    href: '/painel/leads',
+    label: 'Leads',
+    icon: Users,
+    exact: false,
+    color: 'text-amber-600 dark:text-amber-400',
+  },
   {
     href: '/painel/campanhas',
     label: 'Campanhas',
     icon: Megaphone,
     exact: false,
-    color: 'text-rose-400',
+    color: 'text-rose-600 dark:text-rose-400',
     // Fase 8 (spec §35): só papéis de gestão enviam e-mails de marketing.
     roles: ['OWNER', 'ADMIN', 'MANAGER'],
   },
@@ -62,22 +69,28 @@ const NAV_ITEMS = [
     label: 'Relatórios',
     icon: BarChart3,
     exact: false,
-    color: 'text-cyan-400',
+    color: 'text-cyan-600 dark:text-cyan-400',
   },
-  { href: '/painel/ia', label: 'IA', icon: Sparkles, exact: false, color: 'text-fuchsia-400' },
+  {
+    href: '/painel/ia',
+    label: 'IA',
+    icon: Sparkles,
+    exact: false,
+    color: 'text-fuchsia-600 dark:text-fuchsia-400',
+  },
   {
     href: '/painel/integracoes',
     label: 'Integrações',
     icon: Plug,
     exact: false,
-    color: 'text-indigo-400',
+    color: 'text-indigo-600 dark:text-indigo-400',
   },
   {
     href: '/painel/planos/cartoes',
     label: 'Cartões',
     icon: CreditCard,
     exact: false,
-    color: 'text-orange-400',
+    color: 'text-orange-600 dark:text-orange-400',
     // Fase 11: só papéis de gestão gerenciam cartões e cobranças.
     roles: ['OWNER', 'ADMIN', 'MANAGER'],
   },
@@ -86,10 +99,16 @@ const NAV_ITEMS = [
     label: 'Configurações',
     icon: Settings,
     exact: false,
-    color: 'text-teal-400',
+    color: 'text-teal-600 dark:text-teal-400',
   },
   // Programa de afiliados (spec §22): área própria fora de /painel.
-  { href: '/afiliado', label: 'Afiliados', icon: Handshake, exact: false, color: 'text-lime-400' },
+  {
+    href: '/afiliado',
+    label: 'Afiliados',
+    icon: Handshake,
+    exact: false,
+    color: 'text-lime-600 dark:text-lime-400',
+  },
 ] as const;
 
 type SidebarContentProps = {

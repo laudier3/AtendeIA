@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { PlansModal } from '@/components/painel/plans-modal';
 import { PainelShell } from '@/components/painel/shell';
+import { FeedbackDialog } from '@/components/shared/feedback-dialog';
 import { SupportChatWidget } from '@/components/shared/support-chat-widget';
 import { canManageTenant, getUnreadConversations, requireTenantSession } from '@/lib/analytics';
 import { getUnreadNotifications } from '@/lib/notifications-core';
@@ -54,10 +55,16 @@ export default async function PainelLayout({ children }: { children: ReactNode }
         />
       )}
       {/* Chat de suporte do SaaS — todos os usuários do painel (sem gate de
-       * assinatura); FAQ ativa vem do banco a cada request (editor /admin/faq). */}
+       * assinatura); FAQ ativa vem do banco a cada request (editor /admin/faq).
+       * Painel também oferece envio de feedback (usuário autenticado). */}
       <SupportChatWidget
         faq={supportFaq.map((item) => ({ id: item.id, question: item.question }))}
+        feedbackLink
       />
+      {/* Diálogo de envio de feedback (abre pelo menu do usuário ou pelo
+       * link do chat de suporte; montado no layout para sobreviver à
+       * navegação). */}
+      <FeedbackDialog />
     </>
   );
 }

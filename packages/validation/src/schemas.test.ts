@@ -17,6 +17,8 @@ import {
   uuidSchema,
   companyInfoSchema,
   companyServiceSchema,
+  feedbackAdminUpdateSchema,
+  feedbackCreateSchema,
   whatsAppConnectionSchema,
 } from './schemas';
 
@@ -478,5 +480,85 @@ describe('dateOnlySchema (agenda — data civil real)', () => {
   it('aceita 29/fev em ano bissexto e rejeita fora dele', () => {
     expect(dateOnlySchema.parse('2028-02-29')).toBe('2028-02-29');
     expect(() => dateOnlySchema.parse('2026-02-29')).toThrow();
+  });
+});
+
+describe('feedbackCreateSchema (envio pelo painel)', () => {
+  const valid = {
+    category: 'SUGGESTION',
+    title: 'Ideia para o painel',
+    description: 'Seria útil um atalho para a agenda direto na home.',
+  };
+
+  it('aceita o envio mínimo e não inventa prioridade (default é do serviço)', () => {
+    const parsed = feedbackCreateSchema.parse(valid);
+    expect(parsed).toEqual(valid);
+    expect(parsed.priority).toBeUndefined();
+  });
+
+  it('aceita prioridade, nota 1–5 e origem que começa com /', () => {
+    expect(
+      feedbackCreateSchema.parse({
+        ...valid,
+        priority: 'HIGH',
+        satisfaction: 5,
+        sourcePage: '/painel/conversas',
+      }),
+    ).toMatchObject({ priority: 'HIGH', satisfaction: 5, sourcePage: '/painel/conversas' });
+  });
+
+  it('sanitiza caracteres de controle (mantém \\n, \\r e \\t) e aplica trim', () => {
+    const parsed = feedbackCreateSchema.parse({
+      ...valid,
+      title: '  Título\u0007 limpo  ',
+      description: 'Linha um\rLinha dois\nLinha três\u0000.',
+    });
+    expect(parsed.title).toBe('Título limpo');
+    expect(parsed.description).toBe('Linha um\rLinha dois\nLinha três.');
+  });
+
+  it('rejeita título <5/>120, descrição <10/>5000 e enums desconhecidos', () => {
+    expect(() => feedbackCreateSchema.parse({ ...valid, title: 'Cur' })).toThrow(/mín\. 5/);
+    expect(() => feedbackCreateSchema.parse({ ...valid, title: 'x'.repeat(121) })).toThrow(
+      /máx\. 120/,
+    );
+    expect(() => feedbackCreateSchema.parse({ ...valid, description: 'curta' })).toThrow(
+      /mín\. 10/,
+    );
+    expect(() => feedbackCreateSchema.parse({ ...valid, description: 'x'.repeat(5001) })).toThrow(
+      /máx\. 5000/,
+    );
+    expect(() => feedbackCreateSchema.parse({ ...valid, category: 'OTHER' })).toThrow();
+    expect(() => feedbackCreateSchema.parse({ ...valid, priority: 'URGENT' })).toThrow();
+  });
+
+  it('rejeita nota fora de 1–5, não inteira e origem fora do /', () => {
+    expect(() => feedbackCreateSchema.parse({ ...valid, satisfaction: 0 })).toThrow(/entre 1 e 5/);
+    expect(() => feedbackCreateSchema.parse({ ...valid, satisfaction: 6 })).toThrow();
+    expect(() => feedbackCreateSchema.parse({ ...valid, satisfaction: 3.5 })).toThrow();
+    expect(() =>
+      feedbackCreateSchema.parse({ ...valid, sourcePage: 'https://evil.example' }),
+    ).toThrow(/Origem inválida/);
+  });
+});
+
+describe('feedbackAdminUpdateSchema (triagem do admin)', () => {
+  const id = '550e8400-e29b-41d4-a716-446655440000';
+
+  it('aceita status e/ou prioridade com id UUID', () => {
+    expect(feedbackAdminUpdateSchema.parse({ id, status: 'IN_ANALYSIS' })).toEqual({
+      id,
+      status: 'IN_ANALYSIS',
+    });
+    expect(feedbackAdminUpdateSchema.parse({ id, priority: 'HIGH' })).toEqual({
+      id,
+      priority: 'HIGH',
+    });
+  });
+
+  it('rejeita sem mudança alguma, id inválido e valores fora do enum', () => {
+    expect(() => feedbackAdminUpdateSchema.parse({ id })).toThrow(/Nada para atualizar/);
+    expect(() => feedbackAdminUpdateSchema.parse({ id: 'abc', status: 'COMPLETED' })).toThrow();
+    expect(() => feedbackAdminUpdateSchema.parse({ id, status: 'FIXED' })).toThrow();
   });
 });

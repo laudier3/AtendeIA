@@ -8,11 +8,13 @@ import {
   HelpCircle,
   LogOut,
   Menu as MenuIcon,
+  MessageSquareHeart,
   Search,
   Settings,
   UserRound,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
+import { dispatchOpenFeedback } from '@/components/shared/feedback-dialog';
 
 import { cn } from '@smartatende/ui';
 import { logoutAction } from '@/app/actions/auth';
@@ -486,7 +488,7 @@ export function PainelHeader({
                     <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                   </div>
                   <MenuPrimitive.Separator className="my-1.5 h-px bg-border" />
-                  <div className="grid grid-cols-4 gap-0.5 p-1">
+                  <div className="grid grid-cols-5 gap-0.5 p-1">
                     <MenuPrimitive.LinkItem
                       href="/painel/configuracoes#perfil"
                       closeOnClick
@@ -494,7 +496,10 @@ export function PainelHeader({
                       title="Meu perfil"
                       className={MENU_ICON_ITEM_CLASS}
                     >
-                      <UserRound className="size-4 text-sky-400" aria-hidden="true" />
+                      <UserRound
+                        className="size-4 text-sky-600 dark:text-sky-400"
+                        aria-hidden="true"
+                      />
                     </MenuPrimitive.LinkItem>
                     <MenuPrimitive.LinkItem
                       href="/painel/configuracoes"
@@ -503,7 +508,10 @@ export function PainelHeader({
                       title="Configurações"
                       className={MENU_ICON_ITEM_CLASS}
                     >
-                      <Settings className="size-4 text-amber-400" aria-hidden="true" />
+                      <Settings
+                        className="size-4 text-amber-600 dark:text-amber-400"
+                        aria-hidden="true"
+                      />
                     </MenuPrimitive.LinkItem>
                     <MenuPrimitive.LinkItem
                       href="/painel/ajuda"
@@ -512,8 +520,23 @@ export function PainelHeader({
                       title="Ajuda"
                       className={MENU_ICON_ITEM_CLASS}
                     >
-                      <HelpCircle className="size-4 text-emerald-400" aria-hidden="true" />
+                      <HelpCircle
+                        className="size-4 text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                      />
                     </MenuPrimitive.LinkItem>
+                    <MenuPrimitive.Item
+                      closeOnClick
+                      onClick={() => dispatchOpenFeedback()}
+                      aria-label="Enviar feedback"
+                      title="Enviar feedback"
+                      className={MENU_ICON_ITEM_CLASS}
+                    >
+                      <MessageSquareHeart
+                        className="size-4 text-fuchsia-600 dark:text-fuchsia-400"
+                        aria-hidden="true"
+                      />
+                    </MenuPrimitive.Item>
                     <MenuPrimitive.Item
                       render={<form action={logoutAction} />}
                       closeOnClick

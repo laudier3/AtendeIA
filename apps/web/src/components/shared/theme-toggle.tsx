@@ -15,9 +15,10 @@ import {
 
 /**
  * Toggle claro/escuro. O tema vem de useSyncExternalStore com snapshot de
- * SERVIDOR fixo (dark) — o mesmo padrão do CookieConsent: a hidratação usa
- * o snapshot do servidor (nunca diverge do SSR) e, após montar, o store lê
- * a classe real do <html> aplicada pelo script anti-flash do <head>.
+ * SERVIDOR fixo (light — o padrão inicial) — o mesmo padrão do
+ * CookieConsent: a hidratação usa o snapshot do servidor (nunca diverge do
+ * SSR) e, após montar, o store lê a classe real do <html> aplicada pelo
+ * script anti-flash do <head>.
  */
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeToTheme, getThemeFromDom, () => DEFAULT_THEME);
