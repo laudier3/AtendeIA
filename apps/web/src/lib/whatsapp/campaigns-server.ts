@@ -567,6 +567,13 @@ export async function retryWhatsAppCampaign(
     return { ok: false, message: 'A campanha mudou de estado — recarregue a página.' };
   }
 
+  // O BullMQ faz dedupe por jobId: se o job ORIGINAL da campanha ainda
+  // existe (concluído/falho — removeOnComplete mantém os últimos), o
+  // add devolve o job antigo e NÃO cria outro — o retry ficaria
+  // enfileirado para sempre (incidente real: retry das 23:02 UTC de
+  // 22/out nunca processou). Remove antes (best-effort): job ATIVO não é
+  // removido e o dedupe absorve a corrida.
+  await removeCampaignJob(campaignId);
   const enqueued = await enqueueCampaignNow(campaignId);
   if (!enqueued) {
     console.warn(

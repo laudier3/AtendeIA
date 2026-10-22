@@ -8,14 +8,24 @@
  * Projeto `integration` do Vitest (globalSetup exige Postgres + Redis).
  */
 import { randomUUID } from 'node:crypto';
+import { Queue } from 'bullmq';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@smartatende/database';
+import { getEnv, QUEUES } from '@smartatende/config';
 
 vi.mock('server-only', () => ({}));
 
 import { removeCampaignJob } from '@/lib/whatsapp/campaign-queue';
 import { retryWhatsAppCampaign } from '@/lib/whatsapp/campaigns-server';
+import { createRedisConnection } from '@/lib/redis';
+
+const queue = new Queue<{ campaignId: string }>(QUEUES.whatsappCampaigns, {
+  connection: createRedisConnection(getEnv().REDIS_URL),
+});
+// Cliente ioredis separado para manipular os ZSETs do BullMQ diretamente
+// (o `queue.client` do BullMQ 5 não expõe zrem/zadd).
+const redis = createRedisConnection(getEnv().REDIS_URL);
 
 const runId = randomUUID().slice(0, 8);
 const NOW = new Date('2026-10-22T15:00:00Z'); // 12:00 BRT
@@ -96,6 +106,7 @@ afterAll(async () => {
   await Promise.all(queuedCampaignIds.map((id) => removeCampaignJob(id)));
   await prisma.tenant.deleteMany({ where: { id: { in: tenantIds } } });
   await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+  redis.disconnect();
 });
 
 describe('retryWhatsAppCampaign', () => {
@@ -180,5 +191,35 @@ describe('retryWhatsAppCampaign', () => {
     expect(oks).toHaveLength(1);
     const stored = await prisma.campaign.findUniqueOrThrow({ where: { id: campaign.id } });
     expect(stored.status).toBe('SCHEDULED');
+  });
+
+  it('job ORIGINAL concluído (mesmo jobId) não engole o re-enfileiramento do retry', async () => {
+    const { tenantId, userId } = await makeTenant();
+    const campaign = await makeCampaign(tenantId, 'FAILED', [{ status: 'FAILED' }]);
+
+    // Incidente real (22/out/2026): o job da campanha tinha CONCLUÍDO
+    // (removeOnComplete mantém os últimos) e o dedupe do BullMQ por
+    // jobId devolvia o job antigo em vez de criar outro — o retry
+    // "enfileirava" para sempre sem nunca processar.
+    await queue.add('send-whatsapp-campaign', { campaignId: campaign.id }, { jobId: campaign.id });
+    const oldJob = await queue.getJob(campaign.id);
+    expect(oldJob).not.toBeNull();
+    // moveToCompleted exige job ativo (lock de worker) — em produção o
+    // worker real deixa o job no ZSET `completed` com o hash intacto.
+    // Reproduzimos esse estado direto no Redis (nesta versão do BullMQ
+    // `wait`/`active` são LISTs e `completed` é ZSET): o dedupe do
+    // BullMQ (mesmo jobId) devolvia esse job antigo em vez de criar outro.
+    await redis.lrem(queue.toKey('wait'), 1, campaign.id);
+    await redis.zadd(queue.toKey('completed'), Date.now(), campaign.id);
+    expect(await oldJob!.getState()).toBe('completed');
+
+    const result = await retryWhatsAppCampaign(tenantId, userId, campaign.id);
+    expect(result.ok).toBe(true);
+    queuedCampaignIds.push(campaign.id);
+
+    // O retry remove o job antigo e cria UM NOVO, de fato na fila.
+    const freshJob = await queue.getJob(campaign.id);
+    expect(freshJob).not.toBeNull();
+    expect(await freshJob!.getState()).toBe('waiting');
   });
 });
