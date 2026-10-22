@@ -14,7 +14,12 @@ import {
   updateWhatsAppTokenExpiry,
   type CreatedWhatsAppConnection,
 } from '@/lib/whatsapp/connection';
-import { debugAccessToken } from '@/lib/whatsapp/graph';
+import {
+  debugAccessToken,
+  getWabaPhoneNumbers,
+  isDefinitiveConnectionError,
+  WhatsAppGraphApiError,
+} from '@/lib/whatsapp/graph';
 import {
   appAccessToken,
   configureWebhookAutomatically,
@@ -42,13 +47,58 @@ export type ConnectWhatsAppNumberResult = {
   autoMessage: string | null;
 };
 
+/** Dados de conexão definitivamente inválidos — mensagem honesta ao dono. */
+export class ConnectValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ConnectValidationError';
+  }
+}
+
 function baseUrl(): string {
   return process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? '';
+}
+
+/**
+ * Valida que o businessAccountId é um WABA real DO token e que possui o
+ * phoneNumberId (GET /{waba}/phone_numbers). WABA id trocado/inexistente
+ * NÃO é salvo — a campanha morreria na pré-validação de template com
+ * FALHA_INTERNA (incidente real de produção). Erros de INFRA não
+ * bloqueiam (a auto-cura do webhook e o gate do envio cobrem).
+ */
+async function validateWabaOwnsPhoneNumber(
+  businessAccountId: string,
+  phoneNumberId: string,
+  accessToken: string,
+): Promise<void> {
+  try {
+    const phoneNumberIds = await getWabaPhoneNumbers(businessAccountId, accessToken);
+    if (!phoneNumberIds.includes(phoneNumberId)) {
+      throw new ConnectValidationError(
+        'O ID da conta WhatsApp Business não contém este número — confira os dois IDs na Meta.',
+      );
+    }
+  } catch (error) {
+    if (error instanceof ConnectValidationError) throw error;
+    if (error instanceof WhatsAppGraphApiError && isDefinitiveConnectionError(error)) {
+      throw new ConnectValidationError(
+        'ID da conta WhatsApp Business inválido para este token — confira o ID na Meta (Contas do WhatsApp → Detalhes).',
+      );
+    }
+    console.warn('[whatsapp] validação do WABA indisponível (infra):', error);
+  }
 }
 
 export async function connectWhatsAppNumber(
   input: ConnectWhatsAppNumberInput,
 ): Promise<ConnectWhatsAppNumberResult> {
+  // Valida o par WABA × número ANTES de salvar (falha rápida e honesta).
+  await validateWabaOwnsPhoneNumber(
+    input.businessAccountId,
+    input.phoneNumberId,
+    input.accessToken,
+  );
+
   const created = await createWhatsAppConnection(input);
   const webhookUrl = `${baseUrl()}/api/webhooks/whatsapp/${created.id}`;
 

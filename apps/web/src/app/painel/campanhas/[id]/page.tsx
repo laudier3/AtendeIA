@@ -18,6 +18,7 @@ import {
 import { canManageTenant, requireTenantSession } from '@/lib/analytics';
 import { formatBrazilDateTime } from '@/lib/agenda/scheduling-core';
 import { getCampaignReport } from '@/lib/whatsapp/campaigns-server';
+import { RetryCampaignButton } from '@/components/painel/retry-campaign-button';
 
 export const metadata: Metadata = { title: 'Relatório da campanha' };
 export const dynamic = 'force-dynamic';
@@ -67,15 +68,20 @@ export default async function CampanhaRelatorioPage({ params }: { params: Search
               {report.sentAt ? `Enviada em ${formatBrazilDateTime(new Date(report.sentAt))}` : null}
             </p>
           </div>
-          <Button
-            variant="outline"
-            render={
-              <Link href="/painel/campanhas" prefetch={false}>
-                <ArrowLeft data-icon="inline-start" aria-hidden="true" />
-                Voltar
-              </Link>
-            }
-          />
+          <div className="flex items-center gap-2">
+            {status === 'FAILED' && report.channel === 'WHATSAPP' ? (
+              <RetryCampaignButton campaignId={report.id} />
+            ) : null}
+            <Button
+              variant="outline"
+              render={
+                <Link href="/painel/campanhas" prefetch={false}>
+                  <ArrowLeft data-icon="inline-start" aria-hidden="true" />
+                  Voltar
+                </Link>
+              }
+            />
+          </div>
         </div>
       </section>
 

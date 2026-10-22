@@ -348,3 +348,49 @@ describe('código numérico do erro da Meta (contrato do worker)', () => {
     }
   });
 });
+
+// ─── Classificação de erros do Graph (contrato do envio de campanhas) ──
+// isDefinitiveConnectionError: conexão quebrada (WABA id inexistente,
+// token sem permissão) é PULADA na pré-validação e no envio; erro de
+// infra é retryável. O incidente real de produção (400/100 com WABA id
+// errado matando a campanha com FALHA_INTERNA) depende desta
+// classificação.
+import { isDefinitiveConnectionError } from './graph';
+
+function error(status: number, code: number | null): WhatsAppGraphApiError {
+  return new WhatsAppGraphApiError(status, 'detalhe sanitizado', code);
+}
+
+describe('isDefinitiveConnectionError', () => {
+  it('400/100 (objeto não existe — WABA id errado) é definitivo', () => {
+    expect(isDefinitiveConnectionError(error(400, 100))).toBe(true);
+  });
+
+  it('400 sem code é definitivo (payload inesperado)', () => {
+    expect(isDefinitiveConnectionError(error(400, null))).toBe(true);
+  });
+
+  it('401 (token inválido/expirado) é definitivo', () => {
+    expect(isDefinitiveConnectionError(error(401, 190))).toBe(true);
+  });
+
+  it('403 (sem permissão) e 404 (recurso inexistente) são definitivos', () => {
+    expect(isDefinitiveConnectionError(error(403, 200))).toBe(true);
+    expect(isDefinitiveConnectionError(error(404, 803))).toBe(true);
+  });
+
+  it('throttling da Meta (400/80004 e 400/4) é INFRA — retryável', () => {
+    expect(isDefinitiveConnectionError(error(400, 80004))).toBe(false);
+    expect(isDefinitiveConnectionError(error(400, 4))).toBe(false);
+    expect(isDefinitiveConnectionError(error(400, 17))).toBe(false);
+    expect(isDefinitiveConnectionError(error(400, 613))).toBe(false);
+  });
+
+  it('429, 5xx, 408 (timeout) e 0 (rede) são INFRA — retryáveis', () => {
+    expect(isDefinitiveConnectionError(error(429, null))).toBe(false);
+    expect(isDefinitiveConnectionError(error(500, 1))).toBe(false);
+    expect(isDefinitiveConnectionError(error(503, null))).toBe(false);
+    expect(isDefinitiveConnectionError(error(408, null))).toBe(false);
+    expect(isDefinitiveConnectionError(error(0, null))).toBe(false);
+  });
+});

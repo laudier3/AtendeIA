@@ -26,10 +26,18 @@ import {
 } from '@/lib/agenda/scheduling-core';
 import { readPlanLimit } from '@/lib/plan-limits';
 import { checkCampaignRateLimit } from '@/lib/rate-limit';
-import { scheduleCampaignJob, removeCampaignJob } from '@/lib/whatsapp/campaign-queue';
+import {
+  scheduleCampaignJob,
+  removeCampaignJob,
+  enqueueCampaignNow,
+} from '@/lib/whatsapp/campaign-queue';
 import { loadWindowMap } from '@/lib/whatsapp/campaign-core';
 import { decryptSecret } from '@/lib/whatsapp/crypto';
-import { getMessageTemplates, WhatsAppGraphApiError } from '@/lib/whatsapp/graph';
+import {
+  getMessageTemplates,
+  isDefinitiveConnectionError,
+  WhatsAppGraphApiError,
+} from '@/lib/whatsapp/graph';
 import { hashPhone, normalizePhoneDigits } from '@/lib/whatsapp/marketing-opt-out';
 import { validateMarketingTemplate } from '@/lib/whatsapp/template-validation';
 
@@ -75,40 +83,70 @@ export type ScheduleWhatsAppCampaignResult = {
 /** Pré-validação do template na Meta (UX honesta): bloqueia quando o
  * template não existe/não está aprovado/não é MARKETING/não casa com o
  * formato do envio — o envio revalida na hora H (gate TEMPLATE_INVALIDO),
- * esta é só a primeira linha. Falha de rede/401 NÃO bloqueia (o gate do
- * envio cobre); lança CampaignScheduleError só para template inválido. */
+ * esta é só a primeira linha. Tolerância POR CONEXÃO (mesma regra do
+ * envio): uma conexão quebrada (WABA id inexistente/token sem permissão)
+ * não bloqueia se OUTRA tem o template; TODAS quebradas → erro honesto de
+ * reconexão. Falha de rede/429/5xx NÃO bloqueia (o gate do envio cobre). */
 async function probeMarketingTemplate(
   tenantId: string,
   templateName: string,
   templateLanguage: string,
 ): Promise<void> {
-  const probe = await prisma.whatsAppConnection.findFirst({
-    where: { tenantId, status: 'ACTIVE' },
+  const connections = await prisma.whatsAppConnection.findMany({
+    where: {
+      tenantId,
+      status: 'ACTIVE',
+      OR: [{ tokenExpiresAt: null }, { tokenExpiresAt: { gt: new Date() } }],
+    },
     orderBy: { createdAt: 'asc' },
     select: { businessAccountId: true, accessTokenEncrypted: true },
   });
-  if (!probe) return;
+  if (connections.length === 0) return;
+
   const authSecret = process.env.AUTH_SECRET;
-  const accessToken = authSecret ? decryptSecret(probe.accessTokenEncrypted, authSecret) : null;
-  if (!accessToken) return;
-  try {
-    const templates = await getMessageTemplates(probe.businessAccountId, accessToken);
+  let tokenCount = 0;
+  let brokenCount = 0;
+  let validatedCount = 0;
+  let invalidReason: string | null = null;
+  for (const connection of connections) {
+    const accessToken = authSecret
+      ? decryptSecret(connection.accessTokenEncrypted, authSecret)
+      : null;
+    if (!accessToken) continue;
+    tokenCount++;
+    let templates;
+    try {
+      templates = await getMessageTemplates(connection.businessAccountId, accessToken);
+    } catch (error) {
+      if (error instanceof WhatsAppGraphApiError && isDefinitiveConnectionError(error)) {
+        brokenCount++;
+        continue;
+      }
+      if (error instanceof WhatsAppGraphApiError) {
+        console.warn(
+          `[campaigns] pré-validação do template '${templateName}' indisponível (${error.status}) — o envio revalida na hora H.`,
+        );
+        continue;
+      }
+      throw error;
+    }
+    validatedCount++;
     const match = templates.find(
       (template) => template.name === templateName && template.language === templateLanguage,
     );
     const validation = validateMarketingTemplate(match);
-    if (!validation.ok) {
-      throw new CampaignScheduleError(`Template '${templateName}' inválido: ${validation.reason}`);
-    }
-  } catch (error) {
-    if (error instanceof CampaignScheduleError) throw error;
-    if (error instanceof WhatsAppGraphApiError) {
-      console.warn(
-        `[campaigns] pré-validação do template '${templateName}' indisponível (${error.status}) — o envio revalida na hora H.`,
-      );
-    } else {
-      throw error;
-    }
+    if (validation.ok) return; // UMA conexão com template válido basta
+    invalidReason = validation.reason;
+  }
+
+  if (tokenCount === 0) return; // sem token decriptável — o gate do envio cobre
+  if (brokenCount === tokenCount) {
+    throw new CampaignScheduleError(
+      'A conexão do WhatsApp tem dados inválidos (ID da conta WhatsApp Business ou token). Reconecte o número em Integrações e tente de novo.',
+    );
+  }
+  if (validatedCount > 0 && invalidReason !== null) {
+    throw new CampaignScheduleError(`Template '${templateName}' inválido: ${invalidReason}`);
   }
 }
 
@@ -475,6 +513,88 @@ export async function cancelWhatsAppCampaign(
     console.warn('[campaigns] falha ao auditar cancelamento:', error);
   }
   return { ok: true, message: 'Campanha cancelada.' };
+}
+
+export type RetryCampaignResult = { ok: boolean; message: string };
+
+/**
+ * Reenfileira uma campanha de WhatsApp que FALHOU (retomada segura):
+ * FAILED → SCHEDULED (o claim do envio aceita — o scheduledAt original já
+ * venceu) e destinatários FAILED → PENDING com erro limpo (checkpoint do
+ * retry: quem já foi SENT/OPTED_OUT NÃO é tocado — nunca reenviar para
+ * quem recebeu ou pediu saída). A cota NÃO é recontada (já foi reservada
+ * no agendamento). O job entra na fila agora; falha ao enfileirar é
+ * coberta pelo sweep de 60s (a campanha volta a ser SCHEDULED vencida).
+ */
+export async function retryWhatsAppCampaign(
+  tenantId: string,
+  userId: string,
+  campaignId: string,
+): Promise<RetryCampaignResult> {
+  const current = await prisma.campaign.findFirst({
+    where: { id: campaignId, tenantId, channel: 'WHATSAPP' },
+    select: { status: true },
+  });
+  if (!current) return { ok: false, message: 'Campanha não encontrada.' };
+  if (current.status !== 'FAILED') {
+    if (current.status === 'SENT') {
+      return { ok: false, message: 'A campanha já foi enviada e não pode ser reprocessada.' };
+    }
+    if (current.status === 'CANCELLED') {
+      return { ok: false, message: 'A campanha foi cancelada e não pode ser reprocessada.' };
+    }
+    return {
+      ok: false,
+      message:
+        current.status === 'SENDING'
+          ? 'A campanha ainda está sendo enviada.'
+          : 'Esta campanha não está com falha.',
+    };
+  }
+
+  // Atômico: a condição status='FAILED' decide a corrida com outro retry.
+  const [campaignUpdate, recipientUpdate] = await prisma.$transaction([
+    prisma.campaign.updateMany({
+      where: { id: campaignId, tenantId, status: 'FAILED' },
+      data: { status: 'SCHEDULED' },
+    }),
+    prisma.campaignRecipient.updateMany({
+      where: { campaignId, status: 'FAILED' },
+      data: { status: 'PENDING', error: null },
+    }),
+  ]);
+  if (campaignUpdate.count === 0) {
+    return { ok: false, message: 'A campanha mudou de estado — recarregue a página.' };
+  }
+
+  const enqueued = await enqueueCampaignNow(campaignId);
+  if (!enqueued) {
+    console.warn(
+      `[campaigns] job de retry da campanha ${campaignId} não enfileirado — o sweep de 60s assume.`,
+    );
+  }
+
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action: 'campaign.retry',
+        tenantId,
+        userId,
+        metadata: { campaignId, resetRecipients: recipientUpdate.count },
+      },
+    });
+  } catch (error) {
+    console.warn('[campaigns] falha ao auditar retry:', error);
+  }
+
+  const reset = recipientUpdate.count;
+  return {
+    ok: true,
+    message:
+      reset > 0
+        ? `Campanha reenfileirada: ${reset} destinatário(s) voltaram à fila de envio.`
+        : 'Campanha reenfileirada — nenhum destinatário pendente de envio.',
+  };
 }
 
 export type CampaignReportRow = {

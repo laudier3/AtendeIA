@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { prisma } from '@smartatende/database';
 
 import { encryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
+import { extractWabaPhonePairs } from '@/lib/whatsapp/inbound-core';
 import { ACTIVE_SUBSCRIPTION_STATUSES, NoActiveSubscriptionError } from '@/lib/subscription';
 import { readPlanLimit } from '@/lib/plan-limits';
 
@@ -212,6 +213,27 @@ export async function createWhatsAppConnection(
   });
 
   return { ...connection, verifyToken };
+}
+
+/**
+ * Auto-cura do businessAccountId a partir do webhook da Meta: `entry[].id`
+ * do payload É o id real da conta WABA. Conexões salvas com id errado
+ * (causa real de campanhas mortas — o envio pré-valida templates no WABA
+ * e um id inválido derrubava o job com FALHA_INTERNA) são corrigidas com
+ * o valor que a própria Meta informa, casado pelo phone_number_id do
+ * metadata. Só ids numéricos; nunca lança (o caller loga).
+ */
+export async function healConnectionWabaIds(body: unknown): Promise<number> {
+  const pairs = extractWabaPhonePairs(body);
+  let healed = 0;
+  for (const { wabaId, phoneNumberId } of pairs) {
+    const result = await prisma.whatsAppConnection.updateMany({
+      where: { phoneNumberId, businessAccountId: { not: wabaId } },
+      data: { businessAccountId: wabaId },
+    });
+    healed += result.count;
+  }
+  return healed;
 }
 
 /**

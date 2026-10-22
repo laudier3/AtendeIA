@@ -51,6 +51,51 @@ function readContactName(value: Record<string, unknown>, from: string): string {
 }
 
 /**
+ * Par WABA → phone_number_id de um payload da Cloud API. `entry[].id` É o
+ * id real da conta WhatsApp Business (a Meta manda em todo payload) —
+ * usado pela auto-cura: conexões salvas com businessAccountId errado são
+ * corrigidas com o valor que a própria Meta informa (causa real de
+ * campanhas mortas em produção — FALHA_INTERNA por WABA id inválido).
+ */
+export type WabaPhonePair = {
+  wabaId: string;
+  phoneNumberId: string;
+};
+
+const META_ID_PATTERN = /^\d{8,64}$/;
+
+/**
+ * Todos os pares (entry.id, value.metadata.phone_number_id) do payload,
+ * com guarda de formato numérico da Meta. Malformado → [] (nunca lança).
+ */
+export function extractWabaPhonePairs(body: unknown): WabaPhonePair[] {
+  if (!isRecord(body)) return [];
+  const entry = body['entry'];
+  if (!Array.isArray(entry)) return [];
+
+  const pairs: WabaPhonePair[] = [];
+  for (const entryItem of entry) {
+    if (!isRecord(entryItem)) continue;
+    const wabaId = entryItem['id'];
+    if (typeof wabaId !== 'string' || !META_ID_PATTERN.test(wabaId)) continue;
+    const changes = entryItem['changes'];
+    if (!Array.isArray(changes)) continue;
+
+    for (const change of changes) {
+      if (!isRecord(change)) continue;
+      const value = change['value'];
+      if (!isRecord(value)) continue;
+      const metadata = value['metadata'];
+      if (!isRecord(metadata)) continue;
+      const phoneNumberId = metadata['phone_number_id'];
+      if (typeof phoneNumberId !== 'string' || !META_ID_PATTERN.test(phoneNumberId)) continue;
+      pairs.push({ wabaId, phoneNumberId });
+    }
+  }
+  return pairs;
+}
+
+/**
  * Evento do webhook compartilhado (Fase 9): mensagens agrupadas pelo
  * `phone_number_id` do `value.metadata` — a Meta entrega eventos de VÁRIOS
  * números/WABAs do app num mesmo POST e cada número pertence a um tenant.

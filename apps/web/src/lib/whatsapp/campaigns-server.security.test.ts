@@ -359,3 +359,115 @@ describe('campaigns-server: opt-out no agendamento', () => {
     expect(await prisma.campaign.count({ where: { tenantId: a.tenantId } })).toBe(0);
   });
 });
+
+describe('campaigns-server: pré-validação de template no agendamento (probe multi-conexão)', () => {
+  const AUTH_SECRET = process.env.AUTH_SECRET ?? '';
+
+  async function makeConnection(tenantId: string, suffix: number, wabaId: string) {
+    const { encryptSecret } = await import('@/lib/whatsapp/crypto');
+    return prisma.whatsAppConnection.create({
+      data: {
+        tenantId,
+        phoneNumberId: `19876543210${suffix}`,
+        businessAccountId: wabaId,
+        accessTokenEncrypted: encryptSecret(`EAAG-probe-${suffix}`, AUTH_SECRET),
+        verifyTokenHash: `probe-${suffix}`,
+        status: 'ACTIVE',
+        createdAt: new Date(NOW.getTime() - (2 - suffix) * 1000),
+      },
+    });
+  }
+
+  function jsonResponse(body: unknown, status = 200): Response {
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  it('TODAS as conexões com WABA id inválido → erro honesto NO agendamento (nada é criado)', async () => {
+    const a = await makeTenant('BUSINESS');
+    const contact = await makeContact(a.tenantId, 20);
+    const offer = await makeSiteOffer(a.tenantId, 20);
+    const conn = await makeConnection(a.tenantId, 1, `99${runId.slice(0, 6)}777`);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({ error: { code: 100, message: 'Unsupported get request.' } }, 400),
+      ),
+    );
+
+    try {
+      await expect(
+        scheduleWhatsAppCampaign(
+          a.tenantId,
+          a.userId,
+          {
+            contactIds: [contact.id],
+            offerId: offer.id,
+            content: 'x',
+            templateName: 'oferta_teste',
+            templateLanguage: 'pt_BR',
+            ...scheduleIn(NOW, 60),
+          },
+          NOW,
+        ),
+      ).rejects.toThrow(/Reconecte o número/);
+      expect(await prisma.campaign.count({ where: { tenantId: a.tenantId } })).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    await prisma.whatsAppConnection.deleteMany({ where: { id: conn.id } });
+  });
+
+  it('uma conexão quebrada + outra com template válido → agenda normalmente', async () => {
+    const a = await makeTenant('BUSINESS');
+    const contact = await makeContact(a.tenantId, 21);
+    const offer = await makeSiteOffer(a.tenantId, 21);
+    const broken = await makeConnection(a.tenantId, 1, `98${runId.slice(0, 6)}777`);
+    const healthy = await makeConnection(a.tenantId, 2, `97${runId.slice(0, 6)}777`);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes(broken.businessAccountId)) {
+          return jsonResponse({ error: { code: 100, message: 'does not exist' } }, 400);
+        }
+        if (url.includes(healthy.businessAccountId)) {
+          return jsonResponse({
+            data: [
+              {
+                name: 'oferta_teste',
+                status: 'APPROVED',
+                category: 'MARKETING',
+                language: 'pt_BR',
+                components: [
+                  { type: 'BODY', text: '🔥 {{1}}', parameters: [{ type: 'text', text: '{{1}}' }] },
+                ],
+              },
+            ],
+          });
+        }
+        return jsonResponse({ error: { message: 'inesperado' } }, 400);
+      }),
+    );
+
+    try {
+      const result = await scheduleOk(a.tenantId, a.userId, {
+        contactIds: [contact.id],
+        offerId: offer.id,
+        content: 'x',
+        templateName: 'oferta_teste',
+        templateLanguage: 'pt_BR',
+        ...scheduleIn(NOW, 60),
+      });
+      expect(result.recipientCount).toBe(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    await prisma.whatsAppConnection.deleteMany({
+      where: { id: { in: [broken.id, healthy.id] } },
+    });
+  });
+});

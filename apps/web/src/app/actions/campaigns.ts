@@ -24,6 +24,7 @@ import {
   CampaignScheduleError,
   cancelWhatsAppCampaign,
   resolveCampaignOffer,
+  retryWhatsAppCampaign,
   scheduleWhatsAppCampaign,
   updateWhatsAppCampaign,
 } from '@/lib/whatsapp/campaigns-server';
@@ -328,5 +329,24 @@ export async function cancelCampaignAction(campaignId: string): Promise<CancelCa
 
   const result = await cancelWhatsAppCampaign(user.tenant.id, user.id, parsed.data.campaignId);
   if (result.ok) revalidatePath('/painel/campanhas');
+  return { message: result.message, ok: result.ok };
+}
+
+/** Reenfileira uma campanha de WhatsApp que FALHOU (ação bound no client). */
+export async function retryCampaignAction(campaignId: string): Promise<CancelCampaignFormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/entrar');
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Você não tem permissão para reprocessar campanhas.' };
+  }
+
+  const parsed = cancelCampaignSchema.safeParse({ campaignId });
+  if (!parsed.success) return { message: 'Campanha inválida.' };
+
+  const result = await retryWhatsAppCampaign(user.tenant.id, user.id, parsed.data.campaignId);
+  if (result.ok) {
+    revalidatePath('/painel/campanhas');
+    revalidatePath(`/painel/campanhas/${parsed.data.campaignId}`);
+  }
   return { message: result.message, ok: result.ok };
 }

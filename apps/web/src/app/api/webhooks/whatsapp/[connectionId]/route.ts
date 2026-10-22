@@ -4,6 +4,7 @@ import { verifyWhatsAppWebhookSignature } from '@/lib/whatsapp/crypto';
 import {
   connectionExists,
   getWhatsAppWebhookConnection,
+  healConnectionWabaIds,
   markWebhookVerified,
 } from '@/lib/whatsapp/connection';
 import {
@@ -121,6 +122,18 @@ export async function POST(
   // Conexão ainda não verificada pela Meta: recebe, não processa nada.
   if (connection.status !== 'ACTIVE') {
     return NextResponse.json({ received: true, messages: 0, statuses: 0 });
+  }
+
+  // Auto-cura do businessAccountId (payload da Meta traz o WABA real em
+  // entry[].id): conexões salvas com id errado deixavam campanhas mortas
+  // na pré-validação de template. Falha nunca derruba o 200.
+  try {
+    const healed = await healConnectionWabaIds(body);
+    if (healed > 0) {
+      console.log(`[whatsapp] webhook corrigiu o businessAccountId de ${healed} conexão(ões)`);
+    }
+  } catch (error) {
+    console.warn('[whatsapp] falha na auto-cura do businessAccountId:', error);
   }
 
   // Mensagens de TEXTO do phoneNumberId desta conexão (payloads de outras

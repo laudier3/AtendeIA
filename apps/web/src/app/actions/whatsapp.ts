@@ -12,7 +12,7 @@ import {
   deleteWhatsAppConnection,
   isUniqueViolation,
 } from '@/lib/whatsapp/connection';
-import { connectWhatsAppNumber } from '@/lib/whatsapp/connect';
+import { connectWhatsAppNumber, ConnectValidationError } from '@/lib/whatsapp/connect';
 import { discoverWhatsAppNumbers, type DiscoveredWhatsAppNumber } from '@/lib/whatsapp/discovery';
 import { getPhoneNumberInfo, WhatsAppGraphApiError } from '@/lib/whatsapp/graph';
 import { metaAppCredentials } from '@/lib/whatsapp/meta-app';
@@ -178,6 +178,9 @@ export async function createWhatsAppConnectionAction(
       return { message: 'Assine um plano para conectar o WhatsApp ao seu painel.' };
     }
     if (error instanceof WhatsAppLimitReachedError) return { message: error.message };
+    if (error instanceof ConnectValidationError) {
+      return { errors: { businessAccountId: [error.message] } };
+    }
     if (isUniqueViolation(error)) {
       return { message: 'Este número já está conectado neste painel.' };
     }

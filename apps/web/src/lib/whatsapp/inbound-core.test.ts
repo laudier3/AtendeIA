@@ -191,3 +191,70 @@ describe('previewFromBody', () => {
     expect(previewFromBody('olá', 10)).toBe('olá');
   });
 });
+
+// ─── Extrator de pares WABA × phone_number_id (puro) ─────────────────
+// entry[].id do webhook da Meta É o id real da conta WhatsApp Business —
+// a auto-cura (healConnectionWabaIds) corrige conexões salvas com
+// businessAccountId errado (causa de campanhas mortas em produção).
+import { extractWabaPhonePairs } from './inbound-core';
+
+describe('extractWabaPhonePairs', () => {
+  it('extrai os pares de um payload real (mensagem + status)', () => {
+    const payload = {
+      entry: [
+        {
+          id: '103881264677337', // WABA id
+          changes: [
+            {
+              field: 'messages',
+              value: {
+                messaging_product: 'whatsapp',
+                metadata: {
+                  display_phone_number: '5511963901921',
+                  phone_number_id: '1301906819677251',
+                },
+                messages: [{ from: '5511999990000', id: 'wamid.XYZ', type: 'text' }],
+              },
+            },
+            {
+              field: 'messages',
+              value: {
+                metadata: { phone_number_id: '1267048739835876' },
+                statuses: [{ id: 'wamid.ABC', status: 'delivered' }],
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(extractWabaPhonePairs(payload)).toEqual([
+      { wabaId: '103881264677337', phoneNumberId: '1301906819677251' },
+      { wabaId: '103881264677337', phoneNumberId: '1267048739835876' },
+    ]);
+  });
+
+  it('payload malformado → [] (nunca lança)', () => {
+    expect(extractWabaPhonePairs(null)).toEqual([]);
+    expect(extractWabaPhonePairs('nada')).toEqual([]);
+    expect(extractWabaPhonePairs({ entry: 'não-array' })).toEqual([]);
+    expect(extractWabaPhonePairs({ entry: [{ changes: [] }] })).toEqual([]);
+  });
+
+  it('ids fora do formato numérico da Meta são ignorados', () => {
+    expect(
+      extractWabaPhonePairs({
+        entry: [
+          {
+            id: 'not-a-meta-id',
+            changes: [{ value: { metadata: { phone_number_id: '1301906819677251' } } }],
+          },
+          {
+            id: '103881264677337',
+            changes: [{ value: { metadata: { phone_number_id: 'phone-num' } } }],
+          },
+        ],
+      }),
+    ).toEqual([]);
+  });
+});

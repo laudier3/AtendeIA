@@ -214,6 +214,24 @@ export async function debugAccessToken(
   }
 }
 
+/** Codes de throttling da Meta (erros de rate limit do Graph, HTTP 400):
+ * retryáveis — NUNCA confundir com dados quebrados. */
+const GRAPH_RATE_LIMIT_CODES = new Set([
+  4, 17, 32, 613, 80000, 80001, 80002, 80003, 80004, 80005, 80007, 80008,
+]);
+
+/**
+ * Erro DEFINITIVO da conexão (WABA id inexistente, token inválido/sem
+ * permissão, recurso inexistente): re-tentar não conserta — a conexão
+ * está quebrada e deve ser pulada (outro número do tenant pode estar
+ * saudável). 429/5xx/408/rede e 400 de throttling são INFRA — retry.
+ */
+export function isDefinitiveConnectionError(error: WhatsAppGraphApiError): boolean {
+  if (error.status === 401 || error.status === 403 || error.status === 404) return true;
+  if (error.status !== 400) return false;
+  return error.code === null || !GRAPH_RATE_LIMIT_CODES.has(error.code);
+}
+
 /** Id da mensagem criada (wamid.*) na resposta de sucesso do Graph. */
 function extractGraphMessageId(payload: unknown): string {
   const messages = (payload as { messages?: unknown }).messages;
@@ -374,6 +392,29 @@ export async function getMessageTemplates(
     }
   }
   return templates;
+}
+
+/**
+ * Phone number ids de uma conta WABA (GET /{waba_id}/phone_numbers) —
+ * validação no momento de CONECTAR: o businessAccountId colado precisa
+ * ser um WABA real DO token e conter o phoneNumberId (dados trocados
+ * matam campanhas na hora H — causa real de FALHA_INTERNA em produção).
+ */
+export async function getWabaPhoneNumbers(
+  businessAccountId: string,
+  accessToken: string,
+): Promise<string[]> {
+  const payload = await graphGet(
+    `${WHATSAPP_GRAPH_VERSION}/${businessAccountId}/phone_numbers?fields=id`,
+    accessToken,
+  );
+  if (!Array.isArray((payload as { data?: unknown }).data)) return [];
+  const ids: string[] = [];
+  for (const row of (payload as { data: Array<Record<string, unknown>> }).data) {
+    const id = row['id'];
+    if (typeof id === 'string' && /^\d{8,64}$/.test(id)) ids.push(id);
+  }
+  return ids;
 }
 
 /**

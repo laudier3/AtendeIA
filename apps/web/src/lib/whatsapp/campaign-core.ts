@@ -16,6 +16,9 @@
 //     131050 da Meta (opt-out nativo) também registra e marca OPTED_OUT;
 //   - erros POR DESTINATÁRIO (131026/131047/131049/131021) viram erro no
 //     relatório sem derrubar a campanha; só erro sistêmico relança;
+//     codes por destinatário (131030/131048/131026/131047/131049) tentam
+//     a PRÓXIMA conexão antes de desistir do contato (cada número tem a
+//     própria lista de permitidos na Meta);
 //   - envio template | imagem+legenda | texto, com fallback #131030/#131048
 //     por conexão (mesmo padrão do envio do humano no painel);
 //   - nada relança DEPOIS do envio no Graph (retry reenviaria) — o
@@ -40,6 +43,7 @@ import {
   sendWhatsAppTemplateMessage,
   sendWhatsAppTextMessage,
   getMessageTemplates,
+  isDefinitiveConnectionError,
   WhatsAppGraphApiError,
 } from '@/lib/whatsapp/graph';
 import { previewFromBody } from '@/lib/whatsapp/inbound-core';
@@ -69,11 +73,11 @@ export type CampaignRunResult = {
  * tentativa o processador converte em FAILED com este código por
  * destinatário. `reason` é mensagem nossa (sem PII) para o log. */
 export class CampaignGateError extends Error {
-  readonly code: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO';
+  readonly code: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO' | 'WABA_INVALIDO';
   readonly reason?: string;
 
   constructor(
-    code: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO',
+    code: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO' | 'WABA_INVALIDO',
     reason?: string,
   ) {
     super(reason ?? code);
@@ -269,33 +273,66 @@ export async function processWhatsAppCampaign(
   //     e no formato exato do envio participam. Inválido/ausente → gate
   //     retryável (o dono pode aprovar o template entre tentativas);
   //     a validação no agendamento é UX — ESTA é a autoritativa.
+  //     Tolerância POR CONEXÃO (correção do incidente de produção):
+  //     - erro DEFINITIVO (WABA id inexistente/token sem permissão) pula
+  //       a conexão — um número quebrado não derruba a campanha inteira;
+  //     - erro de INFRA (429/5xx/rede) também pula, vira gate retryável
+  //       se nada restar;
+  //     - só quando TODAS as conexões com token estão definitivamente
+  //       quebradas o gate é WABA_INVALIDO (mensagem honesta no painel).
   let sendConnections: ConnectionCandidate[] = connections;
   if (campaign.templateName) {
     const expectedLanguage = campaign.templateLanguage ?? 'pt_BR';
     const usable: ConnectionCandidate[] = [];
-    let anyToken = false;
-    let firstReason =
+    let tokenCount = 0;
+    let brokenCount = 0;
+    let validatedCount = 0;
+    let invalidReason =
       'não encontrado na conta WhatsApp Business (nome e idioma precisam casar exatamente com a Meta).';
+    let infraReason: string | null = null;
     for (const candidate of connections) {
       const accessToken = authSecret
         ? decryptSecret(candidate.accessTokenEncrypted, authSecret)
         : null;
       if (!accessToken) continue;
-      anyToken = true;
-      const templates = await getMessageTemplates(candidate.businessAccountId, accessToken);
+      tokenCount++;
+      let templates;
+      try {
+        templates = await getMessageTemplates(candidate.businessAccountId, accessToken);
+      } catch (error) {
+        if (error instanceof WhatsAppGraphApiError && isDefinitiveConnectionError(error)) {
+          brokenCount++;
+          console.warn(
+            `[campaign] conexão com dados inválidos pulada na pré-validação do template (status ${error.status}/code ${String(error.code)}): ${error.message}`,
+          );
+          continue;
+        }
+        if (error instanceof WhatsAppGraphApiError) {
+          infraReason = error.message;
+          continue;
+        }
+        throw error;
+      }
+      validatedCount++;
       const match = templates.find(
         (template) =>
           template.name === campaign.templateName && template.language === expectedLanguage,
       );
       const validation = validateMarketingTemplate(match);
       if (validation.ok) usable.push(candidate);
-      else firstReason = validation.reason;
+      else invalidReason = validation.reason;
     }
     if (usable.length === 0) {
-      throw new CampaignGateError(
-        anyToken ? 'TEMPLATE_INVALIDO' : 'SEM_CONEXAO_ATIVA',
-        anyToken ? firstReason : undefined,
-      );
+      if (tokenCount > 0 && brokenCount === tokenCount) {
+        throw new CampaignGateError(
+          'WABA_INVALIDO',
+          'todas as conexões têm ID de conta WhatsApp Business inválido — reconecte o número.',
+        );
+      }
+      if (validatedCount > 0) {
+        throw new CampaignGateError('TEMPLATE_INVALIDO', invalidReason);
+      }
+      throw new CampaignGateError('SEM_CONEXAO_ATIVA', infraReason ?? undefined);
     }
     sendConnections = usable;
   }
@@ -383,8 +420,22 @@ export async function processWhatsAppCampaign(
       } catch (error) {
         if (!(error instanceof WhatsAppGraphApiError)) throw error;
 
-        // Outro número do tenant pode alcançar este contato.
-        if (error.code === 131030 || error.code === 131048) continue;
+        // Outro número do tenant pode alcançar este contato: codes POR
+        // DESTINATÁRIO (131030/131048/131026/131047/131049) seguem para a
+        // PRÓXIMA conexão — a lista de permitidos e a janela de 24h são
+        // por número (a primeira conexão não decide o destinatário).
+        if (
+          error.code === 131030 ||
+          error.code === 131048 ||
+          error.code === 131026 ||
+          error.code === 131047 ||
+          error.code === 131049
+        ) {
+          if (error.code === 131047) terminalError = 'FORA_DA_JANELA_24H';
+          else if (error.code === 131026) terminalError = 'NAO_ENTREGAVEL';
+          else if (error.code === 131049) terminalError = 'ENVIO_RETIDO';
+          continue;
+        }
 
         // Contato pediu descadastro DIRETO na Meta (opt-out de marketing
         // nativo do WhatsApp): registra o opt-out local e marca OPTED_OUT
@@ -394,14 +445,14 @@ export async function processWhatsAppCampaign(
           break;
         }
 
-        // Falhas POR DESTINATÁRIO (codes oficiais da Cloud API — a Meta
-        // orienta a tratar por code, não por status HTTP).
-        if (error.code === 131047) terminalError = 'FORA_DA_JANELA_24H';
-        else if (error.code === 131026) terminalError = 'NAO_ENTREGAVEL';
-        else if (error.code === 131049) terminalError = 'ENVIO_RETIDO';
-        else if (error.code === 131021) terminalError = 'TELEFONE_INVALIDO';
-        else throw error; // 429/5xx/401/rede/400 inesperado → retry
-        break;
+        // Número inexistente no WhatsApp: veredicto DO destinatário —
+        // nenhuma conexão alcançaria.
+        if (error.code === 131021) {
+          terminalError = 'TELEFONE_INVALIDO';
+          break;
+        }
+
+        throw error; // 429/5xx/401/rede/400 inesperado → retry
       }
     }
 
@@ -479,12 +530,13 @@ export async function processWhatsAppCampaign(
 /**
  * Última tentativa esgotada (chamado pelo processador): campanha FAILED e
  * PENDING → FAILED com o código do gate (ASSINATURA_INATIVA/
- * SEM_CONEXAO_ATIVA/TEMPLATE_INVALIDO) ou FALHA_INTERNA. Só mexe em quem
- * ainda está SENDING/PENDING — um envio que terminou não é desfeito.
+ * SEM_CONEXAO_ATIVA/TEMPLATE_INVALIDO/WABA_INVALIDO) ou FALHA_INTERNA.
+ * Só mexe em quem ainda está SENDING/PENDING — um envio que terminou não
+ * é desfeito.
  */
 export async function failCampaignExhausted(
   campaignId: string,
-  gateCode?: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO',
+  gateCode?: 'ASSINATURA_INATIVA' | 'SEM_CONEXAO_ATIVA' | 'TEMPLATE_INVALIDO' | 'WABA_INVALIDO',
 ): Promise<void> {
   const error = gateCode ?? 'FALHA_INTERNA';
   await prisma.$transaction([

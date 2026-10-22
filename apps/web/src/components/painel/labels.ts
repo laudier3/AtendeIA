@@ -117,6 +117,7 @@ export const RECIPIENT_ERROR_LABELS = {
   ASSINATURA_INATIVA: 'Assinatura inativa na hora do envio',
   FALHA_INTERNA: 'Falha interna no envio',
   TEMPLATE_INVALIDO: 'Template ausente, não aprovado ou incompatível na Meta',
+  WABA_INVALIDO: 'ID da conta WhatsApp inválido na conexão — reconecte o número em Integrações',
   SEM_CONSENTIMENTO: 'Contato sem consentimento registrado (LGPD)',
   TELEFONE_INVALIDO: 'Telefone inválido para o WhatsApp (sem código do país?)',
   NAO_ENTREGAVEL: 'Número fora do WhatsApp ou impossível de entregar (Meta)',

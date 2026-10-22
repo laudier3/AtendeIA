@@ -596,6 +596,224 @@ describe('processWhatsAppCampaign (Postgres/Redis reais, Graph mockado)', () => 
     expect(statuses[1]!.status).toBe('SENT');
   });
 
+  it('conexão com WABA id inválido (400/100) é pulada: template válido na outra → envia por ela', async () => {
+    // Incidente real de produção: uma conexão com businessAccountId errado
+    // derrubava a campanha INTEIRA na pré-validação (FALHA_INTERNA) —
+    // agora a conexão quebrada é pulada e a saudável envia.
+    const { campaign, connections } = await seedScenario({
+      connectionCount: 2,
+      templateName: 'oferta_teste',
+      templateLanguage: 'pt_BR',
+      recipients: [{ phone: '5511900000101' }],
+    });
+
+    let posts = 0;
+    stubGraph((url) => {
+      if (url.includes('message_templates')) {
+        if (url.includes(connections[0]!.businessAccountId)) {
+          // WABA id que não existe para este token (o erro real da Meta).
+          return jsonResponse(
+            {
+              error: {
+                code: 100,
+                message: `Unsupported get request. Object with ID '${connections[0]!.businessAccountId}' does not exist.`,
+              },
+            },
+            400,
+          );
+        }
+        if (url.includes(connections[1]!.businessAccountId)) {
+          return jsonResponse({
+            data: [
+              {
+                name: 'oferta_teste',
+                status: 'APPROVED',
+                category: 'MARKETING',
+                language: 'pt_BR',
+                components: [
+                  {
+                    type: 'BODY',
+                    text: '🔥 {{1}}',
+                    parameters: [{ type: 'text', text: '{{1}}' }],
+                  },
+                ],
+              },
+            ],
+          });
+        }
+        return jsonResponse({ error: { message: 'waba inesperado' } }, 400);
+      }
+      if (!url.includes(connections[1]!.phoneNumberId)) {
+        return jsonResponse({ error: { message: 'número inesperado' } }, 400);
+      }
+      posts += 1;
+      return jsonResponse({ messages: [{ id: `wamid_waba_ok_${runId}` }] });
+    });
+
+    const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    expect(result).toMatchObject({ status: 'SENT', sent: 1, failed: 0 });
+    expect(posts).toBe(1); // enviou pela conexão saudável
+    const stored = await prisma.campaignRecipient.findFirstOrThrow({
+      where: { campaignId: campaign.id },
+      select: { status: true, messageId: true },
+    });
+    expect(stored).toMatchObject({ status: 'SENT', messageId: `wamid_waba_ok_${runId}` });
+  });
+
+  it('TODAS as conexões com WABA id inválido → gate WABA_INVALIDO (mensagem honesta, não FALHA_INTERNA)', async () => {
+    const { campaign } = await seedScenario({
+      connectionCount: 2,
+      templateName: 'oferta_teste',
+      templateLanguage: 'pt_BR',
+      recipients: [{ phone: '5511900000102' }],
+    });
+
+    stubGraph((url) => {
+      if (url.includes('message_templates')) {
+        return jsonResponse({ error: { code: 100, message: 'Unsupported get request.' } }, 400);
+      }
+      return jsonResponse({ messages: [{ id: `wamid_never_${runId}` }] });
+    });
+
+    const promise = processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    await expect(promise).rejects.toMatchObject({ code: 'WABA_INVALIDO' });
+    try {
+      await promise;
+    } catch (error) {
+      expect((error as Error).message).toContain('reconecte');
+    }
+
+    // Esgotadas as tentativas, o processador converte o gate por destinatário.
+    await failCampaignExhausted(campaign.id, 'WABA_INVALIDO');
+    const stored = await prisma.campaign.findUniqueOrThrow({ where: { id: campaign.id } });
+    expect(stored.status).toBe('FAILED');
+    expect((await recipientStatus(campaign.id))[0]).toMatchObject({
+      status: 'FAILED',
+      error: 'WABA_INVALIDO',
+    });
+  });
+
+  it('erro de infra (500) na pré-validação de UMA conexão → usa a outra (não derruba a campanha)', async () => {
+    const { campaign, connections } = await seedScenario({
+      connectionCount: 2,
+      templateName: 'oferta_teste',
+      templateLanguage: 'pt_BR',
+      recipients: [{ phone: '5511900000103' }],
+    });
+
+    let posts = 0;
+    stubGraph((url) => {
+      if (url.includes('message_templates')) {
+        if (url.includes(connections[0]!.businessAccountId)) {
+          return jsonResponse({ error: { code: 1, message: 'erro interno' } }, 500);
+        }
+        return jsonResponse({
+          data: [
+            {
+              name: 'oferta_teste',
+              status: 'APPROVED',
+              category: 'MARKETING',
+              language: 'pt_BR',
+              components: [
+                {
+                  type: 'BODY',
+                  text: '🔥 {{1}}',
+                  parameters: [{ type: 'text', text: '{{1}}' }],
+                },
+              ],
+            },
+          ],
+        });
+      }
+      if (!url.includes(connections[1]!.phoneNumberId)) {
+        return jsonResponse({ error: { message: 'número inesperado' } }, 400);
+      }
+      posts += 1;
+      return jsonResponse({ messages: [{ id: `wamid_infra_${runId}` }] });
+    });
+
+    const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    expect(result).toMatchObject({ status: 'SENT', sent: 1, failed: 0 });
+    expect(posts).toBe(1);
+  });
+
+  it('erro de infra na pré-validação de TODAS as conexões → gate SEM_CONEXAO_ATIVA (retryável)', async () => {
+    const { campaign } = await seedScenario({
+      connectionCount: 2,
+      templateName: 'oferta_teste',
+      templateLanguage: 'pt_BR',
+      recipients: [{ phone: '5511900000104' }],
+    });
+
+    stubGraph((url) => {
+      if (url.includes('message_templates')) {
+        return jsonResponse({ error: { code: 1, message: 'erro interno' } }, 503);
+      }
+      return jsonResponse({ messages: [{ id: `wamid_never2_${runId}` }] });
+    });
+
+    await expect(
+      processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 }),
+    ).rejects.toMatchObject({ code: 'SEM_CONEXAO_ATIVA' });
+  });
+
+  it('#131026 na primeira conexão → tenta a PRÓXIMA conexão (não derruba o destinatário)', async () => {
+    // Regressão: codes por destinatário faziam `break` na primeira conexão
+    // — um número de teste na frente matava o envio pela conexão real.
+    const { campaign, connections } = await seedScenario({
+      connectionCount: 2,
+      recipients: [{ phone: '5511900000105', inboundHoursAgo: 1 }],
+    });
+
+    let posts = 0;
+    stubGraph((url) => {
+      if (url.includes(connections[0]!.phoneNumberId)) {
+        return jsonResponse({ error: { code: 131026, message: 'not in allowed list' } }, 400);
+      }
+      if (url.includes(connections[1]!.phoneNumberId)) {
+        posts += 1;
+        return jsonResponse({ messages: [{ id: `wamid_fallback_${runId}` }] });
+      }
+      return jsonResponse({ error: { message: 'número inesperado' } }, 400);
+    });
+
+    const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    expect(result).toMatchObject({ status: 'SENT', sent: 1, failed: 0 });
+    expect(posts).toBe(1);
+    const stored = await prisma.campaignRecipient.findFirstOrThrow({
+      where: { campaignId: campaign.id },
+      select: { status: true, messageId: true },
+    });
+    expect(stored).toMatchObject({ status: 'SENT', messageId: `wamid_fallback_${runId}` });
+  });
+
+  it('#131026 em TODAS as conexões → FAILED NAO_ENTREGAVEL (último veredicto registrado)', async () => {
+    const { campaign, connections } = await seedScenario({
+      connectionCount: 2,
+      recipients: [{ phone: '5511900000106', inboundHoursAgo: 1 }],
+    });
+
+    let posts = 0;
+    stubGraph((url) => {
+      if (
+        url.includes(connections[0]!.phoneNumberId) ||
+        url.includes(connections[1]!.phoneNumberId)
+      ) {
+        posts += 1;
+        return jsonResponse({ error: { code: 131026, message: 'not in allowed list' } }, 400);
+      }
+      return jsonResponse({ error: { message: 'número inesperado' } }, 400);
+    });
+
+    const result = await processWhatsAppCampaign(campaign.id, { now: NOW, pacingMs: 0 });
+    expect(result).toMatchObject({ status: 'SENT', sent: 0, failed: 1 });
+    expect(posts).toBe(2); // tentou as duas conexões antes de desistir
+    expect((await recipientStatus(campaign.id))[0]).toMatchObject({
+      status: 'FAILED',
+      error: 'NAO_ENTREGAVEL',
+    });
+  });
+
   it('template PENDING na Meta → gate TEMPLATE_INVALIDO (motivo honesto, nunca força envio)', async () => {
     const { campaign } = await seedScenario({
       templateName: 'oferta_teste',
