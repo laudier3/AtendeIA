@@ -7,7 +7,7 @@
 
 import { prisma } from '@smartatende/database';
 
-import { enqueueCampaignNow } from '@/lib/whatsapp/campaign-queue';
+import { enqueueCampaignNow, removeStaleCampaignJob } from '@/lib/whatsapp/campaign-queue';
 
 /** Máximo por varredura — o resto fica para o próximo tick (60s). */
 const SWEEP_BATCH = 100;
@@ -27,6 +27,10 @@ export async function sweepDueCampaigns(now = new Date()): Promise<number> {
 
   let enqueued = 0;
   for (const campaign of due) {
+    // Job CONCLUÍDO/FALHO com o mesmo jobId engole o add (dedupe do
+    // BullMQ devolve o job antigo sem criar outro) — a campanha ficaria
+    // SCHEDULED para sempre. Remove o obsoleto antes de re-enfileirar.
+    await removeStaleCampaignJob(campaign.id);
     if (await enqueueCampaignNow(campaign.id)) enqueued++;
   }
   return enqueued;

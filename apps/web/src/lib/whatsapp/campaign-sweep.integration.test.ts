@@ -31,6 +31,9 @@ let seededThisTest: string[] = [];
 const queue = new Queue<{ campaignId: string }>(QUEUES.whatsappCampaigns, {
   connection: createRedisConnection(getEnv().REDIS_URL),
 });
+// Cliente ioredis separado para manipular os ZSETs/LISTs do BullMQ
+// diretamente (o `queue.client` do BullMQ 5 não expõe zrem/lrem).
+const redis = createRedisConnection(getEnv().REDIS_URL);
 
 let starterPlanId = '';
 
@@ -75,6 +78,7 @@ afterEach(async () => {
 afterAll(async () => {
   await Promise.all(campaignIds.map((id) => removeCampaignJob(id)));
   await queue.close();
+  redis.disconnect();
   await prisma.tenant.deleteMany({ where: { id: { in: tenantIds } } });
 });
 
@@ -148,5 +152,34 @@ describe('sweepDueCampaigns (fila real, worker parado)', () => {
     for (const id of dueIds) {
       expect(await queue.getJob(id)).not.toBeNull();
     }
+  });
+
+  it('job CONCLUÍDO com o mesmo jobId não engole o sweep (o obsoleto é removido)', async () => {
+    const due = await seedCampaign({
+      suffix: 'stale',
+      status: 'SCHEDULED',
+      scheduledAt: new Date(NOW.getTime() - 60_000),
+    });
+
+    // Incidente real (22/out/2026): o job da campanha tinha CONCLUÍDO
+    // (removeOnComplete mantém os últimos) e o dedupe do BullMQ por
+    // jobId devolvia o job antigo em vez de criar outro — o sweep
+    // "enfileirava" a cada 60s sem nunca processar. Reproduzimos o
+    // estado real direto no Redis (nesta versão do BullMQ `wait`/`active`
+    // são LISTs e `completed` é ZSET).
+    await queue.add('send-whatsapp-campaign', { campaignId: due.id }, { jobId: due.id });
+    const oldJob = await queue.getJob(due.id);
+    expect(oldJob).not.toBeNull();
+    await redis.lrem(queue.toKey('wait'), 1, due.id);
+    await redis.zadd(queue.toKey('completed'), Date.now(), due.id);
+    expect(await oldJob!.getState()).toBe('completed');
+
+    const enqueued = await sweepDueCampaigns(NOW);
+    expect(enqueued).toBe(1);
+
+    // O sweep removeu o job obsoleto e criou UM NOVO, de fato na fila.
+    const freshJob = await queue.getJob(due.id);
+    expect(freshJob).not.toBeNull();
+    expect(await freshJob!.getState()).toBe('waiting');
   });
 });

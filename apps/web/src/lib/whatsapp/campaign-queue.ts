@@ -87,3 +87,25 @@ export async function removeCampaignJob(campaignId: string): Promise<void> {
     console.warn('[whatsapp] falha ao remover job de campanha:', (error as Error).message);
   }
 }
+
+/**
+ * Remove o job da campanha SE ele estiver CONCLUÍDO/FALHO — o dedupe do
+ * BullMQ por jobId devolveria o job antigo num `add` (nunca cria outro)
+ * e a campanha ficaria presa para sempre (incidente real: retry e sweep
+ * de 22/out/2026 "enfileiravam" a cada 60s sem nunca processar).
+ * Job waiting/active/delayed é o job vivo do agendamento e fica intacto
+ * (remover um ATIVO derrubaria o envio em andamento).
+ */
+export async function removeStaleCampaignJob(campaignId: string): Promise<void> {
+  try {
+    const state = await getCampaignQueue().getJobState(campaignId);
+    if (state === 'completed' || state === 'failed') {
+      await removeCampaignJob(campaignId);
+    }
+  } catch (error) {
+    console.warn(
+      '[whatsapp] verificação do estado do job de campanha indisponível:',
+      (error as Error).message,
+    );
+  }
+}
