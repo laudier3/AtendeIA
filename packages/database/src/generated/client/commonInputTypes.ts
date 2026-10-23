@@ -691,6 +691,57 @@ export type EnumAiChatRoleWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumAiChatRoleFilter<$PrismaModel>
 }
 
+export type EnumAppointmentHistoryKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentHistoryKind | Prisma.EnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentHistoryKind[] | Prisma.ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentHistoryKind[] | Prisma.ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentHistoryKindFilter<$PrismaModel> | $Enums.AppointmentHistoryKind
+}
+
+export type EnumAppointmentHistoryKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentHistoryKind | Prisma.EnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentHistoryKind[] | Prisma.ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentHistoryKind[] | Prisma.ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentHistoryKindWithAggregatesFilter<$PrismaModel> | $Enums.AppointmentHistoryKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAppointmentHistoryKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAppointmentHistoryKindFilter<$PrismaModel>
+}
+
+export type EnumAppointmentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentStatus | Prisma.EnumAppointmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentStatus[] | Prisma.ListEnumAppointmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentStatus[] | Prisma.ListEnumAppointmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentStatusFilter<$PrismaModel> | $Enums.AppointmentStatus
+}
+
+export type EnumAppointmentOriginFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentOrigin | Prisma.EnumAppointmentOriginFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentOrigin[] | Prisma.ListEnumAppointmentOriginFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentOrigin[] | Prisma.ListEnumAppointmentOriginFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel> | $Enums.AppointmentOrigin
+}
+
+export type EnumAppointmentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentStatus | Prisma.EnumAppointmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentStatus[] | Prisma.ListEnumAppointmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentStatus[] | Prisma.ListEnumAppointmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentStatusWithAggregatesFilter<$PrismaModel> | $Enums.AppointmentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAppointmentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAppointmentStatusFilter<$PrismaModel>
+}
+
+export type EnumAppointmentOriginWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentOrigin | Prisma.EnumAppointmentOriginFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentOrigin[] | Prisma.ListEnumAppointmentOriginFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentOrigin[] | Prisma.ListEnumAppointmentOriginFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentOriginWithAggregatesFilter<$PrismaModel> | $Enums.AppointmentOrigin
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel>
+}
+
 export type EnumNotificationKindFilter<$PrismaModel = never> = {
   equals?: $Enums.NotificationKind | Prisma.EnumNotificationKindFieldRefInput<$PrismaModel>
   in?: $Enums.NotificationKind[] | Prisma.ListEnumNotificationKindFieldRefInput<$PrismaModel>
@@ -1548,6 +1599,57 @@ export type NestedEnumAiChatRoleWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAiChatRoleFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAiChatRoleFilter<$PrismaModel>
+}
+
+export type NestedEnumAppointmentHistoryKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentHistoryKind | Prisma.EnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentHistoryKind[] | Prisma.ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentHistoryKind[] | Prisma.ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentHistoryKindFilter<$PrismaModel> | $Enums.AppointmentHistoryKind
+}
+
+export type NestedEnumAppointmentHistoryKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentHistoryKind | Prisma.EnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentHistoryKind[] | Prisma.ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentHistoryKind[] | Prisma.ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentHistoryKindWithAggregatesFilter<$PrismaModel> | $Enums.AppointmentHistoryKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAppointmentHistoryKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAppointmentHistoryKindFilter<$PrismaModel>
+}
+
+export type NestedEnumAppointmentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentStatus | Prisma.EnumAppointmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentStatus[] | Prisma.ListEnumAppointmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentStatus[] | Prisma.ListEnumAppointmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentStatusFilter<$PrismaModel> | $Enums.AppointmentStatus
+}
+
+export type NestedEnumAppointmentOriginFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentOrigin | Prisma.EnumAppointmentOriginFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentOrigin[] | Prisma.ListEnumAppointmentOriginFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentOrigin[] | Prisma.ListEnumAppointmentOriginFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel> | $Enums.AppointmentOrigin
+}
+
+export type NestedEnumAppointmentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentStatus | Prisma.EnumAppointmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentStatus[] | Prisma.ListEnumAppointmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentStatus[] | Prisma.ListEnumAppointmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentStatusWithAggregatesFilter<$PrismaModel> | $Enums.AppointmentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAppointmentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAppointmentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumAppointmentOriginWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AppointmentOrigin | Prisma.EnumAppointmentOriginFieldRefInput<$PrismaModel>
+  in?: $Enums.AppointmentOrigin[] | Prisma.ListEnumAppointmentOriginFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AppointmentOrigin[] | Prisma.ListEnumAppointmentOriginFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAppointmentOriginWithAggregatesFilter<$PrismaModel> | $Enums.AppointmentOrigin
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel>
 }
 
 export type NestedEnumNotificationKindFilter<$PrismaModel = never> = {

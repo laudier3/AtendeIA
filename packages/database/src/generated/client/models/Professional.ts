@@ -23,8 +23,20 @@ export type ProfessionalModel = runtime.Types.Result.DefaultSelection<Prisma.$Pr
 
 export type AggregateProfessional = {
   _count: ProfessionalCountAggregateOutputType | null
+  _avg: ProfessionalAvgAggregateOutputType | null
+  _sum: ProfessionalSumAggregateOutputType | null
   _min: ProfessionalMinAggregateOutputType | null
   _max: ProfessionalMaxAggregateOutputType | null
+}
+
+export type ProfessionalAvgAggregateOutputType = {
+  defaultDurationMinutes: number | null
+  gapMinutes: number | null
+}
+
+export type ProfessionalSumAggregateOutputType = {
+  defaultDurationMinutes: number | null
+  gapMinutes: number | null
 }
 
 export type ProfessionalMinAggregateOutputType = {
@@ -32,6 +44,13 @@ export type ProfessionalMinAggregateOutputType = {
   tenantId: string | null
   name: string | null
   role: string | null
+  avatarUrl: string | null
+  description: string | null
+  phone: string | null
+  email: string | null
+  defaultDurationMinutes: number | null
+  gapMinutes: number | null
+  internalNotes: string | null
   active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -42,6 +61,13 @@ export type ProfessionalMaxAggregateOutputType = {
   tenantId: string | null
   name: string | null
   role: string | null
+  avatarUrl: string | null
+  description: string | null
+  phone: string | null
+  email: string | null
+  defaultDurationMinutes: number | null
+  gapMinutes: number | null
+  internalNotes: string | null
   active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -52,6 +78,13 @@ export type ProfessionalCountAggregateOutputType = {
   tenantId: number
   name: number
   role: number
+  avatarUrl: number
+  description: number
+  phone: number
+  email: number
+  defaultDurationMinutes: number
+  gapMinutes: number
+  internalNotes: number
   active: number
   createdAt: number
   updatedAt: number
@@ -59,11 +92,28 @@ export type ProfessionalCountAggregateOutputType = {
 }
 
 
+export type ProfessionalAvgAggregateInputType = {
+  defaultDurationMinutes?: true
+  gapMinutes?: true
+}
+
+export type ProfessionalSumAggregateInputType = {
+  defaultDurationMinutes?: true
+  gapMinutes?: true
+}
+
 export type ProfessionalMinAggregateInputType = {
   id?: true
   tenantId?: true
   name?: true
   role?: true
+  avatarUrl?: true
+  description?: true
+  phone?: true
+  email?: true
+  defaultDurationMinutes?: true
+  gapMinutes?: true
+  internalNotes?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -74,6 +124,13 @@ export type ProfessionalMaxAggregateInputType = {
   tenantId?: true
   name?: true
   role?: true
+  avatarUrl?: true
+  description?: true
+  phone?: true
+  email?: true
+  defaultDurationMinutes?: true
+  gapMinutes?: true
+  internalNotes?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -84,6 +141,13 @@ export type ProfessionalCountAggregateInputType = {
   tenantId?: true
   name?: true
   role?: true
+  avatarUrl?: true
+  description?: true
+  phone?: true
+  email?: true
+  defaultDurationMinutes?: true
+  gapMinutes?: true
+  internalNotes?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -128,6 +192,18 @@ export type ProfessionalAggregateArgs<ExtArgs extends runtime.Types.Extensions.I
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ProfessionalAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ProfessionalSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ProfessionalMinAggregateInputType
@@ -158,6 +234,8 @@ export type ProfessionalGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   _count?: ProfessionalCountAggregateInputType | true
+  _avg?: ProfessionalAvgAggregateInputType
+  _sum?: ProfessionalSumAggregateInputType
   _min?: ProfessionalMinAggregateInputType
   _max?: ProfessionalMaxAggregateInputType
 }
@@ -167,10 +245,19 @@ export type ProfessionalGroupByOutputType = {
   tenantId: string
   name: string
   role: string | null
+  avatarUrl: string | null
+  description: string | null
+  phone: string | null
+  email: string | null
+  defaultDurationMinutes: number | null
+  gapMinutes: number | null
+  internalNotes: string | null
   active: boolean
   createdAt: Date
   updatedAt: Date
   _count: ProfessionalCountAggregateOutputType | null
+  _avg: ProfessionalAvgAggregateOutputType | null
+  _sum: ProfessionalSumAggregateOutputType | null
   _min: ProfessionalMinAggregateOutputType | null
   _max: ProfessionalMaxAggregateOutputType | null
 }
@@ -198,6 +285,13 @@ export type ProfessionalWhereInput = {
   tenantId?: Prisma.UuidFilter<"Professional"> | string
   name?: Prisma.StringFilter<"Professional"> | string
   role?: Prisma.StringNullableFilter<"Professional"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"Professional"> | string | null
+  description?: Prisma.StringNullableFilter<"Professional"> | string | null
+  phone?: Prisma.StringNullableFilter<"Professional"> | string | null
+  email?: Prisma.StringNullableFilter<"Professional"> | string | null
+  defaultDurationMinutes?: Prisma.IntNullableFilter<"Professional"> | number | null
+  gapMinutes?: Prisma.IntNullableFilter<"Professional"> | number | null
+  internalNotes?: Prisma.StringNullableFilter<"Professional"> | string | null
   active?: Prisma.BoolFilter<"Professional"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
@@ -213,6 +307,13 @@ export type ProfessionalOrderByWithRelationInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultDurationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -232,6 +333,13 @@ export type ProfessionalWhereUniqueInput = Prisma.AtLeast<{
   tenantId?: Prisma.UuidFilter<"Professional"> | string
   name?: Prisma.StringFilter<"Professional"> | string
   role?: Prisma.StringNullableFilter<"Professional"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"Professional"> | string | null
+  description?: Prisma.StringNullableFilter<"Professional"> | string | null
+  phone?: Prisma.StringNullableFilter<"Professional"> | string | null
+  email?: Prisma.StringNullableFilter<"Professional"> | string | null
+  defaultDurationMinutes?: Prisma.IntNullableFilter<"Professional"> | number | null
+  gapMinutes?: Prisma.IntNullableFilter<"Professional"> | number | null
+  internalNotes?: Prisma.StringNullableFilter<"Professional"> | string | null
   active?: Prisma.BoolFilter<"Professional"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
@@ -247,12 +355,21 @@ export type ProfessionalOrderByWithAggregationInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultDurationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProfessionalCountOrderByAggregateInput
+  _avg?: Prisma.ProfessionalAvgOrderByAggregateInput
   _max?: Prisma.ProfessionalMaxOrderByAggregateInput
   _min?: Prisma.ProfessionalMinOrderByAggregateInput
+  _sum?: Prisma.ProfessionalSumOrderByAggregateInput
 }
 
 export type ProfessionalScalarWhereWithAggregatesInput = {
@@ -263,6 +380,13 @@ export type ProfessionalScalarWhereWithAggregatesInput = {
   tenantId?: Prisma.UuidWithAggregatesFilter<"Professional"> | string
   name?: Prisma.StringWithAggregatesFilter<"Professional"> | string
   role?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
+  avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
+  description?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
+  phone?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
+  email?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
+  defaultDurationMinutes?: Prisma.IntNullableWithAggregatesFilter<"Professional"> | number | null
+  gapMinutes?: Prisma.IntNullableWithAggregatesFilter<"Professional"> | number | null
+  internalNotes?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
   active?: Prisma.BoolWithAggregatesFilter<"Professional"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Professional"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Professional"> | Date | string
@@ -272,6 +396,13 @@ export type ProfessionalCreateInput = {
   id?: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -287,6 +418,13 @@ export type ProfessionalUncheckedCreateInput = {
   tenantId: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -300,6 +438,13 @@ export type ProfessionalUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -315,6 +460,13 @@ export type ProfessionalUncheckedUpdateInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -329,6 +481,13 @@ export type ProfessionalCreateManyInput = {
   tenantId: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -338,6 +497,13 @@ export type ProfessionalUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -348,6 +514,13 @@ export type ProfessionalUncheckedUpdateManyInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,9 +546,21 @@ export type ProfessionalCountOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  defaultDurationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ProfessionalAvgOrderByAggregateInput = {
+  defaultDurationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
 }
 
 export type ProfessionalMaxOrderByAggregateInput = {
@@ -383,6 +568,13 @@ export type ProfessionalMaxOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  defaultDurationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -393,9 +585,21 @@ export type ProfessionalMinOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  defaultDurationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ProfessionalSumOrderByAggregateInput = {
+  defaultDurationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
 }
 
 export type ProfessionalNullableScalarRelationFilter = {
@@ -538,6 +742,13 @@ export type ProfessionalCreateWithoutTenantInput = {
   id?: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -551,6 +762,13 @@ export type ProfessionalUncheckedCreateWithoutTenantInput = {
   id?: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -594,6 +812,13 @@ export type ProfessionalScalarWhereInput = {
   tenantId?: Prisma.UuidFilter<"Professional"> | string
   name?: Prisma.StringFilter<"Professional"> | string
   role?: Prisma.StringNullableFilter<"Professional"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"Professional"> | string | null
+  description?: Prisma.StringNullableFilter<"Professional"> | string | null
+  phone?: Prisma.StringNullableFilter<"Professional"> | string | null
+  email?: Prisma.StringNullableFilter<"Professional"> | string | null
+  defaultDurationMinutes?: Prisma.IntNullableFilter<"Professional"> | number | null
+  gapMinutes?: Prisma.IntNullableFilter<"Professional"> | number | null
+  internalNotes?: Prisma.StringNullableFilter<"Professional"> | string | null
   active?: Prisma.BoolFilter<"Professional"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
@@ -603,6 +828,13 @@ export type ProfessionalCreateWithoutServicesInput = {
   id?: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -617,6 +849,13 @@ export type ProfessionalUncheckedCreateWithoutServicesInput = {
   tenantId: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -650,6 +889,13 @@ export type ProfessionalCreateWithoutWindowsInput = {
   id?: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -664,6 +910,13 @@ export type ProfessionalUncheckedCreateWithoutWindowsInput = {
   tenantId: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -692,6 +945,13 @@ export type ProfessionalUpdateWithoutWindowsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -706,6 +966,13 @@ export type ProfessionalUncheckedUpdateWithoutWindowsInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -718,6 +985,13 @@ export type ProfessionalCreateWithoutBlocksInput = {
   id?: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -732,6 +1006,13 @@ export type ProfessionalUncheckedCreateWithoutBlocksInput = {
   tenantId: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -760,6 +1041,13 @@ export type ProfessionalUpdateWithoutBlocksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -774,6 +1062,13 @@ export type ProfessionalUncheckedUpdateWithoutBlocksInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -786,6 +1081,13 @@ export type ProfessionalCreateWithoutAppointmentsInput = {
   id?: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -800,6 +1102,13 @@ export type ProfessionalUncheckedCreateWithoutAppointmentsInput = {
   tenantId: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -828,6 +1137,13 @@ export type ProfessionalUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -842,6 +1158,13 @@ export type ProfessionalUncheckedUpdateWithoutAppointmentsInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -854,6 +1177,13 @@ export type ProfessionalCreateManyTenantInput = {
   id?: string
   name: string
   role?: string | null
+  avatarUrl?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -863,6 +1193,13 @@ export type ProfessionalUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -876,6 +1213,13 @@ export type ProfessionalUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -889,6 +1233,13 @@ export type ProfessionalUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -898,6 +1249,13 @@ export type ProfessionalUpdateWithoutServicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -912,6 +1270,13 @@ export type ProfessionalUncheckedUpdateWithoutServicesInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -925,6 +1290,13 @@ export type ProfessionalUncheckedUpdateManyWithoutServicesInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -993,6 +1365,13 @@ export type ProfessionalSelect<ExtArgs extends runtime.Types.Extensions.Internal
   tenantId?: boolean
   name?: boolean
   role?: boolean
+  avatarUrl?: boolean
+  description?: boolean
+  phone?: boolean
+  email?: boolean
+  defaultDurationMinutes?: boolean
+  gapMinutes?: boolean
+  internalNotes?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1009,6 +1388,13 @@ export type ProfessionalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   tenantId?: boolean
   name?: boolean
   role?: boolean
+  avatarUrl?: boolean
+  description?: boolean
+  phone?: boolean
+  email?: boolean
+  defaultDurationMinutes?: boolean
+  gapMinutes?: boolean
+  internalNotes?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1020,6 +1406,13 @@ export type ProfessionalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   tenantId?: boolean
   name?: boolean
   role?: boolean
+  avatarUrl?: boolean
+  description?: boolean
+  phone?: boolean
+  email?: boolean
+  defaultDurationMinutes?: boolean
+  gapMinutes?: boolean
+  internalNotes?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1031,12 +1424,19 @@ export type ProfessionalSelectScalar = {
   tenantId?: boolean
   name?: boolean
   role?: boolean
+  avatarUrl?: boolean
+  description?: boolean
+  phone?: boolean
+  email?: boolean
+  defaultDurationMinutes?: boolean
+  gapMinutes?: boolean
+  internalNotes?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProfessionalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "role" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["professional"]>
+export type ProfessionalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "role" | "avatarUrl" | "description" | "phone" | "email" | "defaultDurationMinutes" | "gapMinutes" | "internalNotes" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["professional"]>
 export type ProfessionalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   services?: boolean | Prisma.Professional$servicesArgs<ExtArgs>
@@ -1066,6 +1466,30 @@ export type $ProfessionalPayload<ExtArgs extends runtime.Types.Extensions.Intern
     tenantId: string
     name: string
     role: string | null
+    /**
+     * Foto/avatar do profissional (URL). Null = avatar com iniciais.
+     */
+    avatarUrl: string | null
+    /**
+     * Especialidade/função em texto livre (complementa o cargo).
+     */
+    description: string | null
+    phone: string | null
+    email: string | null
+    /**
+     * Duração padrão dos atendimentos deste profissional (min, múltiplo de
+     * 30). Null = vale a configuração da agenda (default 30).
+     */
+    defaultDurationMinutes: number | null
+    /**
+     * Intervalo entre atendimentos deste profissional (min). Null = vale a
+     * configuração da agenda (default 0).
+     */
+    gapMinutes: number | null
+    /**
+     * Observações internas (nunca aparecem para o cliente/IA).
+     */
+    internalNotes: string | null
     active: boolean
     createdAt: Date
     updatedAt: Date
@@ -1501,6 +1925,13 @@ export interface ProfessionalFieldRefs {
   readonly tenantId: Prisma.FieldRef<"Professional", 'String'>
   readonly name: Prisma.FieldRef<"Professional", 'String'>
   readonly role: Prisma.FieldRef<"Professional", 'String'>
+  readonly avatarUrl: Prisma.FieldRef<"Professional", 'String'>
+  readonly description: Prisma.FieldRef<"Professional", 'String'>
+  readonly phone: Prisma.FieldRef<"Professional", 'String'>
+  readonly email: Prisma.FieldRef<"Professional", 'String'>
+  readonly defaultDurationMinutes: Prisma.FieldRef<"Professional", 'Int'>
+  readonly gapMinutes: Prisma.FieldRef<"Professional", 'Int'>
+  readonly internalNotes: Prisma.FieldRef<"Professional", 'String'>
   readonly active: Prisma.FieldRef<"Professional", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Professional", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Professional", 'DateTime'>

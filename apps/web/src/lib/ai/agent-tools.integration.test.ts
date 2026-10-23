@@ -15,6 +15,7 @@ import { prisma } from '@smartatende/database';
 import { resolveTenantCommand } from '@/lib/ai/agent-commands';
 import { buildAgentToolSet, executeAgentTool, hasAgentKnowledge } from '@/lib/ai/agent-tools';
 import { DEFAULT_NOT_FOUND_TEXT } from '@/lib/ai/commands';
+import { saveAgendaSettings } from '@/lib/agenda/scheduling-core';
 
 const runId = randomUUID().slice(0, 8);
 const tenantIds: string[] = [];
@@ -265,8 +266,9 @@ describe('buildAgentToolSet', () => {
   it('prende o tenantId no executor (closure) — execução usa o tenant certo', async () => {
     const b = (await prisma.tenant.findUniqueOrThrow({ where: { slug: `tools-b-${runId}` } })).id;
     const set = buildAgentToolSet(b);
-    // 6 tools clássicas + 4 da evolução (profissionais, consulta, cancelar, remarcar).
-    expect(set.definitions.map((d) => d.function.name)).toHaveLength(10);
+    // 6 tools clássicas + 5 da evolução (profissionais, consulta, detalhes,
+    // cancelar, remarcar).
+    expect(set.definitions.map((d) => d.function.name)).toHaveLength(11);
 
     const json = JSON.parse(await set.execute('get_services', {})) as {
       servicos: Array<{ nome: string }>;
@@ -274,5 +276,50 @@ describe('buildAgentToolSet', () => {
     expect(json.servicos).toEqual([
       { nome: 'Serviço secreto do B', preco: 'R$ 0,01', descricao: null },
     ]);
+  });
+});
+
+describe('gates de cancelamento/remarcação pela IA (configurações da agenda)', () => {
+  it('aiCanCancel=false: a tool recusa cancelar — a regra da empresa nunca é burlada', async () => {
+    const tenant = await seedTenant('gate-cancel');
+    await saveAgendaSettings(tenant.id, { aiCanCancel: false });
+
+    const result = JSON.parse(
+      await executeAgentTool(tenant.id, 'cancel_appointment', {
+        date: '2026-01-13',
+        time: '09:00',
+      }),
+    ) as { sucesso: boolean; erro: string };
+    expect(result.sucesso).toBe(false);
+    expect(result.erro).toContain('não permite cancelamento');
+  });
+
+  it('aiCanReschedule=false: a tool recusa remarcar (antes de tocar no agendamento)', async () => {
+    const tenant = await seedTenant('gate-resched');
+    await saveAgendaSettings(tenant.id, { aiCanReschedule: false });
+
+    const result = JSON.parse(
+      await executeAgentTool(tenant.id, 'reschedule_appointment', {
+        date: '2026-01-13',
+        time: '09:00',
+        new_date: '2026-01-13',
+        new_time: '10:00',
+      }),
+    ) as { sucesso: boolean; erro: string };
+    expect(result.sucesso).toBe(false);
+    expect(result.erro).toContain('não permite remarcação');
+  });
+
+  it('com a permissão ligada (default), o fluxo segue: sem agendamento do cliente, o erro é de busca, não de gate', async () => {
+    const tenant = await seedTenant('gate-open');
+
+    const result = JSON.parse(
+      await executeAgentTool(tenant.id, 'cancel_appointment', {
+        date: '2026-01-13',
+        time: '09:00',
+      }),
+    ) as { sucesso: boolean; erro: string };
+    expect(result.sucesso).toBe(false);
+    expect(result.erro).toContain('não há agendamento');
   });
 });

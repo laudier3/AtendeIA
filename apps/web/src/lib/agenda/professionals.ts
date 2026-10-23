@@ -54,11 +54,39 @@ export type ProfessionalView = {
   role: string | null;
   active: boolean;
   services: ProfessionalServiceLink[];
+  /** URL da foto/avatar do profissional. */
+  avatarUrl: string | null;
+  /** Apresentação do profissional (formação, especialidades…). */
+  description: string | null;
+  phone: string | null;
+  email: string | null;
+  /** Duração padrão dos atendimentos dele (vence a da agenda). */
+  defaultDurationMinutes: number | null;
+  /** Intervalo entre atendimentos dele (vence o da agenda). */
+  gapMinutes: number | null;
+  /** Observações internas (nunca vão para a IA/cliente). */
+  internalNotes: string | null;
 };
 
-const PROFESSIONAL_INCLUDE = {
+/** Campos de cadastro/edição além dos básicos (módulo profissional). */
+const PROFESSIONAL_EXTRA_FIELDS = {
+  avatarUrl: true,
+  description: true,
+  phone: true,
+  email: true,
+  defaultDurationMinutes: true,
+  gapMinutes: true,
+  internalNotes: true,
+} as const;
+
+const PROFESSIONAL_SELECT = {
+  id: true,
+  name: true,
+  role: true,
+  active: true,
   services: { select: { id: true, name: true }, orderBy: { name: 'asc' as const } },
-};
+  ...PROFESSIONAL_EXTRA_FIELDS,
+} as const;
 
 /** Profissionais do tenant (ativos primeiro, depois por nome). */
 export async function listProfessionals(
@@ -68,7 +96,7 @@ export async function listProfessionals(
   const rows = await prisma.professional.findMany({
     where: { tenantId, ...(opts.includeInactive ? {} : { active: true }) },
     orderBy: [{ active: 'desc' }, { name: 'asc' }],
-    include: PROFESSIONAL_INCLUDE,
+    select: PROFESSIONAL_SELECT,
   });
   return rows.map((row) => ({
     id: row.id,
@@ -76,6 +104,13 @@ export async function listProfessionals(
     role: row.role,
     active: row.active,
     services: row.services,
+    avatarUrl: row.avatarUrl,
+    description: row.description,
+    phone: row.phone,
+    email: row.email,
+    defaultDurationMinutes: row.defaultDurationMinutes,
+    gapMinutes: row.gapMinutes,
+    internalNotes: row.internalNotes,
   }));
 }
 
@@ -102,6 +137,15 @@ export type CreateProfessionalInput = {
   role?: string;
   /** IDs de serviços DO TENANT a vincular (validados aqui). */
   serviceIds?: string[];
+  avatarUrl?: string;
+  description?: string;
+  phone?: string;
+  email?: string;
+  /** Duração padrão dos atendimentos (30–720, múltiplo de 30). */
+  defaultDurationMinutes?: number;
+  /** Intervalo entre atendimentos (≥ 0). */
+  gapMinutes?: number;
+  internalNotes?: string;
 };
 
 export type UpdateProfessionalInput = {
@@ -110,6 +154,13 @@ export type UpdateProfessionalInput = {
   active?: boolean;
   /** Substitui o conjunto de vínculos de serviço. */
   serviceIds?: string[];
+  avatarUrl?: string | null;
+  description?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  defaultDurationMinutes?: number | null;
+  gapMinutes?: number | null;
+  internalNotes?: string | null;
 };
 
 /** IDs de serviços válidos do tenant (os de fora são descartados? NÃO —
@@ -153,11 +204,20 @@ export async function createProfessional(
         tenantId,
         name: input.name.trim(),
         ...(input.role?.trim() ? { role: input.role.trim() } : {}),
+        ...(input.avatarUrl?.trim() ? { avatarUrl: input.avatarUrl.trim() } : {}),
+        ...(input.description?.trim() ? { description: input.description.trim() } : {}),
+        ...(input.phone?.trim() ? { phone: input.phone.trim() } : {}),
+        ...(input.email?.trim() ? { email: input.email.trim() } : {}),
+        ...(input.defaultDurationMinutes !== undefined
+          ? { defaultDurationMinutes: input.defaultDurationMinutes }
+          : {}),
+        ...(input.gapMinutes !== undefined ? { gapMinutes: input.gapMinutes } : {}),
+        ...(input.internalNotes?.trim() ? { internalNotes: input.internalNotes.trim() } : {}),
         ...(serviceIds && serviceIds.length > 0
           ? { services: { connect: serviceIds.map((id) => ({ id })) } }
           : {}),
       },
-      include: PROFESSIONAL_INCLUDE,
+      select: PROFESSIONAL_SELECT,
     });
     return {
       id: row.id,
@@ -165,6 +225,13 @@ export async function createProfessional(
       role: row.role,
       active: row.active,
       services: row.services,
+      avatarUrl: row.avatarUrl,
+      description: row.description,
+      phone: row.phone,
+      email: row.email,
+      defaultDurationMinutes: row.defaultDurationMinutes,
+      gapMinutes: row.gapMinutes,
+      internalNotes: row.internalNotes,
     };
   } catch (error) {
     if (isP2002(error)) {
@@ -211,11 +278,24 @@ export async function updateProfessional(
         ...(input.name !== undefined ? { name: input.name.trim() } : {}),
         ...(input.role !== undefined ? { role: input.role?.trim() || null } : {}),
         ...(input.active !== undefined ? { active: input.active } : {}),
+        ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl?.trim() || null } : {}),
+        ...(input.description !== undefined
+          ? { description: input.description?.trim() || null }
+          : {}),
+        ...(input.phone !== undefined ? { phone: input.phone?.trim() || null } : {}),
+        ...(input.email !== undefined ? { email: input.email?.trim() || null } : {}),
+        ...(input.defaultDurationMinutes !== undefined
+          ? { defaultDurationMinutes: input.defaultDurationMinutes }
+          : {}),
+        ...(input.gapMinutes !== undefined ? { gapMinutes: input.gapMinutes } : {}),
+        ...(input.internalNotes !== undefined
+          ? { internalNotes: input.internalNotes?.trim() || null }
+          : {}),
         ...(serviceIds !== undefined
           ? { services: { set: serviceIds.map((id) => ({ id })) } }
           : {}),
       },
-      include: PROFESSIONAL_INCLUDE,
+      select: PROFESSIONAL_SELECT,
     });
     return {
       id: row.id,
@@ -223,6 +303,13 @@ export async function updateProfessional(
       role: row.role,
       active: row.active,
       services: row.services,
+      avatarUrl: row.avatarUrl,
+      description: row.description,
+      phone: row.phone,
+      email: row.email,
+      defaultDurationMinutes: row.defaultDurationMinutes,
+      gapMinutes: row.gapMinutes,
+      internalNotes: row.internalNotes,
     };
   } catch (error) {
     if (isP2002(error)) {
@@ -293,15 +380,19 @@ export async function createProfessionalBlock(
   const { date, startMinutes, endMinutes, reason } = input;
   const blockedFrom = startMinutes ?? 0;
   const blockedUntil = endMinutes ?? 1440;
-  const conflicting = await prisma.appointment.findFirst({
-    where: {
-      tenantId,
-      professionalId,
-      date,
-      startMinutes: { gte: blockedFrom, lt: blockedUntil },
-    },
-    select: { startMinutes: true },
+  // Conflito com agendamento JÁ MARCADO na faixa (sobreposição com a
+  // DURAÇÃO real do atendimento — não só o startMinutes; cancelados não
+  // contam): bloquear invalidaria o horário do cliente (prevenido no
+  // backend, não só na UI).
+  const existing = await prisma.appointment.findMany({
+    where: { tenantId, professionalId, date, status: { not: 'CANCELLED' } },
+    select: { startMinutes: true, durationMinutes: true },
   });
+  const conflicting = existing.some(
+    (appointment) =>
+      appointment.startMinutes < blockedUntil &&
+      appointment.startMinutes + appointment.durationMinutes > blockedFrom,
+  );
   if (conflicting) {
     throw new ProfessionalBlockError(
       'Existe um agendamento marcado nesta faixa. Cancele o agendamento antes de bloquear o horário.',
@@ -336,5 +427,97 @@ export async function deleteProfessionalBlock(
   const deleted = await prisma.professionalBlock.deleteMany({
     where: { id: blockId, tenantId, professionalId },
   });
+  return deleted.count === 1;
+}
+
+// ─── Bloqueios da EMPRESA (feriados/folgas — valem para todos) ──────
+
+export type TenantBlockInput = {
+  date: string; // 'YYYY-MM-DD'
+  /** null = dia inteiro (feriado). */
+  startMinutes?: number | null;
+  endMinutes?: number | null;
+  reason?: string;
+};
+
+export type TenantBlockView = {
+  id: string;
+  date: string;
+  startMinutes: number | null;
+  endMinutes: number | null;
+  reason: string | null;
+};
+
+export class TenantBlockError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'TenantBlockError';
+  }
+}
+
+/** Bloqueios da empresa (todos — o painel mostra e pode apagar). */
+export async function listTenantBlocks(tenantId: string): Promise<TenantBlockView[]> {
+  const rows = await prisma.tenantBlock.findMany({
+    where: { tenantId },
+    orderBy: [{ date: 'asc' }, { startMinutes: 'asc' }],
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    date: row.date,
+    startMinutes: row.startMinutes,
+    endMinutes: row.endMinutes,
+    reason: row.reason,
+  }));
+}
+
+/** Cria um bloqueio da empresa. Recusa se houver agendamento JÁ MARCADO
+ * dentro da faixa (de qualquer profissional ou da agenda geral — o
+ * bloqueio derruba o horário para TODOS; cancelados não contam). */
+export async function createTenantBlock(
+  tenantId: string,
+  input: TenantBlockInput,
+): Promise<TenantBlockView> {
+  const rangeError = validateBlockRange(input);
+  if (rangeError) throw new TenantBlockError(rangeError);
+
+  const { date, startMinutes, endMinutes, reason } = input;
+  const blockedFrom = startMinutes ?? 0;
+  const blockedUntil = endMinutes ?? 1440;
+  const existing = await prisma.appointment.findMany({
+    where: { tenantId, date, status: { not: 'CANCELLED' } },
+    select: { startMinutes: true, durationMinutes: true },
+  });
+  const conflicting = existing.some(
+    (appointment) =>
+      appointment.startMinutes < blockedUntil &&
+      appointment.startMinutes + appointment.durationMinutes > blockedFrom,
+  );
+  if (conflicting) {
+    throw new TenantBlockError(
+      'Existe um agendamento marcado nesta faixa. Cancele o agendamento antes de bloquear o horário.',
+    );
+  }
+
+  const row = await prisma.tenantBlock.create({
+    data: {
+      tenantId,
+      date,
+      startMinutes: startMinutes ?? null,
+      endMinutes: endMinutes ?? null,
+      ...(reason?.trim() ? { reason: reason.trim() } : {}),
+    },
+  });
+  return {
+    id: row.id,
+    date: row.date,
+    startMinutes: row.startMinutes,
+    endMinutes: row.endMinutes,
+    reason: row.reason,
+  };
+}
+
+/** Apaga um bloqueio da empresa (escopo tenant). */
+export async function deleteTenantBlock(tenantId: string, blockId: string): Promise<boolean> {
+  const deleted = await prisma.tenantBlock.deleteMany({ where: { id: blockId, tenantId } });
   return deleted.count === 1;
 }

@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest';
 import {
   addDaysToDate,
   brazilDateTimeToUtc,
+  conflictsWithAppointments,
+  DEFAULT_AGENDA_SETTINGS,
   formatBrazilDate,
   formatBrazilDateTime,
   generateSlotsForDay,
@@ -17,8 +19,10 @@ import {
   MAX_SCHEDULE_AHEAD_MS,
   MIN_SCHEDULE_AHEAD_MS,
   minutesToTimeLabel,
+  snapDurationToGrid,
   timeLabelToMinutes,
   validateBlockRange,
+  validateDurationMinutes,
   weekdayOfDate,
 } from '@/lib/agenda/scheduling-core';
 
@@ -160,6 +164,9 @@ describe('campanhas: BRT fixo (UTC-3, sem DST desde 2019)', () => {
 describe('validateBlockRange (pausas/férias do profissional — puro)', () => {
   it('dia inteiro (ambos nulos) é válido', () => {
     expect(validateBlockRange({ startMinutes: null, endMinutes: null })).toBeNull();
+    // Campos AUSENTES (undefined) também são dia inteiro — o contrato é
+    // "null = feriado de dia inteiro" e o chamador pode nem enviar.
+    expect(validateBlockRange({})).toBeNull();
   });
 
   it('faixa alinhada aos 30 min com início antes do fim é válida', () => {
@@ -201,5 +208,81 @@ describe('isSlotBlocked (puro)', () => {
 
   it('outra data ignora os bloqueios', () => {
     expect(isSlotBlocked(BLOCKS, '2026-01-14', 600)).toBe(false);
+  });
+});
+
+describe('validateDurationMinutes (duração explícita é ESTRITA, sem arredondar)', () => {
+  it('múltiplos de 30 entre 30 e 720 são válidos', () => {
+    expect(validateDurationMinutes(30)).toBeNull();
+    expect(validateDurationMinutes(60)).toBeNull();
+    expect(validateDurationMinutes(720)).toBeNull();
+  });
+
+  it('fora da faixa ou fora da grade → erro honesto', () => {
+    expect(validateDurationMinutes(0)).toMatch(/30 a 720/);
+    expect(validateDurationMinutes(750)).toMatch(/30 a 720/);
+    expect(validateDurationMinutes(25)).toMatch(/30 a 720/); // abaixo do mínimo
+    expect(validateDurationMinutes(45)).toMatch(/múltipla de 30/);
+  });
+});
+
+describe('snapDurationToGrid (duração DERIVADA arredonda para CIMA)', () => {
+  it('já alinhada não muda; não alinhada sobe para a próxima meia hora', () => {
+    expect(snapDurationToGrid(30)).toBe(30);
+    expect(snapDurationToGrid(40)).toBe(60);
+    expect(snapDurationToGrid(61)).toBe(90);
+    expect(snapDurationToGrid(20)).toBe(30);
+  });
+
+  it('o teto é 720 (12h) — nunca vaza da grade máxima', () => {
+    expect(snapDurationToGrid(700)).toBe(720);
+    expect(snapDurationToGrid(800)).toBe(720);
+  });
+});
+
+describe('conflictsWithAppointments (intervalo do CANDIDATO, faixas cruas)', () => {
+  // Atendimento existente 09:00–09:30 (faixa crua, SEM re-expandir a
+  // folga dele — a folga de quem já está marcado não trava o candidato).
+  const occupied = [{ start: 540, end: 570 }];
+
+  it('encostado no fim, sem folga do candidato → livre (back-to-back)', () => {
+    expect(conflictsWithAppointments(occupied, 570, 30, 0)).toBe(false);
+  });
+
+  it('a MESMA hora com folga de 30 do candidato → conflito', () => {
+    expect(conflictsWithAppointments(occupied, 570, 30, 30)).toBe(true);
+  });
+
+  it('folga respeitada: 10:00 com folga 30 (fim 09:30 + 30) → livre', () => {
+    expect(conflictsWithAppointments(occupied, 600, 30, 30)).toBe(false);
+  });
+
+  it('folga de 60 ainda não satisfeita às 10:00 → conflito', () => {
+    expect(conflictsWithAppointments(occupied, 600, 30, 60)).toBe(true);
+  });
+
+  it('sobreposição pura: começando DENTRO da faixa ocupada → conflito', () => {
+    expect(conflictsWithAppointments(occupied, 560, 30, 0)).toBe(true);
+  });
+
+  it('mesmo início com duração maior → conflito; encostado no fim é livre (faixa exclusiva)', () => {
+    expect(conflictsWithAppointments(occupied, 540, 60, 0)).toBe(true);
+    expect(conflictsWithAppointments(occupied, 570, 60, 0)).toBe(false); // back-to-back
+  });
+});
+
+describe('DEFAULT_AGENDA_SETTINGS (a linha nasce assim no banco)', () => {
+  it('valores iniciais: 30 min, sem folga, sem limites, IA com permissões', () => {
+    expect(DEFAULT_AGENDA_SETTINGS).toEqual({
+      timezone: 'America/Sao_Paulo',
+      defaultDurationMinutes: 30,
+      defaultGapMinutes: 0,
+      minLeadMinutes: 0,
+      maxDaysAhead: 0,
+      requireClientConfirmation: false,
+      aiCanCancel: true,
+      aiCanReschedule: true,
+      aiAutoAssignProfessional: true,
+    });
   });
 });

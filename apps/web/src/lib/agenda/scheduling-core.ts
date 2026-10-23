@@ -1,14 +1,19 @@
-// ─── Agenda de horários (grade semanal + agendamentos) ────────────
+// ─── Agenda de horários (grade semanal + agendamentos + configurações) ─
 // Worker-safe (sem next/server-only): consumido pelas tools da IA (web E
 // worker) e pelas server actions do painel. TODO cálculo de data usa o
 // fuso de BRASÍLIA (America/Sao_Paulo) — o container roda em UTC e "hoje"
 // para o cliente é a data de Brasília (23h BRT já é o dia seguinte em
 // UTC). A grade é semanal recorrente (dias da semana × janelas de
-// horário) com slots de 30 min; agendamento confirmado na hora, sem
-// aprovação humana. Cancelar = DELETE (audit log guarda o histórico e o
-// slot libera). Feature 5: profissionais com grade/bloqueios próprios —
-// o unique (tenantId, date, startMinutes, professionalId) + o índice
-// parcial do caso geral protegem contra double-booking em corrida.
+// horário) com slots de 30 min; agendamento confirmado na hora (ou PENDING
+// quando a empresa exige confirmação). Cancelar é SUAVE (status CANCELLED
+// + canceledAt): o slot libera e o histórico preserva a linha.
+//
+// Módulo profissional (out/2026): durações variáveis (múltiplos de 30),
+// intervalo entre atendimentos, antecedência mínima, horizonte máximo,
+// bloqueios da EMPRESA (feriados), auto-atribuição de profissional pela
+// IA, histórico de mudanças e proteção de corrida em DOIS níveis: índices
+// únicos parciais (raw SQL na migração, excluindo CANCELLED) + transação
+// Serializable com pré-checagem e retry de P2034.
 
 import { prisma, Prisma } from '@smartatende/database';
 
@@ -16,6 +21,8 @@ import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 
 export const BRAZIL_TIME_ZONE = 'America/Sao_Paulo';
 export const SLOT_MINUTES = 30;
+/** Duração máxima de um atendimento (12h, múltiplo de 30). */
+export const MAX_DURATION_MINUTES = 720;
 
 /** P2002 = violação de unicidade. Cópia local do isUniqueViolation de
  * connection.ts — aquela lib é server-only e este arquivo é worker-safe. */
@@ -26,6 +33,35 @@ function isUniqueViolation(error: unknown): boolean {
     'code' in error &&
     (error as { code?: unknown }).code === 'P2002'
   );
+}
+
+/** P2034 = falha de serialização do Postgres (corrida em transação
+ * Serializable) — o retry re-checa e enxerga a linha vencedora. */
+function isSerializationFailure(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 'P2034'
+  );
+}
+
+/** Executa uma transação Serializable com retry de P2034 (corridas reais
+ * são raras; o retry converte a falha em 'ocupado' na pré-checagem). */
+async function withSerializableRetry<T>(
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  attempts = 3,
+): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await prisma.$transaction(fn, {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      });
+    } catch (error) {
+      if (isSerializationFailure(error) && attempt < attempts - 1) continue;
+      throw error;
+    }
+  }
 }
 
 export const WEEKDAY_LABELS_PT: readonly string[] = [
@@ -102,7 +138,178 @@ export function timeLabelToMinutes(label: string): number {
   return hour * 60 + minute;
 }
 
-// ─── Bloqueios de profissional (Feature 5) — helpers puros ─────────
+/** Minutos desde a meia-noite → 'HH:MM' (implementação em date-time.ts,
+ * sem prisma — client importa de lá; aqui importa para uso local). */
+import { formatBrazilDate, minutesToTimeLabel } from './date-time';
+export { formatBrazilDate, minutesToTimeLabel };
+
+// ─── Configurações da agenda (uma linha por tenant) ────────────────
+
+export const DEFAULT_AGENDA_SETTINGS = {
+  timezone: 'America/Sao_Paulo',
+  defaultDurationMinutes: 30,
+  defaultGapMinutes: 0,
+  minLeadMinutes: 0,
+  maxDaysAhead: 0,
+  requireClientConfirmation: false,
+  aiCanCancel: true,
+  aiCanReschedule: true,
+  aiAutoAssignProfessional: true,
+} as const;
+
+export type AgendaSettingsView = {
+  timezone: string;
+  defaultDurationMinutes: number;
+  defaultGapMinutes: number;
+  /** Antecedência mínima em minutos (0 = pode marcar para já). */
+  minLeadMinutes: number;
+  /** Horizonte máximo em dias (0 = ilimitado). */
+  maxDaysAhead: number;
+  /** Agendamentos da IA nascem PENDING até a empresa confirmar. */
+  requireClientConfirmation: boolean;
+  aiCanCancel: boolean;
+  aiCanReschedule: boolean;
+  aiAutoAssignProfessional: boolean;
+  cancellationPolicy: string | null;
+  confirmationMessage: string | null;
+  cancellationMessage: string | null;
+};
+
+const SETTINGS_SELECT = {
+  timezone: true,
+  defaultDurationMinutes: true,
+  defaultGapMinutes: true,
+  minLeadMinutes: true,
+  maxDaysAhead: true,
+  requireClientConfirmation: true,
+  aiCanCancel: true,
+  aiCanReschedule: true,
+  aiAutoAssignProfessional: true,
+  cancellationPolicy: true,
+  confirmationMessage: true,
+  cancellationMessage: true,
+} as const;
+
+/** Configurações da agenda do tenant — upsert com defaults: a linha
+ * nasce no PRIMEIRO uso (nunca falta para os cálculos de slot). Dois
+ * primeiros usos SIMULTÂNEOS (ex.: dois pedidos de reserva em corrida)
+ * podem disputar o create — o perdedor do P2002 relê a linha vencedora. */
+export async function readAgendaSettings(tenantId: string): Promise<AgendaSettingsView> {
+  try {
+    const row = await prisma.agendaSettings.upsert({
+      where: { tenantId },
+      create: { tenantId },
+      update: {},
+      select: SETTINGS_SELECT,
+    });
+    return { ...row };
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+    // O outro chamador acabou de criar a linha — reler basta.
+    const row = await prisma.agendaSettings.findUniqueOrThrow({
+      where: { tenantId },
+      select: SETTINGS_SELECT,
+    });
+    return { ...row };
+  }
+}
+
+export type AgendaSettingsPatch = Partial<
+  Pick<
+    AgendaSettingsView,
+    | 'defaultDurationMinutes'
+    | 'defaultGapMinutes'
+    | 'minLeadMinutes'
+    | 'maxDaysAhead'
+    | 'requireClientConfirmation'
+    | 'aiCanCancel'
+    | 'aiCanReschedule'
+    | 'aiAutoAssignProfessional'
+    | 'cancellationPolicy'
+    | 'confirmationMessage'
+    | 'cancellationMessage'
+  >
+>;
+
+/** Salva as configurações da agenda (validações de formato na action). */
+export async function saveAgendaSettings(
+  tenantId: string,
+  patch: AgendaSettingsPatch,
+  updatedById?: string,
+): Promise<AgendaSettingsView> {
+  const text = (value: string | null): string | null => value?.trim() || null;
+  const data = {
+    ...(patch.defaultDurationMinutes !== undefined
+      ? { defaultDurationMinutes: patch.defaultDurationMinutes }
+      : {}),
+    ...(patch.defaultGapMinutes !== undefined
+      ? { defaultGapMinutes: patch.defaultGapMinutes }
+      : {}),
+    ...(patch.minLeadMinutes !== undefined ? { minLeadMinutes: patch.minLeadMinutes } : {}),
+    ...(patch.maxDaysAhead !== undefined ? { maxDaysAhead: patch.maxDaysAhead } : {}),
+    ...(patch.requireClientConfirmation !== undefined
+      ? { requireClientConfirmation: patch.requireClientConfirmation }
+      : {}),
+    ...(patch.aiCanCancel !== undefined ? { aiCanCancel: patch.aiCanCancel } : {}),
+    ...(patch.aiCanReschedule !== undefined ? { aiCanReschedule: patch.aiCanReschedule } : {}),
+    ...(patch.aiAutoAssignProfessional !== undefined
+      ? { aiAutoAssignProfessional: patch.aiAutoAssignProfessional }
+      : {}),
+    ...(patch.cancellationPolicy !== undefined
+      ? { cancellationPolicy: text(patch.cancellationPolicy) }
+      : {}),
+    ...(patch.confirmationMessage !== undefined
+      ? { confirmationMessage: text(patch.confirmationMessage) }
+      : {}),
+    ...(patch.cancellationMessage !== undefined
+      ? { cancellationMessage: text(patch.cancellationMessage) }
+      : {}),
+  };
+  // Mesma corrida de primeiro uso do read: perdedor do P2002 refaz como
+  // update (a linha já existe — last-write-wins continua valendo).
+  try {
+    const row = await prisma.agendaSettings.upsert({
+      where: { tenantId },
+      create: { tenantId, ...data },
+      update: { ...data, ...(updatedById ? { updatedById } : {}) },
+      select: SETTINGS_SELECT,
+    });
+    return { ...row };
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+    const row = await prisma.agendaSettings.update({
+      where: { tenantId },
+      data: { ...data, ...(updatedById ? { updatedById } : {}) },
+      select: SETTINGS_SELECT,
+    });
+    return { ...row };
+  }
+}
+
+/** Duração de atendimento válida (múltiplo de 30, 30–720)? */
+export function validateDurationMinutes(value: number): string | null {
+  if (!Number.isInteger(value) || value < SLOT_MINUTES || value > MAX_DURATION_MINUTES) {
+    return `A duração precisa ser de 30 a ${MAX_DURATION_MINUTES} minutos.`;
+  }
+  if (value % SLOT_MINUTES !== 0) {
+    return 'A duração precisa ser múltipla de 30 minutos.';
+  }
+  return null;
+}
+
+/** Duração DERIVADA (serviço/profissional/config) → múltiplo de 30 por
+ * ARREDONDAMENTO PARA CIMA: a grade é de 30 min e o atendimento não pode
+ * vazar do slot — 40 min ocupa 60 min de grade. Durações explícitas do
+ * chamador são VALIDADAS (não arredondadas): erro honesto em vez de
+ * mudar o pedido em silêncio. */
+export function snapDurationToGrid(value: number): number {
+  return Math.min(
+    MAX_DURATION_MINUTES,
+    Math.max(SLOT_MINUTES, Math.ceil(value / SLOT_MINUTES) * SLOT_MINUTES),
+  );
+}
+
+// ─── Bloqueios (profissional + empresa) — helpers puros ────────────
 
 /**
  * Valida a faixa de um bloqueio: ou dia inteiro (ambos nulos) ou faixa
@@ -114,7 +321,11 @@ export function validateBlockRange(input: {
   endMinutes?: number | null;
 }): string | null {
   const { startMinutes, endMinutes } = input;
-  const fullDay = startMinutes === null && endMinutes === null;
+  // Dia inteiro: campos ausentes (undefined) ou null — o contrato é
+  // "null = feriado de dia inteiro" e o chamador pode nem enviar.
+  const fullDay =
+    (startMinutes === null || startMinutes === undefined) &&
+    (endMinutes === null || endMinutes === undefined);
   const partial = typeof startMinutes === 'number' && typeof endMinutes === 'number';
   if (!fullDay && !partial) {
     return 'Informe os dois horários da pausa ou deixe ambos vazios para o dia inteiro.';
@@ -149,40 +360,88 @@ export function isSlotBlocked(
   });
 }
 
-/** Minutos de slot (alinhados aos 30) cobertos por bloqueios do
- * profissional na data — usado para riscar horários livres. */
-async function getBlockedSlotMinutes(
+/** Uma faixa [start, end) com duração variável (agendamentos e bloqueios
+ * usam a MESMA representação — comparações de sobreposição ficam únicas). */
+export type MinuteRange = { start: number; end: number };
+
+/** O agendamento/bloqueio [start, end) sobrepõe o candidato [start,
+ * start+duration)? Sem `gap`: conflito puro (bloqueios). */
+export function overlapsRange(
+  ranges: readonly MinuteRange[],
+  start: number,
+  duration: number,
+): boolean {
+  const end = start + duration;
+  return ranges.some((range) => start < range.end && range.start < end);
+}
+
+/** O candidato [start, start+duration) conflita com algum agendamento,
+ * respeitando `gap` minutos de intervalo ENTRE atendimentos? A faixa de
+ * cada agendamento expande dos DOIS lados: o próximo só começa `gap`
+ * depois do anterior e só termina `gap` antes do seguinte. */
+export function conflictsWithAppointments(
+  ranges: readonly MinuteRange[],
+  start: number,
+  duration: number,
+  gap: number,
+): boolean {
+  const end = start + duration;
+  return ranges.some((range) => start < range.end + gap && range.start - gap < end);
+}
+
+/** Faixas bloqueadas do profissional (ou da agenda geral) NA data —
+/// bloqueios do profissional + bloqueios da EMPRESA (feriados valem para
+/// todos). Dia inteiro = [0, 1440). */
+async function getBlockedRanges(
   tenantId: string,
-  professionalId: string,
   dateStr: string,
-): Promise<Set<number>> {
-  const blocks = await prisma.professionalBlock.findMany({
-    where: { tenantId, professionalId, date: dateStr },
-    select: { startMinutes: true, endMinutes: true },
+  professionalId?: string,
+): Promise<MinuteRange[]> {
+  const [professionalBlocks, tenantBlocks] = await Promise.all([
+    professionalId
+      ? prisma.professionalBlock.findMany({
+          where: { tenantId, professionalId, date: dateStr },
+          select: { startMinutes: true, endMinutes: true },
+        })
+      : Promise.resolve([] as { startMinutes: number | null; endMinutes: number | null }[]),
+    prisma.tenantBlock.findMany({
+      where: { tenantId, date: dateStr },
+      select: { startMinutes: true, endMinutes: true },
+    }),
+  ]);
+  return [...professionalBlocks, ...tenantBlocks].map((block) => ({
+    start: block.startMinutes ?? 0,
+    end: block.endMinutes ?? 1440,
+  }));
+}
+
+/** Faixas ocupadas por agendamentos (excluindo CANCELLED — cancelamento
+ * suave libera o slot). Com profissional: ocupam o horário os
+ * agendamentos DELE e os gerais (NULL); sem: só os gerais. */
+async function getOccupiedRanges(
+  db: Prisma.TransactionClient | typeof prisma,
+  tenantId: string,
+  dateStr: string,
+  professionalId?: string,
+): Promise<MinuteRange[]> {
+  const rows = await db.appointment.findMany({
+    where: {
+      tenantId,
+      date: dateStr,
+      status: { not: 'CANCELLED' },
+      ...(professionalId
+        ? { OR: [{ professionalId }, { professionalId: null }] }
+        : { professionalId: null }),
+    },
+    select: { startMinutes: true, durationMinutes: true },
   });
-  const set = new Set<number>();
-  for (const block of blocks) {
-    const from = block.startMinutes ?? 0;
-    const until = block.endMinutes ?? 1440;
-    for (let minutes = from; minutes < until; minutes += SLOT_MINUTES) set.add(minutes);
-  }
-  return set;
+  return rows.map((row) => ({
+    start: row.startMinutes,
+    end: row.startMinutes + (row.durationMinutes ?? SLOT_MINUTES),
+  }));
 }
 
-/** Minutos desde a meia-noite → 'HH:MM'. */
-export function minutesToTimeLabel(minutes: number): string {
-  const hour = Math.floor(minutes / 60)
-    .toString()
-    .padStart(2, '0');
-  const minute = (minutes % 60).toString().padStart(2, '0');
-  return `${hour}:${minute}`;
-}
-
-/** 'YYYY-MM-DD' → 'dd/mm/aaaa' para exibição. */
-export function formatBrazilDate(dateStr: string): string {
-  const [year, month, day] = dateStr.split('-');
-  return `${day}/${month}/${year}`;
-}
+// ─── Grade semanal ─────────────────────────────────────────────────
 
 export type AvailabilityWindowLike = {
   dayOfWeek: number;
@@ -194,11 +453,14 @@ export type AvailabilityWindowLike = {
  * Slots livres derivados das janelas do dia — função PURA (unit-testável
  * com `now` injetado). Janelas sobrepostas deduplicam (Set). Data passada
  * → vazio; data de HOJE (Brasília) filtra os horários que já passaram.
+ * Com `durationMinutes`, só entram slots que cabem INTEIROS na janela
+ * (start + duração ≤ fim) — a duração do atendimento é respeitada.
  */
 export function generateSlotsForDay(
   windows: readonly AvailabilityWindowLike[],
   dateStr: string,
   now?: Date,
+  durationMinutes: number = SLOT_MINUTES,
 ): string[] {
   const today = getBrazilDateParts(now);
   if (dateStr < today.date) return [];
@@ -208,7 +470,7 @@ export function generateSlotsForDay(
     if (window.dayOfWeek !== weekday) continue;
     for (
       let start = window.startMinutes;
-      start + SLOT_MINUTES <= window.endMinutes;
+      start + durationMinutes <= window.endMinutes;
       start += SLOT_MINUTES
     ) {
       slots.add(start);
@@ -290,42 +552,80 @@ export async function saveProfessionalWindows(
   ]);
 }
 
+// ─── Horários livres (configurações + bloqueios + ocupação) ────────
+
 export type SlotQueryOptions = {
   /** Slots do PROFISSIONAL (grade própria com fallback geral + bloqueios).
    * Sem ele: slots da agenda GERAL (professionalId NULL). */
   professionalId?: string;
   now?: Date;
+  /** Duração do atendimento a encaixar (default: configuração da agenda;
+   * do profissional quando ele define a própria). */
+  durationMinutes?: number;
+  /** Intervalo entre atendimentos (default: configuração da agenda; do
+   * profissional quando ele define o próprio). */
+  gapMinutes?: number;
 };
 
-/** Horários livres de UMA data: slots das janelas menos agendamentos (e,
- * com profissional, menos bloqueios). Agendamento geral só ocupa o slot
+/** Data fora do horizonte configurado (maxDaysAhead > 0)? */
+function beyondMaxDaysAhead(today: string, dateStr: string, maxDaysAhead: number): boolean {
+  return maxDaysAhead > 0 && dateStr > addDaysToDate(today, maxDaysAhead);
+}
+
+/**
+ * Horários livres de UMA data: slots das janelas (cabendo a duração
+ * inteira) menos agendamentos/bloqueios, respeitando antecedência mínima
+ * e horizonte máximo das configurações. Agendamento geral só ocupa o slot
  * geral; agendamento de profissional ocupa o slot dele E o geral (um
- * agendamento sem profissional toma o horário para qualquer um). */
+ * agendamento sem profissional toma o horário para qualquer um).
+ */
 export async function getAvailableSlots(
   tenantId: string,
   dateStr: string,
   opts: SlotQueryOptions = {},
 ): Promise<string[]> {
   const { professionalId, now } = opts;
+  const settings = await readAgendaSettings(tenantId);
+
+  // Duração/intervalo: explícito > profissional > configuração da agenda.
+  let durationMinutes = opts.durationMinutes ?? settings.defaultDurationMinutes;
+  let gapMinutes = opts.gapMinutes ?? settings.defaultGapMinutes;
+  if (professionalId) {
+    const professional = await prisma.professional.findFirst({
+      where: { id: professionalId, tenantId },
+      select: { defaultDurationMinutes: true, gapMinutes: true },
+    });
+    if (opts.durationMinutes === undefined) {
+      durationMinutes = professional?.defaultDurationMinutes ?? settings.defaultDurationMinutes;
+    }
+    if (opts.gapMinutes === undefined) {
+      gapMinutes = professional?.gapMinutes ?? settings.defaultGapMinutes;
+    }
+  }
+  // Duração de serviço/profissional (não múltipla de 30) encaixa na grade
+  // arredondando para CIMA — 40 min ocupam 60 min de grade.
+  durationMinutes = snapDurationToGrid(durationMinutes);
+  if (!Number.isInteger(gapMinutes) || gapMinutes < 0) gapMinutes = 0;
+
+  const today = getBrazilDateParts(now);
+  if (dateStr < today.date || beyondMaxDaysAhead(today.date, dateStr, settings.maxDaysAhead)) {
+    return [];
+  }
+
   const windows = await getAvailabilityWindows(tenantId, professionalId);
-  const free = generateSlotsForDay(windows, dateStr, now);
-  const booked = await prisma.appointment.findMany({
-    where: {
-      tenantId,
-      date: dateStr,
-      ...(professionalId
-        ? { OR: [{ professionalId }, { professionalId: null }] }
-        : { professionalId: null }),
-    },
-    select: { startMinutes: true },
-  });
-  const bookedSet = new Set(booked.map((appointment) => appointment.startMinutes));
-  const blocked = professionalId
-    ? await getBlockedSlotMinutes(tenantId, professionalId, dateStr)
-    : new Set<number>();
+  const free = generateSlotsForDay(windows, dateStr, now, durationMinutes);
+
+  const [occupied, blocked] = await Promise.all([
+    getOccupiedRanges(prisma, tenantId, dateStr, professionalId),
+    getBlockedRanges(tenantId, dateStr, professionalId),
+  ]);
+
+  const lead = dateStr === today.date ? settings.minLeadMinutes : 0;
   return free.filter((label) => {
     const minutes = timeLabelToMinutes(label);
-    return !bookedSet.has(minutes) && !blocked.has(minutes);
+    if (lead > 0 && minutes < today.minutes + lead) return false;
+    if (overlapsRange(blocked, minutes, durationMinutes)) return false;
+    return !conflictsWithAppointments(occupied, minutes, durationMinutes, gapMinutes);
   });
 }
 
@@ -346,34 +646,16 @@ export async function getNextAvailableSlots(
   days = 3,
   opts: SlotQueryOptions = {},
 ): Promise<AvailableDay[]> {
-  const { professionalId, now } = opts;
+  const settings = await readAgendaSettings(tenantId);
+  const { now } = opts;
   const today = getBrazilDateParts(now);
-  const windows = await getAvailabilityWindows(tenantId, professionalId);
   const result: AvailableDay[] = [];
   for (let offset = 0; offset < days; offset++) {
     const dateStr = addDaysToDate(today.date, offset);
-    const free = generateSlotsForDay(windows, dateStr, now);
-    if (free.length === 0) continue;
-    const booked = await prisma.appointment.findMany({
-      where: {
-        tenantId,
-        date: dateStr,
-        ...(professionalId
-          ? { OR: [{ professionalId }, { professionalId: null }] }
-          : { professionalId: null }),
-      },
-      select: { startMinutes: true },
-    });
-    const bookedSet = new Set(booked.map((appointment) => appointment.startMinutes));
-    const blocked = professionalId
-      ? await getBlockedSlotMinutes(tenantId, professionalId, dateStr)
-      : new Set<number>();
-    const horarios = free
-      .filter((label) => {
-        const minutes = timeLabelToMinutes(label);
-        return !bookedSet.has(minutes) && !blocked.has(minutes);
-      })
-      .slice(0, 12);
+    if (beyondMaxDaysAhead(today.date, dateStr, settings.maxDaysAhead)) break;
+    const horarios = (
+      await getAvailableSlots(tenantId, dateStr, { ...opts, ...(now ? { now } : {}) })
+    ).slice(0, 12);
     if (horarios.length === 0) continue;
     result.push({
       data: dateStr,
@@ -399,8 +681,9 @@ export type SlotWithProfessionals = {
  * ocupação — mesmo cálculo de getAvailableSlots, que também considera um
  * agendamento geral como ocupação para todos). `serviceId` filtra
  * profissionais com serviços vinculados que NÃO atendem o serviço (mesma
- * regra de bookAppointment). Tenant sem profissionais ativos → agenda
- * geral (professionals: [] em todos os slots).
+ * regra de bookAppointment) e usa a duração do serviço. Tenant sem
+ * profissionais ativos → agenda geral (professionals: [] em todos os
+ * slots).
  */
 export async function getAvailableSlotsWithProfessionals(
   tenantId: string,
@@ -409,7 +692,12 @@ export async function getAvailableSlotsWithProfessionals(
 ): Promise<SlotWithProfessionals[]> {
   const professionals = await prisma.professional.findMany({
     where: { tenantId, active: true },
-    select: { id: true, name: true, services: { select: { id: true } } },
+    select: {
+      id: true,
+      name: true,
+      defaultDurationMinutes: true,
+      services: { select: { id: true } },
+    },
     orderBy: { name: 'asc' },
   });
   if (professionals.length === 0) {
@@ -417,18 +705,32 @@ export async function getAvailableSlotsWithProfessionals(
     return general.map((time) => ({ time, professionals: [] }));
   }
 
+  const service = opts.serviceId
+    ? await prisma.service.findFirst({
+        where: { id: opts.serviceId, tenantId, active: true },
+        select: { durationMinutes: true },
+      })
+    : null;
+
   const byTime = new Map<string, { id: string; name: string }[]>();
   for (const professional of professionals) {
     if (
       opts.serviceId &&
       professional.services.length > 0 &&
-      !professional.services.some((service) => service.id === opts.serviceId)
+      !professional.services.some((item) => item.id === opts.serviceId)
     ) {
       continue;
     }
     const slots = await getAvailableSlots(tenantId, dateStr, {
       professionalId: professional.id,
       ...(opts.now ? { now: opts.now } : {}),
+      // Duração do SERVIÇO vence a do profissional (o cliente escolhe o
+      // serviço; a duração dele é a que precisa caber no slot).
+      ...(service?.durationMinutes != null
+        ? { durationMinutes: service.durationMinutes }
+        : professional.defaultDurationMinutes != null
+          ? { durationMinutes: professional.defaultDurationMinutes }
+          : {}),
     });
     for (const time of slots) {
       const list = byTime.get(time) ?? [];
@@ -441,27 +743,43 @@ export async function getAvailableSlotsWithProfessionals(
     .sort((a, b) => a.time.localeCompare(b.time));
 }
 
+// ─── Agendamento (reserva com proteção de corrida) ─────────────────
+
 export type BookAppointmentInput = {
   date: string; // 'YYYY-MM-DD'
   time: string; // 'HH:MM' alinhado a 30 min
   contactId?: string;
   conversationId?: string;
   serviceId?: string;
-  /** Profissional que atende (Feature 5). Tenant com profissionais ATIVOS
-   * exige um; sem profissionais o agendamento segue GERAL (NULL). */
+  /** Profissional que atende. Tenant com profissionais ATIVOS exige um —
+   * exceto quando a IA auto-atribui (configuração da agenda). */
   professionalId?: string;
   /** Nome do cliente para exibição quando não há contato vinculado. */
   clientName?: string;
   /** Nome do serviço para exibição (a tool resolve antes de chamar). */
   serviceName?: string;
+  /** Duração em minutos (múltiplo de 30; default: serviço > profissional >
+   * configuração da agenda). */
+  durationMinutes?: number;
+  /** Telefone do cliente quando não há contato vinculado. */
+  clientPhone?: string;
+  /** Observações internas (nunca vão para a IA/cliente). */
+  internalNotes?: string;
+  /** Origem da reserva (default PANEL). */
+  origin?: 'AI' | 'PANEL' | 'INTEGRATION';
+  /** Status inicial (default: CONFIRMED; a IA vira PENDING quando a
+   * empresa exige confirmação do cliente). */
+  status?: 'PENDING' | 'CONFIRMED';
+  /** Usuário do painel que fez a reserva (para o histórico). */
+  createdById?: string;
 };
 
 export type BookAppointmentResult =
   { ok: true; appointmentId: string; date: string; time: string } | { ok: false; error: string };
 
 /** Erro interno: o slot foi ocupado ENTRE a checagem e o create (corrida
- * profissional × geral — o retry do nível Serializable re-checa e chega
- * aqui de novo; P2002 cobre a corrida do MESMO profissional). */
+ * — o retry do nível Serializable re-checa e chega aqui de novo; P2002
+ * cobre a corrida do MESMO horário). */
 class SlotTakenError extends Error {
   constructor() {
     super('slot ocupado em corrida');
@@ -470,137 +788,70 @@ class SlotTakenError extends Error {
 }
 
 /**
- * Marca um horário (confirmado na hora). Proteções de corrida:
- * - unique (tenantId, date, startMinutes, professionalId) → P2002 para o
- *   MESMO slot (geral × geral pelo índice parcial; profissional ×
- *   profissional idêntico pelo unique);
- * - profissional × geral: o par (NULL, X) não colide em índice — a
- *   transação Serializable + pré-checagem fecha essa corrida (o retry
- *   enxerga a linha vencedora e devolve 'ocupado').
- * Notificação no sino + auditoria são best-effort — nunca derrubam o
- * agendamento.
+ * Valida o slot candidato contra grade, bloqueios e ocupação — a MESMA
+ * função roda na pré-checagem e DENTRO da transação de reserva (a
+ * re-validação imediatamente antes do create é a regra anti-conflito).
+ * Devolve a mensagem de erro em pt-BR ou null quando o slot é válido.
  */
-export async function bookAppointment(
+async function validateBookingSlot(
+  db: Prisma.TransactionClient | typeof prisma,
   tenantId: string,
-  input: BookAppointmentInput,
-  now?: Date,
-): Promise<BookAppointmentResult> {
-  const today = getBrazilDateParts(now);
-  if (input.date < today.date) return { ok: false, error: 'essa data já passou' };
-  const startMinutes = timeLabelToMinutes(input.time);
-  if (input.date === today.date && startMinutes <= today.minutes) {
-    return { ok: false, error: 'esse horário já passou hoje' };
-  }
+  input: {
+    date: string;
+    startMinutes: number;
+    durationMinutes: number;
+    gapMinutes: number;
+    professionalId?: string;
+  },
+): Promise<string | null> {
+  const { date, startMinutes, durationMinutes, gapMinutes, professionalId } = input;
+  const weekday = weekdayOfDate(date);
 
-  const weekday = weekdayOfDate(input.date);
-
-  // Serviço informado tem que ser DO tenant — defesa em profundidade: a
-  // action do painel já verifica, mas o núcleo também serve o worker de
-  // IA; nunca confiar no chamador para autorizar escopo (anti-IDOR).
-  if (input.serviceId) {
-    const service = await prisma.service.findFirst({
-      where: { id: input.serviceId, tenantId },
-      select: { id: true },
-    });
-    if (!service) return { ok: false, error: 'esse serviço não pertence à sua empresa' };
-  }
-
-  // Profissional: valida existência/ativo, vínculo do serviço e bloqueios.
-  let professionalName: string | null = null;
-  if (input.professionalId) {
-    const professional = await prisma.professional.findFirst({
-      where: { id: input.professionalId, tenantId, active: true },
-      select: { name: true, services: { select: { id: true } } },
-    });
-    if (!professional) return { ok: false, error: 'profissional não encontrado ou inativo' };
-    professionalName = professional.name;
-    // Profissional com serviços vinculados só atende os VINCULADOS.
-    if (input.serviceId && professional.services.length > 0) {
-      if (!professional.services.some((service) => service.id === input.serviceId)) {
-        return { ok: false, error: 'esse serviço não é atendido por este profissional' };
-      }
-    }
-    const blocks = await prisma.professionalBlock.findMany({
-      where: { tenantId, professionalId: input.professionalId, date: input.date },
-      select: { date: true, startMinutes: true, endMinutes: true },
-    });
-    if (isSlotBlocked(blocks, input.date, startMinutes)) {
-      return { ok: false, error: 'esse horário não está disponível para este profissional' };
-    }
-  } else {
-    // Agenda GERAL: tenants com profissionais ativos agendam POR
-    // profissional (a grade geral não existe mais para eles na prática).
-    const hasProfessionals = await prisma.professional.count({
-      where: { tenantId, active: true },
-    });
-    if (hasProfessionals > 0) {
-      return {
-        ok: false,
-        error: 'esta empresa atende por profissionais — informe qual profissional vai atender',
-      };
-    }
-  }
-
-  const windows = await getAvailabilityWindows(tenantId, input.professionalId);
+  const windows = await getAvailabilityWindows(tenantId, professionalId);
   const insideWindow = windows.some(
     (window) =>
       window.dayOfWeek === weekday &&
       startMinutes >= window.startMinutes &&
-      startMinutes + SLOT_MINUTES <= window.endMinutes,
+      startMinutes + durationMinutes <= window.endMinutes,
   );
   if (!insideWindow) {
-    return { ok: false, error: 'horário fora do horário de atendimento da empresa' };
+    return 'horário fora do horário de atendimento da empresa';
   }
 
-  let appointmentId: string;
-  try {
-    const appointment = await prisma.$transaction(
-      async (tx) => {
-        const occupied = await tx.appointment.findFirst({
-          where: {
-            tenantId,
-            date: input.date,
-            startMinutes,
-            ...(input.professionalId
-              ? { OR: [{ professionalId: input.professionalId }, { professionalId: null }] }
-              : { professionalId: null }),
-          },
-          select: { id: true },
-        });
-        if (occupied) throw new SlotTakenError();
-        return tx.appointment.create({
-          data: {
-            tenantId,
-            date: input.date,
-            startMinutes,
-            ...(input.contactId ? { contactId: input.contactId } : {}),
-            ...(input.conversationId ? { conversationId: input.conversationId } : {}),
-            ...(input.serviceId ? { serviceId: input.serviceId } : {}),
-            ...(input.professionalId ? { professionalId: input.professionalId } : {}),
-            // Nome do cliente em texto livre quando não há contato vinculado
-            // (ex.: agendamento pelo chat da IA do painel).
-            ...(input.clientName && !input.contactId ? { notes: input.clientName } : {}),
-          },
-          select: { id: true },
-        });
-      },
-      // Serializable: corrida profissional × geral vira P2034 → o retry
-      // re-checa e devolve 'ocupado' em vez de duplicar.
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
-    appointmentId = appointment.id;
-  } catch (error) {
-    if (error instanceof SlotTakenError) {
-      return { ok: false, error: 'esse horário acabou de ser ocupado' };
-    }
-    if (isUniqueViolation(error)) return { ok: false, error: 'esse horário acabou de ser ocupado' };
-    throw error;
+  const [occupied, blocked] = await Promise.all([
+    getOccupiedRanges(db, tenantId, date, professionalId),
+    getBlockedRanges(tenantId, date, professionalId),
+  ]);
+  if (overlapsRange(blocked, startMinutes, durationMinutes)) {
+    return professionalId
+      ? 'esse horário não está disponível para este profissional'
+      : 'esse horário não está disponível';
   }
+  if (conflictsWithAppointments(occupied, startMinutes, durationMinutes, gapMinutes)) {
+    return 'esse horário não está disponível';
+  }
+  return null;
+}
 
+/** Histórico + auditoria do agendamento (best-effort — nunca derrubam a
+ * reserva; o histórico do CREATE entra na transação por consistência). */
+async function createAppointmentNotificationAndAudit(
+  tenantId: string,
+  input: {
+    appointmentId: string;
+    date: string;
+    time: string;
+    clientName?: string;
+    serviceName?: string;
+    professionalName: string | null;
+    conversationId?: string;
+  },
+): Promise<void> {
+  const weekday = weekdayOfDate(input.date);
   try {
     const clientLabel = input.clientName?.trim() || 'Cliente';
     const serviceSuffix = input.serviceName?.trim() ? ` — ${input.serviceName.trim()}` : '';
-    const professionalSuffix = professionalName ? ` com ${professionalName}` : '';
+    const professionalSuffix = input.professionalName ? ` com ${input.professionalName}` : '';
     await prisma.notification.create({
       data: {
         tenantId,
@@ -608,7 +859,7 @@ export async function bookAppointment(
         title: 'Agendamento confirmado',
         body: `${clientLabel} marcou para ${WEEKDAY_LABELS_PT[weekday]}, ${formatBrazilDate(input.date)} às ${input.time}${serviceSuffix}${professionalSuffix}.`,
         link: '/painel/agenda',
-        appointmentId,
+        appointmentId: input.appointmentId,
       },
     });
     // Tempo real do sino: o painel aberto refaz o feed na hora
@@ -622,21 +873,291 @@ export async function bookAppointment(
       data: {
         action: 'appointment.booked',
         tenantId,
-        metadata: { appointmentId, source: input.conversationId ? 'whatsapp' : 'panel' },
+        metadata: {
+          appointmentId: input.appointmentId,
+          source: input.conversationId ? 'whatsapp' : 'panel',
+        },
       },
     });
   } catch (error) {
     console.warn('[agenda] falha ao auditar agendamento:', error);
   }
+}
+
+/**
+ * Marca um horário (confirmado na hora, ou PENDING quando a configuração
+ * exige confirmação da empresa). Proteções de corrida:
+ * - índices únicos parciais (status ≠ CANCELLED) → P2002 para o MESMO
+ *   slot (profissional × profissional idêntico; geral × geral);
+ * - profissional × geral: o par (NULL, X) não colide em índice — a
+ *   transação Serializable + re-validação do slot fecha essa corrida (o
+ *   retry enxerga a linha vencedora e devolve 'ocupado').
+ * Notificação no sino + auditoria são best-effort — nunca derrubam o
+ * agendamento.
+ */
+export async function bookAppointment(
+  tenantId: string,
+  input: BookAppointmentInput,
+  now?: Date,
+): Promise<BookAppointmentResult> {
+  const settings = await readAgendaSettings(tenantId);
+  const today = getBrazilDateParts(now);
+
+  if (input.date < today.date) return { ok: false, error: 'essa data já passou' };
+  if (settings.maxDaysAhead > 0 && input.date > addDaysToDate(today.date, settings.maxDaysAhead)) {
+    return { ok: false, error: 'essa data está além do limite de agendamento da empresa' };
+  }
+  const startMinutes = timeLabelToMinutes(input.time);
+  if (input.date === today.date && startMinutes <= today.minutes + settings.minLeadMinutes) {
+    return {
+      ok: false,
+      error:
+        settings.minLeadMinutes > 0
+          ? 'esse horário não respeita a antecedência mínima para agendar'
+          : 'esse horário já passou hoje',
+    };
+  }
+
+  // Serviço informado tem que ser DO tenant — defesa em profundidade: a
+  // action do painel já verifica, mas o núcleo também serve o worker de
+  // IA; nunca confiar no chamador para autorizar escopo (anti-IDOR).
+  let serviceDuration: number | null = null;
+  if (input.serviceId) {
+    const service = await prisma.service.findFirst({
+      where: { id: input.serviceId, tenantId, active: true },
+      select: { id: true, durationMinutes: true },
+    });
+    if (!service) return { ok: false, error: 'esse serviço não pertence à sua empresa' };
+    serviceDuration = service.durationMinutes;
+  }
+
+  // Profissional: valida existência/ativo, vínculo do serviço e resolve
+  // duração/intervalo próprios (explicit > serviço > profissional >
+  // configuração da agenda).
+  let professionalName: string | null = null;
+  let professionalId: string | undefined = input.professionalId;
+  let durationMinutes = input.durationMinutes;
+  let gapMinutes = settings.defaultGapMinutes;
+  if (professionalId) {
+    const professional = await prisma.professional.findFirst({
+      where: { id: professionalId, tenantId, active: true },
+      select: {
+        name: true,
+        defaultDurationMinutes: true,
+        gapMinutes: true,
+        services: { select: { id: true } },
+      },
+    });
+    if (!professional) return { ok: false, error: 'profissional não encontrado ou inativo' };
+    professionalName = professional.name;
+    // Profissional com serviços vinculados só atende os VINCULADOS.
+    if (input.serviceId && professional.services.length > 0) {
+      if (!professional.services.some((service) => service.id === input.serviceId)) {
+        return { ok: false, error: 'esse serviço não é atendido por este profissional' };
+      }
+    }
+    durationMinutes =
+      durationMinutes ?? serviceDuration ?? professional.defaultDurationMinutes ?? undefined;
+    gapMinutes = professional.gapMinutes ?? settings.defaultGapMinutes;
+  } else {
+    const hasProfessionals = await prisma.professional.count({
+      where: { tenantId, active: true },
+    });
+    if (hasProfessionals > 0) {
+      if (input.origin !== 'AI' || !settings.aiAutoAssignProfessional) {
+        return {
+          ok: false,
+          error: 'esta empresa atende por profissionais — informe qual profissional vai atender',
+        };
+      }
+      // Auto-atribuição (IA): o PRIMEIRO profissional ativo elegível com o
+      // slot livre atende — a validação completa roda para cada candidato.
+      const candidates = await prisma.professional.findMany({
+        where: { tenantId, active: true },
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          defaultDurationMinutes: true,
+          gapMinutes: true,
+          services: { select: { id: true } },
+        },
+      });
+      for (const candidate of candidates) {
+        if (input.serviceId && candidate.services.length > 0) {
+          if (!candidate.services.some((service) => service.id === input.serviceId)) continue;
+        }
+        const candidateDuration =
+          input.durationMinutes ??
+          serviceDuration ??
+          candidate.defaultDurationMinutes ??
+          settings.defaultDurationMinutes;
+        const candidateGap = candidate.gapMinutes ?? settings.defaultGapMinutes;
+        const error = await validateBookingSlot(prisma, tenantId, {
+          date: input.date,
+          startMinutes,
+          durationMinutes: candidateDuration,
+          gapMinutes: candidateGap,
+          professionalId: candidate.id,
+        });
+        if (error === null) {
+          professionalId = candidate.id;
+          professionalName = candidate.name;
+          durationMinutes = candidateDuration;
+          gapMinutes = candidateGap;
+          break;
+        }
+      }
+      if (!professionalId) {
+        return { ok: false, error: 'nenhum profissional está disponível nesse horário' };
+      }
+    } else {
+      durationMinutes = durationMinutes ?? serviceDuration ?? undefined;
+    }
+  }
+  durationMinutes = durationMinutes ?? settings.defaultDurationMinutes;
+  // Duração EXPLÍCITA do chamador: validação estrita (erro honesto).
+  // Duração DERIVADA (serviço/profissional/config): encaixa na grade de 30
+  // min arredondando para cima — 40 min ocupam 60 min de grade.
+  if (input.durationMinutes !== undefined) {
+    const durationError = validateDurationMinutes(durationMinutes);
+    if (durationError) return { ok: false, error: 'duração de atendimento inválida' };
+  } else {
+    durationMinutes = snapDurationToGrid(durationMinutes);
+  }
+
+  // Pré-checagem do slot (fora da transação — a re-validação DENTRO é a
+  // proteção final; esta evita abrir transação para o caso comum).
+  const preError = await validateBookingSlot(prisma, tenantId, {
+    date: input.date,
+    startMinutes,
+    durationMinutes,
+    gapMinutes,
+    ...(professionalId ? { professionalId } : {}),
+  });
+  if (preError) {
+    return {
+      ok: false,
+      error:
+        preError === 'esse horário não está disponível'
+          ? 'esse horário não está disponível'
+          : preError,
+    };
+  }
+
+  const origin = input.origin ?? 'PANEL';
+  const status =
+    input.status ??
+    (origin === 'AI' && settings.requireClientConfirmation ? 'PENDING' : 'CONFIRMED');
+
+  let appointmentId: string;
+  try {
+    const appointment = await withSerializableRetry(async (tx) => {
+      const recheck = await validateBookingSlot(tx, tenantId, {
+        date: input.date,
+        startMinutes,
+        durationMinutes,
+        gapMinutes,
+        ...(professionalId ? { professionalId } : {}),
+      });
+      if (recheck) throw new SlotTakenError();
+      return tx.appointment.create({
+        data: {
+          tenantId,
+          date: input.date,
+          startMinutes,
+          durationMinutes,
+          status,
+          origin,
+          ...(input.contactId ? { contactId: input.contactId } : {}),
+          ...(input.conversationId ? { conversationId: input.conversationId } : {}),
+          ...(input.serviceId ? { serviceId: input.serviceId } : {}),
+          ...(professionalId ? { professionalId } : {}),
+          // Nome do cliente em texto livre quando não há contato vinculado
+          // (ex.: agendamento pelo chat da IA do painel).
+          ...(input.clientName && !input.contactId ? { notes: input.clientName } : {}),
+          ...(input.clientPhone && !input.contactId ? { clientPhone: input.clientPhone } : {}),
+          ...(input.internalNotes?.trim() ? { internalNotes: input.internalNotes.trim() } : {}),
+          ...(input.createdById ? { createdById: input.createdById } : {}),
+          history: {
+            create: {
+              tenantId,
+              kind: 'CREATED',
+              toValue: `${input.date} ${input.time}`,
+              actorSource: origin === 'AI' ? 'IA' : 'Painel',
+              ...(input.createdById ? { actorUserId: input.createdById } : {}),
+            },
+          },
+        },
+        select: { id: true },
+      });
+    });
+    appointmentId = appointment.id;
+  } catch (error) {
+    if (error instanceof SlotTakenError) {
+      return { ok: false, error: 'esse horário acabou de ser ocupado' };
+    }
+    if (isUniqueViolation(error)) return { ok: false, error: 'esse horário acabou de ser ocupado' };
+    throw error;
+  }
+
+  await createAppointmentNotificationAndAudit(tenantId, {
+    appointmentId,
+    date: input.date,
+    time: input.time,
+    ...(input.clientName ? { clientName: input.clientName } : {}),
+    ...(input.serviceName ? { serviceName: input.serviceName } : {}),
+    professionalName,
+    ...(input.conversationId ? { conversationId: input.conversationId } : {}),
+  });
   return { ok: true, appointmentId, date: input.date, time: input.time };
 }
 
-/** Cancela um agendamento: DELETE da linha (slot libera) + DELETE da
- * notificação vinculada (o sino não pode mostrar agendamento cancelado) +
- * auditoria. Retorna false quando o agendamento não é deste tenant. */
-export async function cancelAppointment(tenantId: string, appointmentId: string): Promise<boolean> {
-  const deleted = await prisma.appointment.deleteMany({ where: { id: appointmentId, tenantId } });
-  if (deleted.count === 0) return false;
+// ─── Cancelamento / remarcação / status (com histórico) ────────────
+
+export type AppointmentActor = {
+  /** Usuário do painel que fez a mudança (histórico + auditoria). */
+  actorUserId?: string;
+  /** Texto exibível de quem fez ('IA', 'Painel', 'Sistema'). */
+  actorSource?: string;
+};
+
+/**
+ * Cancela um agendamento: status CANCELLED + canceledAt (a linha FICA
+ * para o histórico e o slot libera — os cálculos de disponibilidade
+ * ignoram CANCELLED) + DELETE da notificação vinculada (o sino não pode
+ * mostrar agendamento cancelado) + histórico + auditoria. Retorna false
+ * quando o agendamento não é deste tenant ou já está cancelado.
+ */
+export async function cancelAppointment(
+  tenantId: string,
+  appointmentId: string,
+  actor: AppointmentActor = {},
+): Promise<boolean> {
+  const existing = await prisma.appointment.findFirst({
+    where: { id: appointmentId, tenantId },
+    select: { id: true, status: true },
+  });
+  if (!existing || existing.status === 'CANCELLED') return false;
+
+  await prisma.appointment.update({
+    where: { id: appointmentId },
+    data: {
+      status: 'CANCELLED',
+      canceledAt: new Date(),
+      ...(actor.actorUserId ? { canceledById: actor.actorUserId } : {}),
+      history: {
+        create: {
+          tenantId,
+          kind: 'CANCELLED',
+          fromValue: existing.status,
+          ...(actor.actorSource ? { actorSource: actor.actorSource } : {}),
+          ...(actor.actorUserId ? { actorUserId: actor.actorUserId } : {}),
+        },
+      },
+    },
+  });
+
   try {
     await prisma.notification.deleteMany({ where: { appointmentId, tenantId } });
   } catch (error) {
@@ -650,6 +1171,236 @@ export async function cancelAppointment(tenantId: string, appointmentId: string)
     console.warn('[agenda] falha ao auditar cancelamento:', error);
   }
   return true;
+}
+
+export type RescheduleAppointmentResult =
+  { ok: true; appointmentId: string; date: string; time: string } | { ok: false; error: string };
+
+/**
+ * Remarca um agendamento: valida e cria o NOVO slot na MESMA transação
+ * que cancela o antigo — falha no novo deixa o agendamento original
+ * intacto (nada é cancelado). Mantém contato/serviço/profissional/
+ * duração/origem do original; o histórico registra RESCHEDULED no antigo
+ * e CREATED no novo. Proteções de corrida idênticas ao bookAppointment.
+ */
+export async function rescheduleAppointment(
+  tenantId: string,
+  appointmentId: string,
+  newDate: string,
+  newTime: string,
+  actor: AppointmentActor = {},
+  now?: Date,
+): Promise<RescheduleAppointmentResult> {
+  const settings = await readAgendaSettings(tenantId);
+  const today = getBrazilDateParts(now);
+  if (newDate < today.date) return { ok: false, error: 'essa data já passou' };
+  if (settings.maxDaysAhead > 0 && newDate > addDaysToDate(today.date, settings.maxDaysAhead)) {
+    return { ok: false, error: 'essa data está além do limite de agendamento da empresa' };
+  }
+  const startMinutes = timeLabelToMinutes(newTime);
+  if (newDate === today.date && startMinutes <= today.minutes + settings.minLeadMinutes) {
+    return {
+      ok: false,
+      error:
+        settings.minLeadMinutes > 0
+          ? 'esse horário não respeita a antecedência mínima para agendar'
+          : 'esse horário já passou hoje',
+    };
+  }
+
+  const outcome = await withSerializableRetry(async (tx) => {
+    const existing = await tx.appointment.findFirst({
+      where: { id: appointmentId, tenantId },
+      select: {
+        id: true,
+        status: true,
+        startMinutes: true,
+        contactId: true,
+        conversationId: true,
+        serviceId: true,
+        professionalId: true,
+        notes: true,
+        clientPhone: true,
+        durationMinutes: true,
+        origin: true,
+        internalNotes: true,
+        professional: { select: { name: true, gapMinutes: true } },
+      },
+    });
+    // Não encontrado OU já cancelado → o chamador recebe erro (nada muda).
+    if (!existing || existing.status === 'CANCELLED') return null;
+
+    const durationMinutes = existing.durationMinutes ?? settings.defaultDurationMinutes;
+    const gapMinutes = existing.professional?.gapMinutes ?? settings.defaultGapMinutes;
+
+    const recheck = await validateBookingSlot(tx, tenantId, {
+      date: newDate,
+      startMinutes,
+      durationMinutes,
+      gapMinutes,
+      ...(existing.professionalId ? { professionalId: existing.professionalId } : {}),
+    });
+    if (recheck) throw new SlotTakenError();
+
+    const created = await tx.appointment.create({
+      data: {
+        tenantId,
+        date: newDate,
+        startMinutes,
+        durationMinutes,
+        // Remarcar preserva o status (PENDING continua aguardando).
+        status: existing.status,
+        origin: existing.origin,
+        ...(existing.contactId ? { contactId: existing.contactId } : {}),
+        ...(existing.conversationId ? { conversationId: existing.conversationId } : {}),
+        ...(existing.serviceId ? { serviceId: existing.serviceId } : {}),
+        ...(existing.professionalId ? { professionalId: existing.professionalId } : {}),
+        ...(existing.notes ? { notes: existing.notes } : {}),
+        ...(existing.clientPhone ? { clientPhone: existing.clientPhone } : {}),
+        ...(existing.internalNotes ? { internalNotes: existing.internalNotes } : {}),
+        ...(actor.actorUserId ? { createdById: actor.actorUserId } : {}),
+        history: {
+          create: {
+            tenantId,
+            kind: 'CREATED',
+            toValue: `${newDate} ${newTime}`,
+            actorSource: actor.actorSource ?? (existing.origin === 'AI' ? 'IA' : 'Painel'),
+            ...(actor.actorUserId ? { actorUserId: actor.actorUserId } : {}),
+          },
+        },
+      },
+      select: { id: true },
+    });
+
+    // O antigo vira CANCELLED com histórico RESCHEDULED apontando o novo
+    // horário (fromValue = horário antigo) — na MESMA transação.
+    await tx.appointment.update({
+      where: { id: existing.id },
+      data: {
+        status: 'CANCELLED',
+        canceledAt: new Date(),
+        ...(actor.actorUserId ? { canceledById: actor.actorUserId } : {}),
+        history: {
+          create: {
+            tenantId,
+            kind: 'RESCHEDULED',
+            fromValue: `${existing.startMinutes}`,
+            toValue: `${newDate} ${newTime}`,
+            actorSource: actor.actorSource ?? (existing.origin === 'AI' ? 'IA' : 'Painel'),
+            ...(actor.actorUserId ? { actorUserId: actor.actorUserId } : {}),
+          },
+        },
+      },
+    });
+
+    return {
+      id: created.id,
+      date: newDate,
+      time: newTime,
+      professionalName: existing.professional?.name ?? null,
+    };
+  }).catch((error: unknown) => {
+    if (error instanceof SlotTakenError) {
+      return { taken: true as const };
+    }
+    if (isUniqueViolation(error)) {
+      return { taken: true as const };
+    }
+    throw error;
+  });
+
+  if (outcome === null) return { ok: false, error: 'agendamento não encontrado' };
+  if ('taken' in outcome) return { ok: false, error: 'esse horário acabou de ser ocupado' };
+  const result = outcome;
+
+  try {
+    await prisma.notification.deleteMany({ where: { appointmentId, tenantId } });
+  } catch (error) {
+    console.warn('[agenda] falha ao apagar notificação da remarcação:', error);
+  }
+  await createAppointmentNotificationAndAudit(tenantId, {
+    appointmentId: result.id,
+    date: result.date,
+    time: result.time,
+    professionalName: result.professionalName,
+  });
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action: 'appointment.reschedule',
+        tenantId,
+        metadata: { appointmentId, newAppointmentId: result.id },
+      },
+    });
+  } catch (error) {
+    console.warn('[agenda] falha ao auditar remarcação:', error);
+  }
+  return { ok: true, appointmentId: result.id, date: result.date, time: result.time };
+}
+
+export const APPOINTMENT_STATUS_KEYS = [
+  'PENDING',
+  'CONFIRMED',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'CANCELLED',
+  'NO_SHOW',
+] as const;
+
+export type AppointmentStatusKey = (typeof APPOINTMENT_STATUS_KEYS)[number];
+
+export type UpdateAppointmentStatusResult =
+  { ok: true; changed: boolean; status: AppointmentStatusKey } | { ok: false; error: string };
+
+/**
+ * Transição de status de um agendamento (painel). CANCELLED é terminal:
+ * não muda de status (cancelar usa cancelAppointment). A mesma transição
+ * é no-op (changed: false). Histórico registra STATUS_CHANGED de→para.
+ */
+export async function updateAppointmentStatus(
+  tenantId: string,
+  appointmentId: string,
+  status: AppointmentStatusKey,
+  actor: AppointmentActor = {},
+): Promise<UpdateAppointmentStatusResult> {
+  const existing = await prisma.appointment.findFirst({
+    where: { id: appointmentId, tenantId },
+    select: { id: true, status: true },
+  });
+  if (!existing) return { ok: false, error: 'agendamento não encontrado' };
+  if (existing.status === 'CANCELLED') {
+    return { ok: false, error: 'agendamento cancelado não muda de status' };
+  }
+  if (existing.status === status) return { ok: true, changed: false, status };
+
+  await prisma.appointment.update({
+    where: { id: appointmentId },
+    data: {
+      status,
+      history: {
+        create: {
+          tenantId,
+          kind: 'STATUS_CHANGED',
+          fromValue: existing.status,
+          toValue: status,
+          ...(actor.actorSource ? { actorSource: actor.actorSource } : {}),
+          ...(actor.actorUserId ? { actorUserId: actor.actorUserId } : {}),
+        },
+      },
+    },
+  });
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action: 'appointment.status',
+        tenantId,
+        metadata: { appointmentId, from: existing.status, to: status },
+      },
+    });
+  } catch (error) {
+    console.warn('[agenda] falha ao auditar mudança de status:', error);
+  }
+  return { ok: true, changed: true, status };
 }
 
 // ─── Agendamento de campanhas de WhatsApp (Fase 9) ─────────────────
@@ -695,26 +1446,32 @@ export type UpcomingAppointmentView = {
   id: string;
   date: string;
   startMinutes: number;
+  durationMinutes: number;
+  status: string;
+  origin: string;
   contactName: string | null;
+  contactPhone: string | null;
   serviceName: string | null;
   professionalName: string | null;
   /** Nome do cliente em texto livre quando não há contato vinculado. */
   notes: string | null;
+  clientPhone: string | null;
 };
 
-/** Próximos agendamentos (a partir de hoje, Brasil) para a página da
- * agenda — contato/serviço/profissional resolvidos por join. */
+/** Próximos agendamentos (a partir de hoje, Brasil, excluindo
+ * cancelados) para a página da agenda — contato/serviço/profissional
+ * resolvidos por join. */
 export async function getUpcomingAppointments(
   tenantId: string,
   limit = 50,
 ): Promise<UpcomingAppointmentView[]> {
   const today = getBrazilDateParts().date;
   const rows = await prisma.appointment.findMany({
-    where: { tenantId, date: { gte: today } },
+    where: { tenantId, date: { gte: today }, status: { not: 'CANCELLED' } },
     orderBy: [{ date: 'asc' }, { startMinutes: 'asc' }],
     take: limit,
     include: {
-      contact: { select: { name: true } },
+      contact: { select: { name: true, phone: true } },
       service: { select: { name: true } },
       professional: { select: { name: true } },
     },
@@ -723,9 +1480,14 @@ export async function getUpcomingAppointments(
     id: row.id,
     date: row.date,
     startMinutes: row.startMinutes,
+    durationMinutes: row.durationMinutes,
+    status: row.status,
+    origin: row.origin,
     contactName: row.contact?.name ?? null,
+    contactPhone: row.contact?.phone ?? null,
     serviceName: row.service?.name ?? null,
     professionalName: row.professional?.name ?? null,
     notes: row.notes,
+    clientPhone: row.clientPhone,
   }));
 }

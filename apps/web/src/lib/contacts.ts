@@ -160,6 +160,29 @@ export const getContactsPage = cache(
   },
 );
 
+/**
+ * Busca rápida de contatos para o seletor de cliente (ex.: formulário de
+ * agendamento). Nome ou telefone, máximo 10 — o próprio form pode criar
+ * um contato novo. Escopado por tenant (anti-IDOR).
+ */
+export async function searchContacts(
+  tenantId: string,
+  query: string,
+  limit = 10,
+): Promise<Array<{ id: string; name: string; phone: string | null }>> {
+  const q = query.trim().slice(0, 100);
+  const where: Record<string, unknown> = { tenantId };
+  if (q.length > 0) {
+    where.OR = [{ name: { contains: q, mode: 'insensitive' } }, { phone: { contains: q } }];
+  }
+  return prisma.contact.findMany({
+    where,
+    orderBy: { createdAt: 'desc' },
+    take: Math.min(Math.max(limit, 1), 20),
+    select: { id: true, name: true, phone: true },
+  });
+}
+
 /** Detalhe do contato — SEMPRE filtrado por tenant (isolamento). */
 export const getContactForTenant = cache(
   async (tenantId: string, contactId: string): Promise<ContactDetail | null> => {

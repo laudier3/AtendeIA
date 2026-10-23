@@ -141,11 +141,13 @@ describe('bookAppointment', () => {
     expect(audit[0]?.metadata).toEqual({ appointmentId: result.appointmentId, source: 'panel' });
   });
 
-  it('double-booking no MESMO slot (P2002) → recusa com mensagem clara', async () => {
+  it('double-booking no MESMO slot → recusa com mensagem clara', async () => {
     const first = await bookAppointment(tenantId, { date: SATURDAY, time: '14:30' }, NOW);
     const second = await bookAppointment(tenantId, { date: SATURDAY, time: '14:30' }, NOW);
     expect(first.ok).toBe(true);
-    expect(second).toEqual({ ok: false, error: 'esse horário acabou de ser ocupado' });
+    // Sequencial: a pré-checagem vê o primeiro JÁ gravado (a mensagem de
+    // "corrida" fica para o caso simultâneo — coberto em outro teste).
+    expect(second).toEqual({ ok: false, error: 'esse horário não está disponível' });
 
     const count = await prisma.appointment.count({
       where: { tenantId, date: SATURDAY, startMinutes: 870 },
@@ -233,10 +235,15 @@ describe('getUpcomingAppointments (hoje real)', () => {
       id: future.id,
       date: futureDate,
       startMinutes: 600,
+      durationMinutes: 30,
+      status: 'CONFIRMED',
+      origin: 'PANEL',
       contactName: 'Cliente Agenda',
+      contactPhone: contact.phone,
       serviceName: 'Consulta',
       professionalName: null,
       notes: null,
+      clientPhone: null,
     });
     expect(upcoming.some((row) => row.id === past.id)).toBe(false);
   });

@@ -15,6 +15,7 @@ import { prisma } from '@smartatende/database';
 import { buildAgentToolSet, executeAgentTool, hasAgentKnowledge } from '@/lib/ai/agent-tools';
 import {
   addDaysToDate,
+  getAvailableSlots,
   getBrazilDateParts,
   WEEKDAY_LABELS_PT,
   weekdayOfDate,
@@ -61,7 +62,7 @@ beforeAll(async () => {
   conversationId = conversation.id;
 
   const service = await prisma.service.create({
-    data: { tenantId, name: 'Corte de cabelo', priceCents: 5000, durationMinutes: 40 },
+    data: { tenantId, name: 'Corte de cabelo', priceCents: 5000, durationMinutes: 30 },
   });
   serviceId = service.id;
 
@@ -166,7 +167,8 @@ describe('book_appointment (com ctx da conversa)', () => {
       await executeAgentTool(tenantId, 'book_appointment', { date: bookDate, time: '08:00' }),
     ) as { sucesso: boolean; erro: string; horarios_disponiveis: string[] };
     expect(json.sucesso).toBe(false);
-    expect(json.erro).toBe('esse horário acabou de ser ocupado');
+    // Sequencial: a pré-checagem vê o primeiro já gravado.
+    expect(json.erro).toBe('esse horário não está disponível');
     expect(json.horarios_disponiveis).toEqual(['08:30', '09:00', '09:30']);
   });
 
@@ -220,7 +222,13 @@ describe('get_upcoming_appointments / cancel / reschedule (evolução da IA)', (
     };
     expect(json.total).toBeGreaterThanOrEqual(1);
     const own = json.agendamentos.find((a) => a.horario === '08:00');
-    expect(own).toEqual({ data: bookDate, horario: '08:00', servico: 'Corte de cabelo' });
+    expect(own).toEqual({
+      data: bookDate,
+      horario: '08:00',
+      status: 'CONFIRMED',
+      duracao_min: 30,
+      servico: 'Corte de cabelo',
+    });
 
     // args forjados (outro contactId) não mudam nada: o vínculo vem do ctx.
     const otherContact = await prisma.contact.create({
@@ -280,7 +288,7 @@ describe('get_upcoming_appointments / cancel / reschedule (evolução da IA)', (
     expect(json.erro).toContain('vínculo');
   });
 
-  it('cancelar: só o agendamento do próprio cliente; notificação e linha somem; audit appointment.cancel', async () => {
+  it('cancelar: só o agendamento do próprio cliente; linha vira CANCELLED (histórico), notificação some e o slot volta aos livres; audit appointment.cancel', async () => {
     // Reserva 08:30 para a Ana pela tool e cancela em seguida.
     const booked = JSON.parse(
       await executeAgentTool(
@@ -308,9 +316,15 @@ describe('get_upcoming_appointments / cancel / reschedule (evolução da IA)', (
     ) as { sucesso: boolean; mensagem: string };
     expect(json.sucesso).toBe(true);
     expect(json.mensagem).toContain('cancelado');
-    expect(
-      await prisma.appointment.count({ where: { tenantId, date: bookDate, startMinutes: 510 } }),
-    ).toBe(0);
+    // Cancelamento é SUAVE: a linha fica (histórico) com status CANCELLED
+    // e o slot volta aos livres — a pré-checagem ignora cancelados.
+    const canceledRow = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId, date: bookDate, startMinutes: 510 },
+    });
+    expect(canceledRow.status).toBe('CANCELLED');
+    expect(canceledRow.canceledAt).not.toBeNull();
+    const freeSlots = await getAvailableSlots(tenantId, bookDate, {});
+    expect(freeSlots).toContain('08:30');
     expect(await prisma.notification.count({ where: { appointmentId: row.id } })).toBe(0);
 
     const cancelAudit = await prisma.auditLog.findFirst({
@@ -368,8 +382,11 @@ describe('get_upcoming_appointments / cancel / reschedule (evolução da IA)', (
       { date: bookDate, time: '08:30', service: 'corte' },
       ctx(),
     );
+    // A linha deste teste (08:30 pode ter outra linha CANCELLADA de teste
+    // anterior — cancelamento é suave e mantém o histórico).
     const old = await prisma.appointment.findFirstOrThrow({
       where: { tenantId, date: bookDate, startMinutes: 510 },
+      orderBy: { createdAt: 'desc' },
     });
 
     const json = JSON.parse(
@@ -392,9 +409,16 @@ describe('get_upcoming_appointments / cancel / reschedule (evolução da IA)', (
     expect(json.nova_data).toBe(bookDate);
     expect(json.novo_horario).toBe('09:30');
 
-    expect(
-      await prisma.appointment.count({ where: { tenantId, date: bookDate, startMinutes: 510 } }),
-    ).toBe(0);
+    // O antigo vira CANCELLED com histórico RESCHEDULED (cancelamento
+    // suave) e o novo nasce no slot 09:30 preservando contato/serviço.
+    const oldCanceled = await prisma.appointment.findUniqueOrThrow({
+      where: { id: old.id },
+    });
+    expect(oldCanceled.status).toBe('CANCELLED');
+    const oldHistory = await prisma.appointmentHistory.findFirst({
+      where: { appointmentId: old.id, kind: 'RESCHEDULED' },
+    });
+    expect(oldHistory).not.toBeNull();
     const moved = await prisma.appointment.findFirstOrThrow({
       where: { tenantId, date: bookDate, startMinutes: 570 },
     });

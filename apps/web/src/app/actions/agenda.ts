@@ -13,16 +13,22 @@ import {
 import {
   bookAppointment,
   cancelAppointment,
+  rescheduleAppointment,
+  saveAgendaSettings,
   saveAvailabilityWindows,
   saveProfessionalWindows,
+  updateAppointmentStatus,
 } from '@/lib/agenda/scheduling-core';
 import {
   createProfessional,
   createProfessionalBlock,
+  createTenantBlock,
   deleteProfessionalBlock,
+  deleteTenantBlock,
   ProfessionalBlockError,
   ProfessionalLimitReachedError,
   ProfessionalNameTakenError,
+  TenantBlockError,
   updateProfessional,
 } from '@/lib/agenda/professionals';
 import { NoActiveSubscriptionError } from '@/lib/subscription-core';
@@ -89,7 +95,7 @@ export async function saveAvailabilityAction(
     return { ok: false, message: GENERIC_SAVE_ERROR };
   }
 
-  revalidatePath('/painel/agenda');
+  revalidatePath('/painel/agenda', 'layout');
   return { ok: true, message: 'Grade salva. A IA já oferece esses horários no atendimento.' };
 }
 
@@ -114,11 +120,15 @@ export async function cancelAppointmentAction(
     return { message: 'Agendamento inválido.' };
   }
 
-  // cancelAppointment audita (appointment.cancel) e apaga a notificação.
-  const deleted = await cancelAppointment(user.tenant.id, id);
+  // cancelAppointment audita (appointment.cancel), apaga a notificação e
+  // faz cancelamento SUAVE (a linha fica com status CANCELLED no histórico).
+  const deleted = await cancelAppointment(user.tenant.id, id, {
+    actorUserId: user.id,
+    actorSource: 'Painel',
+  });
   if (!deleted) return { message: 'Agendamento não encontrado.' };
 
-  revalidatePath('/painel/agenda');
+  revalidatePath('/painel/agenda', 'layout');
   return { ok: true, message: 'Agendamento cancelado e o horário liberado.' };
 }
 
@@ -163,9 +173,58 @@ function parseUuidListOrKeep(raw: FormDataEntryValue | null): string[] | undefin
   }
 }
 
+/** Texto opcional curto (avatar/descrição/observações). '' = null na lib. */
+const optionalTextField = (max: number, label: string) =>
+  z.string().trim().max(max, `${label} muito longo (máx. ${max}).`).optional();
+
+/** Duração de atendimento: 30–720, múltiplo de 30 (grade de 30 min). */
+const durationMinutesSchema = z
+  .string()
+  .refine((value) => value !== '' && /^\d+$/.test(value), { message: 'Duração inválida.' })
+  .transform(Number)
+  .refine((value) => value >= 30 && value <= 720, {
+    message: 'Duração precisa ser de 30 a 720 minutos.',
+  })
+  .refine((value) => value % 30 === 0, {
+    message: 'Duração precisa ser múltipla de 30 minutos.',
+  });
+
+/** Intervalo entre atendimentos: 0–240 min. */
+const gapMinutesSchema = z
+  .string()
+  .refine((value) => value !== '' && /^\d+$/.test(value), { message: 'Intervalo inválido.' })
+  .transform(Number)
+  .refine((value) => value >= 0 && value <= 240, {
+    message: 'Intervalo precisa ser de 0 a 240 minutos.',
+  });
+
+/** Duração/intervalo OPCIONAIS (vazio = usa a configuração da agenda). */
+function parseOptionalNumber(
+  raw: FormDataEntryValue | null,
+  schema: typeof durationMinutesSchema | typeof gapMinutesSchema,
+): number | undefined | 'invalid' {
+  if (raw === null) return undefined;
+  if (String(raw).trim() === '') return undefined;
+  const parsed = schema.safeParse(String(raw));
+  if (!parsed.success) return 'invalid';
+  return parsed.data;
+}
+
 const professionalCreateSchema = z.object({
   name: z.string().trim().min(1, 'Informe o nome.').max(80, 'Nome muito longo (máx. 80).'),
   role: z.string().trim().max(80, 'Cargo muito longo (máx. 80).').optional(),
+  avatarUrl: z.string().trim().max(500, 'URL da foto muito longa (máx. 500).').optional(),
+  description: z.string().trim().max(1000, 'Apresentação muito longa (máx. 1000).').optional(),
+  phone: z.string().trim().max(30, 'Telefone muito longo (máx. 30).').optional(),
+  email: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || z.string().email().safeParse(value).success, {
+      message: 'E-mail inválido.',
+    })
+    .max(120)
+    .optional(),
+  internalNotes: optionalTextField(1000, 'Observações internas'),
 });
 
 export async function createProfessionalAction(
@@ -179,11 +238,25 @@ export async function createProfessionalAction(
   const parsed = professionalCreateSchema.safeParse({
     name: formData.get('name'),
     role: formData.get('role') ?? '',
+    avatarUrl: formData.get('avatarUrl') ?? '',
+    description: formData.get('description') ?? '',
+    phone: formData.get('phone') ?? '',
+    email: formData.get('email') ?? '',
+    internalNotes: formData.get('internalNotes') ?? '',
   });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
 
   const serviceIds = parseUuidListOrKeep(formData.get('serviceIdsJson'));
   if (serviceIds === 'invalid') return { message: 'Serviços inválidos. Recarregue a página.' };
+  const defaultDuration = parseOptionalNumber(
+    formData.get('defaultDurationMinutes'),
+    durationMinutesSchema,
+  );
+  if (defaultDuration === 'invalid')
+    return { errors: { defaultDurationMinutes: ['Duração precisa ser múltipla de 30 (30–720).'] } };
+  const gap = parseOptionalNumber(formData.get('gapMinutes'), gapMinutesSchema);
+  if (gap === 'invalid')
+    return { errors: { gapMinutes: ['Intervalo precisa ser de 0 a 240 minutos.'] } };
 
   try {
     // Limite do plano (ativos) e assinatura são verificados na lib —
@@ -191,6 +264,13 @@ export async function createProfessionalAction(
     await createProfessional(user.tenant.id, {
       name: parsed.data.name,
       ...(parsed.data.role ? { role: parsed.data.role } : {}),
+      ...(parsed.data.avatarUrl ? { avatarUrl: parsed.data.avatarUrl } : {}),
+      ...(parsed.data.description ? { description: parsed.data.description } : {}),
+      ...(parsed.data.phone ? { phone: parsed.data.phone } : {}),
+      ...(parsed.data.email ? { email: parsed.data.email } : {}),
+      ...(parsed.data.internalNotes ? { internalNotes: parsed.data.internalNotes } : {}),
+      ...(defaultDuration !== undefined ? { defaultDurationMinutes: defaultDuration } : {}),
+      ...(gap !== undefined ? { gapMinutes: gap } : {}),
       ...(serviceIds ? { serviceIds } : {}),
     });
     await prisma.auditLog.create({
@@ -208,7 +288,7 @@ export async function createProfessionalAction(
     return { message: GENERIC_SAVE_ERROR };
   }
 
-  revalidatePath('/painel/agenda');
+  revalidatePath('/painel/agenda', 'layout');
   return { ok: true, message: 'Profissional cadastrado.' };
 }
 
@@ -222,6 +302,18 @@ const professionalUpdateSchema = z.object({
     .optional(),
   role: z.string().trim().max(80, 'Cargo muito longo (máx. 80).').optional(),
   active: z.enum(['true', 'false']).optional(),
+  avatarUrl: z.string().trim().max(500, 'URL da foto muito longa (máx. 500).').optional(),
+  description: z.string().trim().max(1000, 'Apresentação muito longa (máx. 1000).').optional(),
+  phone: z.string().trim().max(30, 'Telefone muito longo (máx. 30).').optional(),
+  email: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || z.string().email().safeParse(value).success, {
+      message: 'E-mail inválido.',
+    })
+    .max(120)
+    .optional(),
+  internalNotes: optionalTextField(1000, 'Observações internas'),
 });
 
 export async function updateProfessionalAction(
@@ -237,11 +329,25 @@ export async function updateProfessionalAction(
     name: formData.get('name') ?? undefined,
     role: formData.get('role') ?? undefined,
     active: formData.get('active') ?? undefined,
+    avatarUrl: formData.get('avatarUrl') ?? undefined,
+    description: formData.get('description') ?? undefined,
+    phone: formData.get('phone') ?? undefined,
+    email: formData.get('email') ?? undefined,
+    internalNotes: formData.get('internalNotes') ?? undefined,
   });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
 
   const serviceIds = parseUuidListOrKeep(formData.get('serviceIdsJson'));
   if (serviceIds === 'invalid') return { message: 'Serviços inválidos. Recarregue a página.' };
+  const defaultDuration = parseOptionalNumber(
+    formData.get('defaultDurationMinutes'),
+    durationMinutesSchema,
+  );
+  if (defaultDuration === 'invalid')
+    return { errors: { defaultDurationMinutes: ['Duração precisa ser múltipla de 30 (30–720).'] } };
+  const gap = parseOptionalNumber(formData.get('gapMinutes'), gapMinutesSchema);
+  if (gap === 'invalid')
+    return { errors: { gapMinutes: ['Intervalo precisa ser de 0 a 240 minutos.'] } };
 
   try {
     const updated = await updateProfessional(user.tenant.id, parsed.data.professionalId, {
@@ -250,6 +356,15 @@ export async function updateProfessionalAction(
         ? { role: parsed.data.role === '' ? null : parsed.data.role }
         : {}),
       ...(parsed.data.active !== undefined ? { active: parsed.data.active === 'true' } : {}),
+      ...(parsed.data.avatarUrl !== undefined ? { avatarUrl: parsed.data.avatarUrl } : {}),
+      ...(parsed.data.description !== undefined ? { description: parsed.data.description } : {}),
+      ...(parsed.data.phone !== undefined ? { phone: parsed.data.phone } : {}),
+      ...(parsed.data.email !== undefined ? { email: parsed.data.email } : {}),
+      ...(parsed.data.internalNotes !== undefined
+        ? { internalNotes: parsed.data.internalNotes }
+        : {}),
+      ...(defaultDuration !== undefined ? { defaultDurationMinutes: defaultDuration } : {}),
+      ...(gap !== undefined ? { gapMinutes: gap } : {}),
       ...(serviceIds !== undefined ? { serviceIds } : {}),
     });
     if (updated === null) return { message: 'Profissional não encontrado.' };
@@ -262,7 +377,7 @@ export async function updateProfessionalAction(
     return { message: GENERIC_SAVE_ERROR };
   }
 
-  revalidatePath('/painel/agenda');
+  revalidatePath('/painel/agenda', 'layout');
   return { ok: true, message: 'Profissional atualizado.' };
 }
 
@@ -311,7 +426,7 @@ export async function saveProfessionalWindowsAction(
     return { ok: false, message: GENERIC_SAVE_ERROR };
   }
 
-  revalidatePath('/painel/agenda');
+  revalidatePath('/painel/agenda', 'layout');
   return { ok: true, message: 'Grade do profissional salva.' };
 }
 
@@ -361,7 +476,7 @@ export async function saveProfessionalBlockAction(
     return { message: GENERIC_SAVE_ERROR };
   }
 
-  revalidatePath('/painel/agenda');
+  revalidatePath('/painel/agenda', 'layout');
   return { ok: true, message: 'Bloqueio salvo.' };
 }
 
@@ -385,7 +500,7 @@ export async function deleteProfessionalBlockAction(
   await prisma.auditLog.create({
     data: { action: 'agenda.professional.block.delete', userId: user.id, tenantId: user.tenant.id },
   });
-  revalidatePath('/painel/agenda');
+  revalidatePath('/painel/agenda', 'layout');
   return { ok: true, message: 'Bloqueio removido.' };
 }
 
@@ -401,11 +516,17 @@ const bookAppointmentSchema = z.object({
   clientName: z.string().trim().max(80, 'Nome muito longo (máx. 80).').optional(),
   serviceId: uuidSchema.optional(),
   professionalId: uuidSchema.optional(),
+  /** Vínculo com um contato EXISTENTE do tenant (cliente conhecido). */
+  contactId: uuidSchema.optional(),
+  clientPhone: z.string().trim().max(30, 'Telefone muito longo (máx. 30).').optional(),
+  status: z.enum(['PENDING', 'CONFIRMED']).optional(),
+  internalNotes: optionalTextField(1000, 'Observações internas'),
 });
 
 /** Agendamento manual no painel — qualquer membro do tenant. As regras de
  * negócio (grade, bloqueios, vínculo de serviço, corrida de slot) ficam na
- * lib; aqui só se valida formato e escopo (serviço do tenant — anti-IDOR). */
+ * lib; aqui só se valida formato e escopo (serviço/contato do tenant —
+ * anti-IDOR). */
 export async function bookAppointmentAction(
   _prevState: BookAppointmentState,
   formData: FormData,
@@ -419,6 +540,10 @@ export async function bookAppointmentAction(
     clientName: formData.get('clientName') ?? undefined,
     serviceId: formData.get('serviceId') || undefined,
     professionalId: formData.get('professionalId') || undefined,
+    contactId: formData.get('contactId') || undefined,
+    clientPhone: formData.get('clientPhone') ?? undefined,
+    status: formData.get('status') || undefined,
+    internalNotes: formData.get('internalNotes') ?? undefined,
   });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
 
@@ -432,13 +557,35 @@ export async function bookAppointmentAction(
     serviceName = service.name;
   }
 
+  // Contato existente tem que ser DO tenant (anti-IDOR — id de outro
+  // tenant é descartado e o agendamento segue sem vínculo).
+  if (parsed.data.contactId) {
+    const contact = await prisma.contact.findFirst({
+      where: { id: parsed.data.contactId, tenantId: user.tenant.id },
+      select: { id: true, name: true },
+    });
+    if (!contact) return { message: 'Contato inválido.' };
+  }
+
+  const duration = parseOptionalNumber(formData.get('durationMinutes'), durationMinutesSchema);
+  if (duration === 'invalid') {
+    return { errors: { durationMinutes: ['Duração precisa ser múltipla de 30 (30–720).'] } };
+  }
+
   const result = await bookAppointment(user.tenant.id, {
     date: parsed.data.date,
     time: parsed.data.time,
+    origin: 'PANEL',
     ...(parsed.data.clientName ? { clientName: parsed.data.clientName } : {}),
     ...(parsed.data.serviceId ? { serviceId: parsed.data.serviceId } : {}),
     ...(serviceName ? { serviceName } : {}),
     ...(parsed.data.professionalId ? { professionalId: parsed.data.professionalId } : {}),
+    ...(parsed.data.contactId ? { contactId: parsed.data.contactId } : {}),
+    ...(parsed.data.clientPhone ? { clientPhone: parsed.data.clientPhone } : {}),
+    ...(parsed.data.status ? { status: parsed.data.status } : {}),
+    ...(parsed.data.internalNotes ? { internalNotes: parsed.data.internalNotes } : {}),
+    ...(duration !== undefined ? { durationMinutes: duration } : {}),
+    createdById: user.id,
   });
   if (!result.ok) {
     // Mensagens da lib são frases do fluxo de IA ("essa data já passou") —
@@ -446,6 +593,242 @@ export async function bookAppointmentAction(
     return { message: result.error.charAt(0).toUpperCase() + result.error.slice(1) };
   }
 
-  revalidatePath('/painel/agenda');
-  return { ok: true, message: `Agendado para ${result.date} às ${result.time}.` };
+  revalidatePath('/painel/agenda', 'layout');
+  const pendingSuffix = parsed.data.status === 'PENDING' ? ' (aguardando confirmação)' : '';
+  return { ok: true, message: `Agendado para ${result.date} às ${result.time}${pendingSuffix}.` };
+}
+
+const rescheduleSchema = z.object({
+  appointmentId: uuidSchema,
+  newDate: dateOnlySchema,
+  newTime: z.string().regex(/^\d{2}:\d{2}$/, 'Horário inválido (use HH:MM).'),
+});
+
+/** Remarcação no painel — atômica na lib (novo slot validado e criado na
+ * mesma transação que cancela o antigo; falha deixa o original intacto). */
+export async function rescheduleAppointmentAction(
+  _prevState: BookAppointmentState,
+  formData: FormData,
+): Promise<BookAppointmentState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Seu perfil não tem permissão para remarcar agendamentos.' };
+  }
+
+  const parsed = rescheduleSchema.safeParse({
+    appointmentId: formData.get('appointmentId'),
+    newDate: formData.get('newDate'),
+    newTime: formData.get('newTime'),
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  const result = await rescheduleAppointment(
+    user.tenant.id,
+    parsed.data.appointmentId,
+    parsed.data.newDate,
+    parsed.data.newTime,
+    { actorUserId: user.id, actorSource: 'Painel' },
+  );
+  if (!result.ok) {
+    return { message: result.error.charAt(0).toUpperCase() + result.error.slice(1) };
+  }
+
+  revalidatePath('/painel/agenda', 'layout');
+  return { ok: true, message: `Remarcado para ${result.date} às ${result.time}.` };
+}
+
+const statusUpdateSchema = z.object({
+  appointmentId: uuidSchema,
+  status: z.enum(['PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'NO_SHOW']),
+});
+
+/** Transição de status no painel (CANCELLED é terminal: só via
+ * cancelamento). Histórico STATUS_CHANGED registra de→para e quem mudou. */
+export async function updateAppointmentStatusAction(
+  _prevState: BookAppointmentState,
+  formData: FormData,
+): Promise<BookAppointmentState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Seu perfil não tem permissão para alterar agendamentos.' };
+  }
+
+  const parsed = statusUpdateSchema.safeParse({
+    appointmentId: formData.get('appointmentId'),
+    status: formData.get('status'),
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  const result = await updateAppointmentStatus(
+    user.tenant.id,
+    parsed.data.appointmentId,
+    parsed.data.status,
+    { actorUserId: user.id, actorSource: 'Painel' },
+  );
+  if (!result.ok) {
+    return { message: result.error.charAt(0).toUpperCase() + result.error.slice(1) };
+  }
+
+  revalidatePath('/painel/agenda', 'layout');
+  if (!result.changed) return { ok: true, message: 'Status já era esse.' };
+  return { ok: true, message: 'Status atualizado.' };
+}
+
+// ─── Configurações da agenda (regras globais) ──────────────────────
+
+export type AgendaSettingsState = {
+  errors?: Record<string, string[] | undefined>;
+  message?: string;
+  ok?: boolean;
+};
+
+const agendaSettingsSchema = z.object({
+  defaultDurationMinutes: durationMinutesSchema,
+  defaultGapMinutes: gapMinutesSchema,
+  minLeadMinutes: z
+    .string()
+    .refine((value) => value !== '' && /^\d+$/.test(value), { message: 'Antecedência inválida.' })
+    .transform(Number)
+    .refine((value) => value >= 0 && value <= 2880, {
+      message: 'Antecedência precisa ser de 0 a 2880 minutos.',
+    }),
+  maxDaysAhead: z
+    .string()
+    .refine((value) => value !== '' && /^\d+$/.test(value), { message: 'Horizonte inválido.' })
+    .transform(Number)
+    .refine((value) => value >= 0 && value <= 365, {
+      message: 'Horizonte precisa ser de 0 a 365 dias (0 = ilimitado).',
+    }),
+  requireClientConfirmation: z.enum(['true', 'false']),
+  aiCanCancel: z.enum(['true', 'false']),
+  aiCanReschedule: z.enum(['true', 'false']),
+  aiAutoAssignProfessional: z.enum(['true', 'false']),
+  cancellationPolicy: optionalTextField(2000, 'Política de cancelamento'),
+  confirmationMessage: optionalTextField(1000, 'Mensagem de confirmação'),
+  cancellationMessage: optionalTextField(1000, 'Mensagem de cancelamento'),
+});
+
+/** Configurações da agenda do tenant (regras globais + permissões da IA). */
+export async function saveAgendaSettingsAction(
+  _prevState: AgendaSettingsState,
+  formData: FormData,
+): Promise<AgendaSettingsState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Seu perfil não tem permissão para alterar configurações.' };
+  }
+
+  const parsed = agendaSettingsSchema.safeParse({
+    defaultDurationMinutes: String(formData.get('defaultDurationMinutes') ?? ''),
+    defaultGapMinutes: String(formData.get('defaultGapMinutes') ?? ''),
+    minLeadMinutes: String(formData.get('minLeadMinutes') ?? ''),
+    maxDaysAhead: String(formData.get('maxDaysAhead') ?? ''),
+    requireClientConfirmation: String(formData.get('requireClientConfirmation') ?? 'false'),
+    aiCanCancel: String(formData.get('aiCanCancel') ?? 'true'),
+    aiCanReschedule: String(formData.get('aiCanReschedule') ?? 'true'),
+    aiAutoAssignProfessional: String(formData.get('aiAutoAssignProfessional') ?? 'true'),
+    cancellationPolicy: formData.get('cancellationPolicy') ?? '',
+    confirmationMessage: formData.get('confirmationMessage') ?? '',
+    cancellationMessage: formData.get('cancellationMessage') ?? '',
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  try {
+    await saveAgendaSettings(
+      user.tenant.id,
+      {
+        defaultDurationMinutes: parsed.data.defaultDurationMinutes,
+        defaultGapMinutes: parsed.data.defaultGapMinutes,
+        minLeadMinutes: parsed.data.minLeadMinutes,
+        maxDaysAhead: parsed.data.maxDaysAhead,
+        requireClientConfirmation: parsed.data.requireClientConfirmation === 'true',
+        aiCanCancel: parsed.data.aiCanCancel === 'true',
+        aiCanReschedule: parsed.data.aiCanReschedule === 'true',
+        aiAutoAssignProfessional: parsed.data.aiAutoAssignProfessional === 'true',
+        cancellationPolicy: parsed.data.cancellationPolicy ?? null,
+        confirmationMessage: parsed.data.confirmationMessage ?? null,
+        cancellationMessage: parsed.data.cancellationMessage ?? null,
+      },
+      user.id,
+    );
+    await prisma.auditLog.create({
+      data: { action: 'agenda.settings.update', userId: user.id, tenantId: user.tenant.id },
+    });
+  } catch (error) {
+    console.error('[painel] falha ao salvar configurações da agenda:', error);
+    return { ok: false, message: GENERIC_SAVE_ERROR };
+  }
+
+  revalidatePath('/painel/agenda', 'layout');
+  return { ok: true, message: 'Configurações da agenda salvas.' };
+}
+
+// ─── Bloqueios da EMPRESA (feriados — valem para todos) ────────────
+
+const tenantBlockSchema = z.object({
+  date: dateOnlySchema,
+  startMinutes: optionalMinutesSchema,
+  endMinutes: optionalMinutesSchema,
+  reason: z.string().trim().max(200, 'Motivo muito longo (máx. 200).').optional(),
+});
+
+export async function saveTenantBlockAction(
+  _prevState: ProfessionalActionState,
+  formData: FormData,
+): Promise<ProfessionalActionState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) return { message: PROFESSIONAL_PERMISSION_MESSAGE };
+
+  const parsed = tenantBlockSchema.safeParse({
+    date: formData.get('date'),
+    startMinutes: String(formData.get('startMinutes') ?? ''),
+    endMinutes: String(formData.get('endMinutes') ?? ''),
+    reason: formData.get('reason') ?? '',
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  try {
+    // A lib recusa bloqueio que invalidaria agendamento já marcado.
+    await createTenantBlock(user.tenant.id, {
+      date: parsed.data.date,
+      startMinutes: parsed.data.startMinutes === '' ? null : Number(parsed.data.startMinutes),
+      endMinutes: parsed.data.endMinutes === '' ? null : Number(parsed.data.endMinutes),
+      ...(parsed.data.reason ? { reason: parsed.data.reason } : {}),
+    });
+    await prisma.auditLog.create({
+      data: { action: 'agenda.tenant.block.create', userId: user.id, tenantId: user.tenant.id },
+    });
+  } catch (error) {
+    if (error instanceof TenantBlockError) return { message: error.message };
+    console.error('[painel] falha ao bloquear horário da empresa:', error);
+    return { message: GENERIC_SAVE_ERROR };
+  }
+
+  revalidatePath('/painel/agenda', 'layout');
+  return { ok: true, message: 'Bloqueio salvo.' };
+}
+
+export async function deleteTenantBlockAction(
+  _prevState: ProfessionalActionState,
+  formData: FormData,
+): Promise<ProfessionalActionState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) return { message: PROFESSIONAL_PERMISSION_MESSAGE };
+
+  const blockId = String(formData.get('blockId') ?? '');
+  if (!uuidSchema.safeParse(blockId).success) return { message: 'Bloqueio inválido.' };
+
+  const deleted = await deleteTenantBlock(user.tenant.id, blockId);
+  if (!deleted) return { message: 'Bloqueio não encontrado.' };
+
+  await prisma.auditLog.create({
+    data: { action: 'agenda.tenant.block.delete', userId: user.id, tenantId: user.tenant.id },
+  });
+  revalidatePath('/painel/agenda', 'layout');
+  return { ok: true, message: 'Bloqueio removido.' };
 }

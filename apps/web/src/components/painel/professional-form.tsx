@@ -17,8 +17,9 @@ const INPUT_CLASS =
 export type ServiceOption = { id: string; name: string };
 
 /**
- * Cadastro/edição de profissional (Feature 5). Vínculo de serviços por
- * checkboxes serializados em JSON — a action revalida os ids com Zod e a
+ * Cadastro/edição de profissional: dados básicos + foto/descrição,
+ * contato, serviços (checkboxes serializados em JSON), duração padrão,
+ * intervalo e observações internas. A action revalida os ids com Zod e a
  * lib descarta ids de outro tenant. Limite do plano e assinatura viram
  * mensagem de erro honesta (vinda da action).
  */
@@ -30,7 +31,19 @@ export function ProfessionalForm({
 }: {
   mode: 'create' | 'edit';
   services: readonly ServiceOption[];
-  professional?: { id: string; name: string; role: string | null; serviceIds: string[] };
+  professional?: {
+    id: string;
+    name: string;
+    role: string | null;
+    serviceIds: string[];
+    avatarUrl?: string | null;
+    description?: string | null;
+    phone?: string | null;
+    email?: string | null;
+    defaultDurationMinutes?: number | null;
+    gapMinutes?: number | null;
+    internalNotes?: string | null;
+  };
   onDone?: () => void;
 }) {
   const action = mode === 'create' ? createProfessionalAction : updateProfessionalAction;
@@ -90,6 +103,98 @@ export function ProfessionalForm({
             className={`${INPUT_CLASS} w-full`}
           />
         </label>
+        <label className="block">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">
+            URL da foto (opcional)
+          </span>
+          <input
+            type="url"
+            name="avatarUrl"
+            defaultValue={professional?.avatarUrl ?? ''}
+            placeholder="https://…"
+            maxLength={500}
+            className={`${INPUT_CLASS} w-full`}
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-muted-foreground">
+              Telefone (opcional)
+            </span>
+            <input
+              type="text"
+              name="phone"
+              defaultValue={professional?.phone ?? ''}
+              placeholder="(11) 99999-8888"
+              maxLength={30}
+              className={`${INPUT_CLASS} w-full`}
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-muted-foreground">
+              E-mail (opcional)
+            </span>
+            <input
+              type="email"
+              name="email"
+              defaultValue={professional?.email ?? ''}
+              placeholder="ana@clinica.com"
+              maxLength={120}
+              className={`${INPUT_CLASS} w-full`}
+            />
+          </label>
+        </div>
+      </div>
+
+      <label className="block">
+        <span className="mb-1 block text-xs font-medium text-muted-foreground">
+          Apresentação (opcional)
+        </span>
+        <textarea
+          name="description"
+          rows={2}
+          maxLength={1000}
+          defaultValue={professional?.description ?? ''}
+          placeholder="Breve descrição mostrada na escolha do profissional."
+          className={`${INPUT_CLASS} h-auto w-full resize-y py-2`}
+        />
+      </label>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">
+            Duração padrão (min)
+          </span>
+          <select
+            name="defaultDurationMinutes"
+            defaultValue={professional?.defaultDurationMinutes ?? ''}
+            className={`${INPUT_CLASS} w-full`}
+          >
+            <option value="">Usar a da agenda ({'30'})</option>
+            {[30, 60, 90, 120, 180, 240].map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">
+            Intervalo entre atendimentos (min)
+          </span>
+          <select
+            name="gapMinutes"
+            defaultValue={professional?.gapMinutes ?? ''}
+            className={`${INPUT_CLASS} w-full`}
+          >
+            <option value="">Usar o da agenda ({'0'})</option>
+            {[0, 10, 15, 30, 60].map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes === 0 ? 'Sem intervalo' : `${minutes}`}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {services.length > 0 ? (
@@ -128,10 +233,37 @@ export function ProfessionalForm({
 
       <input type="hidden" name="serviceIdsJson" value={serviceIdsJson} />
 
+      <label className="block">
+        <span className="mb-1 block text-xs font-medium text-muted-foreground">
+          Observações internas (opcional)
+        </span>
+        <textarea
+          name="internalNotes"
+          rows={2}
+          maxLength={1000}
+          defaultValue={professional?.internalNotes ?? ''}
+          placeholder="Visíveis só para a equipe — nunca para o cliente."
+          className={`${INPUT_CLASS} h-auto w-full resize-y py-2`}
+        />
+      </label>
+
       {state.message ? (
         <Banner tone={state.ok ? 'success' : 'destructive'}>{state.message}</Banner>
       ) : null}
-      {state.errors?.name?.[0] ? <Banner tone="destructive">{state.errors.name[0]}</Banner> : null}
+      {/* Nenhum erro de campo pode ficar invisível: mostra todos os campos
+          reprovados pela action (não só "name"). */}
+      {state.errors
+        ? Object.entries(state.errors)
+            .flatMap(([field, messages]) =>
+              (messages ?? []).map((message) => `${field}: ${message}`),
+            )
+            .slice(0, 3)
+            .map((message) => (
+              <Banner key={message} tone="destructive">
+                {message}
+              </Banner>
+            ))
+        : null}
 
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={isPending}>

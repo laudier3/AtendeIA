@@ -208,6 +208,38 @@ export const NotificationKind = {
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
 
 
+export const AppointmentStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  NO_SHOW: 'NO_SHOW'
+} as const
+
+export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus]
+
+
+export const AppointmentOrigin = {
+  AI: 'AI',
+  PANEL: 'PANEL',
+  INTEGRATION: 'INTEGRATION'
+} as const
+
+export type AppointmentOrigin = (typeof AppointmentOrigin)[keyof typeof AppointmentOrigin]
+
+
+export const AppointmentHistoryKind = {
+  CREATED: 'CREATED',
+  EDITED: 'EDITED',
+  RESCHEDULED: 'RESCHEDULED',
+  STATUS_CHANGED: 'STATUS_CHANGED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AppointmentHistoryKind = (typeof AppointmentHistoryKind)[keyof typeof AppointmentHistoryKind]
+
+
 export const DocumentType = {
   CPF: 'CPF',
   CNPJ: 'CNPJ'

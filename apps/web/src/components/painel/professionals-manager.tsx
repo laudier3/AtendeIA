@@ -16,6 +16,13 @@ export type ProfessionalView = {
   active: boolean;
   services: { id: string; name: string }[];
   windows: { dayOfWeek: number; startMinutes: number; endMinutes: number }[];
+  avatarUrl: string | null;
+  description: string | null;
+  phone: string | null;
+  email: string | null;
+  defaultDurationMinutes: number | null;
+  gapMinutes: number | null;
+  internalNotes: string | null;
 };
 
 /**
@@ -77,9 +84,18 @@ export function ProfessionalsManager({
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                    <UserRound className="size-5" aria-hidden="true" />
-                  </span>
+                  {professional.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={professional.avatarUrl}
+                      alt=""
+                      className="size-10 shrink-0 rounded-xl object-cover ring-1 ring-border"
+                    />
+                  ) : (
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                      <UserRound className="size-5" aria-hidden="true" />
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
                       <span className="truncate">{professional.name}</span>
@@ -146,6 +162,13 @@ export function ProfessionalsManager({
                       name: professional.name,
                       role: professional.role,
                       serviceIds: professional.services.map((service) => service.id),
+                      avatarUrl: professional.avatarUrl,
+                      description: professional.description,
+                      phone: professional.phone,
+                      email: professional.email,
+                      defaultDurationMinutes: professional.defaultDurationMinutes,
+                      gapMinutes: professional.gapMinutes,
+                      internalNotes: professional.internalNotes,
                     }}
                     onDone={() => setOpenPanel(null)}
                   />

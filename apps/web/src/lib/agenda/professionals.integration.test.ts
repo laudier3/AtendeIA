@@ -365,7 +365,8 @@ describe('agendamento por profissional', () => {
       { date: SATURDAY, time: '13:00', professionalId: anaId },
       NOW,
     );
-    expect(duplicado).toEqual({ ok: false, error: 'esse horário acabou de ser ocupado' });
+    // Sequencial: a pré-checagem vê o primeiro JÁ gravado.
+    expect(duplicado).toEqual({ ok: false, error: 'esse horário não está disponível' });
   });
 
   it('tenant com profissionais ATIVOS exige informar qual vai atender', async () => {

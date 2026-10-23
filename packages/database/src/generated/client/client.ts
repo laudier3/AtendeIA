@@ -229,15 +229,39 @@ export type AvailabilityWindow = Prisma.AvailabilityWindowModel
  */
 export type ProfessionalBlock = Prisma.ProfessionalBlockModel
 /**
+ * Model TenantBlock
+ * Bloqueio da EMPRESA (feriado, recesso, evento): vale para TODOS os
+ * profissionais e para a agenda geral. Mesmas regras de faixa do
+ * ProfessionalBlock (dia inteiro ou faixa alinhada aos 30 min).
+ */
+export type TenantBlock = Prisma.TenantBlockModel
+/**
+ * Model AppointmentHistory
+ * Histórico de mudanças de UM agendamento (quem fez o quê, quando) —
+ * exibido no detalhe do painel. `actorSource` é texto exibível ('IA',
+ * 'Painel', 'Sistema'); `actorUserId` guarda o usuário quando a mudança
+ * veio do painel. `fromValue`/`toValue` são texto livre (data/horário/
+ * status antes/depois) — nunca dados estruturados não confiáveis.
+ */
+export type AppointmentHistory = Prisma.AppointmentHistoryModel
+/**
+ * Model AgendaSettings
+ * Configurações da agenda do tenant (uma linha por tenant — getOrCreate
+ * no service layer). Regras GLOBAIS; profissionais/serviços podem
+ * substituir as que fazem sentido (duração/intervalo).
+ */
+export type AgendaSettings = Prisma.AgendaSettingsModel
+/**
  * Model Appointment
- * Agendamento confirmado (a IA marca direto — sem aprovação humana).
- * `date` é 'YYYY-MM-DD' do fuso de BRASÍLIA (nunca UTC: 23h BRT já é o dia
- * seguinte em UTC) e `startMinutes` o início do slot de 30 min. O unique
- * (tenantId, date, startMinutes, professionalId) é a proteção estrutural
- * contra double-booking em corrida; um índice parcial (raw SQL na
- * migração) cobre o caso geral com professionalId NULL (Postgres trata
- * NULLs como distintos em unique). Cancelar = DELETE (o audit log guarda
- * o histórico e o slot libera).
+ * Agendamento na agenda do tenant. `date` é 'YYYY-MM-DD' do fuso de
+ * BRASÍLIA (nunca UTC: 23h BRT já é o dia seguinte em UTC) e
+ * `startMinutes` o início (alinhado aos 30 min). A proteção estrutural
+ * contra double-booking em corrida são DOIS índices únicos PARCIAIS
+ * (raw SQL na migração — Prisma não gera índice parcial) que excluem
+ * linhas CANCELLED: (tenantId, date, startMinutes, professionalId) e o
+ * caso geral com professionalId NULL. Cancelar = SUAVE (status
+ * CANCELLED + canceledAt): o slot libera e o histórico preserva a
+ * linha; o AuditLog guarda o rastro de auditoria.
  */
 export type Appointment = Prisma.AppointmentModel
 /**

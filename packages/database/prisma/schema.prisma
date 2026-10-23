@@ -180,6 +180,34 @@ enum NotificationKind {
   APPOINTMENT_BOOKED // a IA marcou um horário com um cliente
 }
 
+/// Status de um agendamento (módulo Agenda profissional). PENDING nasce
+/// quando a empresa exige confirmação do cliente; CANCELLED é cancelamento
+/// SUAVE (a linha fica, o slot libera) — o histórico preserva o passado.
+enum AppointmentStatus {
+  PENDING // aguardando confirmação (pela empresa)
+  CONFIRMED // confirmado (estado normal ao agendar)
+  IN_PROGRESS // atendimento em andamento
+  COMPLETED // atendimento concluído
+  CANCELLED // cancelado (slot liberado, registro preservado)
+  NO_SHOW // cliente não compareceu
+}
+
+/// Origem do agendamento — quem/o que criou a reserva.
+enum AppointmentOrigin {
+  AI // IA de atendimento (WhatsApp ou chat do painel)
+  PANEL // agendamento manual pelo painel
+  INTEGRATION // integração externa (API/parceiro)
+}
+
+/// Tipo de mudança registrada no histórico de um agendamento.
+enum AppointmentHistoryKind {
+  CREATED // criação do agendamento
+  EDITED // alteração de campos (serviço, cliente, duração…)
+  RESCHEDULED // mudança de data/horário
+  STATUS_CHANGED // transição de status
+  CANCELLED // cancelamento
+}
+
 /// Tipo de documento fiscal do usuário (perfil). Sempre acompanha o
 /// número em `User.document` (dígitos apenas) — nunca armazenar máscara.
 enum DocumentType {
@@ -288,6 +316,9 @@ model Tenant {
   services            Service[]
   professionals       Professional[]
   professionalBlocks  ProfessionalBlock[]
+  tenantBlocks        TenantBlock[]
+  appointmentHistory  AppointmentHistory[]
+  agendaSettings      AgendaSettings?
   faqItems            FaqItem[]
   agentKnowledgeItems AgentKnowledgeItem[]
   aiChatConversations AiChatConversation[]
@@ -382,6 +413,10 @@ model User {
   processedPayouts        AffiliatePayout[]        @relation("PayoutProcessedBy")
   feedbacks               Feedback[]
   feedbackStatusChanges   Feedback[]               @relation("FeedbackLastStatusChangeBy")
+  createdAppointments     Appointment[]            @relation("AppointmentCreatedBy")
+  canceledAppointments    Appointment[]            @relation("AppointmentCanceledBy")
+  appointmentHistory      AppointmentHistory[]     @relation("AppointmentHistoryActor")
+  agendaSettingsUpdates   AgendaSettings[]         @relation("AgendaSettingsUpdatedBy")
   createdAt               DateTime                 @default(now())
   updatedAt               DateTime                 @updatedAt
 }
@@ -735,6 +770,20 @@ model Professional {
   tenant       Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   name         String
   role         String?
+  /// Foto/avatar do profissional (URL). Null = avatar com iniciais.
+  avatarUrl    String?
+  /// Especialidade/função em texto livre (complementa o cargo).
+  description  String?
+  phone        String?
+  email        String?
+  /// Duração padrão dos atendimentos deste profissional (min, múltiplo de
+  /// 30). Null = vale a configuração da agenda (default 30).
+  defaultDurationMinutes Int?
+  /// Intervalo entre atendimentos deste profissional (min). Null = vale a
+  /// configuração da agenda (default 0).
+  gapMinutes   Int?
+  /// Observações internas (nunca aparecem para o cliente/IA).
+  internalNotes String?
   active       Boolean              @default(true)
   services     Service[]
   windows      AvailabilityWindow[]
@@ -946,14 +995,94 @@ model ProfessionalBlock {
   @@index([tenantId, date])
 }
 
-/// Agendamento confirmado (a IA marca direto — sem aprovação humana).
-/// `date` é 'YYYY-MM-DD' do fuso de BRASÍLIA (nunca UTC: 23h BRT já é o dia
-/// seguinte em UTC) e `startMinutes` o início do slot de 30 min. O unique
-/// (tenantId, date, startMinutes, professionalId) é a proteção estrutural
-/// contra double-booking em corrida; um índice parcial (raw SQL na
-/// migração) cobre o caso geral com professionalId NULL (Postgres trata
-/// NULLs como distintos em unique). Cancelar = DELETE (o audit log guarda
-/// o histórico e o slot libera).
+/// Bloqueio da EMPRESA (feriado, recesso, evento): vale para TODOS os
+/// profissionais e para a agenda geral. Mesmas regras de faixa do
+/// ProfessionalBlock (dia inteiro ou faixa alinhada aos 30 min).
+model TenantBlock {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  date         String // 'YYYY-MM-DD' (Brasília)
+  startMinutes Int? // null = dia inteiro
+  endMinutes   Int? // null = dia inteiro
+  reason       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tenantId, date])
+}
+
+/// Histórico de mudanças de UM agendamento (quem fez o quê, quando) —
+/// exibido no detalhe do painel. `actorSource` é texto exibível ('IA',
+/// 'Painel', 'Sistema'); `actorUserId` guarda o usuário quando a mudança
+/// veio do painel. `fromValue`/`toValue` são texto livre (data/horário/
+/// status antes/depois) — nunca dados estruturados não confiáveis.
+model AppointmentHistory {
+  id            String                 @id @default(uuid()) @db.Uuid
+  tenantId      String                 @db.Uuid
+  tenant        Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  appointmentId String                 @db.Uuid
+  appointment   Appointment            @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  kind          AppointmentHistoryKind
+  fromValue     String?
+  toValue       String?
+  note          String?
+  actorSource   String? // 'IA' | 'Painel' | 'Sistema'
+  actorUserId   String?                @db.Uuid
+  actorUser     User?                  @relation("AppointmentHistoryActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  createdAt     DateTime               @default(now())
+
+  @@index([appointmentId, createdAt])
+  @@index([tenantId, createdAt])
+}
+
+/// Configurações da agenda do tenant (uma linha por tenant — getOrCreate
+/// no service layer). Regras GLOBAIS; profissionais/serviços podem
+/// substituir as que fazem sentido (duração/intervalo).
+model AgendaSettings {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @unique @db.Uuid
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// Fuso dos agendamentos. Hoje o sistema é Brasília; o campo existe
+  /// para o futuro (a validação continua usando America/Sao_Paulo).
+  timezone    String   @default("America/Sao_Paulo")
+  /// Duração padrão de um atendimento sem serviço/profissional (min).
+  defaultDurationMinutes Int @default(30)
+  /// Intervalo padrão entre atendimentos (min, 0 = sem intervalo).
+  defaultGapMinutes      Int @default(0)
+  /// Antecedência mínima para reservar (min): 0 = pode marcar para já.
+  minLeadMinutes         Int @default(0)
+  /// Quantos dias à frente o cliente pode agendar (0 = ilimitado).
+  maxDaysAhead           Int @default(0)
+  /// Agendamentos da IA nascem PENDING (aguardando confirmação da
+  /// empresa) em vez de confirmados na hora.
+  requireClientConfirmation Boolean @default(false)
+  /// A IA pode cancelar agendamentos do cliente (cancel_appointment).
+  aiCanCancel          Boolean @default(true)
+  /// A IA pode remarcar agendamentos do cliente (reschedule_appointment).
+  aiCanReschedule      Boolean @default(true)
+  /// Cliente sem profissional escolhido → a IA escolhe um elegível.
+  aiAutoAssignProfessional Boolean @default(true)
+  /// Política de cancelamento/reagendamento exibida ao cliente pela IA.
+  cancellationPolicy   String?
+  /// Mensagem extra enviada pela IA ao confirmar um agendamento.
+  confirmationMessage  String?
+  /// Mensagem extra enviada pela IA ao cancelar um agendamento.
+  cancellationMessage  String?
+  updatedAt            DateTime @updatedAt
+  updatedById          String?  @db.Uuid
+  updatedBy            User?    @relation("AgendaSettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+/// Agendamento na agenda do tenant. `date` é 'YYYY-MM-DD' do fuso de
+/// BRASÍLIA (nunca UTC: 23h BRT já é o dia seguinte em UTC) e
+/// `startMinutes` o início (alinhado aos 30 min). A proteção estrutural
+/// contra double-booking em corrida são DOIS índices únicos PARCIAIS
+/// (raw SQL na migração — Prisma não gera índice parcial) que excluem
+/// linhas CANCELLED: (tenantId, date, startMinutes, professionalId) e o
+/// caso geral com professionalId NULL. Cancelar = SUAVE (status
+/// CANCELLED + canceledAt): o slot libera e o histórico preserva a
+/// linha; o AuditLog guarda o rastro de auditoria.
 model Appointment {
   id             String         @id @default(uuid()) @db.Uuid
   tenantId       String         @db.Uuid
@@ -967,15 +1096,32 @@ model Appointment {
   professionalId String?        @db.Uuid
   professional   Professional?  @relation(fields: [professionalId], references: [id], onDelete: SetNull)
   date           String // 'YYYY-MM-DD' (Brasília)
-  startMinutes   Int // início do slot de 30 min
-  notes          String? // serviço/nome do cliente em texto livre para a lista
+  startMinutes   Int // início do slot (alinhado aos 30 min)
+  /// Duração do atendimento em minutos (múltiplo de 30; default da
+  /// agenda quando sem serviço/profissional).
+  durationMinutes Int          @default(30)
+  status          AppointmentStatus @default(CONFIRMED)
+  origin          AppointmentOrigin @default(PANEL)
+  /// Telefone do cliente quando o agendamento não tem contato vinculado.
+  clientPhone     String?
+  /// Nome do cliente/serviço em texto livre para exibição.
+  notes          String?
+  /// Observações INTERNAS do atendimento (nunca exibidas à IA/cliente).
+  internalNotes  String?
+  createdById    String?        @db.Uuid
+  createdBy      User?          @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  canceledAt     DateTime?
+  canceledById   String?        @db.Uuid
+  canceledBy     User?          @relation("AppointmentCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
   notifications  Notification[]
+  history        AppointmentHistory[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
-  @@unique([tenantId, date, startMinutes, professionalId])
+  @@index([tenantId, date, startMinutes, professionalId])
   @@index([tenantId, date])
   @@index([tenantId, date, professionalId])
+  @@index([tenantId, status, date])
 }
 
 /// Notificação do sino do painel que NÃO é conversa (hoje: agendamento feito

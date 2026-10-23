@@ -15,6 +15,8 @@ import {
   getBrazilDateParts,
   getNextAvailableSlots,
   minutesToTimeLabel,
+  readAgendaSettings,
+  rescheduleAppointment,
   timeLabelToMinutes,
   WEEKDAY_LABELS_PT,
   weekdayOfDate,
@@ -83,7 +85,7 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
     function: {
       name: 'get_available_slots',
       description:
-        'Consulta a agenda da empresa e retorna os horários disponíveis para agendamento (fuso de Brasília). Use SEMPRE antes de oferecer QUALQUER horário ao cliente. Nunca invente horários. Se a empresa atende por profissionais e o cliente escolheu um, informe o nome em professional.',
+        'Consulta a agenda da empresa e retorna os horários disponíveis para agendamento (fuso de Brasília). Use SEMPRE antes de oferecer QUALQUER horário ao cliente. Nunca invente horários. Se a empresa atende por profissionais e o cliente escolheu um, informe o nome em professional. Se o cliente escolheu um serviço, informe o nome em service (os horários passam a caber a duração do serviço).',
       parameters: {
         type: 'object',
         properties: {
@@ -96,6 +98,11 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
             type: 'string',
             description:
               'Nome do profissional escolhido pelo cliente (use list_professionals antes). Opcional: sem ele e havendo profissionais cadastrados, a resposta lista os profissionais.',
+          },
+          service: {
+            type: 'string',
+            description:
+              'Nome do serviço desejado (use get_services antes). Opcional: filtra pelos profissionais que atendem o serviço e pelos horários que cabem a duração dele.',
           },
         },
         additionalProperties: false,
@@ -145,8 +152,31 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
     function: {
       name: 'get_upcoming_appointments',
       description:
-        'Lista os próximos agendamentos do CLIENTE desta conversa (fuso de Brasília). Use ANTES de cancelar ou remarcar — o cliente pode ter mais de um agendamento.',
+        'Lista os próximos agendamentos do CLIENTE desta conversa (fuso de Brasília), com status e duração. Use ANTES de cancelar ou remarcar — o cliente pode ter mais de um agendamento.',
       parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_appointment_details',
+      description:
+        'Retorna os DETALHES de um agendamento do CLIENTE desta conversa na data e horário indicados (status, serviço, profissional, duração). Use para informar ao cliente a situação do agendamento dele.',
+      parameters: {
+        type: 'object',
+        properties: {
+          date: {
+            type: 'string',
+            description: 'Data do agendamento, no formato YYYY-MM-DD.',
+          },
+          time: {
+            type: 'string',
+            description: 'Horário do agendamento, no formato HH:MM (ex.: 14:30).',
+          },
+        },
+        required: ['date', 'time'],
+        additionalProperties: false,
+      },
     },
   },
   {
@@ -225,9 +255,11 @@ export function sanitizeToolArgs(
       typeof args['date'] === 'string' && DATE_PATTERN.test(args['date']) ? args['date'] : '';
     const professional =
       typeof args['professional'] === 'string' ? args['professional'].trim().slice(0, 120) : '';
+    const service = typeof args['service'] === 'string' ? args['service'].trim().slice(0, 120) : '';
     const result: Record<string, unknown> = {};
     if (date) result['date'] = date;
     if (professional) result['professional'] = professional;
+    if (service) result['service'] = service;
     return result;
   }
   if (name === 'book_appointment') {
@@ -248,7 +280,7 @@ export function sanitizeToolArgs(
     if (professional) result['professional'] = professional;
     return result;
   }
-  if (name === 'cancel_appointment') {
+  if (name === 'cancel_appointment' || name === 'get_appointment_details') {
     const date =
       typeof args['date'] === 'string' && DATE_PATTERN.test(args['date']) ? args['date'] : '';
     const time =
@@ -407,12 +439,14 @@ async function runListProfessionals(tenantId: string): Promise<ToolResult> {
 /** Horários livres: com data → só aquele dia; sem data → próximos dias
  * agrupados (o LLM não faz aritmética de datas — recebe tudo pronto).
  * Com `professional`, os horários são os DO profissional (grade própria
- * com fallback geral + bloqueios). Empresa com profissionais exige a
- * escolha — a resposta traz a lista para o LLM perguntar ao cliente. */
+ * com fallback geral + bloqueios). Com `service`, só entram horários que
+ * CABEM a duração do serviço. Empresa com profissionais exige a escolha —
+ * a resposta traz a lista para o LLM perguntar ao cliente. */
 async function runGetAvailableSlots(
   tenantId: string,
   date?: string,
   professional?: string,
+  service?: string,
 ): Promise<ToolResult> {
   let professionalId: string | undefined;
   if (professional) {
@@ -426,6 +460,23 @@ async function runGetAvailableSlots(
       };
     }
     professionalId = resolved.id;
+  }
+
+  // Serviço pelo NOME → duração (o modelo não conhece ids); a duração do
+  // serviço define o tamanho do slot a encaixar.
+  let serviceDuration: number | undefined;
+  if (service) {
+    const resolved = await prisma.service.findFirst({
+      where: { tenantId, active: true, name: { contains: service, mode: 'insensitive' } },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      select: { durationMinutes: true },
+    });
+    if (!resolved) {
+      return {
+        json: JSON.stringify({ sucesso: false, erro: `serviço "${service}" não encontrado` }),
+      };
+    }
+    if (resolved.durationMinutes !== null) serviceDuration = resolved.durationMinutes;
   }
 
   // Sem profissional informado e a empresa atende por profissionais, a
@@ -444,9 +495,13 @@ async function runGetAvailableSlots(
     };
   }
 
+  const slotOpts = {
+    ...(serviceDuration !== undefined ? { durationMinutes: serviceDuration } : {}),
+  };
   if (date) {
     const horarios = await getAvailableSlots(tenantId, date, {
       ...(professionalId ? { professionalId } : {}),
+      ...slotOpts,
     });
     return {
       json: JSON.stringify({
@@ -459,6 +514,7 @@ async function runGetAvailableSlots(
   }
   const days = await getNextAvailableSlots(tenantId, 3, {
     ...(professionalId ? { professionalId } : {}),
+    ...slotOpts,
   });
   return {
     json: JSON.stringify({
@@ -515,23 +571,27 @@ async function runBookAppointment(
   // maiúsculas; sem match o agendamento segue sem serviço.
   let serviceId: string | undefined;
   let serviceName: string | undefined;
+  let serviceDuration: number | undefined;
   if (args.service) {
     const service = await prisma.service.findFirst({
       where: { tenantId, active: true, name: { contains: args.service, mode: 'insensitive' } },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      select: { id: true, name: true },
+      select: { id: true, name: true, durationMinutes: true },
     });
     if (service) {
       serviceId = service.id;
       serviceName = service.name;
+      if (service.durationMinutes !== null) serviceDuration = service.durationMinutes;
     }
   }
 
   const clientName = ctx.contactName ?? args.client_name;
   const serviceLabel = serviceName ?? args.service;
+  const settings = await readAgendaSettings(tenantId);
   const result = await bookAppointment(tenantId, {
     date: args.date,
     time: args.time,
+    origin: 'AI',
     ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
     ...(ctx.conversationId ? { conversationId: ctx.conversationId } : {}),
     ...(serviceId ? { serviceId } : {}),
@@ -543,6 +603,7 @@ async function runBookAppointment(
   if (!result.ok) {
     const horarios = await getAvailableSlots(tenantId, args.date, {
       ...(professionalId ? { professionalId } : {}),
+      ...(serviceDuration !== undefined ? { durationMinutes: serviceDuration } : {}),
     });
     return {
       json: JSON.stringify({
@@ -552,19 +613,35 @@ async function runBookAppointment(
       }),
     };
   }
+  // Empresa exige confirmação → o agendamento nasce PENDING e o cliente
+  // precisa saber que ainda não está garantido (sem falsa confirmação).
+  if (settings.requireClientConfirmation) {
+    return {
+      json: JSON.stringify({
+        sucesso: true,
+        data: result.date,
+        horario: result.time,
+        status: 'PENDENTE',
+        mensagem: `Horário ${result.time} do dia ${formatBrazilDate(result.date)} solicitado. A empresa ainda vai confirmar o agendamento.`,
+      }),
+    };
+  }
   return {
     json: JSON.stringify({
       sucesso: true,
       data: result.date,
       horario: result.time,
+      status: 'CONFIRMADO',
       mensagem: `Horário ${result.time} do dia ${formatBrazilDate(result.date)} confirmado.`,
     }),
   };
 }
 
-/** Localiza o agendamento do CLIENTE da conversa por data+horário. Sem
- * ctx.contactId (chat do painel) o escopo é o slot do tenant — o chat
- * não tem vínculo de contato (mesma semântica do bookAppointment). */
+/** Localiza o agendamento do CLIENTE da conversa por data+horário
+ * (cancelados ficam de fora — cancelar/remarcar/detalhar só agem em
+ * agendamentos vivos). Sem ctx.contactId (chat do painel) o escopo é o
+ * slot do tenant — o chat não tem vínculo de contato (mesma semântica do
+ * bookAppointment). */
 async function findClientAppointment(
   tenantId: string,
   ctx: AgentToolContext,
@@ -575,17 +652,42 @@ async function findClientAppointment(
   serviceId: string | null;
   professionalId: string | null;
   notes: string | null;
+  status: string;
+  durationMinutes: number;
+  serviceName: string | null;
+  professionalName: string | null;
 } | null> {
   const startMinutes = timeLabelToMinutes(time);
-  return prisma.appointment.findFirst({
+  const row = await prisma.appointment.findFirst({
     where: {
       tenantId,
       date,
       startMinutes,
+      status: { not: 'CANCELLED' },
       ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
     },
-    select: { id: true, serviceId: true, professionalId: true, notes: true },
+    select: {
+      id: true,
+      serviceId: true,
+      professionalId: true,
+      notes: true,
+      status: true,
+      durationMinutes: true,
+      service: { select: { name: true } },
+      professional: { select: { name: true } },
+    },
   });
+  if (!row) return null;
+  return {
+    id: row.id,
+    serviceId: row.serviceId,
+    professionalId: row.professionalId,
+    notes: row.notes,
+    status: row.status,
+    durationMinutes: row.durationMinutes,
+    serviceName: row.service?.name ?? null,
+    professionalName: row.professional?.name ?? null,
+  };
 }
 
 /** Próximos agendamentos do CLIENTE da conversa (a partir de hoje,
@@ -605,11 +707,18 @@ async function runGetUpcomingAppointments(
   }
   const today = getBrazilDateParts().date;
   const rows = await prisma.appointment.findMany({
-    where: { tenantId, contactId: ctx.contactId, date: { gte: today } },
+    where: {
+      tenantId,
+      contactId: ctx.contactId,
+      date: { gte: today },
+      status: { not: 'CANCELLED' },
+    },
     orderBy: [{ date: 'asc' }, { startMinutes: 'asc' }],
     select: {
       date: true,
       startMinutes: true,
+      status: true,
+      durationMinutes: true,
       service: { select: { name: true } },
       professional: { select: { name: true } },
     },
@@ -620,6 +729,8 @@ async function runGetUpcomingAppointments(
       agendamentos: rows.map((row) => ({
         data: row.date,
         horario: minutesToTimeLabel(row.startMinutes),
+        status: row.status,
+        duracao_min: row.durationMinutes,
         ...(row.service?.name ? { servico: row.service.name } : {}),
         ...(row.professional?.name ? { profissional: row.professional.name } : {}),
       })),
@@ -629,8 +740,122 @@ async function runGetUpcomingAppointments(
 }
 
 /** Cancela o agendamento do cliente no horário indicado — só o DELE
- * (where com contactId). Nunca cancela slot de outro cliente. */
+ * (where com contactId). Nunca cancela slot de outro cliente. Gate das
+ * configurações: com aiCanCancel=false a IA responde que não pode (a
+ * empresa desabilitou) — nunca burla a regra do tenant. */
 async function runCancelAppointment(
+  tenantId: string,
+  ctx: AgentToolContext,
+  args: { date?: string; time?: string },
+): Promise<ToolResult> {
+  if (!args.date || !args.time) {
+    return { json: JSON.stringify({ sucesso: false, erro: 'data e horário são obrigatórios' }) };
+  }
+  const settings = await readAgendaSettings(tenantId);
+  if (!settings.aiCanCancel) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'a empresa não permite cancelamento pela IA — oriente o cliente a falar com o atendimento',
+      }),
+    };
+  }
+  const appointment = await findClientAppointment(tenantId, ctx, args.date, args.time);
+  if (!appointment) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'não há agendamento deste cliente nesse horário',
+      }),
+    };
+  }
+  const cancelled = await cancelAppointment(tenantId, appointment.id, { actorSource: 'IA' });
+  if (!cancelled) {
+    return { json: JSON.stringify({ sucesso: false, erro: 'não foi possível cancelar' }) };
+  }
+  return {
+    json: JSON.stringify({
+      sucesso: true,
+      mensagem: `Agendamento de ${formatBrazilDate(args.date)} às ${args.time} cancelado.`,
+    }),
+  };
+}
+
+/** Remarca: o NÚCLEO valida o novo slot e cria o novo agendamento na
+ * MESMA transação que cancela o antigo (rescheduleAppointment atômico) —
+ * falha no novo deixa o agendamento original INTACTO. Mantém contato/
+ * serviço/profissional do original e registra o histórico RESCHEDULED.
+ * Gate das configurações: aiCanReschedule=false → a IA não remarca. */
+async function runRescheduleAppointment(
+  tenantId: string,
+  ctx: AgentToolContext,
+  args: { date?: string; time?: string; new_date?: string; new_time?: string },
+): Promise<ToolResult> {
+  if (!args.date || !args.time || !args.new_date || !args.new_time) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'datas e horários atuais e novos são obrigatórios',
+      }),
+    };
+  }
+  const settings = await readAgendaSettings(tenantId);
+  if (!settings.aiCanReschedule) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'a empresa não permite remarcação pela IA — oriente o cliente a falar com o atendimento',
+      }),
+    };
+  }
+  const appointment = await findClientAppointment(tenantId, ctx, args.date, args.time);
+  if (!appointment) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'não há agendamento deste cliente nesse horário',
+      }),
+    };
+  }
+
+  const result = await rescheduleAppointment(
+    tenantId,
+    appointment.id,
+    args.new_date,
+    args.new_time,
+    {
+      actorSource: 'IA',
+    },
+  );
+  if (!result.ok) {
+    const horarios = await getAvailableSlots(tenantId, args.new_date, {
+      ...(appointment.professionalId ? { professionalId: appointment.professionalId } : {}),
+      durationMinutes: appointment.durationMinutes,
+    });
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: result.error,
+        horarios_disponiveis: horarios,
+      }),
+    };
+  }
+
+  return {
+    json: JSON.stringify({
+      sucesso: true,
+      data_anterior: args.date,
+      horario_anterior: args.time,
+      nova_data: result.date,
+      novo_horario: result.time,
+      mensagem: `Agendamento remarcado de ${formatBrazilDate(args.date)} ${args.time} para ${formatBrazilDate(result.date)} ${result.time}.`,
+    }),
+  };
+}
+
+/** Detalhes do agendamento do CLIENTE na data/horário — a IA informa a
+ * situação REAL (status, serviço, profissional, duração) sem inventar. */
+async function runGetAppointmentDetails(
   tenantId: string,
   ctx: AgentToolContext,
   args: { date?: string; time?: string },
@@ -647,80 +872,15 @@ async function runCancelAppointment(
       }),
     };
   }
-  const cancelled = await cancelAppointment(tenantId, appointment.id);
-  if (!cancelled) {
-    return { json: JSON.stringify({ sucesso: false, erro: 'não foi possível cancelar' }) };
-  }
   return {
     json: JSON.stringify({
       sucesso: true,
-      mensagem: `Agendamento de ${formatBrazilDate(args.date)} às ${args.time} cancelado.`,
-    }),
-  };
-}
-
-/** Remarca: reserva o NOVO horário primeiro (bookAppointment valida
- * janela/futuro e decide corrida pelo unique) e só então libera o antigo
- * — falha no novo deixa o agendamento original intacto. Mantém serviço e
- * nome do cliente do agendamento original. */
-async function runRescheduleAppointment(
-  tenantId: string,
-  ctx: AgentToolContext,
-  args: { date?: string; time?: string; new_date?: string; new_time?: string },
-): Promise<ToolResult> {
-  if (!args.date || !args.time || !args.new_date || !args.new_time) {
-    return {
-      json: JSON.stringify({
-        sucesso: false,
-        erro: 'datas e horários atuais e novos são obrigatórios',
-      }),
-    };
-  }
-  const appointment = await findClientAppointment(tenantId, ctx, args.date, args.time);
-  if (!appointment) {
-    return {
-      json: JSON.stringify({
-        sucesso: false,
-        erro: 'não há agendamento deste cliente nesse horário',
-      }),
-    };
-  }
-
-  const booked = await bookAppointment(tenantId, {
-    date: args.new_date,
-    time: args.new_time,
-    ...(ctx.contactId ? { contactId: ctx.contactId } : {}),
-    ...(ctx.conversationId ? { conversationId: ctx.conversationId } : {}),
-    ...(appointment.serviceId ? { serviceId: appointment.serviceId } : {}),
-    // Remarcar mantém o MESMO profissional (bookAppointment valida que
-    // ele segue ativo e com o slot livre na nova data).
-    ...(appointment.professionalId ? { professionalId: appointment.professionalId } : {}),
-    ...(appointment.notes && !ctx.contactId ? { clientName: appointment.notes } : {}),
-  });
-  if (!booked.ok) {
-    const horarios = await getAvailableSlots(tenantId, args.new_date, {
-      ...(appointment.professionalId ? { professionalId: appointment.professionalId } : {}),
-    });
-    return {
-      json: JSON.stringify({
-        sucesso: false,
-        erro: booked.error,
-        horarios_disponiveis: horarios,
-      }),
-    };
-  }
-
-  // Libera o agendamento ANTIGO (linha + notificação vinculada).
-  await cancelAppointment(tenantId, appointment.id);
-
-  return {
-    json: JSON.stringify({
-      sucesso: true,
-      data_anterior: args.date,
-      horario_anterior: args.time,
-      nova_data: booked.date,
-      novo_horario: booked.time,
-      mensagem: `Agendamento remarcado de ${formatBrazilDate(args.date)} ${args.time} para ${formatBrazilDate(booked.date)} ${booked.time}.`,
+      data: args.date,
+      horario: args.time,
+      status: appointment.status,
+      duracao_min: appointment.durationMinutes,
+      ...(appointment.serviceName ? { servico: appointment.serviceName } : {}),
+      ...(appointment.professionalName ? { profissional: appointment.professionalName } : {}),
     }),
   };
 }
@@ -765,6 +925,7 @@ export async function executeAgentTool(
             tenantId,
             typeof sanitized['date'] === 'string' ? sanitized['date'] : undefined,
             typeof sanitized['professional'] === 'string' ? sanitized['professional'] : undefined,
+            typeof sanitized['service'] === 'string' ? sanitized['service'] : undefined,
           )
         ).json;
         break;
@@ -788,6 +949,14 @@ export async function executeAgentTool(
         break;
       case 'get_upcoming_appointments':
         json = (await runGetUpcomingAppointments(tenantId, ctx)).json;
+        break;
+      case 'get_appointment_details':
+        json = (
+          await runGetAppointmentDetails(tenantId, ctx, {
+            ...(typeof sanitized['date'] === 'string' ? { date: sanitized['date'] } : {}),
+            ...(typeof sanitized['time'] === 'string' ? { time: sanitized['time'] } : {}),
+          })
+        ).json;
         break;
       case 'cancel_appointment':
         json = (

@@ -78,6 +78,9 @@ export const ModelName = {
   AIUsage: 'AIUsage',
   AvailabilityWindow: 'AvailabilityWindow',
   ProfessionalBlock: 'ProfessionalBlock',
+  TenantBlock: 'TenantBlock',
+  AppointmentHistory: 'AppointmentHistory',
+  AgendaSettings: 'AgendaSettings',
   Appointment: 'Appointment',
   Notification: 'Notification',
   EmailLog: 'EmailLog',
@@ -389,6 +392,13 @@ export const ProfessionalScalarFieldEnum = {
   tenantId: 'tenantId',
   name: 'name',
   role: 'role',
+  avatarUrl: 'avatarUrl',
+  description: 'description',
+  phone: 'phone',
+  email: 'email',
+  defaultDurationMinutes: 'defaultDurationMinutes',
+  gapMinutes: 'gapMinutes',
+  internalNotes: 'internalNotes',
   active: 'active',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -543,6 +553,58 @@ export const ProfessionalBlockScalarFieldEnum = {
 export type ProfessionalBlockScalarFieldEnum = (typeof ProfessionalBlockScalarFieldEnum)[keyof typeof ProfessionalBlockScalarFieldEnum]
 
 
+export const TenantBlockScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  date: 'date',
+  startMinutes: 'startMinutes',
+  endMinutes: 'endMinutes',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TenantBlockScalarFieldEnum = (typeof TenantBlockScalarFieldEnum)[keyof typeof TenantBlockScalarFieldEnum]
+
+
+export const AppointmentHistoryScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  appointmentId: 'appointmentId',
+  kind: 'kind',
+  fromValue: 'fromValue',
+  toValue: 'toValue',
+  note: 'note',
+  actorSource: 'actorSource',
+  actorUserId: 'actorUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AppointmentHistoryScalarFieldEnum = (typeof AppointmentHistoryScalarFieldEnum)[keyof typeof AppointmentHistoryScalarFieldEnum]
+
+
+export const AgendaSettingsScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  timezone: 'timezone',
+  defaultDurationMinutes: 'defaultDurationMinutes',
+  defaultGapMinutes: 'defaultGapMinutes',
+  minLeadMinutes: 'minLeadMinutes',
+  maxDaysAhead: 'maxDaysAhead',
+  requireClientConfirmation: 'requireClientConfirmation',
+  aiCanCancel: 'aiCanCancel',
+  aiCanReschedule: 'aiCanReschedule',
+  aiAutoAssignProfessional: 'aiAutoAssignProfessional',
+  cancellationPolicy: 'cancellationPolicy',
+  confirmationMessage: 'confirmationMessage',
+  cancellationMessage: 'cancellationMessage',
+  updatedAt: 'updatedAt',
+  updatedById: 'updatedById'
+} as const
+
+export type AgendaSettingsScalarFieldEnum = (typeof AgendaSettingsScalarFieldEnum)[keyof typeof AgendaSettingsScalarFieldEnum]
+
+
 export const AppointmentScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
@@ -552,7 +614,15 @@ export const AppointmentScalarFieldEnum = {
   professionalId: 'professionalId',
   date: 'date',
   startMinutes: 'startMinutes',
+  durationMinutes: 'durationMinutes',
+  status: 'status',
+  origin: 'origin',
+  clientPhone: 'clientPhone',
   notes: 'notes',
+  internalNotes: 'internalNotes',
+  createdById: 'createdById',
+  canceledAt: 'canceledAt',
+  canceledById: 'canceledById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

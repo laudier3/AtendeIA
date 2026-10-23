@@ -424,6 +424,9 @@ export const ModelName = {
   AIUsage: 'AIUsage',
   AvailabilityWindow: 'AvailabilityWindow',
   ProfessionalBlock: 'ProfessionalBlock',
+  TenantBlock: 'TenantBlock',
+  AppointmentHistory: 'AppointmentHistory',
+  AgendaSettings: 'AgendaSettings',
   Appointment: 'Appointment',
   Notification: 'Notification',
   EmailLog: 'EmailLog',
@@ -457,7 +460,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "evolutionInstance" | "webhookEvent" | "aIAgent" | "agentCommand" | "professional" | "service" | "faqItem" | "supportFaqItem" | "feedback" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "professionalBlock" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
+    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "evolutionInstance" | "webhookEvent" | "aIAgent" | "agentCommand" | "professional" | "service" | "faqItem" | "supportFaqItem" | "feedback" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "professionalBlock" | "tenantBlock" | "appointmentHistory" | "agendaSettings" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2459,6 +2462,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TenantBlock: {
+      payload: Prisma.$TenantBlockPayload<ExtArgs>
+      fields: Prisma.TenantBlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TenantBlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TenantBlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>
+        }
+        findFirst: {
+          args: Prisma.TenantBlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TenantBlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>
+        }
+        findMany: {
+          args: Prisma.TenantBlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>[]
+        }
+        create: {
+          args: Prisma.TenantBlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>
+        }
+        createMany: {
+          args: Prisma.TenantBlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TenantBlockCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>[]
+        }
+        delete: {
+          args: Prisma.TenantBlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>
+        }
+        update: {
+          args: Prisma.TenantBlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.TenantBlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TenantBlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TenantBlockUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>[]
+        }
+        upsert: {
+          args: Prisma.TenantBlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantBlockPayload>
+        }
+        aggregate: {
+          args: Prisma.TenantBlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTenantBlock>
+        }
+        groupBy: {
+          args: Prisma.TenantBlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantBlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TenantBlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantBlockCountAggregateOutputType> | number
+        }
+      }
+    }
+    AppointmentHistory: {
+      payload: Prisma.$AppointmentHistoryPayload<ExtArgs>
+      fields: Prisma.AppointmentHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppointmentHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppointmentHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.AppointmentHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppointmentHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.AppointmentHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.AppointmentHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.AppointmentHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppointmentHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.AppointmentHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>
+        }
+        update: {
+          args: Prisma.AppointmentHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.AppointmentHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppointmentHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppointmentHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.AppointmentHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.AppointmentHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppointmentHistory>
+        }
+        groupBy: {
+          args: Prisma.AppointmentHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppointmentHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppointmentHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppointmentHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    AgendaSettings: {
+      payload: Prisma.$AgendaSettingsPayload<ExtArgs>
+      fields: Prisma.AgendaSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgendaSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgendaSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.AgendaSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgendaSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.AgendaSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.AgendaSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.AgendaSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AgendaSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.AgendaSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>
+        }
+        update: {
+          args: Prisma.AgendaSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgendaSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgendaSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AgendaSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.AgendaSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.AgendaSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgendaSettings>
+        }
+        groupBy: {
+          args: Prisma.AgendaSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgendaSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgendaSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgendaSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
     Appointment: {
       payload: Prisma.$AppointmentPayload<ExtArgs>
       fields: Prisma.AppointmentFieldRefs
@@ -4105,6 +4330,13 @@ export const ProfessionalScalarFieldEnum = {
   tenantId: 'tenantId',
   name: 'name',
   role: 'role',
+  avatarUrl: 'avatarUrl',
+  description: 'description',
+  phone: 'phone',
+  email: 'email',
+  defaultDurationMinutes: 'defaultDurationMinutes',
+  gapMinutes: 'gapMinutes',
+  internalNotes: 'internalNotes',
   active: 'active',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4259,6 +4491,58 @@ export const ProfessionalBlockScalarFieldEnum = {
 export type ProfessionalBlockScalarFieldEnum = (typeof ProfessionalBlockScalarFieldEnum)[keyof typeof ProfessionalBlockScalarFieldEnum]
 
 
+export const TenantBlockScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  date: 'date',
+  startMinutes: 'startMinutes',
+  endMinutes: 'endMinutes',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TenantBlockScalarFieldEnum = (typeof TenantBlockScalarFieldEnum)[keyof typeof TenantBlockScalarFieldEnum]
+
+
+export const AppointmentHistoryScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  appointmentId: 'appointmentId',
+  kind: 'kind',
+  fromValue: 'fromValue',
+  toValue: 'toValue',
+  note: 'note',
+  actorSource: 'actorSource',
+  actorUserId: 'actorUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AppointmentHistoryScalarFieldEnum = (typeof AppointmentHistoryScalarFieldEnum)[keyof typeof AppointmentHistoryScalarFieldEnum]
+
+
+export const AgendaSettingsScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  timezone: 'timezone',
+  defaultDurationMinutes: 'defaultDurationMinutes',
+  defaultGapMinutes: 'defaultGapMinutes',
+  minLeadMinutes: 'minLeadMinutes',
+  maxDaysAhead: 'maxDaysAhead',
+  requireClientConfirmation: 'requireClientConfirmation',
+  aiCanCancel: 'aiCanCancel',
+  aiCanReschedule: 'aiCanReschedule',
+  aiAutoAssignProfessional: 'aiAutoAssignProfessional',
+  cancellationPolicy: 'cancellationPolicy',
+  confirmationMessage: 'confirmationMessage',
+  cancellationMessage: 'cancellationMessage',
+  updatedAt: 'updatedAt',
+  updatedById: 'updatedById'
+} as const
+
+export type AgendaSettingsScalarFieldEnum = (typeof AgendaSettingsScalarFieldEnum)[keyof typeof AgendaSettingsScalarFieldEnum]
+
+
 export const AppointmentScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
@@ -4268,7 +4552,15 @@ export const AppointmentScalarFieldEnum = {
   professionalId: 'professionalId',
   date: 'date',
   startMinutes: 'startMinutes',
+  durationMinutes: 'durationMinutes',
+  status: 'status',
+  origin: 'origin',
+  clientPhone: 'clientPhone',
   notes: 'notes',
+  internalNotes: 'internalNotes',
+  createdById: 'createdById',
+  canceledAt: 'canceledAt',
+  canceledById: 'canceledById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4923,6 +5215,48 @@ export type ListEnumAiChatRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'AppointmentHistoryKind'
+ */
+export type EnumAppointmentHistoryKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentHistoryKind'>
+    
+
+
+/**
+ * Reference to a field of type 'AppointmentHistoryKind[]'
+ */
+export type ListEnumAppointmentHistoryKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentHistoryKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AppointmentStatus'
+ */
+export type EnumAppointmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AppointmentStatus[]'
+ */
+export type ListEnumAppointmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AppointmentOrigin'
+ */
+export type EnumAppointmentOriginFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentOrigin'>
+    
+
+
+/**
+ * Reference to a field of type 'AppointmentOrigin[]'
+ */
+export type ListEnumAppointmentOriginFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentOrigin[]'>
+    
+
+
+/**
  * Reference to a field of type 'NotificationKind'
  */
 export type EnumNotificationKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationKind'>
@@ -5281,6 +5615,9 @@ export type GlobalOmitConfig = {
   aIUsage?: Prisma.AIUsageOmit
   availabilityWindow?: Prisma.AvailabilityWindowOmit
   professionalBlock?: Prisma.ProfessionalBlockOmit
+  tenantBlock?: Prisma.TenantBlockOmit
+  appointmentHistory?: Prisma.AppointmentHistoryOmit
+  agendaSettings?: Prisma.AgendaSettingsOmit
   appointment?: Prisma.AppointmentOmit
   notification?: Prisma.NotificationOmit
   emailLog?: Prisma.EmailLogOmit
