@@ -108,6 +108,17 @@ npx vitest run --project security apps/web/src/lib/whatsapp/campaigns-server.sec
 - **Arquivos:** `campaigns-server.ts`, `app/actions/campaigns.ts`, `app/painel/campanhas/[id]/page.tsx`, `components/painel/retry-campaign-button.tsx` (novo), `components/painel/labels.ts` (rótulo `WABA_INVALIDO`).
 - **Testes:** 5 novos de integração (reset correto; SENT/CANCELLED recusados; anti-IDOR; corrida atômica).
 
+### C.6 Dedupe do BullMQ por jobId engolia retry e sweep (buraco negro) — encontrado no teste real
+
+- **Problema (encontrado NO teste de envio real na VPS, 22/out):** o retry clicado pelo dono às 23:02 UTC nunca processou — a campanha `a855e77c-…` ficou `SCHEDULED` para sempre, com o sweep "enfileirando" a cada 60s sem efeito. Causa raiz comprovada no Redis de produção: o job ORIGINAL da campanha ainda existia **CONCLUÍDO** (`removeOnComplete: 1000` mantém os últimos; hash + ZSET `completed` intactos, timestamps antigos). O BullMQ faz **dedupe por jobId**: `queue.add` com o mesmo jobId devolve o job antigo e **não cria outro** — o re-enfileiramento virava no-op silencioso.
+- **Solução (2 commits implantados):**
+  - `03e93e3` — `retryWhatsAppCampaign` remove o job antigo (`removeCampaignJob`) antes de `enqueueCampaignNow`; job ATIVO não é removido (best-effort) e o dedupe absorve a corrida.
+  - `0712cb2` — novo `removeStaleCampaignJob` (remove SÓ job `completed`/`failed`, checando `getJobState` antes — job `waiting`/`active`/`delayed` é o job vivo do agendamento e fica intacto) chamado pelo **sweep** antes de re-enfileirar: qualquer campanha que chegue a esse estado se auto-cura em ≤ 60s, sem clique e sem intervenção no Redis.
+  - `1fc0180` — o relatório de campanha só exibe "Enviada em …" com status `SENT` (o `sentAt` é gravado no claim `SCHEDULED → SENDING`; uma campanha FAILED exibia "Enviada em" sem ter enviado nada).
+- **Arquivos:** `campaign-queue.ts`, `campaign-sweep-core.ts`, `campaigns-server.ts`, `app/painel/campanhas/[id]/page.tsx`.
+- **Testes:** 2 de regressão de integração que reproduzem o estado real no Redis (nesta versão do BullMQ `wait`/`active` são LISTs e `completed` é ZSET) e provam, cada um, que UM NOVO job fica em `waiting` — ambos **falham sem o fix** (verificado) e passam com ele.
+- **Teste de envio real na VPS (autorizado pelo dono):** a campanha presa se auto-curou no tick do sweep após o deploy — worker processou, os gates bloquearam com `WABA_INVALIDO` (as 2 conexões seguem com `businessAccountId` inválido) e a campanha terminou **`FAILED (0 enviadas, 0 com falha)`**, recipiente `FAILED/WABA_INVALIDO`, nenhuma mensagem real disparada. Produção sem nenhuma campanha presa (1 `CANCELLED`, 2 `FAILED`).
+
 ---
 
 ## D. Resultados dos testes
@@ -119,13 +130,15 @@ npx vitest run --project security apps/web/src/lib/whatsapp/campaigns-server.sec
 | Unit | `npx vitest run --project unit` | ✅ verde (inclui `graph.test.ts` 27 e `inbound-core.test.ts` 13 casos) |
 | Integração | `npx vitest run --project integration` | ✅ verde |
 | Segurança | `npx vitest run --project security` | ✅ verde (14 arquivos de segurança, incluindo 13 casos em `campaigns-server.security.test.ts`) |
-| **Total Vitest** | `npx vitest run` | ✅ **1.250 aprovados / 0 falhos / 0 ignorados** em 117 arquivos |
+| **Total Vitest** | `npx vitest run` | ✅ **1.252 aprovados / 0 falhos / 0 ignorados** em 117 arquivos |
 | Typecheck | `npx tsc --noEmit -p apps/web/tsconfig.json` | ✅ saída vazia, exit 0 |
 | Lint | `npx eslint` nos 17 arquivos alterados | ✅ sem erros |
 | Build | `npm run build --workspace @smartatende/web` | ✅ exit 0 |
 | E2E | `E2E_CHANNEL=chrome npm run test:e2e` (build de produção local, `next start` 3100) | ✅ **63 aprovados / 1 ignorado** em 3,5 min, exit 0. O ignorado é o login Google OAuth (`auth.spec.ts`), pulado por design quando `GOOGLE_CLIENT_ID/SECRET` não estão no `.env` (bloqueio de credenciais, não defeito) |
 
 **Implantação na VPS (verificada):** `git pull` → build → `up -d` do stack em `/opt/smartatende` — containers `web`/`worker`/`migrate` recriados a partir de `85798c8` e **healthy**; 31 migrações aplicadas; `/api/ready` respondeu na 1ª tentativa; nginx recarregado. As 2 campanhas `FAILED` seguem no banco de produção (`958c1eb3-…` e `a855e77c-…`) e agora exibem o botão "Tentar novamente".
+
+**Teste de envio real na VPS (22-23/out, autorizado pelo dono — "faz o teste de envio de campanha na vps"):** o retry do dono das 23:02 UTC revelou o buraco negro do dedupe (§C.6). Após o deploy dos fixes (`03e93e3`, `0712cb2`, `1fc0180` — imagens recriadas 23:40 e 00:02 UTC, contexto `../..` = `/opt/smartatende`), a campanha presa `a855e77c-…` **se auto-curou no tick do sweep**: logs do worker mostram o claim (`SCHEDULED → SENDING`), o gate `CampaignGateError: todas as conexões têm ID de conta WhatsApp Business inválido` nas 5 tentativas (backoff exponencial) e o fim `→ FAILED (0 enviadas, 0 com falha)`. Banco confirma: campanha `FAILED`, recipiente `FAILED/WABA_INVALIDO`, **zero mensagens reais disparadas** (as conexões seguem com WABA inválido — o envio real de sucesso depende de §G.2). O teste validou ponta a ponta: sweep → enfileiramento real → worker → gates → estado final honesto.
 
 **Verificação pós-deploy (observabilidade, 22/out ~22:50 BRT):**
 
@@ -160,7 +173,7 @@ Estado por funcionalidade — classificação: ✅ Aprovada · 🟡 Parcial · �
 | Funcionalidade | Estado | Evidência |
 |----------------|--------|-----------|
 | Campanhas WhatsApp (agendamento BRT, janela 24h, template, opt-out, retry) | ✅ (após esta correção) | c081a6b (Fase 9) + `85798c8`; 22 testes específicos verdes; e2e de campanhas |
-| Envio real de campanha pela Meta | ❓ | Depende de credenciais/templates do dono (§G) |
+| Envio real de campanha pela Meta | 🟡 | Teste de envio real executado na VPS (22-23/out, autorizado): pipeline inteiro validado até os gates; envio bloqueado por `WABA_INVALIDO` (conexões do dono) — chegada real ao destinatário pendente (§G.1) |
 | Campanhas de e-mail | ✅ | testes integração/segurança `email/campaigns.*` verdes |
 | Conexão WhatsApp (Meta Cloud API oficial, v23.0, raw fetch) | ✅ | Fase 4 + C.4; integração direta com a API oficial (sem intermediário no envio) |
 | Canal alternativo Evolution API (QR Code) | 🟡 | a50d396+d33e6db implantado; validação real pendente (`EVOLUTION_API_URL/KEY` no .env) |
@@ -185,7 +198,7 @@ Estado por funcionalidade — classificação: ✅ Aprovada · 🟡 Parcial · �
 
 ## G. Pendências
 
-1. **Envio real pela Meta (teste de ponta a ponta real):** requer o dono — validar template aprovado, clicar "Tentar novamente" na campanha `a855e77c-…` (ou criar nova) e confirmar recebimento. As 2 campanhas falhadas **não** foram re-enviadas automaticamente (reenvio = mensagem real; decisão do dono).
+1. **Envio real pela Meta (teste de ponta a ponta real):** o teste de envio na VPS FOI executado (22-23/out) e validou todo o pipeline — o envio parou nos gates com `WABA_INVALIDO` porque as conexões seguem com `businessAccountId` inválido. Para o envio CHEGAR de verdade ao destinatário, o dono precisa: (a) reconectar o número ou mandar uma mensagem para o próprio número (auto-cura), e (b) clicar "Tentar novamente" na campanha — agora o retry re-enfileira de verdade (§C.6).
 2. **Reconexão dos números:** as conexões ativas ainda carregam `businessAccountId` errado até o próximo evento de webhook (auto-cura) — o dono pode acelerar mandando uma mensagem para o próprio número, ou reconectar em Integrações (a nova validação impede WABA errado).
 3. **Evolution API:** preencher `EVOLUTION_API_KEY`/URL no `.env` da VPS e validar QR real.
 4. **Webhook Stripe:** única pendência já registrada — trocar a URL do endpoint no Dashboard Stripe para `/api/stripe/webhook` (editar URL não troca o segredo).
@@ -196,10 +209,10 @@ Estado por funcionalidade — classificação: ✅ Aprovada · 🟡 Parcial · �
 
 ## H. Conclusão
 
-**Aplicação apta para produção** (já estava em produção e continua), com o incidente crítico de campanhas **corrigido, testado e implantado** — commit `85798c8` no stack da VPS (`/opt/smartatende`), suíte completa 1.250 testes vitest verdes (117 arquivos), 63 e2e verdes, build/typecheck/lint limpos. O bug tinha causa raiz comprovada (não hipótese): IDs de WABA inválidos nas conexões + ausência de tolerância a falhas na pré-validação.
+**Aplicação apta para produção** (já estava em produção e continua), com o incidente crítico de campanhas **corrigido, testado e implantado** — commits `85798c8` + `03e93e3` + `0712cb2` + `1fc0180` no stack da VPS (`/opt/smartatende`), suíte completa **1.252 testes vitest verdes** (117 arquivos), 63 e2e verdes, build/typecheck/lint limpos. O bug tinha causa raiz comprovada (não hipótese): IDs de WABA inválidos nas conexões + ausência de tolerância a falhas na pré-validação; o teste de envio real na VPS revelou ainda o buraco negro do dedupe do BullMQ no retry/sweep (§C.6), também corrigido com regressão.
 
 **Pronta para homologação do fluxo de campanhas?** Sim, com a etapa final de validação real nas mãos do dono (enviar campanha de teste — §G.1), única coisa que nenhum teste automatizado pode substituir sem as credenciais dele. **Bloqueios:** nenhum que impeça produção; os itens de §G são validações reais ou melhorias opcionais.
 
 ---
 
-*Restrições da missão respeitadas: nenhum envio real de campanha sem autorização; nenhuma operação destrutiva em produção; nenhum deploy fora do fluxo normal (git pull + rebuild do stack); nenhum segredo/PII exposto neste relatório; nenhum teste declarado aprovado sem execução real.*
+*Restrições da missão respeitadas: o teste de envio de campanha na VPS foi executado somente com a autorização explícita do dono ("faz o teste de envio de campanha na vps") e nenhuma mensagem real foi disparada; nenhuma operação destrutiva em produção; nenhum deploy fora do fluxo normal (git pull + rebuild do stack); nenhum segredo/PII exposto neste relatório; nenhum teste declarado aprovado sem execução real.*
