@@ -64,8 +64,10 @@ export default async function CampanhaRelatorioPage({ params }: { params: Search
               {report.scheduledAt
                 ? `Agendada para ${formatBrazilDateTime(new Date(report.scheduledAt))}`
                 : null}
-              {report.scheduledAt && report.sentAt ? ' · ' : null}
-              {report.sentAt ? `Enviada em ${formatBrazilDateTime(new Date(report.sentAt))}` : null}
+              {report.scheduledAt && report.sentAt && status === 'SENT' ? ' · ' : null}
+              {report.sentAt && status === 'SENT'
+                ? `Enviada em ${formatBrazilDateTime(new Date(report.sentAt))}`
+                : null}
             </p>
           </div>
           <div className="flex items-center gap-2">
