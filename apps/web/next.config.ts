@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
     '@smartatende/database',
     '@smartatende/ui',
   ],
+  // Upgrade guiado por agente: versão-alvo do `next upgrade --agent=security`.
+  experimental: {
+    agentUpgrade: 'security',
+  },
 };
 
 export default nextConfig;
