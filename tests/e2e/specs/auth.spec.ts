@@ -166,7 +166,9 @@ test('login do usuário demo (seed) e logout revogam a sessão', async ({ page }
 test('registrar com plano da URL mostra o plano no formulário', async ({ page }) => {
   await page.goto('/registrar?plano=PRO');
   await expect(page.getByText('Plano escolhido')).toBeVisible();
-  await expect(page.getByText('Pro')).toBeVisible();
+  // Escopo no badge: o prompt de segurança do Next (dev) injeta textos com
+  // "Pro" como substring ("Agent prompt"/"Copy prompt").
+  await expect(page.locator('p', { hasText: 'Plano escolhido' })).toContainText('Pro');
 });
 
 test('entrar/registrar com sessão ativa redirecionam para /painel', async ({ page }) => {

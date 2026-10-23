@@ -237,7 +237,7 @@ test('carrossel de planos no mobile: desliza até o último plano sem vazar o do
 
 test('agenda no mobile: cadastro de profissional abre com campos empilhados', async ({ page }) => {
   await loginDemo(page);
-  await page.goto('/painel/agenda');
+  await page.goto('/painel/agenda/profissionais');
   await expectNoHorizontalOverflow(page);
 
   // Abre o formulário de cadastro (não submete — a demo permanece limpa)
@@ -249,13 +249,10 @@ test('agenda no mobile: cadastro de profissional abre com campos empilhados', as
   await expect(page.getByLabel('Cargo (opcional)')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
-  // O formulário de agendamento manual também empilha sem overflow.
-  // (Role combobox: 'Horário' também casa o título da seção "Horários
-  // disponíveis" — o escopo desambigua.)
-  await expect(
-    page
-      .locator('section[aria-label="Agendar manualmente"]')
-      .getByRole('combobox', { name: 'Horário' }),
-  ).toBeVisible();
+  // O formulário de agendamento manual (calendário) também empilha sem
+  // overflow: ?novo=1 abre o dialog já no primeiro render.
+  await page.goto('/painel/agenda/calendario?novo=1');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Horário' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
