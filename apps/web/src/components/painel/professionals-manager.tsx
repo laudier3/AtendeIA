@@ -1,13 +1,14 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { CalendarDays, CirclePlus, Loader2, Pencil, UserRound } from 'lucide-react';
+import { CalendarDays, CirclePlus, Loader2, Pencil } from 'lucide-react';
 
 import { Badge, Button, cn } from '@smartatende/ui';
 import { updateProfessionalAction, type ProfessionalActionState } from '@/app/actions/agenda';
 import { AvailabilityForm } from '@/components/painel/availability-form';
 import { ProfessionalBlocks, type BlockView } from '@/components/painel/professional-blocks';
 import { ProfessionalForm, type ServiceOption } from '@/components/painel/professional-form';
+import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
 
 export type ProfessionalView = {
   id: string;
@@ -17,6 +18,7 @@ export type ProfessionalView = {
   services: { id: string; name: string }[];
   windows: { dayOfWeek: number; startMinutes: number; endMinutes: number }[];
   avatarUrl: string | null;
+  avatarType: 'URL' | 'UPLOAD' | null;
   description: string | null;
   phone: string | null;
   email: string | null;
@@ -84,18 +86,11 @@ export function ProfessionalsManager({
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  {professional.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={professional.avatarUrl}
-                      alt=""
-                      className="size-10 shrink-0 rounded-xl object-cover ring-1 ring-border"
-                    />
-                  ) : (
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                      <UserRound className="size-5" aria-hidden="true" />
-                    </span>
-                  )}
+                  <ProfessionalAvatar
+                    avatarUrl={professional.avatarUrl}
+                    name={professional.name}
+                    className="size-10 rounded-xl text-xs"
+                  />
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
                       <span className="truncate">{professional.name}</span>
@@ -163,6 +158,7 @@ export function ProfessionalsManager({
                       role: professional.role,
                       serviceIds: professional.services.map((service) => service.id),
                       avatarUrl: professional.avatarUrl,
+                      avatarType: professional.avatarType,
                       description: professional.description,
                       phone: professional.phone,
                       email: professional.email,

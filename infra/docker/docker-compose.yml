@@ -157,6 +157,12 @@ services:
       start_period: 20s
     expose:
       - '3000'
+    volumes:
+      # Fotos enviadas (profissionais) vivem fora do container: a imagem é
+      # REBUILDADA a cada deploy e o FS do container é efêmero — sem o
+      # volume, uploads antigos sumiriam. O Docker copia o conteúdo da
+      # imagem para volumes nomeados vazios na 1ª criação.
+      - uploads_data:/app/apps/web/public/uploads
 
   worker:
     build:
@@ -208,3 +214,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  uploads_data:

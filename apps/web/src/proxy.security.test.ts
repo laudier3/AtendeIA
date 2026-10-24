@@ -43,6 +43,18 @@ describe('headers de segurança do proxy', () => {
     expect(csp).toMatch(/frame-src[^;]*https:\/\/www\.youtube-nocookie\.com/);
   });
 
+  test('CSP permite fotos de profissionais por LINK (https em img-src)', () => {
+    // Regressão real (out/2026): img-src era 'self' data: e o navegador
+    // bloqueava QUALQUER imagem externa — a foto por link do profissional
+    // nunca carregava, mesmo com <img>, banco e action corretos. https:
+    // como scheme-source só vale para img-src (imagem não executa código);
+    // http:// segue bloqueado (sem `http:` na diretiva).
+    const csp = SECURITY_HEADERS['Content-Security-Policy'];
+    expect(csp).toMatch(/img-src[^;]*https:/);
+    expect(csp).not.toMatch(/img-src[^;]*http:/);
+    expect(csp).toContain("img-src 'self' data: https:");
+  });
+
   test('applySecurityHeaders aplica todos os headers numa resposta vazia', () => {
     const response = applySecurityHeaders(new Response('ok'));
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {

@@ -8,6 +8,7 @@ import type { CalendarAppointmentView } from '@/lib/agenda/appointments';
 import { formatBrazilDate, minutesToTimeLabel } from '@/lib/agenda/date-time';
 import { AppointmentDetailPanel } from '@/components/painel/agenda/appointment-detail-panel';
 import { AppointmentFormDialog } from '@/components/painel/agenda/appointment-form-dialog';
+import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
 import { STATUS_DOT_CLASSES, STATUS_LABELS, StatusLegend } from '@/components/painel/agenda/status';
 import type { BookingProfessionalOption, BookingServiceOption } from './appointment-form-dialog';
 
@@ -625,8 +626,19 @@ function ListView({
                   {appointment.clientLabel}
                   {appointment.serviceName ? ` — ${appointment.serviceName}` : ''}
                 </span>
-                <span className="text-xs text-muted-foreground">
-                  {appointment.professionalName ?? 'Sem profissional'}
+                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  {appointment.professionalName ? (
+                    <>
+                      <ProfessionalAvatar
+                        avatarUrl={appointment.professionalAvatarUrl}
+                        name={appointment.professionalName}
+                        className="size-5 shrink-0 rounded-md text-[8px]"
+                      />
+                      {appointment.professionalName}
+                    </>
+                  ) : (
+                    'Sem profissional'
+                  )}
                 </span>
                 <span
                   className={`inline-block size-2.5 shrink-0 rounded-full ${STATUS_DOT_CLASSES[appointment.status]}`}

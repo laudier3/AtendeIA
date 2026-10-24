@@ -31,6 +31,7 @@ import {
   TenantBlockError,
   updateProfessional,
 } from '@/lib/agenda/professionals';
+import { validateProfessionalPhotoPair } from '@/lib/agenda/professional-photos';
 import { NoActiveSubscriptionError } from '@/lib/subscription-core';
 import { canManageTenant } from '@/lib/analytics';
 import { getCurrentUser } from '@/lib/auth';
@@ -214,6 +215,9 @@ const professionalCreateSchema = z.object({
   name: z.string().trim().min(1, 'Informe o nome.').max(80, 'Nome muito longo (máx. 80).'),
   role: z.string().trim().max(80, 'Cargo muito longo (máx. 80).').optional(),
   avatarUrl: z.string().trim().max(500, 'URL da foto muito longa (máx. 500).').optional(),
+  // 'url' | 'upload' | '' — o pareamento (url, tipo) é validado na action
+  // (upload só aceita caminho interno DO TENANT; link passa pela regra https).
+  avatarType: z.enum(['url', 'upload', '']).optional(),
   description: z.string().trim().max(1000, 'Apresentação muito longa (máx. 1000).').optional(),
   phone: z.string().trim().max(30, 'Telefone muito longo (máx. 30).').optional(),
   email: z
@@ -239,12 +243,22 @@ export async function createProfessionalAction(
     name: formData.get('name'),
     role: formData.get('role') ?? '',
     avatarUrl: formData.get('avatarUrl') ?? '',
+    avatarType: formData.get('avatarType') ?? '',
     description: formData.get('description') ?? '',
     phone: formData.get('phone') ?? '',
     email: formData.get('email') ?? '',
     internalNotes: formData.get('internalNotes') ?? '',
   });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  // Foto: pareamento url↔tipo validado no servidor (o client nunca
+  // decide sozinho o que é uma foto interna válida).
+  const photoError = validateProfessionalPhotoPair(
+    parsed.data.avatarUrl,
+    parsed.data.avatarType,
+    user.tenant.id,
+  );
+  if (photoError) return { message: photoError, errors: { avatarUrl: [photoError] } };
 
   const serviceIds = parseUuidListOrKeep(formData.get('serviceIdsJson'));
   if (serviceIds === 'invalid') return { message: 'Serviços inválidos. Recarregue a página.' };
@@ -265,6 +279,9 @@ export async function createProfessionalAction(
       name: parsed.data.name,
       ...(parsed.data.role ? { role: parsed.data.role } : {}),
       ...(parsed.data.avatarUrl ? { avatarUrl: parsed.data.avatarUrl } : {}),
+      ...(parsed.data.avatarType === 'url' || parsed.data.avatarType === 'upload'
+        ? { avatarType: parsed.data.avatarType === 'url' ? 'URL' : 'UPLOAD' }
+        : {}),
       ...(parsed.data.description ? { description: parsed.data.description } : {}),
       ...(parsed.data.phone ? { phone: parsed.data.phone } : {}),
       ...(parsed.data.email ? { email: parsed.data.email } : {}),
@@ -303,6 +320,7 @@ const professionalUpdateSchema = z.object({
   role: z.string().trim().max(80, 'Cargo muito longo (máx. 80).').optional(),
   active: z.enum(['true', 'false']).optional(),
   avatarUrl: z.string().trim().max(500, 'URL da foto muito longa (máx. 500).').optional(),
+  avatarType: z.enum(['url', 'upload', '']).optional(),
   description: z.string().trim().max(1000, 'Apresentação muito longa (máx. 1000).').optional(),
   phone: z.string().trim().max(30, 'Telefone muito longo (máx. 30).').optional(),
   email: z
@@ -330,12 +348,21 @@ export async function updateProfessionalAction(
     role: formData.get('role') ?? undefined,
     active: formData.get('active') ?? undefined,
     avatarUrl: formData.get('avatarUrl') ?? undefined,
+    avatarType: formData.get('avatarType') ?? '',
     description: formData.get('description') ?? undefined,
     phone: formData.get('phone') ?? undefined,
     email: formData.get('email') ?? undefined,
     internalNotes: formData.get('internalNotes') ?? undefined,
   });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  // Foto: pareamento url↔tipo validado no servidor.
+  const photoError = validateProfessionalPhotoPair(
+    parsed.data.avatarUrl,
+    parsed.data.avatarType,
+    user.tenant.id,
+  );
+  if (photoError) return { message: photoError, errors: { avatarUrl: [photoError] } };
 
   const serviceIds = parseUuidListOrKeep(formData.get('serviceIdsJson'));
   if (serviceIds === 'invalid') return { message: 'Serviços inválidos. Recarregue a página.' };
@@ -357,6 +384,20 @@ export async function updateProfessionalAction(
         : {}),
       ...(parsed.data.active !== undefined ? { active: parsed.data.active === 'true' } : {}),
       ...(parsed.data.avatarUrl !== undefined ? { avatarUrl: parsed.data.avatarUrl } : {}),
+      // O widget de foto sempre envia o par (url, tipo): '' remove, e o
+      // tipo acompanha a remoção (a lib normaliza vazio → null). Só mexe
+      // no tipo quando a URL veio junto — formulários que NÃO são de foto
+      // (ativar/desativar) não podem zerar o tipo de uma foto existente.
+      ...(parsed.data.avatarType !== undefined && parsed.data.avatarUrl !== undefined
+        ? {
+            avatarType:
+              parsed.data.avatarType === 'upload'
+                ? 'UPLOAD'
+                : parsed.data.avatarType === 'url'
+                  ? 'URL'
+                  : null,
+          }
+        : {}),
       ...(parsed.data.description !== undefined ? { description: parsed.data.description } : {}),
       ...(parsed.data.phone !== undefined ? { phone: parsed.data.phone } : {}),
       ...(parsed.data.email !== undefined ? { email: parsed.data.email } : {}),

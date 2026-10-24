@@ -10,54 +10,22 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+// Detector de magic bytes compartilhado (fonte única em lib/agenda —
+// re-exportado aqui para não quebrar os consumidores existentes).
+import { detectImageType } from './agenda/image-signature';
+import type { PhotoImageType } from './agenda/image-signature';
+
+export { detectImageType };
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024; // 2MB
 
 export const AVATAR_ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
-export type AvatarImageType = (typeof AVATAR_ALLOWED_TYPES)[number];
+export type AvatarImageType = PhotoImageType;
 
 const EXTENSIONS: Record<AvatarImageType, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
 };
-
-/**
- * Detecção por magic bytes (JPEG FFD8FF, PNG 89504E47…, WebP RIFF…WEBP).
- * A extensão/type declarados pelo client são irrelevantes — confiamos
- * só no conteúdo.
- */
-export function detectImageType(buffer: Uint8Array): AvatarImageType | null {
-  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-    return 'image/jpeg';
-  }
-  if (
-    buffer.length >= 8 &&
-    buffer[0] === 0x89 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x4e &&
-    buffer[3] === 0x47 &&
-    buffer[4] === 0x0d &&
-    buffer[5] === 0x0a &&
-    buffer[6] === 0x1a &&
-    buffer[7] === 0x0a
-  ) {
-    return 'image/png';
-  }
-  if (
-    buffer.length >= 12 &&
-    buffer[0] === 0x52 &&
-    buffer[1] === 0x49 &&
-    buffer[2] === 0x46 &&
-    buffer[3] === 0x46 &&
-    buffer[8] === 0x57 &&
-    buffer[9] === 0x45 &&
-    buffer[10] === 0x42 &&
-    buffer[11] === 0x50
-  ) {
-    return 'image/webp';
-  }
-  return null;
-}
 
 /** Diretório base dos avatares (env de teste sobrepõe). */
 export function avatarBaseDir(): string {

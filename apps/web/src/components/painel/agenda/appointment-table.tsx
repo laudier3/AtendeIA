@@ -12,6 +12,7 @@ import {
   type BookingProfessionalOption,
   type BookingServiceOption,
 } from '@/components/painel/agenda/appointment-form-dialog';
+import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
 import { ORIGIN_LABELS, StatusBadge } from '@/components/painel/agenda/status';
 
 const INPUT_CLASS =
@@ -287,7 +288,18 @@ export function AppointmentTable({
                       {row.serviceName ?? '—'}
                     </td>
                     <td className="max-w-44 truncate px-4 py-2.5 text-muted-foreground">
-                      {row.professionalName ?? '—'}
+                      {row.professionalName ? (
+                        <span className="flex items-center gap-1.5">
+                          <ProfessionalAvatar
+                            avatarUrl={row.professionalAvatarUrl}
+                            name={row.professionalName}
+                            className="size-6 shrink-0 rounded-md text-[9px]"
+                          />
+                          <span className="truncate">{row.professionalName}</span>
+                        </span>
+                      ) : (
+                        '—'
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-2.5 tabular-nums">
                       {formatBrazilDate(row.date)}

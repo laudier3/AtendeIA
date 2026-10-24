@@ -393,6 +393,7 @@ export const ProfessionalScalarFieldEnum = {
   name: 'name',
   role: 'role',
   avatarUrl: 'avatarUrl',
+  avatarType: 'avatarType',
   description: 'description',
   phone: 'phone',
   email: 'email',

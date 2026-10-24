@@ -10,6 +10,7 @@ import {
   type ProfessionalActionState,
 } from '@/app/actions/agenda';
 import { Banner } from '@/components/auth/fields';
+import { ProfessionalPhotoField } from '@/components/painel/agenda/professional-photo-field';
 
 const INPUT_CLASS =
   'h-10 rounded-lg border border-border bg-input/40 px-3 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-3 focus:ring-ring/30';
@@ -37,6 +38,7 @@ export function ProfessionalForm({
     role: string | null;
     serviceIds: string[];
     avatarUrl?: string | null;
+    avatarType?: 'URL' | 'UPLOAD' | null;
     description?: string | null;
     phone?: string | null;
     email?: string | null;
@@ -52,6 +54,9 @@ export function ProfessionalForm({
     {},
   );
   const [selected, setSelected] = useState<string[]>(() => professional?.serviceIds ?? []);
+  // O widget de foto trava o botão enquanto houver foto NOVA pendente
+  // (link não carregado ou arquivo escolhido sem enviar).
+  const [photoValid, setPhotoValid] = useState(true);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
@@ -103,19 +108,6 @@ export function ProfessionalForm({
             className={`${INPUT_CLASS} w-full`}
           />
         </label>
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">
-            URL da foto (opcional)
-          </span>
-          <input
-            type="url"
-            name="avatarUrl"
-            defaultValue={professional?.avatarUrl ?? ''}
-            placeholder="https://…"
-            maxLength={500}
-            className={`${INPUT_CLASS} w-full`}
-          />
-        </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -145,6 +137,22 @@ export function ProfessionalForm({
           </label>
         </div>
       </div>
+
+      {/* Foto: link (prova real no navegador) ou upload (storage interno
+          persistente). O widget escreve os hidden avatarUrl/avatarType. */}
+      <ProfessionalPhotoField
+        savedPhoto={
+          professional?.avatarUrl
+            ? {
+                // Enum do banco é maiúsculo (URL/UPLOAD); o widget usa
+                // minúsculo — linhas legadas sem avatarType valem 'url'.
+                type: professional.avatarType === 'UPLOAD' ? 'upload' : 'url',
+                url: professional.avatarUrl,
+              }
+            : null
+        }
+        onValidityChange={setPhotoValid}
+      />
 
       <label className="block">
         <span className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -266,7 +274,7 @@ export function ProfessionalForm({
         : null}
 
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" disabled={isPending || !photoValid}>
           {isPending ? (
             <>
               <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden="true" />

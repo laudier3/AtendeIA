@@ -36,6 +36,7 @@ export default async function AgendaCalendarPage({
       professionals={professionals.map((professional) => ({
         id: professional.id,
         name: professional.name,
+        avatarUrl: professional.avatarUrl,
         active: professional.active,
       }))}
       services={services}

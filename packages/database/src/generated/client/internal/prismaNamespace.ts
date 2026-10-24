@@ -4331,6 +4331,7 @@ export const ProfessionalScalarFieldEnum = {
   name: 'name',
   role: 'role',
   avatarUrl: 'avatarUrl',
+  avatarType: 'avatarType',
   description: 'description',
   phone: 'phone',
   email: 'email',
@@ -5141,6 +5142,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AvatarType'
+ */
+export type EnumAvatarTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AvatarType'>
+    
+
+
+/**
+ * Reference to a field of type 'AvatarType[]'
+ */
+export type ListEnumAvatarTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AvatarType[]'>
     
 
 

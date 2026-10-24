@@ -16,6 +16,7 @@ import {
 import { Button } from '@smartatende/ui';
 import type { AgendaOverview } from '@/lib/agenda/appointments';
 import { formatBrazilDate, minutesToTimeLabel } from '@/lib/agenda/date-time';
+import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
 import { StatusBadge } from '@/components/painel/agenda/status';
 
 const INPUT_CLASS =
@@ -292,10 +293,19 @@ export function OverviewDashboard({
                         {minutesToTimeLabel(appointment.startMinutes)}
                       </span>
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {[appointment.serviceName, appointment.professionalName]
-                        .filter(Boolean)
-                        .join(' · ') || 'Sem serviço definido'}
+                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                      {appointment.professionalName ? (
+                        <ProfessionalAvatar
+                          avatarUrl={appointment.professionalAvatarUrl}
+                          name={appointment.professionalName}
+                          className="size-4 shrink-0 rounded text-[8px]"
+                        />
+                      ) : null}
+                      <span className="truncate">
+                        {[appointment.serviceName, appointment.professionalName]
+                          .filter(Boolean)
+                          .join(' · ') || 'Sem serviço definido'}
+                      </span>
                     </p>
                   </div>
                   <StatusBadge status={appointment.status} />

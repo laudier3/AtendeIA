@@ -152,10 +152,7 @@ export type AIAgent = Prisma.AIAgentModel
 export type AgentCommand = Prisma.AgentCommandModel
 /**
  * Model Professional
- * Profissional do tenant (Feature 5 — agenda por profissional). Vincula
- * serviços e tem janelas/bloqueios PRÓPRIOS; desativar NÃO apaga histórico
- * (agendamentos e bloqueios ficam — a grade para de oferecê-lo). O nome é
- * único por tenant (reative em vez de recadastrar).
+ * 
  */
 export type Professional = Prisma.ProfessionalModel
 /**

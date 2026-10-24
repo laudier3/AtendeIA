@@ -14,6 +14,7 @@ import { prisma } from '@smartatende/database';
 
 import { readPlanLimit } from '@/lib/plan-limits';
 import { ACTIVE_SUBSCRIPTION_STATUSES, NoActiveSubscriptionError } from '@/lib/subscription-core';
+import { deleteProfessionalPhoto } from '@/lib/agenda/professional-photos';
 import { validateBlockRange } from './scheduling-core';
 
 /** P2002 = violação de unicidade. Cópia local (este arquivo é worker-safe). */
@@ -56,6 +57,8 @@ export type ProfessionalView = {
   services: ProfessionalServiceLink[];
   /** URL da foto/avatar do profissional. */
   avatarUrl: string | null;
+  /** Origem da foto: link externo ou upload interno (null = sem foto). */
+  avatarType: 'URL' | 'UPLOAD' | null;
   /** Apresentação do profissional (formação, especialidades…). */
   description: string | null;
   phone: string | null;
@@ -71,6 +74,7 @@ export type ProfessionalView = {
 /** Campos de cadastro/edição além dos básicos (módulo profissional). */
 const PROFESSIONAL_EXTRA_FIELDS = {
   avatarUrl: true,
+  avatarType: true,
   description: true,
   phone: true,
   email: true,
@@ -105,6 +109,7 @@ export async function listProfessionals(
     active: row.active,
     services: row.services,
     avatarUrl: row.avatarUrl,
+    avatarType: row.avatarType,
     description: row.description,
     phone: row.phone,
     email: row.email,
@@ -138,6 +143,8 @@ export type CreateProfessionalInput = {
   /** IDs de serviços DO TENANT a vincular (validados aqui). */
   serviceIds?: string[];
   avatarUrl?: string;
+  /** Origem da foto (par do avatarUrl — o form sempre envia os dois). */
+  avatarType?: 'URL' | 'UPLOAD' | null;
   description?: string;
   phone?: string;
   email?: string;
@@ -155,6 +162,8 @@ export type UpdateProfessionalInput = {
   /** Substitui o conjunto de vínculos de serviço. */
   serviceIds?: string[];
   avatarUrl?: string | null;
+  /** Origem da foto (null junto com avatarUrl null = remover foto). */
+  avatarType?: 'URL' | 'UPLOAD' | null;
   description?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -198,13 +207,16 @@ export async function createProfessional(
   if (activeCount >= limit) throw new ProfessionalLimitReachedError(limit);
 
   const serviceIds = await assertServicesOfTenant(tenantId, input.serviceIds);
+  const photoUrl = input.avatarUrl?.trim() || null;
   try {
     const row = await prisma.professional.create({
       data: {
         tenantId,
         name: input.name.trim(),
         ...(input.role?.trim() ? { role: input.role.trim() } : {}),
-        ...(input.avatarUrl?.trim() ? { avatarUrl: input.avatarUrl.trim() } : {}),
+        ...(photoUrl
+          ? { avatarUrl: photoUrl, ...(input.avatarType ? { avatarType: input.avatarType } : {}) }
+          : {}),
         ...(input.description?.trim() ? { description: input.description.trim() } : {}),
         ...(input.phone?.trim() ? { phone: input.phone.trim() } : {}),
         ...(input.email?.trim() ? { email: input.email.trim() } : {}),
@@ -226,6 +238,7 @@ export async function createProfessional(
       active: row.active,
       services: row.services,
       avatarUrl: row.avatarUrl,
+      avatarType: row.avatarType,
       description: row.description,
       phone: row.phone,
       email: row.email,
@@ -249,10 +262,13 @@ export async function updateProfessional(
   input: UpdateProfessionalInput,
 ): Promise<ProfessionalView | null> {
   // Escopo do tenant validado ANTES (o where do update é só por id —
-  // updateMany não suporta `services.set` aninhado).
+  // updateMany não suporta `services.set` aninhado). A foto antiga vem
+  // junto: se era upload, o arquivo antigo sai SÓ DEPOIS do update
+  // (ordem anti-perda — se o update falhar, a foto antiga continua
+  // válida e o novo arquivo vira órfão inofensivo).
   const owned = await prisma.professional.findFirst({
     where: { id: professionalId, tenantId },
-    select: { id: true },
+    select: { id: true, avatarUrl: true, avatarType: true },
   });
   if (!owned) return null;
 
@@ -271,6 +287,11 @@ export async function updateProfessional(
   }
 
   const serviceIds = await assertServicesOfTenant(tenantId, input.serviceIds);
+  // Foto: url vazia remove (e derruba o tipo junto); tipo acompanha a url
+  // quando enviado pelo form (o widget sempre envia o par).
+  const nextAvatarUrl = input.avatarUrl !== undefined ? input.avatarUrl?.trim() || null : undefined;
+  const nextAvatarType =
+    nextAvatarUrl === null ? null : input.avatarType !== undefined ? input.avatarType : undefined;
   try {
     const row = await prisma.professional.update({
       where: { id: professionalId },
@@ -278,7 +299,8 @@ export async function updateProfessional(
         ...(input.name !== undefined ? { name: input.name.trim() } : {}),
         ...(input.role !== undefined ? { role: input.role?.trim() || null } : {}),
         ...(input.active !== undefined ? { active: input.active } : {}),
-        ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl?.trim() || null } : {}),
+        ...(nextAvatarUrl !== undefined ? { avatarUrl: nextAvatarUrl } : {}),
+        ...(nextAvatarType !== undefined ? { avatarType: nextAvatarType } : {}),
         ...(input.description !== undefined
           ? { description: input.description?.trim() || null }
           : {}),
@@ -297,6 +319,16 @@ export async function updateProfessional(
       },
       select: PROFESSIONAL_SELECT,
     });
+    // Foto antiga por upload: o arquivo sai DEPOIS do banco apontar para
+    // a nova foto (substituição/remoção confirmada). Falha na remoção não
+    // derruba o fluxo — deleteProfessionalPhoto é tolerante.
+    if (
+      owned.avatarType === 'UPLOAD' &&
+      owned.avatarUrl &&
+      owned.avatarUrl !== (row.avatarUrl ?? null)
+    ) {
+      await deleteProfessionalPhoto(tenantId, owned.avatarUrl);
+    }
     return {
       id: row.id,
       name: row.name,
@@ -304,6 +336,7 @@ export async function updateProfessional(
       active: row.active,
       services: row.services,
       avatarUrl: row.avatarUrl,
+      avatarType: row.avatarType,
       description: row.description,
       phone: row.phone,
       email: row.email,

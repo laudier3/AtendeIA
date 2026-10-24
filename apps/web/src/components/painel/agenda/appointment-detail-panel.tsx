@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@smartatende/ui';
 import type { AppointmentDetailView } from '@/lib/agenda/appointments';
 import { formatBrazilDate, minutesToTimeLabel } from '@/lib/agenda/date-time';
+import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
 import { ORIGIN_LABELS, STATUS_LABELS, StatusBadge } from '@/components/painel/agenda/status';
 
 const INPUT_CLASS =
@@ -223,10 +224,21 @@ export function AppointmentDetailPanel({
 
               <dl className="grid gap-2 rounded-xl border border-border/60 bg-background/40 p-3 text-sm sm:grid-cols-2">
                 <DetailField label="Serviço" value={detail.service?.name ?? '—'} />
-                <DetailField
-                  label="Profissional"
-                  value={detail.professional?.name ?? 'Sem profissional'}
-                />
+                {detail.professional ? (
+                  <div>
+                    <dt className="text-xs font-medium text-muted-foreground">Profissional</dt>
+                    <dd className="mt-0.5 flex items-center gap-2 break-words">
+                      <ProfessionalAvatar
+                        avatarUrl={detail.professional.avatarUrl}
+                        name={detail.professional.name}
+                        className="size-6 shrink-0 rounded-md text-[9px]"
+                      />
+                      {detail.professional.name}
+                    </dd>
+                  </div>
+                ) : (
+                  <DetailField label="Profissional" value="Sem profissional" />
+                )}
                 <DetailField
                   label="Telefone"
                   value={detail.contact?.phone ?? detail.clientPhone ?? '—'}

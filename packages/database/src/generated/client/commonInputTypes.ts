@@ -606,6 +606,23 @@ export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
 }
 
+export type EnumAvatarTypeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AvatarType | Prisma.EnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AvatarType[] | Prisma.ListEnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AvatarType[] | Prisma.ListEnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAvatarTypeNullableFilter<$PrismaModel> | $Enums.AvatarType | null
+}
+
+export type EnumAvatarTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AvatarType | Prisma.EnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AvatarType[] | Prisma.ListEnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AvatarType[] | Prisma.ListEnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAvatarTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.AvatarType | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAvatarTypeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAvatarTypeNullableFilter<$PrismaModel>
+}
+
 export type EnumFeedbackCategoryFilter<$PrismaModel = never> = {
   equals?: $Enums.FeedbackCategory | Prisma.EnumFeedbackCategoryFieldRefInput<$PrismaModel>
   in?: $Enums.FeedbackCategory[] | Prisma.ListEnumFeedbackCategoryFieldRefInput<$PrismaModel>
@@ -1514,6 +1531,23 @@ export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _min?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumAvatarTypeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AvatarType | Prisma.EnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AvatarType[] | Prisma.ListEnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AvatarType[] | Prisma.ListEnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAvatarTypeNullableFilter<$PrismaModel> | $Enums.AvatarType | null
+}
+
+export type NestedEnumAvatarTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AvatarType | Prisma.EnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AvatarType[] | Prisma.ListEnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AvatarType[] | Prisma.ListEnumAvatarTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAvatarTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.AvatarType | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAvatarTypeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAvatarTypeNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumFeedbackCategoryFilter<$PrismaModel = never> = {

@@ -332,3 +332,11 @@ export const CampaignRecipientStatus = {
 } as const
 
 export type CampaignRecipientStatus = (typeof CampaignRecipientStatus)[keyof typeof CampaignRecipientStatus]
+
+
+export const AvatarType = {
+  URL: 'URL',
+  UPLOAD: 'UPLOAD'
+} as const
+
+export type AvatarType = (typeof AvatarType)[keyof typeof AvatarType]

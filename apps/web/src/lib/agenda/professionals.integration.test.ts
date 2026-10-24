@@ -9,6 +9,9 @@
  * Projeto `integration` do Vitest (globalSetup exige Postgres).
  */
 import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { prisma } from '@smartatende/database';
@@ -25,6 +28,7 @@ import {
   resolveProfessionalByName,
   updateProfessional,
 } from '@/lib/agenda/professionals';
+import { professionalPhotoFileName, saveProfessionalPhoto } from '@/lib/agenda/professional-photos';
 import {
   addDaysToDate,
   bookAppointment,
@@ -39,6 +43,11 @@ import {
 import { NoActiveSubscriptionError } from '@/lib/subscription-core';
 
 const runId = randomUUID().slice(0, 8);
+
+/** PNG mínimo válido (magic bytes) para os testes de arquivo de foto. */
+const PNG_BYTES = new Uint8Array([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00,
+]);
 
 // "Agora" fixo: sábado 2026-01-10, 12:00 BRT (15:00 UTC).
 const NOW = new Date('2026-01-10T15:00:00Z');
@@ -491,5 +500,70 @@ describe('isolamento entre tenants', () => {
 
     const bloqueios = await prisma.professionalBlock.count({ where: { tenantId: tenantB } });
     expect(bloqueios).toBe(0);
+  });
+});
+
+describe('fotos de profissionais (avatarUrl + avatarType)', () => {
+  it('grava o par (url, tipo) no cadastro e mantém a foto em updates de outros campos', async () => {
+    const uploadUrl = `/uploads/professionals/${tenantB}/33333333-3333-4333-8333-333333333333.png`;
+    const criado = await createProfessional(tenantB, {
+      name: 'Foto Beto',
+      avatarUrl: uploadUrl,
+      avatarType: 'UPLOAD',
+    });
+    expect(criado.avatarUrl).toBe(uploadUrl);
+    expect(criado.avatarType).toBe('UPLOAD');
+
+    // Regressão real (out/2026): o formulário de ATIVAR/DESATIVAR não
+    // envia campos de foto — um update desses zerava o avatarType e a
+    // foto por upload virava "link" quebrado (nunca mais editável).
+    const toggled = await updateProfessional(tenantB, criado.id, { active: false });
+    expect(toggled?.avatarUrl).toBe(uploadUrl);
+    expect(toggled?.avatarType).toBe('UPLOAD');
+
+    // URL vazia remove a foto E o tipo; nome/cargo ficam intactos.
+    const semFoto = await updateProfessional(tenantB, criado.id, {
+      avatarUrl: '',
+      avatarType: null,
+    });
+    expect(semFoto?.name).toBe('Foto Beto');
+    expect(semFoto?.avatarUrl).toBeNull();
+    expect(semFoto?.avatarType).toBeNull();
+  });
+
+  it('substituir foto por upload apaga o arquivo ANTIGO só DEPOIS do update', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'professional-photo-integration-'));
+    process.env.PROFESSIONAL_PHOTO_UPLOAD_DIR = dir;
+    try {
+      const primeira = await saveProfessionalPhoto(tenantB, PNG_BYTES, 'image/png');
+      const segunda = await saveProfessionalPhoto(tenantB, PNG_BYTES, 'image/png');
+      const criado = await createProfessional(tenantB, {
+        name: 'Foto File Beto',
+        avatarUrl: primeira.url,
+        avatarType: 'UPLOAD',
+      });
+
+      // Arquivo novo ainda não confirmado no banco: atualizar para OUTRA
+      // foto apaga SÓ o arquivo antigo — o novo (órfão) fica no disco.
+      await updateProfessional(tenantB, criado.id, {
+        avatarUrl: segunda.url,
+        avatarType: 'UPLOAD',
+      });
+      await expect(
+        stat(path.join(dir, tenantB, professionalPhotoFileName(primeira.url, tenantB)!)),
+      ).rejects.toThrow(); // antigo saiu
+      await expect(
+        stat(path.join(dir, tenantB, professionalPhotoFileName(segunda.url, tenantB)!)),
+      ).resolves.toBeTruthy(); // novo ficou
+
+      // Remover a foto (URL vazia) também apaga o arquivo vigente.
+      await updateProfessional(tenantB, criado.id, { avatarUrl: '', avatarType: null });
+      await expect(
+        stat(path.join(dir, tenantB, professionalPhotoFileName(segunda.url, tenantB)!)),
+      ).rejects.toThrow();
+    } finally {
+      delete process.env.PROFESSIONAL_PHOTO_UPLOAD_DIR;
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -32,6 +32,8 @@ export type AppointmentListRow = {
   clientPhone: string | null;
   serviceName: string | null;
   professionalName: string | null;
+  /** Foto do profissional vinculado (link ou upload) — fallback = iniciais. */
+  professionalAvatarUrl: string | null;
   internalNotes: string | null;
   createdAt: Date;
 };
@@ -67,7 +69,7 @@ const LIST_SELECT = {
   createdAt: true,
   contact: { select: { name: true, phone: true } },
   service: { select: { name: true } },
-  professional: { select: { name: true } },
+  professional: { select: { name: true, avatarUrl: true } },
 } as const;
 
 function toListRow(row: PrismaLikeAppointmentRow): AppointmentListRow {
@@ -84,6 +86,7 @@ function toListRow(row: PrismaLikeAppointmentRow): AppointmentListRow {
     clientPhone: row.contact ? null : row.clientPhone,
     serviceName: row.service?.name ?? null,
     professionalName: row.professional?.name ?? null,
+    professionalAvatarUrl: row.professional?.avatarUrl ?? null,
     internalNotes: row.internalNotes,
     createdAt: row.createdAt,
   };
@@ -102,7 +105,7 @@ type PrismaLikeAppointmentRow = {
   createdAt: Date;
   contact: { name: string | null; phone: string | null } | null;
   service: { name: string } | null;
-  professional: { name: string } | null;
+  professional: { name: string; avatarUrl: string | null } | null;
 };
 
 /**
@@ -198,7 +201,7 @@ export type AppointmentDetailView = {
   clientName: string | null;
   clientPhone: string | null;
   service: { id: string; name: string } | null;
-  professional: { id: string; name: string } | null;
+  professional: { id: string; name: string; avatarUrl: string | null } | null;
   conversationId: string | null;
   internalNotes: string | null;
   createdAt: Date;
@@ -221,7 +224,7 @@ export async function getAppointmentDetail(
       ...LIST_SELECT,
       contact: { select: { id: true, name: true, phone: true } },
       service: { select: { id: true, name: true } },
-      professional: { select: { id: true, name: true } },
+      professional: { select: { id: true, name: true, avatarUrl: true } },
       conversationId: true,
       canceledAt: true,
       createdBy: { select: { id: true, name: true } },
@@ -256,7 +259,11 @@ export async function getAppointmentDetail(
     clientPhone: row.contact ? null : row.clientPhone,
     service: row.service ? { id: row.service.id, name: row.service.name } : null,
     professional: row.professional
-      ? { id: row.professional.id, name: row.professional.name }
+      ? {
+          id: row.professional.id,
+          name: row.professional.name,
+          avatarUrl: row.professional.avatarUrl,
+        }
       : null,
     conversationId: row.conversationId,
     internalNotes: row.internalNotes,
@@ -468,6 +475,7 @@ export type CalendarAppointmentView = {
   clientLabel: string;
   serviceName: string | null;
   professionalName: string | null;
+  professionalAvatarUrl: string | null;
 };
 
 /**
@@ -499,7 +507,7 @@ export async function getCalendarAppointments(
       notes: true,
       contact: { select: { name: true } },
       service: { select: { name: true } },
-      professional: { select: { name: true } },
+      professional: { select: { name: true, avatarUrl: true } },
     },
   });
   return rows.map((row) => ({
@@ -513,5 +521,6 @@ export async function getCalendarAppointments(
     clientLabel: row.contact?.name ?? row.notes ?? 'Cliente',
     serviceName: row.service?.name ?? null,
     professionalName: row.professional?.name ?? null,
+    professionalAvatarUrl: row.professional?.avatarUrl ?? null,
   }));
 }

@@ -42,7 +42,14 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://js.stripe.com${DEV_ONLY_EVAL}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    // `https:` é scheme-source: autoriza <img> de QUALQUER host https — a
+    // foto do profissional POR LINK (módulo de fotos, out/2026) e as
+    // imagens OG de prévia de links vêm de hosts arbitrários escolhidos
+    // pelo dono do tenant. Restrito a img-src: imagem não executa código
+    // (SVG em <img> é inerte) e o Referrer-Policy acima já é
+    // strict-origin-when-cross-origin. http:// segue bloqueado por mixed
+    // content + ausência de `http:` na diretiva.
+    "img-src 'self' data: https:",
     "font-src 'self' data:",
     "connect-src 'self' https://cloudflareinsights.com https://api.stripe.com https://m.stripe.network https://r.stripe.com",
     "object-src 'none'",

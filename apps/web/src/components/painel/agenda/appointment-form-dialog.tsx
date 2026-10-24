@@ -8,12 +8,18 @@ import { CalendarPlus, Loader2, RefreshCw, UserPlus } from 'lucide-react';
 import { Button } from '@smartatende/ui';
 import { bookAppointmentAction, type BookAppointmentState } from '@/app/actions/agenda';
 import { Banner } from '@/components/auth/fields';
+import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
 
 const INPUT_CLASS =
   'h-10 rounded-lg border border-border bg-input/40 px-3 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-3 focus:ring-ring/30';
 
 export type BookingServiceOption = { id: string; name: string };
-export type BookingProfessionalOption = { id: string; name: string; active: boolean };
+export type BookingProfessionalOption = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  active: boolean;
+};
 
 /** Resposta do endpoint de horários livres (vínculo hora→funcionário). */
 type Slot = { time: string; professionals: { id: string; name: string }[] };
@@ -190,6 +196,13 @@ export function AppointmentFormDialog({
           ? 'Nenhum horário livre nesta data'
           : 'Selecione o horário';
 
+  // Foto ao lado do select reflete o profissional EFETIVO (vínculo
+  // hora→profissional incluído), não só a escolha manual.
+  const chosenProfessional = effectiveProfessionalId
+    ? (bookableProfessionals.find((professional) => professional.id === effectiveProfessionalId) ??
+      null)
+    : null;
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -319,31 +332,40 @@ export function AppointmentFormDialog({
                 <span className="mb-1 block text-xs font-medium text-muted-foreground">
                   Profissional
                 </span>
-                <select
-                  name="professionalId"
-                  className={`${INPUT_CLASS} w-full`}
-                  value={effectiveProfessionalId}
-                  onChange={(event) => {
-                    const next = event.target.value || null;
-                    // Re-seleção da opção que o vínculo hora→profissional já
-                    // autopreencheu NÃO pode apagar o horário escolhido
-                    // (mudança real de profissional continua zerando o
-                    // horário, que é revalidado no servidor).
-                    if (next === effectiveProfessionalId) return;
-                    setChosenProfessionalId(next);
-                    setTime('');
-                  }}
-                >
-                  {bookableProfessionals.length === 0 ? (
-                    <option value="">Sem profissionais ativos</option>
+                <div className="flex items-center gap-2">
+                  {chosenProfessional ? (
+                    <ProfessionalAvatar
+                      avatarUrl={chosenProfessional.avatarUrl}
+                      name={chosenProfessional.name}
+                      className="size-9 rounded-lg text-[10px]"
+                    />
                   ) : null}
-                  <option value="">—</option>
-                  {professionalOptions.map((professional) => (
-                    <option key={professional.id} value={professional.id}>
-                      {professional.name}
-                    </option>
-                  ))}
-                </select>
+                  <select
+                    name="professionalId"
+                    className={`${INPUT_CLASS} w-full`}
+                    value={effectiveProfessionalId}
+                    onChange={(event) => {
+                      const next = event.target.value || null;
+                      // Re-seleção da opção que o vínculo hora→profissional já
+                      // autopreencheu NÃO pode apagar o horário escolhido
+                      // (mudança real de profissional continua zerando o
+                      // horário, que é revalidado no servidor).
+                      if (next === effectiveProfessionalId) return;
+                      setChosenProfessionalId(next);
+                      setTime('');
+                    }}
+                  >
+                    {bookableProfessionals.length === 0 ? (
+                      <option value="">Sem profissionais ativos</option>
+                    ) : null}
+                    <option value="">—</option>
+                    {professionalOptions.map((professional) => (
+                      <option key={professional.id} value={professional.id}>
+                        {professional.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </label>
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-muted-foreground">Data</span>

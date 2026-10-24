@@ -14,10 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Professional
- * Profissional do tenant (Feature 5 — agenda por profissional). Vincula
- * serviços e tem janelas/bloqueios PRÓPRIOS; desativar NÃO apaga histórico
- * (agendamentos e bloqueios ficam — a grade para de oferecê-lo). O nome é
- * único por tenant (reative em vez de recadastrar).
+ * 
  */
 export type ProfessionalModel = runtime.Types.Result.DefaultSelection<Prisma.$ProfessionalPayload>
 
@@ -45,6 +42,7 @@ export type ProfessionalMinAggregateOutputType = {
   name: string | null
   role: string | null
   avatarUrl: string | null
+  avatarType: $Enums.AvatarType | null
   description: string | null
   phone: string | null
   email: string | null
@@ -62,6 +60,7 @@ export type ProfessionalMaxAggregateOutputType = {
   name: string | null
   role: string | null
   avatarUrl: string | null
+  avatarType: $Enums.AvatarType | null
   description: string | null
   phone: string | null
   email: string | null
@@ -79,6 +78,7 @@ export type ProfessionalCountAggregateOutputType = {
   name: number
   role: number
   avatarUrl: number
+  avatarType: number
   description: number
   phone: number
   email: number
@@ -108,6 +108,7 @@ export type ProfessionalMinAggregateInputType = {
   name?: true
   role?: true
   avatarUrl?: true
+  avatarType?: true
   description?: true
   phone?: true
   email?: true
@@ -125,6 +126,7 @@ export type ProfessionalMaxAggregateInputType = {
   name?: true
   role?: true
   avatarUrl?: true
+  avatarType?: true
   description?: true
   phone?: true
   email?: true
@@ -142,6 +144,7 @@ export type ProfessionalCountAggregateInputType = {
   name?: true
   role?: true
   avatarUrl?: true
+  avatarType?: true
   description?: true
   phone?: true
   email?: true
@@ -246,6 +249,7 @@ export type ProfessionalGroupByOutputType = {
   name: string
   role: string | null
   avatarUrl: string | null
+  avatarType: $Enums.AvatarType | null
   description: string | null
   phone: string | null
   email: string | null
@@ -286,6 +290,7 @@ export type ProfessionalWhereInput = {
   name?: Prisma.StringFilter<"Professional"> | string
   role?: Prisma.StringNullableFilter<"Professional"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Professional"> | string | null
+  avatarType?: Prisma.EnumAvatarTypeNullableFilter<"Professional"> | $Enums.AvatarType | null
   description?: Prisma.StringNullableFilter<"Professional"> | string | null
   phone?: Prisma.StringNullableFilter<"Professional"> | string | null
   email?: Prisma.StringNullableFilter<"Professional"> | string | null
@@ -308,6 +313,7 @@ export type ProfessionalOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   role?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarType?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -334,6 +340,7 @@ export type ProfessionalWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Professional"> | string
   role?: Prisma.StringNullableFilter<"Professional"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Professional"> | string | null
+  avatarType?: Prisma.EnumAvatarTypeNullableFilter<"Professional"> | $Enums.AvatarType | null
   description?: Prisma.StringNullableFilter<"Professional"> | string | null
   phone?: Prisma.StringNullableFilter<"Professional"> | string | null
   email?: Prisma.StringNullableFilter<"Professional"> | string | null
@@ -356,6 +363,7 @@ export type ProfessionalOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   role?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarType?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -381,6 +389,7 @@ export type ProfessionalScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Professional"> | string
   role?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
+  avatarType?: Prisma.EnumAvatarTypeNullableWithAggregatesFilter<"Professional"> | $Enums.AvatarType | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
   email?: Prisma.StringNullableWithAggregatesFilter<"Professional"> | string | null
@@ -397,6 +406,7 @@ export type ProfessionalCreateInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -419,6 +429,7 @@ export type ProfessionalUncheckedCreateInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -439,6 +450,7 @@ export type ProfessionalUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -461,6 +473,7 @@ export type ProfessionalUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -482,6 +495,7 @@ export type ProfessionalCreateManyInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -498,6 +512,7 @@ export type ProfessionalUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -515,6 +530,7 @@ export type ProfessionalUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -547,6 +563,7 @@ export type ProfessionalCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  avatarType?: Prisma.SortOrder
   description?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -569,6 +586,7 @@ export type ProfessionalMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  avatarType?: Prisma.SortOrder
   description?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -586,6 +604,7 @@ export type ProfessionalMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  avatarType?: Prisma.SortOrder
   description?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -652,6 +671,10 @@ export type ProfessionalUncheckedUpdateManyWithoutTenantNestedInput = {
   update?: Prisma.ProfessionalUpdateWithWhereUniqueWithoutTenantInput | Prisma.ProfessionalUpdateWithWhereUniqueWithoutTenantInput[]
   updateMany?: Prisma.ProfessionalUpdateManyWithWhereWithoutTenantInput | Prisma.ProfessionalUpdateManyWithWhereWithoutTenantInput[]
   deleteMany?: Prisma.ProfessionalScalarWhereInput | Prisma.ProfessionalScalarWhereInput[]
+}
+
+export type NullableEnumAvatarTypeFieldUpdateOperationsInput = {
+  set?: $Enums.AvatarType | null
 }
 
 export type ProfessionalCreateNestedManyWithoutServicesInput = {
@@ -743,6 +766,7 @@ export type ProfessionalCreateWithoutTenantInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -763,6 +787,7 @@ export type ProfessionalUncheckedCreateWithoutTenantInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -813,6 +838,7 @@ export type ProfessionalScalarWhereInput = {
   name?: Prisma.StringFilter<"Professional"> | string
   role?: Prisma.StringNullableFilter<"Professional"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Professional"> | string | null
+  avatarType?: Prisma.EnumAvatarTypeNullableFilter<"Professional"> | $Enums.AvatarType | null
   description?: Prisma.StringNullableFilter<"Professional"> | string | null
   phone?: Prisma.StringNullableFilter<"Professional"> | string | null
   email?: Prisma.StringNullableFilter<"Professional"> | string | null
@@ -829,6 +855,7 @@ export type ProfessionalCreateWithoutServicesInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -850,6 +877,7 @@ export type ProfessionalUncheckedCreateWithoutServicesInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -890,6 +918,7 @@ export type ProfessionalCreateWithoutWindowsInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -911,6 +940,7 @@ export type ProfessionalUncheckedCreateWithoutWindowsInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -946,6 +976,7 @@ export type ProfessionalUpdateWithoutWindowsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -967,6 +998,7 @@ export type ProfessionalUncheckedUpdateWithoutWindowsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -986,6 +1018,7 @@ export type ProfessionalCreateWithoutBlocksInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -1007,6 +1040,7 @@ export type ProfessionalUncheckedCreateWithoutBlocksInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -1042,6 +1076,7 @@ export type ProfessionalUpdateWithoutBlocksInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1063,6 +1098,7 @@ export type ProfessionalUncheckedUpdateWithoutBlocksInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1082,6 +1118,7 @@ export type ProfessionalCreateWithoutAppointmentsInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -1103,6 +1140,7 @@ export type ProfessionalUncheckedCreateWithoutAppointmentsInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -1138,6 +1176,7 @@ export type ProfessionalUpdateWithoutAppointmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1159,6 +1198,7 @@ export type ProfessionalUncheckedUpdateWithoutAppointmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1178,6 +1218,7 @@ export type ProfessionalCreateManyTenantInput = {
   name: string
   role?: string | null
   avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
   description?: string | null
   phone?: string | null
   email?: string | null
@@ -1194,6 +1235,7 @@ export type ProfessionalUpdateWithoutTenantInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1214,6 +1256,7 @@ export type ProfessionalUncheckedUpdateWithoutTenantInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1234,6 +1277,7 @@ export type ProfessionalUncheckedUpdateManyWithoutTenantInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1250,6 +1294,7 @@ export type ProfessionalUpdateWithoutServicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1271,6 +1316,7 @@ export type ProfessionalUncheckedUpdateWithoutServicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1291,6 +1337,7 @@ export type ProfessionalUncheckedUpdateManyWithoutServicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1366,6 +1413,7 @@ export type ProfessionalSelect<ExtArgs extends runtime.Types.Extensions.Internal
   name?: boolean
   role?: boolean
   avatarUrl?: boolean
+  avatarType?: boolean
   description?: boolean
   phone?: boolean
   email?: boolean
@@ -1389,6 +1437,7 @@ export type ProfessionalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   name?: boolean
   role?: boolean
   avatarUrl?: boolean
+  avatarType?: boolean
   description?: boolean
   phone?: boolean
   email?: boolean
@@ -1407,6 +1456,7 @@ export type ProfessionalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   name?: boolean
   role?: boolean
   avatarUrl?: boolean
+  avatarType?: boolean
   description?: boolean
   phone?: boolean
   email?: boolean
@@ -1425,6 +1475,7 @@ export type ProfessionalSelectScalar = {
   name?: boolean
   role?: boolean
   avatarUrl?: boolean
+  avatarType?: boolean
   description?: boolean
   phone?: boolean
   email?: boolean
@@ -1436,7 +1487,7 @@ export type ProfessionalSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfessionalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "role" | "avatarUrl" | "description" | "phone" | "email" | "defaultDurationMinutes" | "gapMinutes" | "internalNotes" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["professional"]>
+export type ProfessionalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "role" | "avatarUrl" | "avatarType" | "description" | "phone" | "email" | "defaultDurationMinutes" | "gapMinutes" | "internalNotes" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["professional"]>
 export type ProfessionalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   services?: boolean | Prisma.Professional$servicesArgs<ExtArgs>
@@ -1467,9 +1518,16 @@ export type $ProfessionalPayload<ExtArgs extends runtime.Types.Extensions.Intern
     name: string
     role: string | null
     /**
-     * Foto/avatar do profissional (URL). Null = avatar com iniciais.
+     * Foto/avatar do profissional. Null = avatar com iniciais.
+     * URL externa (https) quando avatarType=URL; caminho interno
+     * /uploads/professionals/… quando avatarType=UPLOAD.
      */
     avatarUrl: string | null
+    /**
+     * Origem da foto (URL externa ou upload). Null = sem foto.
+     * Linhas legadas (só avatarUrl) são lidas como URL.
+     */
+    avatarType: $Enums.AvatarType | null
     /**
      * Especialidade/função em texto livre (complementa o cargo).
      */
@@ -1926,6 +1984,7 @@ export interface ProfessionalFieldRefs {
   readonly name: Prisma.FieldRef<"Professional", 'String'>
   readonly role: Prisma.FieldRef<"Professional", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"Professional", 'String'>
+  readonly avatarType: Prisma.FieldRef<"Professional", 'AvatarType'>
   readonly description: Prisma.FieldRef<"Professional", 'String'>
   readonly phone: Prisma.FieldRef<"Professional", 'String'>
   readonly email: Prisma.FieldRef<"Professional", 'String'>
