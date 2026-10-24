@@ -16,7 +16,7 @@ import {
   updateTenantWhatsAppNumberSchema,
   uuidSchema,
   companyInfoSchema,
-  companyServiceSchema,
+  serviceCatalogSchema,
   feedbackAdminUpdateSchema,
   feedbackCreateSchema,
   ratingPromptSchema,
@@ -375,9 +375,9 @@ describe('updateTenantWhatsAppNumberSchema', () => {
   });
 });
 
-describe('companyServiceSchema', () => {
-  it('aceita serviço completo com preço em centavos e duração', () => {
-    const parsed = companyServiceSchema.parse({
+describe('serviceCatalogSchema', () => {
+  it('aceita item completo com preço em centavos, duração e intervalo', () => {
+    const parsed = serviceCatalogSchema.parse({
       name: 'Limpeza',
       description: 'Remoção de tártaro',
       priceCents: 15000,
@@ -386,40 +386,62 @@ describe('companyServiceSchema', () => {
     expect(parsed).toEqual({
       name: 'Limpeza',
       description: 'Remoção de tártaro',
+      category: undefined,
+      segment: undefined,
+      kind: undefined,
+      modality: undefined,
       priceCents: 15000,
       durationMinutes: 40,
+      gapMinutes: null,
+      requirements: undefined,
+      internalNotes: undefined,
     });
   });
 
-  it('aceita preço/duração nulos (sob consulta) e descrição ausente', () => {
-    expect(companyServiceSchema.parse({ name: 'Avaliação' })).toEqual({
-      name: 'Avaliação',
+  it('aceita preço/duração nulos (sob consulta) e campos flexíveis por segmento', () => {
+    const parsed = serviceCatalogSchema.parse({
+      name: 'Perfume importado',
+      kind: 'PRODUCT',
+      category: 'Vendas',
+    });
+    expect(parsed).toEqual({
+      name: 'Perfume importado',
       description: undefined,
+      category: 'Vendas',
+      segment: undefined,
+      kind: 'PRODUCT',
+      modality: undefined,
       priceCents: null,
       durationMinutes: null,
+      gapMinutes: null,
+      requirements: undefined,
+      internalNotes: undefined,
     });
   });
 
-  it("'' vira null em preço e duração (input vazio do client)", () => {
-    const parsed = companyServiceSchema.parse({
+  it("'' vira null em preço, duração e intervalo (input vazio do client)", () => {
+    const parsed = serviceCatalogSchema.parse({
       name: 'Avaliação',
       description: '',
       priceCents: '',
       durationMinutes: '',
+      gapMinutes: '',
     });
     expect(parsed.priceCents).toBeNull();
     expect(parsed.durationMinutes).toBeNull();
+    expect(parsed.gapMinutes).toBeNull();
   });
 
-  it('rejeita nome curto, preço não-inteiro/negativo e duração fora de 1–1440', () => {
-    expect(() => companyServiceSchema.parse({ name: 'A' })).toThrow();
-    expect(() => companyServiceSchema.parse({ name: 'Avaliação', priceCents: 1.5 })).toThrow();
-    expect(() => companyServiceSchema.parse({ name: 'Avaliação', priceCents: -1 })).toThrow();
-    expect(() => companyServiceSchema.parse({ name: 'Avaliação', priceCents: 10000001 })).toThrow();
-    expect(() => companyServiceSchema.parse({ name: 'Avaliação', durationMinutes: 0 })).toThrow();
+  it('rejeita nome curto, preço não-inteiro/negativo, duração fora de 1–1440 e kind inválido', () => {
+    expect(() => serviceCatalogSchema.parse({ name: 'A' })).toThrow();
+    expect(() => serviceCatalogSchema.parse({ name: 'Avaliação', priceCents: 1.5 })).toThrow();
+    expect(() => serviceCatalogSchema.parse({ name: 'Avaliação', priceCents: -1 })).toThrow();
+    expect(() => serviceCatalogSchema.parse({ name: 'Avaliação', priceCents: 10000001 })).toThrow();
+    expect(() => serviceCatalogSchema.parse({ name: 'Avaliação', durationMinutes: 0 })).toThrow();
     expect(() =>
-      companyServiceSchema.parse({ name: 'Avaliação', durationMinutes: 1441 }),
+      serviceCatalogSchema.parse({ name: 'Avaliação', durationMinutes: 1441 }),
     ).toThrow();
+    expect(() => serviceCatalogSchema.parse({ name: 'Avaliação', kind: 'SERVICO' })).toThrow();
   });
 });
 
@@ -430,7 +452,6 @@ describe('companyInfoSchema', () => {
     workingHours: 'Segunda a sexta, 8h às 18h.',
     paymentMethods: 'Pix e cartão.',
     contact: '(11) 99999-0000',
-    servicesJson: '[]',
   };
 
   it('aceita campos preenchidos com trim', () => {
@@ -445,7 +466,6 @@ describe('companyInfoSchema', () => {
       workingHours: '',
       paymentMethods: '',
       contact: '',
-      servicesJson: '[]',
     });
     expect(parsed.about).toBe('');
   });
@@ -456,7 +476,6 @@ describe('companyInfoSchema', () => {
     expect(() => companyInfoSchema.parse({ ...valid, workingHours: 'a'.repeat(301) })).toThrow();
     expect(() => companyInfoSchema.parse({ ...valid, paymentMethods: 'a'.repeat(501) })).toThrow();
     expect(() => companyInfoSchema.parse({ ...valid, contact: 'a'.repeat(301) })).toThrow();
-    expect(() => companyInfoSchema.parse({ ...valid, servicesJson: 'a'.repeat(20001) })).toThrow();
   });
 });
 

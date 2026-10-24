@@ -133,11 +133,47 @@ export type AgentCommand = Prisma.AgentCommandModel
 export type Professional = Prisma.ProfessionalModel
 /**
  * Model Service
- * Serviço/produto do tenant (Fase 6 — base futura da agenda). Consultado
- * pela tool get_services da IA em tempo real (anti-alucinação: nunca no
- * prompt estático).
+ * Serviço/procedimento/produto do tenant (catálogo centralizado —
+ * out/2026). Consultado pela tool get_services da IA em tempo real
+ * (anti-alucinação: nunca no prompt estático). Categoria/segmento são
+ * organização SUGERIDA pela empresa — nada é imposto pelo sistema.
+ * kind controla se o item pode virar agendamento (PRODUCT não pode).
  */
 export type Service = Prisma.ServiceModel
+/**
+ * Model ProfessionalService
+ * Associação profissional↔serviço com configurações PRÓPRIAS do vínculo
+ * (out/2026): duração/intervalo/preço específicos substituem os valores
+ * padrão APENAS quando preenchidos (null = vale o padrão do serviço →
+ * profissional → agenda). Nenhum vínculo (lista vazia) = o profissional
+ * atende qualquer serviço ativo (compatível com o comportamento legado).
+ * Vínculo INACTIVE ou available=false tira a elegibilidade sem apagar
+ * o histórico.
+ */
+export type ProfessionalService = Prisma.ProfessionalServiceModel
+/**
+ * Model ProfessionalAccess
+ * Acesso restrito de um profissional ao painel individual (/profissional).
+ * O vínculo com a conta NUNCA vem do frontend: só o admin cria/vincula
+ * (por e-mail do usuário existente ou convite por token hash-only).
+ * `professionalId @unique` = no máximo UM acesso por profissional.
+ */
+export type ProfessionalAccess = Prisma.ProfessionalAccessModel
+/**
+ * Model Evaluation
+ * Avaliação de um cliente sobre o atendimento/agendamento/serviço
+ * (out/2026). `dedupeKey` (ex.: conv:<id>:ai, appt:<id>:service) garante
+ * estruturalmente UMA avaliação por evento por tenant — replay/corrida
+ * nunca duplicam; com evalAllowEdit a reenvio ATUALIZA a linha existente.
+ */
+export type Evaluation = Prisma.EvaluationModel
+/**
+ * Model EvaluationInvite
+ * Convite de avaliação enviado ao cliente. PENDING sem resposta NUNCA
+ * conta como nota; ANSWERED liga à Evaluation. EXPIRED/CANCELLED são
+ * terminais. `dedupeKey` espelha a da Evaluation (idempotência).
+ */
+export type EvaluationInvite = Prisma.EvaluationInviteModel
 /**
  * Model FaqItem
  * Pergunta frequente do tenant — consultada pela tool get_faq.

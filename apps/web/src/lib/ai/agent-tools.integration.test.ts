@@ -266,15 +266,15 @@ describe('buildAgentToolSet', () => {
   it('prende o tenantId no executor (closure) — execução usa o tenant certo', async () => {
     const b = (await prisma.tenant.findUniqueOrThrow({ where: { slug: `tools-b-${runId}` } })).id;
     const set = buildAgentToolSet(b);
-    // 6 tools clássicas + 5 da evolução (profissionais, consulta, detalhes,
-    // cancelar, remarcar).
-    expect(set.definitions.map((d) => d.function.name)).toHaveLength(11);
+    // 11 tools (clássicas + evolução da agenda) + 3 da evolução de
+    // avaliações (profissionais elegíveis, pedir avaliação, comentário).
+    expect(set.definitions.map((d) => d.function.name)).toHaveLength(14);
 
     const json = JSON.parse(await set.execute('get_services', {})) as {
       servicos: Array<{ nome: string }>;
     };
     expect(json.servicos).toEqual([
-      { nome: 'Serviço secreto do B', preco: 'R$ 0,01', descricao: null },
+      { nome: 'Serviço secreto do B', preco: 'R$ 0,01', descricao: null, tipo: 'serviço' },
     ]);
   });
 });

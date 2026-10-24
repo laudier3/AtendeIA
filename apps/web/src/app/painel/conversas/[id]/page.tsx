@@ -15,9 +15,12 @@ import {
 import { ConversationFeed } from '@/components/painel/conversation-feed';
 import { DeleteConversationButton } from '@/components/painel/delete-conversation-button';
 import { HumanComposer } from '@/components/painel/human-composer';
+import { PanelRatingWidget } from '@/components/painel/panel-rating-widget';
+import { ResolveConversationButton } from '@/components/painel/resolve-conversation-button';
 import { ResumeHumanActiveButton } from '@/components/painel/resume-human-active-button';
 import { getConversationDetail, requireTenantSession } from '@/lib/analytics';
 import { formatDateTime } from '@/lib/analytics-core';
+import { findPendingPanelInvite } from '@/lib/evaluations/eval-core';
 import { getWhatsAppConnections } from '@/lib/whatsapp/connection';
 
 export const metadata: Metadata = { title: 'Conversa' };
@@ -53,6 +56,8 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
   const rating = conversation.rating;
   const connections = await getWhatsAppConnections(user.tenant.id);
   const hasActiveConnection = connections.some((connection) => connection.status === 'ACTIVE');
+  // Convite de avaliação do painel pendente → widget de estrelas (§4).
+  const pendingPanelInvite = await findPendingPanelInvite(user.tenant.id, id);
 
   return (
     <div className="space-y-4">
@@ -112,6 +117,7 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
           </span>
         )}
         {status === 'HUMAN_ACTIVE' && <ResumeHumanActiveButton conversationId={conversation.id} />}
+        {status !== 'RESOLVED' && <ResolveConversationButton conversationId={conversation.id} />}
         <DeleteConversationButton conversationId={conversation.id} variant="page" redirectToList />
       </section>
 
@@ -134,6 +140,9 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
         awaitingHuman={status === 'AWAITING_HUMAN'}
         humanActive={status === 'HUMAN_ACTIVE'}
       />
+
+      {/* Avaliação do atendimento pelo painel (convite criado ao encerrar) */}
+      {pendingPanelInvite ? <PanelRatingWidget inviteId={pendingPanelInvite.id} /> : null}
     </div>
   );
 }

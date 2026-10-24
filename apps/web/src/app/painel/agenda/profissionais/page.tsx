@@ -6,6 +6,7 @@ import {
   ProfessionalsManager,
   type ProfessionalView as ManagerProfessionalView,
 } from '@/components/painel/professionals-manager';
+import { listProfessionalAccesses } from '@/lib/agenda/professional-access';
 import { listProfessionalBlocks, listProfessionals } from '@/lib/agenda/professionals';
 import { getAvailabilityWindows } from '@/lib/agenda/scheduling-core';
 import { canManageTenant, requireTenantSession } from '@/lib/analytics';
@@ -23,13 +24,14 @@ export default async function AgendaProfessionalsPage() {
   const tenantId = user.tenant.id;
   const canEdit = canManageTenant(user.tenant.role);
 
-  const [professionals, services] = await Promise.all([
+  const [professionals, services, accesses] = await Promise.all([
     listProfessionals(tenantId, { includeInactive: true }),
     prisma.service.findMany({
       where: { tenantId, active: true },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      select: { id: true, name: true },
+      select: { id: true, name: true, kind: true, category: true },
     }),
+    listProfessionalAccesses(tenantId),
   ]);
 
   // Grade e bloqueios de cada profissional (paralelo — são poucos).
@@ -62,6 +64,9 @@ export default async function AgendaProfessionalsPage() {
       reason: string | null;
     }[]
   > = Object.fromEntries(blocksByProfessional.map((row) => [row.id, row.blocks]));
+  const accessesById = Object.fromEntries(
+    accesses.map((access) => [access.professionalId, access]),
+  );
 
   return (
     <section
@@ -85,6 +90,7 @@ export default async function AgendaProfessionalsPage() {
           professionals={managerProfessionals}
           services={services}
           blocksByProfessional={blocksById}
+          accessesByProfessional={accessesById}
           canEdit={canEdit}
         />
         {!canEdit && (

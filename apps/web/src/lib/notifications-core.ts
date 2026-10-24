@@ -8,7 +8,7 @@ import { prisma } from '@smartatende/database';
 
 export type UnreadAppNotification = {
   id: string;
-  kind: 'APPOINTMENT_BOOKED';
+  kind: 'APPOINTMENT_BOOKED' | 'PROFESSIONAL_REQUEST';
   title: string;
   body: string;
   /** Rota de origem (ex.: /painel/agenda). */

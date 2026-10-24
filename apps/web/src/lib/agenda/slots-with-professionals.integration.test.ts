@@ -116,13 +116,11 @@ beforeAll(async () => {
   const limpeza = await prisma.service.create({
     data: { tenantId: tenantA, name: 'Limpeza', priceCents: 200 },
   });
-  await prisma.professional.update({
-    where: { id: ana.id },
-    data: { services: { connect: [{ id: consulta.id }] } },
+  await prisma.professionalService.create({
+    data: { tenantId: tenantA, professionalId: ana.id, serviceId: consulta.id },
   });
-  await prisma.professional.update({
-    where: { id: bia.id },
-    data: { services: { connect: [{ id: limpeza.id }] } },
+  await prisma.professionalService.create({
+    data: { tenantId: tenantA, professionalId: bia.id, serviceId: limpeza.id },
   });
 });
 

@@ -69,6 +69,10 @@ export const ModelName = {
   AgentCommand: 'AgentCommand',
   Professional: 'Professional',
   Service: 'Service',
+  ProfessionalService: 'ProfessionalService',
+  ProfessionalAccess: 'ProfessionalAccess',
+  Evaluation: 'Evaluation',
+  EvaluationInvite: 'EvaluationInvite',
   FaqItem: 'FaqItem',
   SupportFaqItem: 'SupportFaqItem',
   Feedback: 'Feedback',
@@ -413,8 +417,15 @@ export const ServiceScalarFieldEnum = {
   tenantId: 'tenantId',
   name: 'name',
   description: 'description',
+  category: 'category',
+  segment: 'segment',
+  kind: 'kind',
+  modality: 'modality',
   priceCents: 'priceCents',
   durationMinutes: 'durationMinutes',
+  gapMinutes: 'gapMinutes',
+  requirements: 'requirements',
+  internalNotes: 'internalNotes',
   active: 'active',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -422,6 +433,88 @@ export const ServiceScalarFieldEnum = {
 } as const
 
 export type ServiceScalarFieldEnum = (typeof ServiceScalarFieldEnum)[keyof typeof ServiceScalarFieldEnum]
+
+
+export const ProfessionalServiceScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  professionalId: 'professionalId',
+  serviceId: 'serviceId',
+  durationMinutes: 'durationMinutes',
+  gapMinutes: 'gapMinutes',
+  priceCents: 'priceCents',
+  available: 'available',
+  notes: 'notes',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfessionalServiceScalarFieldEnum = (typeof ProfessionalServiceScalarFieldEnum)[keyof typeof ProfessionalServiceScalarFieldEnum]
+
+
+export const ProfessionalAccessScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  professionalId: 'professionalId',
+  email: 'email',
+  userId: 'userId',
+  status: 'status',
+  inviteTokenHash: 'inviteTokenHash',
+  inviteExpiresAt: 'inviteExpiresAt',
+  canUpdateStatus: 'canUpdateStatus',
+  canAddNotes: 'canAddNotes',
+  canRequestChanges: 'canRequestChanges',
+  invitedAt: 'invitedAt',
+  activatedAt: 'activatedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfessionalAccessScalarFieldEnum = (typeof ProfessionalAccessScalarFieldEnum)[keyof typeof ProfessionalAccessScalarFieldEnum]
+
+
+export const EvaluationScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  dedupeKey: 'dedupeKey',
+  type: 'type',
+  channel: 'channel',
+  rating: 'rating',
+  comment: 'comment',
+  conversationId: 'conversationId',
+  appointmentId: 'appointmentId',
+  contactId: 'contactId',
+  professionalId: 'professionalId',
+  serviceId: 'serviceId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EvaluationScalarFieldEnum = (typeof EvaluationScalarFieldEnum)[keyof typeof EvaluationScalarFieldEnum]
+
+
+export const EvaluationInviteScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  dedupeKey: 'dedupeKey',
+  type: 'type',
+  channel: 'channel',
+  conversationId: 'conversationId',
+  appointmentId: 'appointmentId',
+  contactId: 'contactId',
+  professionalId: 'professionalId',
+  serviceId: 'serviceId',
+  status: 'status',
+  evaluationId: 'evaluationId',
+  invitedAt: 'invitedAt',
+  sentAt: 'sentAt',
+  respondedAt: 'respondedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EvaluationInviteScalarFieldEnum = (typeof EvaluationInviteScalarFieldEnum)[keyof typeof EvaluationInviteScalarFieldEnum]
 
 
 export const FaqItemScalarFieldEnum = {
@@ -599,6 +692,10 @@ export const AgendaSettingsScalarFieldEnum = {
   cancellationPolicy: 'cancellationPolicy',
   confirmationMessage: 'confirmationMessage',
   cancellationMessage: 'cancellationMessage',
+  evalAfterAiService: 'evalAfterAiService',
+  evalAfterBooking: 'evalAfterBooking',
+  evalAfterService: 'evalAfterService',
+  evalAllowEdit: 'evalAllowEdit',
   updatedAt: 'updatedAt',
   updatedById: 'updatedById'
 } as const

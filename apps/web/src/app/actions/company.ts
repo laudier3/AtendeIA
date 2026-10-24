@@ -1,9 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
 import { prisma } from '@smartatende/database';
-import { companyInfoSchema, companyServiceSchema } from '@smartatende/validation';
+import { companyInfoSchema } from '@smartatende/validation';
 
 import { saveCompanyInfo } from '@/lib/ai/company-info-core';
 import { canManageTenant } from '@/lib/analytics';
@@ -13,17 +12,24 @@ import { getCurrentUser } from '@/lib/auth';
  * Server Action do formulário "dados da empresa" (IA). A permissão é
  * revalidada no SERVIDOR e o tenant vem da sessão — o client nunca
  * informa escopo (spec: nunca confiar no frontend para autorização).
+ * Serviços NÃO são salvos aqui desde a Fase 12: o catálogo central
+ * (/painel/agenda/servicos) é a fonte da verdade.
  */
 
 export type CompanyInfoState = {
-  errors?: { servicesJson?: string[] };
+  errors?: {
+    about?: string[];
+    address?: string[];
+    workingHours?: string[];
+    paymentMethods?: string[];
+    contact?: string[];
+  };
   message?: string;
   /** true = mensagem de sucesso (o form escolhe o tom do banner). */
   ok?: boolean;
 };
 
 const GENERIC_SAVE_ERROR = 'Não foi possível salvar. Tente novamente em instantes.';
-const MAX_SERVICES = 100;
 
 export async function saveCompanyInfoAction(
   _prevState: CompanyInfoState,
@@ -41,33 +47,9 @@ export async function saveCompanyInfoAction(
     workingHours: formData.get('workingHours'),
     paymentMethods: formData.get('paymentMethods'),
     contact: formData.get('contact'),
-    servicesJson: formData.get('servicesJson'),
   });
   if (!parsed.success) {
     return { errors: parsed.error.flatten().fieldErrors };
-  }
-
-  // Lista serializada pelo client — valida cada item com o schema de
-  // serviço (erro vira mensagem única; o client já valida por campo).
-  let services: z.infer<typeof companyServiceSchema>[];
-  try {
-    const raw: unknown = JSON.parse(parsed.data.servicesJson);
-    const list = z
-      .array(companyServiceSchema)
-      .max(MAX_SERVICES, `Muitos serviços (máx. ${MAX_SERVICES})`)
-      .safeParse(raw);
-    if (!list.success) {
-      return {
-        errors: {
-          servicesJson: [
-            'Revise a lista de serviços: nome obrigatório (2–120 caracteres), preço e duração válidos.',
-          ],
-        },
-      };
-    }
-    services = list.data;
-  } catch {
-    return { errors: { servicesJson: ['Lista de serviços inválida. Recarregue a página.'] } };
   }
 
   try {
@@ -77,13 +59,6 @@ export async function saveCompanyInfoAction(
       workingHours: parsed.data.workingHours,
       paymentMethods: parsed.data.paymentMethods,
       contact: parsed.data.contact,
-      // Normaliza undefined → null (exactOptionalPropertyTypes).
-      services: services.map((service) => ({
-        name: service.name,
-        description: service.description ?? null,
-        priceCents: service.priceCents ?? null,
-        durationMinutes: service.durationMinutes ?? null,
-      })),
     });
     await prisma.auditLog.create({
       data: { action: 'company_info.update', userId: user.id, tenantId: user.tenant.id },

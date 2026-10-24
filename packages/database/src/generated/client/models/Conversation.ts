@@ -293,6 +293,8 @@ export type ConversationWhereInput = {
   contact?: Prisma.XOR<Prisma.ContactScalarRelationFilter, Prisma.ContactWhereInput>
   messages?: Prisma.MessageListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  evaluations?: Prisma.EvaluationListRelationFilter
+  evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   connection?: Prisma.XOR<Prisma.WhatsAppConnectionNullableScalarRelationFilter, Prisma.WhatsAppConnectionWhereInput> | null
   evolutionInstance?: Prisma.XOR<Prisma.EvolutionInstanceNullableScalarRelationFilter, Prisma.EvolutionInstanceWhereInput> | null
@@ -317,6 +319,8 @@ export type ConversationOrderByWithRelationInput = {
   contact?: Prisma.ContactOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  evaluations?: Prisma.EvaluationOrderByRelationAggregateInput
+  evaluationInvites?: Prisma.EvaluationInviteOrderByRelationAggregateInput
   deletedBy?: Prisma.UserOrderByWithRelationInput
   connection?: Prisma.WhatsAppConnectionOrderByWithRelationInput
   evolutionInstance?: Prisma.EvolutionInstanceOrderByWithRelationInput
@@ -344,6 +348,8 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   contact?: Prisma.XOR<Prisma.ContactScalarRelationFilter, Prisma.ContactWhereInput>
   messages?: Prisma.MessageListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  evaluations?: Prisma.EvaluationListRelationFilter
+  evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   connection?: Prisma.XOR<Prisma.WhatsAppConnectionNullableScalarRelationFilter, Prisma.WhatsAppConnectionWhereInput> | null
   evolutionInstance?: Prisma.XOR<Prisma.EvolutionInstanceNullableScalarRelationFilter, Prisma.EvolutionInstanceWhereInput> | null
@@ -405,6 +411,8 @@ export type ConversationCreateInput = {
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
   connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
   evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
@@ -427,6 +435,8 @@ export type ConversationUncheckedCreateInput = {
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationUpdateInput = {
@@ -443,6 +453,8 @@ export type ConversationUpdateInput = {
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
   connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
   evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
@@ -465,6 +477,8 @@ export type ConversationUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationCreateManyInput = {
@@ -828,6 +842,38 @@ export type ConversationUncheckedUpdateManyWithoutEvolutionInstanceNestedInput =
   deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
 }
 
+export type ConversationCreateNestedOneWithoutEvaluationsInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutEvaluationsInput, Prisma.ConversationUncheckedCreateWithoutEvaluationsInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutEvaluationsInput
+  connect?: Prisma.ConversationWhereUniqueInput
+}
+
+export type ConversationUpdateOneWithoutEvaluationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutEvaluationsInput, Prisma.ConversationUncheckedCreateWithoutEvaluationsInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutEvaluationsInput
+  upsert?: Prisma.ConversationUpsertWithoutEvaluationsInput
+  disconnect?: Prisma.ConversationWhereInput | boolean
+  delete?: Prisma.ConversationWhereInput | boolean
+  connect?: Prisma.ConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutEvaluationsInput, Prisma.ConversationUpdateWithoutEvaluationsInput>, Prisma.ConversationUncheckedUpdateWithoutEvaluationsInput>
+}
+
+export type ConversationCreateNestedOneWithoutEvaluationInvitesInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutEvaluationInvitesInput, Prisma.ConversationUncheckedCreateWithoutEvaluationInvitesInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutEvaluationInvitesInput
+  connect?: Prisma.ConversationWhereUniqueInput
+}
+
+export type ConversationUpdateOneWithoutEvaluationInvitesNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutEvaluationInvitesInput, Prisma.ConversationUncheckedCreateWithoutEvaluationInvitesInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutEvaluationInvitesInput
+  upsert?: Prisma.ConversationUpsertWithoutEvaluationInvitesInput
+  disconnect?: Prisma.ConversationWhereInput | boolean
+  delete?: Prisma.ConversationWhereInput | boolean
+  connect?: Prisma.ConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutEvaluationInvitesInput, Prisma.ConversationUpdateWithoutEvaluationInvitesInput>, Prisma.ConversationUncheckedUpdateWithoutEvaluationInvitesInput>
+}
+
 export type ConversationCreateNestedOneWithoutAppointmentsInput = {
   create?: Prisma.XOR<Prisma.ConversationCreateWithoutAppointmentsInput, Prisma.ConversationUncheckedCreateWithoutAppointmentsInput>
   connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutAppointmentsInput
@@ -857,6 +903,8 @@ export type ConversationCreateWithoutTenantInput = {
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
   connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
   evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
@@ -878,6 +926,8 @@ export type ConversationUncheckedCreateWithoutTenantInput = {
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutTenantInput = {
@@ -940,6 +990,8 @@ export type ConversationCreateWithoutDeletedByInput = {
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
   connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
   evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
 }
@@ -960,6 +1012,8 @@ export type ConversationUncheckedCreateWithoutDeletedByInput = {
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutDeletedByInput = {
@@ -1001,6 +1055,8 @@ export type ConversationCreateWithoutContactInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
   connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
   evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
@@ -1022,6 +1078,8 @@ export type ConversationUncheckedCreateWithoutContactInput = {
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutContactInput = {
@@ -1063,6 +1121,8 @@ export type ConversationCreateWithoutMessagesInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
   connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
   evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
@@ -1084,6 +1144,8 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutMessagesInput = {
@@ -1115,6 +1177,8 @@ export type ConversationUpdateWithoutMessagesInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
   connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
   evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
@@ -1136,6 +1200,8 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationCreateWithoutConnectionInput = {
@@ -1152,6 +1218,8 @@ export type ConversationCreateWithoutConnectionInput = {
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
   evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
 }
@@ -1172,6 +1240,8 @@ export type ConversationUncheckedCreateWithoutConnectionInput = {
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutConnectionInput = {
@@ -1214,6 +1284,8 @@ export type ConversationCreateWithoutEvolutionInstanceInput = {
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
   connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
 }
@@ -1234,6 +1306,8 @@ export type ConversationUncheckedCreateWithoutEvolutionInstanceInput = {
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutEvolutionInstanceInput = {
@@ -1262,6 +1336,198 @@ export type ConversationUpdateManyWithWhereWithoutEvolutionInstanceInput = {
   data: Prisma.XOR<Prisma.ConversationUpdateManyMutationInput, Prisma.ConversationUncheckedUpdateManyWithoutEvolutionInstanceInput>
 }
 
+export type ConversationCreateWithoutEvaluationsInput = {
+  id?: string
+  status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
+  rating?: number | null
+  lastMessagePreview?: string | null
+  lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
+  contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
+  connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
+  evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
+}
+
+export type ConversationUncheckedCreateWithoutEvaluationsInput = {
+  id?: string
+  tenantId: string
+  contactId: string
+  status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
+  rating?: number | null
+  lastMessagePreview?: string | null
+  lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
+  connectionId?: string | null
+  evolutionInstanceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutEvaluationsInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutEvaluationsInput, Prisma.ConversationUncheckedCreateWithoutEvaluationsInput>
+}
+
+export type ConversationUpsertWithoutEvaluationsInput = {
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutEvaluationsInput, Prisma.ConversationUncheckedUpdateWithoutEvaluationsInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutEvaluationsInput, Prisma.ConversationUncheckedCreateWithoutEvaluationsInput>
+  where?: Prisma.ConversationWhereInput
+}
+
+export type ConversationUpdateToOneWithWhereWithoutEvaluationsInput = {
+  where?: Prisma.ConversationWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutEvaluationsInput, Prisma.ConversationUncheckedUpdateWithoutEvaluationsInput>
+}
+
+export type ConversationUpdateWithoutEvaluationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
+  contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
+  connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
+  evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutEvaluationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evolutionInstanceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationCreateWithoutEvaluationInvitesInput = {
+  id?: string
+  status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
+  rating?: number | null
+  lastMessagePreview?: string | null
+  lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
+  contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
+  connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
+  evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
+}
+
+export type ConversationUncheckedCreateWithoutEvaluationInvitesInput = {
+  id?: string
+  tenantId: string
+  contactId: string
+  status?: $Enums.ConversationStatus
+  lastHumanMessageAt?: Date | string | null
+  rating?: number | null
+  lastMessagePreview?: string | null
+  lastMessageAt?: Date | string
+  deletedAt?: Date | string | null
+  deletedById?: string | null
+  connectionId?: string | null
+  evolutionInstanceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutEvaluationInvitesInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutEvaluationInvitesInput, Prisma.ConversationUncheckedCreateWithoutEvaluationInvitesInput>
+}
+
+export type ConversationUpsertWithoutEvaluationInvitesInput = {
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutEvaluationInvitesInput, Prisma.ConversationUncheckedUpdateWithoutEvaluationInvitesInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutEvaluationInvitesInput, Prisma.ConversationUncheckedCreateWithoutEvaluationInvitesInput>
+  where?: Prisma.ConversationWhereInput
+}
+
+export type ConversationUpdateToOneWithWhereWithoutEvaluationInvitesInput = {
+  where?: Prisma.ConversationWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutEvaluationInvitesInput, Prisma.ConversationUncheckedUpdateWithoutEvaluationInvitesInput>
+}
+
+export type ConversationUpdateWithoutEvaluationInvitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
+  contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
+  connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
+  evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutEvaluationInvitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversationStatusFieldUpdateOperationsInput | $Enums.ConversationStatus
+  lastHumanMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessagePreview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evolutionInstanceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+}
+
 export type ConversationCreateWithoutAppointmentsInput = {
   id?: string
   status?: $Enums.ConversationStatus
@@ -1275,6 +1541,8 @@ export type ConversationCreateWithoutAppointmentsInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutConversationInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedConversationsInput
   connection?: Prisma.WhatsAppConnectionCreateNestedOneWithoutConversationsInput
   evolutionInstance?: Prisma.EvolutionInstanceCreateNestedOneWithoutConversationsInput
@@ -1296,6 +1564,8 @@ export type ConversationUncheckedCreateWithoutAppointmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutConversationInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutAppointmentsInput = {
@@ -1327,6 +1597,8 @@ export type ConversationUpdateWithoutAppointmentsInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
   connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
   evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
@@ -1348,6 +1620,8 @@ export type ConversationUncheckedUpdateWithoutAppointmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationCreateManyTenantInput = {
@@ -1379,6 +1653,8 @@ export type ConversationUpdateWithoutTenantInput = {
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
   connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
   evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
@@ -1400,6 +1676,8 @@ export type ConversationUncheckedUpdateWithoutTenantInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutTenantInput = {
@@ -1448,6 +1726,8 @@ export type ConversationUpdateWithoutDeletedByInput = {
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
   connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
   evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
 }
@@ -1468,6 +1748,8 @@ export type ConversationUncheckedUpdateWithoutDeletedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutDeletedByInput = {
@@ -1515,6 +1797,8 @@ export type ConversationUpdateWithoutContactInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
   connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
   evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
@@ -1536,6 +1820,8 @@ export type ConversationUncheckedUpdateWithoutContactInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutContactInput = {
@@ -1584,6 +1870,8 @@ export type ConversationUpdateWithoutConnectionInput = {
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
   evolutionInstance?: Prisma.EvolutionInstanceUpdateOneWithoutConversationsNestedInput
 }
@@ -1604,6 +1892,8 @@ export type ConversationUncheckedUpdateWithoutConnectionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutConnectionInput = {
@@ -1652,6 +1942,8 @@ export type ConversationUpdateWithoutEvolutionInstanceInput = {
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutConversationNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedConversationsNestedInput
   connection?: Prisma.WhatsAppConnectionUpdateOneWithoutConversationsNestedInput
 }
@@ -1672,6 +1964,8 @@ export type ConversationUncheckedUpdateWithoutEvolutionInstanceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutConversationNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutConversationNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutEvolutionInstanceInput = {
@@ -1698,11 +1992,15 @@ export type ConversationUncheckedUpdateManyWithoutEvolutionInstanceInput = {
 export type ConversationCountOutputType = {
   messages: number
   appointments: number
+  evaluations: number
+  evaluationInvites: number
 }
 
 export type ConversationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | ConversationCountOutputTypeCountMessagesArgs
   appointments?: boolean | ConversationCountOutputTypeCountAppointmentsArgs
+  evaluations?: boolean | ConversationCountOutputTypeCountEvaluationsArgs
+  evaluationInvites?: boolean | ConversationCountOutputTypeCountEvaluationInvitesArgs
 }
 
 /**
@@ -1729,6 +2027,20 @@ export type ConversationCountOutputTypeCountAppointmentsArgs<ExtArgs extends run
   where?: Prisma.AppointmentWhereInput
 }
 
+/**
+ * ConversationCountOutputType without action
+ */
+export type ConversationCountOutputTypeCountEvaluationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvaluationWhereInput
+}
+
+/**
+ * ConversationCountOutputType without action
+ */
+export type ConversationCountOutputTypeCountEvaluationInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvaluationInviteWhereInput
+}
+
 
 export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1749,6 +2061,8 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   appointments?: boolean | Prisma.Conversation$appointmentsArgs<ExtArgs>
+  evaluations?: boolean | Prisma.Conversation$evaluationsArgs<ExtArgs>
+  evaluationInvites?: boolean | Prisma.Conversation$evaluationInvitesArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Conversation$deletedByArgs<ExtArgs>
   connection?: boolean | Prisma.Conversation$connectionArgs<ExtArgs>
   evolutionInstance?: boolean | Prisma.Conversation$evolutionInstanceArgs<ExtArgs>
@@ -1822,6 +2136,8 @@ export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   appointments?: boolean | Prisma.Conversation$appointmentsArgs<ExtArgs>
+  evaluations?: boolean | Prisma.Conversation$evaluationsArgs<ExtArgs>
+  evaluationInvites?: boolean | Prisma.Conversation$evaluationInvitesArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Conversation$deletedByArgs<ExtArgs>
   connection?: boolean | Prisma.Conversation$connectionArgs<ExtArgs>
   evolutionInstance?: boolean | Prisma.Conversation$evolutionInstanceArgs<ExtArgs>
@@ -1849,6 +2165,8 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     contact: Prisma.$ContactPayload<ExtArgs>
     messages: Prisma.$MessagePayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    evaluations: Prisma.$EvaluationPayload<ExtArgs>[]
+    evaluationInvites: Prisma.$EvaluationInvitePayload<ExtArgs>[]
     deletedBy: Prisma.$UserPayload<ExtArgs> | null
     connection: Prisma.$WhatsAppConnectionPayload<ExtArgs> | null
     evolutionInstance: Prisma.$EvolutionInstancePayload<ExtArgs> | null
@@ -2289,6 +2607,8 @@ export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends run
   contact<T extends Prisma.ContactDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContactDefaultArgs<ExtArgs>>): Prisma.Prisma__ContactClient<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Conversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.Conversation$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evaluations<T extends Prisma.Conversation$evaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$evaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evaluationInvites<T extends Prisma.Conversation$evaluationInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$evaluationInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   deletedBy<T extends Prisma.Conversation$deletedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$deletedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   connection<T extends Prisma.Conversation$connectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$connectionArgs<ExtArgs>>): Prisma.Prisma__WhatsAppConnectionClient<runtime.Types.Result.GetResult<Prisma.$WhatsAppConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   evolutionInstance<T extends Prisma.Conversation$evolutionInstanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$evolutionInstanceArgs<ExtArgs>>): Prisma.Prisma__EvolutionInstanceClient<runtime.Types.Result.GetResult<Prisma.$EvolutionInstancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2781,6 +3101,54 @@ export type Conversation$appointmentsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * Conversation.evaluations
+ */
+export type Conversation$evaluationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Evaluation
+   */
+  select?: Prisma.EvaluationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Evaluation
+   */
+  omit?: Prisma.EvaluationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvaluationInclude<ExtArgs> | null
+  where?: Prisma.EvaluationWhereInput
+  orderBy?: Prisma.EvaluationOrderByWithRelationInput | Prisma.EvaluationOrderByWithRelationInput[]
+  cursor?: Prisma.EvaluationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvaluationScalarFieldEnum | Prisma.EvaluationScalarFieldEnum[]
+}
+
+/**
+ * Conversation.evaluationInvites
+ */
+export type Conversation$evaluationInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EvaluationInvite
+   */
+  select?: Prisma.EvaluationInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EvaluationInvite
+   */
+  omit?: Prisma.EvaluationInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvaluationInviteInclude<ExtArgs> | null
+  where?: Prisma.EvaluationInviteWhereInput
+  orderBy?: Prisma.EvaluationInviteOrderByWithRelationInput | Prisma.EvaluationInviteOrderByWithRelationInput[]
+  cursor?: Prisma.EvaluationInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvaluationInviteScalarFieldEnum | Prisma.EvaluationInviteScalarFieldEnum[]
 }
 
 /**

@@ -173,7 +173,10 @@ export async function loginAction(
     throw error;
   }
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { tenants: { select: { role: true } } },
+  });
 
   // Mesma resposta para usuário inexistente e senha errada: não revela
   // quais e-mails estão cadastrados.
@@ -203,8 +206,15 @@ export async function loginAction(
   await createSession(user.id);
   await syncThemeCookieOnLogin(user.id);
 
-  // Super admin entra direto na área administrativa.
-  redirect(user.globalRole === 'SUPER_ADMIN' ? '/admin' : '/painel');
+  // Super admin entra direto na área administrativa; usuário só-profissional
+  // (todas as memberships PROFESSIONAL, spec de evolução §6) entra na área
+  // individual — nunca no painel da empresa.
+  const isProfessionalOnly =
+    user.tenants.length > 0 &&
+    user.tenants.every((membership) => membership.role === 'PROFESSIONAL');
+  redirect(
+    user.globalRole === 'SUPER_ADMIN' ? '/admin' : isProfessionalOnly ? '/profissional' : '/painel',
+  );
 }
 
 export async function logoutAction(): Promise<void> {

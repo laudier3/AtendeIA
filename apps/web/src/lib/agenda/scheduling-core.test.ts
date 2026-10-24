@@ -283,6 +283,10 @@ describe('DEFAULT_AGENDA_SETTINGS (a linha nasce assim no banco)', () => {
       aiCanCancel: true,
       aiCanReschedule: true,
       aiAutoAssignProfessional: true,
+      evalAfterAiService: true,
+      evalAfterBooking: true,
+      evalAfterService: true,
+      evalAllowEdit: true,
     });
   });
 });

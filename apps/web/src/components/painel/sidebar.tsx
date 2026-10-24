@@ -16,6 +16,7 @@ import {
   Plug,
   Settings,
   Sparkles,
+  Star,
   Users,
 } from 'lucide-react';
 
@@ -70,6 +71,15 @@ const NAV_ITEMS = [
     icon: BarChart3,
     exact: false,
     color: 'text-cyan-600 dark:text-cyan-400',
+  },
+  {
+    href: '/painel/avaliacoes',
+    label: 'Avaliações',
+    icon: Star,
+    exact: false,
+    color: 'text-amber-600 dark:text-amber-400',
+    // Avaliações dos clientes: só papéis de gestão (spec de evolução §5).
+    roles: ['OWNER', 'ADMIN', 'MANAGER'],
   },
   {
     href: '/painel/ia',

@@ -117,7 +117,11 @@ test('foto por LINK: validação, página HTML, prévia, persistência e remoç�
   // — o form de dados é o único com input[name="name"].
   const createForm = page.locator('form:has(input[name="name"])');
   await createForm.getByLabel('Nome').fill(linkName);
-  await createForm.getByRole('checkbox', { name: serviceName }).check();
+  // Vínculo de procedimento: o form da evolução não usa mais checkbox —
+  // busca no seletor do catálogo e clica no item.
+  await createForm.getByPlaceholder('Buscar serviço ou procedimento…').fill(serviceName);
+  await createForm.getByRole('button', { name: serviceName }).click();
+  await expect(createForm.getByText(serviceName).first()).toBeVisible();
 
   // URL com formato inválido → erro de validação (sem prévia).
   await createForm.getByLabel('Link da imagem (https)').fill('não-é-url');
@@ -170,7 +174,11 @@ test('foto por UPLOAD: envio, persistência, substituição e dados preservados'
   const createForm = page.locator('form:has(input[name="name"])');
   await createForm.getByLabel('Nome').fill(uploadName);
   await createForm.getByLabel('Cargo (opcional)').fill('Ortodontista');
-  await createForm.getByRole('checkbox', { name: serviceName }).check();
+  // Vínculo de procedimento via seletor do catálogo (o form da evolução
+  // não usa mais checkbox).
+  await createForm.getByPlaceholder('Buscar serviço ou procedimento…').fill(serviceName);
+  await createForm.getByRole('button', { name: serviceName }).click();
+  await expect(createForm.getByText(serviceName).first()).toBeVisible();
 
   // Aba upload: escolher → prévia → enviar → imagem salva no storage.
   await createForm.getByRole('tab', { name: 'Enviar imagem do dispositivo' }).click();

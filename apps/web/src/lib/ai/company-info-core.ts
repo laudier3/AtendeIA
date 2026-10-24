@@ -18,31 +18,20 @@ export const COMPANY_INFO_TITLES = {
   contact: 'Contato',
 } as const;
 
-export type CompanyServiceInput = {
-  name: string;
-  description?: string | null;
-  priceCents?: number | null;
-  durationMinutes?: number | null;
-};
-
 export type CompanyInfoInput = {
   about: string;
   address: string;
   workingHours: string;
   paymentMethods: string;
   contact: string;
-  services: CompanyServiceInput[];
 };
 
-/** Estado atual dos dados da empresa (pré-preenchimento do formulário). */
+/** Estado atual dos dados da empresa (pré-preenchimento do formulário).
+ * Serviços NÃO estão aqui: o catálogo central vive em /painel/agenda/servicos
+ * (lib/agenda/services.ts) — o formulário só alimenta INFOS e horários. */
 export async function getCompanyInfo(tenantId: string): Promise<CompanyInfoInput> {
-  const [tenant, services, infoItems] = await Promise.all([
+  const [tenant, infoItems] = await Promise.all([
     prisma.tenant.findUnique({ where: { id: tenantId }, select: { workingHours: true } }),
-    prisma.service.findMany({
-      where: { tenantId, active: true },
-      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      select: { name: true, description: true, priceCents: true, durationMinutes: true },
-    }),
     prisma.agentKnowledgeItem.findMany({
       where: { tenantId, kind: 'INFO', title: { in: Object.values(COMPANY_INFO_TITLES) } },
       select: { title: true, content: true },
@@ -57,12 +46,6 @@ export async function getCompanyInfo(tenantId: string): Promise<CompanyInfoInput
     paymentMethods: contentByTitle.get(COMPANY_INFO_TITLES.paymentMethods) ?? '',
     contact: contentByTitle.get(COMPANY_INFO_TITLES.contact) ?? '',
     workingHours: tenant?.workingHours ?? '',
-    services: services.map((service) => ({
-      name: service.name,
-      description: service.description ?? '',
-      priceCents: service.priceCents,
-      durationMinutes: service.durationMinutes,
-    })),
   };
 }
 
@@ -70,9 +53,10 @@ export async function getCompanyInfo(tenantId: string): Promise<CompanyInfoInput
  * Grava os dados da empresa em UMA transação:
  * - INFO por título (findFirst + update/create; campo vazio → active
  *   false — nunca apaga o item de outras origens);
- * - horários direto no Tenant (tool get_working_hours);
- * - serviços = replace completo (deleteMany + createMany, sortOrder =
- *   índice, active true — a lista do formulário é a fonte da verdade).
+ * - horários direto no Tenant (tool get_working_hours).
+ * Serviços ficaram FORA deste fluxo (Fase 12): o replace completo
+ * destruiria vínculos de profissional e o histórico de agendamentos —
+ * o catálogo central (lib/agenda/services.ts) é a fonte da verdade.
  */
 export async function saveCompanyInfo(tenantId: string, input: CompanyInfoInput): Promise<void> {
   await prisma.$transaction(async (tx) => {
@@ -102,20 +86,5 @@ export async function saveCompanyInfo(tenantId: string, input: CompanyInfoInput)
       where: { id: tenantId },
       data: { workingHours: input.workingHours.trim() || null },
     });
-
-    await tx.service.deleteMany({ where: { tenantId } });
-    if (input.services.length > 0) {
-      await tx.service.createMany({
-        data: input.services.map((service, index) => ({
-          tenantId,
-          name: service.name.trim(),
-          description: service.description?.trim() || null,
-          priceCents: service.priceCents ?? null,
-          durationMinutes: service.durationMinutes ?? null,
-          active: true,
-          sortOrder: index,
-        })),
-      });
-    }
   });
 }

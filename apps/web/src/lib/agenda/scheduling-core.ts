@@ -155,6 +155,10 @@ export const DEFAULT_AGENDA_SETTINGS = {
   aiCanCancel: true,
   aiCanReschedule: true,
   aiAutoAssignProfessional: true,
+  evalAfterAiService: true,
+  evalAfterBooking: true,
+  evalAfterService: true,
+  evalAllowEdit: true,
 } as const;
 
 export type AgendaSettingsView = {
@@ -173,6 +177,14 @@ export type AgendaSettingsView = {
   cancellationPolicy: string | null;
   confirmationMessage: string | null;
   cancellationMessage: string | null;
+  /** Solicitar avaliação do atendimento da IA ao fim da conversa. */
+  evalAfterAiService: boolean;
+  /** Solicitar avaliação da experiência de agendamento após a reserva. */
+  evalAfterBooking: boolean;
+  /** Solicitar avaliação do serviço após a conclusão do atendimento. */
+  evalAfterService: boolean;
+  /** Cliente pode alterar a nota depois de enviada. */
+  evalAllowEdit: boolean;
 };
 
 const SETTINGS_SELECT = {
@@ -188,6 +200,10 @@ const SETTINGS_SELECT = {
   cancellationPolicy: true,
   confirmationMessage: true,
   cancellationMessage: true,
+  evalAfterAiService: true,
+  evalAfterBooking: true,
+  evalAfterService: true,
+  evalAllowEdit: true,
 } as const;
 
 /** Configurações da agenda do tenant — upsert com defaults: a linha
@@ -228,6 +244,10 @@ export type AgendaSettingsPatch = Partial<
     | 'cancellationPolicy'
     | 'confirmationMessage'
     | 'cancellationMessage'
+    | 'evalAfterAiService'
+    | 'evalAfterBooking'
+    | 'evalAfterService'
+    | 'evalAllowEdit'
   >
 >;
 
@@ -264,6 +284,12 @@ export async function saveAgendaSettings(
     ...(patch.cancellationMessage !== undefined
       ? { cancellationMessage: text(patch.cancellationMessage) }
       : {}),
+    ...(patch.evalAfterAiService !== undefined
+      ? { evalAfterAiService: patch.evalAfterAiService }
+      : {}),
+    ...(patch.evalAfterBooking !== undefined ? { evalAfterBooking: patch.evalAfterBooking } : {}),
+    ...(patch.evalAfterService !== undefined ? { evalAfterService: patch.evalAfterService } : {}),
+    ...(patch.evalAllowEdit !== undefined ? { evalAllowEdit: patch.evalAllowEdit } : {}),
   };
   // Mesma corrida de primeiro uso do read: perdedor do P2002 refaz como
   // update (a linha já existe — last-write-wins continua valendo).
@@ -441,6 +467,47 @@ async function getOccupiedRanges(
   }));
 }
 
+// ─── Vínculos profissional↔serviço (elegibilidade + overrides) ─────
+
+/** Vínculo ATIVO de um profissional com um serviço. */
+export type ActiveServiceLink = {
+  serviceId: string;
+  available: boolean;
+  durationMinutes: number | null;
+  gapMinutes: number | null;
+  priceCents: number | null;
+};
+
+/**
+ * Elegibilidade de um profissional para um serviço (spec: a IA não pode
+ * oferecer um profissional só porque ele pertence à empresa). Regra:
+ * - sem serviceId → elegível (não há procedimento a validar);
+ * - profissional SEM vínculos ativos → atende qualquer serviço (legado);
+ * - com vínculos ativos → só os vínculos contam, e o vínculo do serviço
+ *   precisa estar com available=true (status INACTIVE já foi filtrado na
+ *   leitura — vínculos inativos não dão elegibilidade).
+ * Devolve também o vínculo para os OVERRIDES de duração/intervalo/preço
+ * (valores do vínculo substituem o padrão apenas quando preenchidos).
+ */
+export function resolveServiceLink(
+  links: readonly ActiveServiceLink[],
+  serviceId: string | undefined,
+): { eligible: boolean; link?: ActiveServiceLink } {
+  if (!serviceId) return { eligible: true };
+  if (links.length === 0) return { eligible: true };
+  const link = links.find((item) => item.serviceId === serviceId);
+  if (!link) return { eligible: false };
+  return { eligible: link.available, link };
+}
+
+const SERVICE_LINK_SELECT = {
+  serviceId: true,
+  available: true,
+  durationMinutes: true,
+  gapMinutes: true,
+  priceCents: true,
+} as const;
+
 // ─── Grade semanal ─────────────────────────────────────────────────
 
 export type AvailabilityWindowLike = {
@@ -558,6 +625,10 @@ export type SlotQueryOptions = {
   /** Slots do PROFISSIONAL (grade própria com fallback geral + bloqueios).
    * Sem ele: slots da agenda GERAL (professionalId NULL). */
   professionalId?: string;
+  /** Serviço a encaixar: restringe a elegibilidade do profissional pelo
+   * vínculo e usa duração/intervalo do vínculo (override) → serviço →
+   * profissional → agenda. */
+  serviceId?: string;
   now?: Date;
   /** Duração do atendimento a encaixar (default: configuração da agenda;
    * do profissional quando ele define a própria). */
@@ -584,22 +655,47 @@ export async function getAvailableSlots(
   dateStr: string,
   opts: SlotQueryOptions = {},
 ): Promise<string[]> {
-  const { professionalId, now } = opts;
+  const { professionalId, now, serviceId } = opts;
   const settings = await readAgendaSettings(tenantId);
 
-  // Duração/intervalo: explícito > profissional > configuração da agenda.
+  // Duração/intervalo: explícito > vínculo (override) > serviço >
+  // profissional > configuração da agenda.
   let durationMinutes = opts.durationMinutes ?? settings.defaultDurationMinutes;
   let gapMinutes = opts.gapMinutes ?? settings.defaultGapMinutes;
+  let professional: {
+    defaultDurationMinutes: number | null;
+    gapMinutes: number | null;
+    serviceLinks: ActiveServiceLink[];
+  } | null = null;
   if (professionalId) {
-    const professional = await prisma.professional.findFirst({
+    professional = await prisma.professional.findFirst({
       where: { id: professionalId, tenantId },
-      select: { defaultDurationMinutes: true, gapMinutes: true },
+      select: {
+        defaultDurationMinutes: true,
+        gapMinutes: true,
+        serviceLinks: { where: { status: 'ACTIVE' }, select: SERVICE_LINK_SELECT },
+      },
     });
+    if (opts.durationMinutes === undefined && professional) {
+      durationMinutes = professional.defaultDurationMinutes ?? settings.defaultDurationMinutes;
+    }
+    if (opts.gapMinutes === undefined && professional) {
+      gapMinutes = professional.gapMinutes ?? settings.defaultGapMinutes;
+    }
+  }
+  if (serviceId) {
+    const service = await prisma.service.findFirst({
+      where: { id: serviceId, tenantId, active: true },
+      select: { durationMinutes: true, gapMinutes: true },
+    });
+    const link = professional
+      ? resolveServiceLink(professional.serviceLinks, serviceId).link
+      : undefined;
     if (opts.durationMinutes === undefined) {
-      durationMinutes = professional?.defaultDurationMinutes ?? settings.defaultDurationMinutes;
+      durationMinutes = link?.durationMinutes ?? service?.durationMinutes ?? durationMinutes;
     }
     if (opts.gapMinutes === undefined) {
-      gapMinutes = professional?.gapMinutes ?? settings.defaultGapMinutes;
+      gapMinutes = link?.gapMinutes ?? service?.gapMinutes ?? gapMinutes;
     }
   }
   // Duração de serviço/profissional (não múltipla de 30) encaixa na grade
@@ -696,7 +792,7 @@ export async function getAvailableSlotsWithProfessionals(
       id: true,
       name: true,
       defaultDurationMinutes: true,
-      services: { select: { id: true } },
+      serviceLinks: { where: { status: 'ACTIVE' }, select: SERVICE_LINK_SELECT },
     },
     orderBy: { name: 'asc' },
   });
@@ -705,32 +801,22 @@ export async function getAvailableSlotsWithProfessionals(
     return general.map((time) => ({ time, professionals: [] }));
   }
 
-  const service = opts.serviceId
-    ? await prisma.service.findFirst({
-        where: { id: opts.serviceId, tenantId, active: true },
-        select: { durationMinutes: true },
-      })
-    : null;
-
   const byTime = new Map<string, { id: string; name: string }[]>();
   for (const professional of professionals) {
-    if (
-      opts.serviceId &&
-      professional.services.length > 0 &&
-      !professional.services.some((item) => item.id === opts.serviceId)
-    ) {
+    // Elegibilidade pelo vínculo ATIVO (sem vínculos = atende tudo; com
+    // vínculos = só os vinculados e disponíveis) — mesma regra de
+    // bookAppointment.
+    if (!resolveServiceLink(professional.serviceLinks, opts.serviceId).eligible) {
       continue;
     }
+    // Duração/intervalo ficam por conta de getAvailableSlots: com o
+    // serviceId ela resolve vínculo (override) > serviço > profissional >
+    // agenda — a duração do SERVIÇO vence a do profissional (o cliente
+    // escolhe o serviço; é ele que precisa caber no slot).
     const slots = await getAvailableSlots(tenantId, dateStr, {
       professionalId: professional.id,
+      ...(opts.serviceId ? { serviceId: opts.serviceId } : {}),
       ...(opts.now ? { now: opts.now } : {}),
-      // Duração do SERVIÇO vence a do profissional (o cliente escolhe o
-      // serviço; a duração dele é a que precisa caber no slot).
-      ...(service?.durationMinutes != null
-        ? { durationMinutes: service.durationMinutes }
-        : professional.defaultDurationMinutes != null
-          ? { durationMinutes: professional.defaultDurationMinutes }
-          : {}),
     });
     for (const time of slots) {
       const list = byTime.get(time) ?? [];
@@ -758,8 +844,8 @@ export type BookAppointmentInput = {
   clientName?: string;
   /** Nome do serviço para exibição (a tool resolve antes de chamar). */
   serviceName?: string;
-  /** Duração em minutos (múltiplo de 30; default: serviço > profissional >
-   * configuração da agenda). */
+  /** Duração em minutos (múltiplo de 30; default: vínculo do serviço >
+   * serviço > profissional > configuração da agenda). */
   durationMinutes?: number;
   /** Telefone do cliente quando não há contato vinculado. */
   clientPhone?: string;
@@ -922,18 +1008,25 @@ export async function bookAppointment(
   // action do painel já verifica, mas o núcleo também serve o worker de
   // IA; nunca confiar no chamador para autorizar escopo (anti-IDOR).
   let serviceDuration: number | null = null;
+  let serviceGap: number | null = null;
   if (input.serviceId) {
     const service = await prisma.service.findFirst({
       where: { id: input.serviceId, tenantId, active: true },
-      select: { id: true, durationMinutes: true },
+      select: { id: true, kind: true, durationMinutes: true, gapMinutes: true },
     });
     if (!service) return { ok: false, error: 'esse serviço não pertence à sua empresa' };
+    // Item de catálogo marcado só como PRODUTO não gera agendamento —
+    // nunca transformar produto em atendimento.
+    if (service.kind === 'PRODUCT') {
+      return { ok: false, error: 'esse item é um produto e não pode ser agendado' };
+    }
     serviceDuration = service.durationMinutes;
+    serviceGap = service.gapMinutes;
   }
 
-  // Profissional: valida existência/ativo, vínculo do serviço e resolve
-  // duração/intervalo próprios (explicit > serviço > profissional >
-  // configuração da agenda).
+  // Profissional: valida existência/ativo, elegibilidade pelo vínculo e
+  // resolve duração/intervalo próprios (explícito > vínculo > serviço >
+  // profissional > configuração da agenda).
   let professionalName: string | null = null;
   let professionalId: string | undefined = input.professionalId;
   let durationMinutes = input.durationMinutes;
@@ -945,20 +1038,28 @@ export async function bookAppointment(
         name: true,
         defaultDurationMinutes: true,
         gapMinutes: true,
-        services: { select: { id: true } },
+        serviceLinks: { where: { status: 'ACTIVE' }, select: SERVICE_LINK_SELECT },
       },
     });
     if (!professional) return { ok: false, error: 'profissional não encontrado ou inativo' };
     professionalName = professional.name;
-    // Profissional com serviços vinculados só atende os VINCULADOS.
-    if (input.serviceId && professional.services.length > 0) {
-      if (!professional.services.some((service) => service.id === input.serviceId)) {
-        return { ok: false, error: 'esse serviço não é atendido por este profissional' };
-      }
+    // Elegibilidade: sem vínculos ativos = atende tudo; com vínculos = só
+    // os vinculados e disponíveis.
+    const eligibility = resolveServiceLink(professional.serviceLinks, input.serviceId);
+    if (!eligibility.eligible) {
+      return { ok: false, error: 'esse serviço não é atendido por este profissional' };
     }
     durationMinutes =
-      durationMinutes ?? serviceDuration ?? professional.defaultDurationMinutes ?? undefined;
-    gapMinutes = professional.gapMinutes ?? settings.defaultGapMinutes;
+      durationMinutes ??
+      eligibility.link?.durationMinutes ??
+      serviceDuration ??
+      professional.defaultDurationMinutes ??
+      undefined;
+    gapMinutes =
+      eligibility.link?.gapMinutes ??
+      serviceGap ??
+      professional.gapMinutes ??
+      settings.defaultGapMinutes;
   } else {
     const hasProfessionals = await prisma.professional.count({
       where: { tenantId, active: true },
@@ -980,19 +1081,23 @@ export async function bookAppointment(
           name: true,
           defaultDurationMinutes: true,
           gapMinutes: true,
-          services: { select: { id: true } },
+          serviceLinks: { where: { status: 'ACTIVE' }, select: SERVICE_LINK_SELECT },
         },
       });
       for (const candidate of candidates) {
-        if (input.serviceId && candidate.services.length > 0) {
-          if (!candidate.services.some((service) => service.id === input.serviceId)) continue;
-        }
+        const eligibility = resolveServiceLink(candidate.serviceLinks, input.serviceId);
+        if (!eligibility.eligible) continue;
         const candidateDuration =
           input.durationMinutes ??
+          eligibility.link?.durationMinutes ??
           serviceDuration ??
           candidate.defaultDurationMinutes ??
           settings.defaultDurationMinutes;
-        const candidateGap = candidate.gapMinutes ?? settings.defaultGapMinutes;
+        const candidateGap =
+          eligibility.link?.gapMinutes ??
+          serviceGap ??
+          candidate.gapMinutes ??
+          settings.defaultGapMinutes;
         const error = await validateBookingSlot(prisma, tenantId, {
           date: input.date,
           startMinutes,
@@ -1400,6 +1505,8 @@ export async function updateAppointmentStatus(
   } catch (error) {
     console.warn('[agenda] falha ao auditar mudança de status:', error);
   }
+  // Painel (e área do profissional) refazem o fetch ao receber o evento.
+  await publishConversationEvent({ tenantId, type: 'notification' });
   return { ok: true, changed: true, status };
 }
 

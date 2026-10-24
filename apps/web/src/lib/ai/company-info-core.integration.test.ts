@@ -1,9 +1,11 @@
 /**
  * Dados da empresa para a IA (Fase 6): banco REAL (Postgres do compose),
  * sem rede. O formulário alimenta os AgentKnowledgeItem INFO por título
- * fixo (upsert idempotente — nunca duplica), o Tenant.workingHours e a
- * lista de Service (replace completo, sortOrder = índice). Campos vazios
- * desativam sem apagar; itens INFO de outras origens nunca são tocados.
+ * fixo (upsert idempotente — nunca duplica) e o Tenant.workingHours.
+ * Campos vazios desativam sem apagar; itens INFO de outras origens nunca
+ * são tocados. Desde a Fase 12 o formulário NÃO toca em Service (o
+ * catálogo central é a fonte da verdade — regressão aqui garante que o
+ * save nunca mais apaga/replace serviços com vínculos).
  *
  * Projeto `integration` do Vitest (globalSetup exige Postgres).
  */
@@ -23,10 +25,6 @@ const FULL_INPUT = {
   workingHours: 'Segunda a sexta, 8h às 18h. Sábado, 8h às 12h.',
   paymentMethods: 'Pix, cartão de crédito e débito.',
   contact: '(11) 99999-0000',
-  services: [
-    { name: 'Limpeza', description: 'Profilaxia completa', priceCents: 15000, durationMinutes: 40 },
-    { name: 'Clareamento', description: 'Sessão única', priceCents: 80000, durationMinutes: 60 },
-  ],
 };
 
 beforeAll(async () => {
@@ -51,7 +49,7 @@ async function infoItems() {
 }
 
 describe('saveCompanyInfo + getCompanyInfo', () => {
-  it('cria os 4 itens INFO por título fixo, horários e serviços', async () => {
+  it('cria os 4 itens INFO por título fixo e horários', async () => {
     await saveCompanyInfo(tenantId, FULL_INPUT);
 
     const items = await infoItems();
@@ -71,15 +69,6 @@ describe('saveCompanyInfo + getCompanyInfo', () => {
       select: { workingHours: true },
     });
     expect(tenant.workingHours).toBe(FULL_INPUT.workingHours);
-
-    const services = await prisma.service.findMany({
-      where: { tenantId },
-      orderBy: { sortOrder: 'asc' },
-    });
-    expect(services.map((s) => [s.name, s.priceCents, s.sortOrder, s.active])).toEqual([
-      ['Limpeza', 15000, 0, true],
-      ['Clareamento', 80000, 1, true],
-    ]);
   });
 
   it('re-gravar é upsert por título (nunca duplica) e troca o conteúdo', async () => {
@@ -105,19 +94,29 @@ describe('saveCompanyInfo + getCompanyInfo', () => {
     expect(tenant.workingHours).toBeNull();
   });
 
-  it('serviços são substituídos em bloco (a lista do form é a fonte da verdade)', async () => {
-    await saveCompanyInfo(tenantId, {
-      ...FULL_INPUT,
-      services: [{ name: 'Implante', priceCents: 300000, durationMinutes: 90 }],
+  it('NUNCA toca no catálogo de serviços (Fase 12 — regressão do replace)', async () => {
+    // Serviço com vínculo de profissional + agendamento: se o save fizesse
+    // replace/delete, tudo isso cairia junto.
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'STARTER' } });
+    const service = await prisma.service.create({
+      data: { tenantId, name: 'Limpeza', priceCents: 15000, active: true },
+    });
+    const professional = await prisma.professional.create({
+      data: {
+        tenantId,
+        name: `Dra. ${runId}`,
+        active: true,
+        serviceLinks: { create: { tenantId, serviceId: service.id } },
+      },
     });
 
-    const services = await prisma.service.findMany({ where: { tenantId } });
-    expect(services.map((s) => s.name)).toEqual(['Implante']);
-    expect(services[0]?.sortOrder).toBe(0);
+    await saveCompanyInfo(tenantId, FULL_INPUT);
 
-    // Lista vazia apaga todos.
-    await saveCompanyInfo(tenantId, { ...FULL_INPUT, services: [] });
-    expect(await prisma.service.count({ where: { tenantId } })).toBe(0);
+    const serviceAfter = await prisma.service.findUniqueOrThrow({ where: { id: service.id } });
+    expect(serviceAfter.name).toBe('Limpeza');
+    expect(serviceAfter.active).toBe(true);
+    expect(await prisma.professionalService.count({ where: { tenantId } })).toBe(1);
+    expect(await prisma.professional.count({ where: { id: professional.id } })).toBe(1);
   });
 
   it('campo vazio desativa SEM apagar; re-salvar reativa o mesmo item', async () => {
@@ -174,10 +173,6 @@ describe('saveCompanyInfo + getCompanyInfo', () => {
       workingHours: FULL_INPUT.workingHours,
       paymentMethods: FULL_INPUT.paymentMethods,
       contact: FULL_INPUT.contact,
-      services: FULL_INPUT.services.map((service) => ({
-        ...service,
-        description: service.description ?? '',
-      })),
     });
   });
 });

@@ -21,6 +21,7 @@ import {
 } from './subscription-renewed';
 import { renderVerifyEmail, type VerifyEmailData } from './verify-email';
 import { renderWelcomeEmail, type WelcomeEmailData } from './welcome';
+import { renderProfessionalInviteEmail, type ProfessionalInviteData } from './professional-invite';
 
 export type { MarketingEmailData } from './marketing';
 export type { PasswordChangedData } from './password-changed';
@@ -31,6 +32,7 @@ export type { SubscriptionCreatedData } from './subscription-created';
 export type { SubscriptionRenewedData } from './subscription-renewed';
 export type { VerifyEmailData } from './verify-email';
 export type { WelcomeEmailData } from './welcome';
+export type { ProfessionalInviteData } from './professional-invite';
 
 /** Tipos de dado por chave de template. */
 export interface TemplateDataMap {
@@ -43,6 +45,7 @@ export interface TemplateDataMap {
   subscriptionCanceled: SubscriptionCanceledData;
   paymentFailed: PaymentFailedData;
   marketing: MarketingEmailData;
+  professionalInvite: ProfessionalInviteData;
 }
 
 export type EmailTemplateKey = keyof TemplateDataMap;
@@ -59,6 +62,7 @@ const RENDERERS: {
   subscriptionCanceled: renderSubscriptionCanceledEmail,
   paymentFailed: renderPaymentFailedEmail,
   marketing: renderMarketingEmail,
+  professionalInvite: renderProfessionalInviteEmail,
 };
 
 /** Renderiza um template pelo nome com os dados tipados da chave. */
@@ -83,4 +87,5 @@ export const EMAIL_TEMPLATE_TO_ENUM = {
   subscriptionCanceled: 'SUBSCRIPTION_CANCELED',
   paymentFailed: 'PAYMENT_FAILED',
   marketing: 'MARKETING',
+  professionalInvite: 'PROFESSIONAL_INVITE',
 } as const;

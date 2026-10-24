@@ -573,22 +573,48 @@ const optionalDurationSchema = z.preprocess(
     .nullable(),
 );
 
-/** Serviço do formulário "dados da empresa" (IA) — consumido pela tool
- * get_services. O client serializa a lista em servicesJson; a action
- * valida cada item com este schema (nomes obrigatórios, resto opcional). */
-export const companyServiceSchema = z.object({
+/** Intervalo entre atendimentos (min) — ''/null/undefined → null. */
+const optionalGapSchema = z.preprocess(
+  (value) => (value === '' || value === null || value === undefined ? null : value),
+  z
+    .number()
+    .int('Intervalo em minutos inteiros')
+    .min(0, 'Intervalo não pode ser negativo')
+    .max(1440, 'Intervalo muito longo')
+    .nullable(),
+);
+
+/** Item do catálogo central de serviços (Fase 12 — /painel/agenda/servicos).
+ * Nome obrigatório; resto flexível por segmento (preço/duração/intervalo
+ * null = sob consulta / não informada; e-commerce não tem duração). */
+export const serviceCatalogSchema = z.object({
   name: z.string().trim().min(2, 'Informe o nome do serviço').max(120, 'Nome muito longo'),
   description: z.string().trim().max(500, 'Descrição muito longa (máx. 500 caracteres)').optional(),
+  category: z.string().trim().max(120, 'Categoria muito longa').optional(),
+  segment: z.string().trim().max(120, 'Segmento muito longo').optional(),
+  kind: z.enum(['SERVICE', 'PRODUCT', 'BOTH']).optional(),
+  modality: z.enum(['IN_PERSON', 'ONLINE', 'HOME_VISIT', 'OTHER']).optional(),
   priceCents: optionalCentsSchema,
   durationMinutes: optionalDurationSchema,
+  gapMinutes: optionalGapSchema,
+  requirements: z
+    .string()
+    .trim()
+    .max(500, 'Requisitos muito longos (máx. 500 caracteres)')
+    .optional(),
+  internalNotes: z
+    .string()
+    .trim()
+    .max(500, 'Observações muito longas (máx. 500 caracteres)')
+    .optional(),
 });
 
-export type CompanyServiceInput = z.infer<typeof companyServiceSchema>;
+export type ServiceCatalogInput = z.infer<typeof serviceCatalogSchema>;
 
 /**
  * Formulário "dados da empresa" da IA. Campos de texto SEM mínimo (vazio
- * limpa o campo — a action grava null); servicesJson é a lista serializada
- * de serviços (parse na action, limite 100 itens).
+ * limpa o campo — a action grava null). Serviços não entram mais aqui
+ * (Fase 12: catálogo central em /painel/agenda/servicos).
  */
 export const companyInfoSchema = z.object({
   about: z.string().trim().max(2000, 'Apresentação muito longa (máx. 2000 caracteres)'),
@@ -599,7 +625,6 @@ export const companyInfoSchema = z.object({
     .trim()
     .max(500, 'Formas de pagamento muito longas (máx. 500 caracteres)'),
   contact: z.string().trim().max(300, 'Contato muito longo (máx. 300 caracteres)'),
-  servicesJson: z.string().max(20000, 'Lista de serviços muito longa'),
 });
 
 export type CompanyInfoInput = z.infer<typeof companyInfoSchema>;

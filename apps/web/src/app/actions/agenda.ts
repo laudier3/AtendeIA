@@ -30,8 +30,10 @@ import {
   ProfessionalNameTakenError,
   TenantBlockError,
   updateProfessional,
+  type ProfessionalServiceLinkInput,
 } from '@/lib/agenda/professionals';
 import { validateProfessionalPhotoPair } from '@/lib/agenda/professional-photos';
+import { requestEvaluation } from '@/lib/evaluations/eval-request';
 import { NoActiveSubscriptionError } from '@/lib/subscription-core';
 import { canManageTenant } from '@/lib/analytics';
 import { getCurrentUser } from '@/lib/auth';
@@ -157,18 +159,50 @@ const optionalMinutesSchema = z.string().refine(
   { message: 'Horário inválido (minutos de 0 a 1440).' },
 );
 
-/** Lista de UUIDs serializada pelo client (checkboxes de serviços).
- * null → não mexer; '' → limpar; '[...]' → substituir. */
-function parseUuidListOrKeep(raw: FormDataEntryValue | null): string[] | undefined | 'invalid' {
+/** Vínculos de serviço serializados pelo client (procedimentos com
+ * overrides — Fase 12). null → não mexer; '' → limpar; '[...]' →
+ * substituir o conjunto. */
+const serviceLinkJsonSchema = z.object({
+  serviceId: uuidSchema,
+  durationMinutes: z
+    .number()
+    .int()
+    .min(30, 'Duração precisa ser de 30 a 720 minutos.')
+    .max(720, 'Duração precisa ser de 30 a 720 minutos.')
+    .refine((value) => value % 30 === 0, { message: 'Duração múltipla de 30.' })
+    .nullable()
+    .optional(),
+  gapMinutes: z.number().int().min(0).max(240).nullable().optional(),
+  priceCents: z.number().int().min(0).max(10000000).nullable().optional(),
+  available: z.boolean().optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
+  notes: z.string().trim().max(500).nullable().optional(),
+});
+
+function parseServiceLinksOrKeep(
+  raw: FormDataEntryValue | null,
+): ProfessionalServiceLinkInput[] | undefined | 'invalid' {
   if (raw === null) return undefined;
   if (String(raw).trim() === '') return [];
   try {
     const parsed: unknown = JSON.parse(String(raw));
-    if (!Array.isArray(parsed)) return 'invalid';
+    if (!Array.isArray(parsed) || parsed.length > 100) return 'invalid';
+    const result: ProfessionalServiceLinkInput[] = [];
     for (const item of parsed) {
-      if (typeof item !== 'string' || !uuidSchema.safeParse(item).success) return 'invalid';
+      const link = serviceLinkJsonSchema.safeParse(item);
+      if (!link.success) return 'invalid';
+      const data = link.data;
+      result.push({
+        serviceId: data.serviceId,
+        ...(data.durationMinutes !== undefined ? { durationMinutes: data.durationMinutes } : {}),
+        ...(data.gapMinutes !== undefined ? { gapMinutes: data.gapMinutes } : {}),
+        ...(data.priceCents !== undefined ? { priceCents: data.priceCents } : {}),
+        ...(data.available !== undefined ? { available: data.available } : {}),
+        ...(data.status !== undefined ? { status: data.status } : {}),
+        ...(data.notes !== undefined ? { notes: data.notes } : {}),
+      });
     }
-    return parsed as string[];
+    return result;
   } catch {
     return 'invalid';
   }
@@ -260,8 +294,9 @@ export async function createProfessionalAction(
   );
   if (photoError) return { message: photoError, errors: { avatarUrl: [photoError] } };
 
-  const serviceIds = parseUuidListOrKeep(formData.get('serviceIdsJson'));
-  if (serviceIds === 'invalid') return { message: 'Serviços inválidos. Recarregue a página.' };
+  const serviceLinks = parseServiceLinksOrKeep(formData.get('serviceLinksJson'));
+  if (serviceLinks === 'invalid')
+    return { message: 'Procedimentos inválidos. Recarregue a página.' };
   const defaultDuration = parseOptionalNumber(
     formData.get('defaultDurationMinutes'),
     durationMinutesSchema,
@@ -288,7 +323,7 @@ export async function createProfessionalAction(
       ...(parsed.data.internalNotes ? { internalNotes: parsed.data.internalNotes } : {}),
       ...(defaultDuration !== undefined ? { defaultDurationMinutes: defaultDuration } : {}),
       ...(gap !== undefined ? { gapMinutes: gap } : {}),
-      ...(serviceIds ? { serviceIds } : {}),
+      ...(serviceLinks ? { serviceLinks } : {}),
     });
     await prisma.auditLog.create({
       data: { action: 'agenda.professional.create', userId: user.id, tenantId: user.tenant.id },
@@ -364,8 +399,9 @@ export async function updateProfessionalAction(
   );
   if (photoError) return { message: photoError, errors: { avatarUrl: [photoError] } };
 
-  const serviceIds = parseUuidListOrKeep(formData.get('serviceIdsJson'));
-  if (serviceIds === 'invalid') return { message: 'Serviços inválidos. Recarregue a página.' };
+  const serviceLinks = parseServiceLinksOrKeep(formData.get('serviceLinksJson'));
+  if (serviceLinks === 'invalid')
+    return { message: 'Procedimentos inválidos. Recarregue a página.' };
   const defaultDuration = parseOptionalNumber(
     formData.get('defaultDurationMinutes'),
     durationMinutesSchema,
@@ -406,7 +442,7 @@ export async function updateProfessionalAction(
         : {}),
       ...(defaultDuration !== undefined ? { defaultDurationMinutes: defaultDuration } : {}),
       ...(gap !== undefined ? { gapMinutes: gap } : {}),
-      ...(serviceIds !== undefined ? { serviceIds } : {}),
+      ...(serviceLinks !== undefined ? { serviceLinks } : {}),
     });
     if (updated === null) return { message: 'Profissional não encontrado.' };
     await prisma.auditLog.create({
@@ -710,6 +746,39 @@ export async function updateAppointmentStatusAction(
   );
   if (!result.ok) {
     return { message: result.error.charAt(0).toUpperCase() + result.error.slice(1) };
+  }
+
+  // Serviço CONCLUÍDO → avaliação pós-serviço (appt:<id>:service),
+  // idempotente e desligável nas configurações. Só quando o agendamento
+  // tem conversa vinculada (a pergunta precisa de um canal para sair);
+  // sem conversa não há convite — a nota nunca é inventada.
+  if (result.changed && parsed.data.status === 'COMPLETED') {
+    try {
+      const appointment = await prisma.appointment.findFirst({
+        where: { id: parsed.data.appointmentId, tenantId: user.tenant.id },
+        select: {
+          id: true,
+          conversationId: true,
+          contactId: true,
+          professionalId: true,
+          serviceId: true,
+        },
+      });
+      if (appointment?.conversationId) {
+        await requestEvaluation({
+          tenantId: user.tenant.id,
+          type: 'SERVICE',
+          channel: 'WHATSAPP',
+          conversationId: appointment.conversationId,
+          appointmentId: appointment.id,
+          contactId: appointment.contactId,
+          professionalId: appointment.professionalId,
+          serviceId: appointment.serviceId,
+        });
+      }
+    } catch (error) {
+      console.warn('[agenda] falha ao solicitar avaliação pós-serviço:', error);
+    }
   }
 
   revalidatePath('/painel/agenda', 'layout');

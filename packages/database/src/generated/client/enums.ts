@@ -14,7 +14,8 @@ export const UserRole = {
   ADMIN: 'ADMIN',
   MANAGER: 'MANAGER',
   AGENT: 'AGENT',
-  VIEWER: 'VIEWER'
+  VIEWER: 'VIEWER',
+  PROFESSIONAL: 'PROFESSIONAL'
 } as const
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
@@ -202,7 +203,8 @@ export type AiChatRole = (typeof AiChatRole)[keyof typeof AiChatRole]
 
 
 export const NotificationKind = {
-  APPOINTMENT_BOOKED: 'APPOINTMENT_BOOKED'
+  APPOINTMENT_BOOKED: 'APPOINTMENT_BOOKED',
+  PROFESSIONAL_REQUEST: 'PROFESSIONAL_REQUEST'
 } as const
 
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
@@ -287,7 +289,8 @@ export const EmailTemplate = {
   SUBSCRIPTION_RENEWED: 'SUBSCRIPTION_RENEWED',
   SUBSCRIPTION_CANCELED: 'SUBSCRIPTION_CANCELED',
   PAYMENT_FAILED: 'PAYMENT_FAILED',
-  MARKETING: 'MARKETING'
+  MARKETING: 'MARKETING',
+  PROFESSIONAL_INVITE: 'PROFESSIONAL_INVITE'
 } as const
 
 export type EmailTemplate = (typeof EmailTemplate)[keyof typeof EmailTemplate]
@@ -340,3 +343,66 @@ export const AvatarType = {
 } as const
 
 export type AvatarType = (typeof AvatarType)[keyof typeof AvatarType]
+
+
+export const ServiceKind = {
+  SERVICE: 'SERVICE',
+  PRODUCT: 'PRODUCT',
+  BOTH: 'BOTH'
+} as const
+
+export type ServiceKind = (typeof ServiceKind)[keyof typeof ServiceKind]
+
+
+export const ServiceModality = {
+  IN_PERSON: 'IN_PERSON',
+  ONLINE: 'ONLINE',
+  HOME_VISIT: 'HOME_VISIT',
+  OTHER: 'OTHER'
+} as const
+
+export type ServiceModality = (typeof ServiceModality)[keyof typeof ServiceModality]
+
+
+export const ProfessionalServiceStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+} as const
+
+export type ProfessionalServiceStatus = (typeof ProfessionalServiceStatus)[keyof typeof ProfessionalServiceStatus]
+
+
+export const EvaluationType = {
+  AI_SERVICE: 'AI_SERVICE',
+  BOOKING: 'BOOKING',
+  SERVICE: 'SERVICE'
+} as const
+
+export type EvaluationType = (typeof EvaluationType)[keyof typeof EvaluationType]
+
+
+export const EvaluationChannel = {
+  WHATSAPP: 'WHATSAPP',
+  PANEL: 'PANEL'
+} as const
+
+export type EvaluationChannel = (typeof EvaluationChannel)[keyof typeof EvaluationChannel]
+
+
+export const EvaluationInviteStatus = {
+  PENDING: 'PENDING',
+  ANSWERED: 'ANSWERED',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type EvaluationInviteStatus = (typeof EvaluationInviteStatus)[keyof typeof EvaluationInviteStatus]
+
+
+export const ProfessionalAccessStatus = {
+  INVITED: 'INVITED',
+  ACTIVE: 'ACTIVE',
+  DISABLED: 'DISABLED'
+} as const
+
+export type ProfessionalAccessStatus = (typeof ProfessionalAccessStatus)[keyof typeof ProfessionalAccessStatus]

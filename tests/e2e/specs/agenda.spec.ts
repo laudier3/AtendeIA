@@ -97,7 +97,10 @@ test('profissional: cadastro, grade, bloqueio, agendamento manual e desativaçã
   await page.getByRole('button', { name: 'Novo profissional' }).click();
   await page.getByLabel('Nome').fill(professionalName);
   await page.getByLabel('Cargo (opcional)').fill('Dentista');
-  await page.getByRole('checkbox', { name: serviceName }).check();
+  // Vínculo de procedimento pelo seletor do catálogo (spec de evolução:
+  // o form não usa mais checkbox — busca + clique no item).
+  await page.getByPlaceholder('Buscar serviço ou procedimento…').fill(serviceName);
+  await page.getByRole('button', { name: serviceName }).click();
   await page.getByRole('button', { name: 'Cadastrar profissional' }).click();
   await expect(page.getByText('Profissional cadastrado.')).toBeVisible();
 

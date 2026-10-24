@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { PlansModal } from '@/components/painel/plans-modal';
@@ -31,6 +32,9 @@ export const metadata: Metadata = {
  */
 export default async function PainelLayout({ children }: { children: ReactNode }) {
   const user = await requireTenantSession();
+  // Profissional (spec de evolução §6) NÃO entra no painel da empresa:
+  // a área dele é /profissional, com permissões próprias no servidor.
+  if (user.tenant.role === 'PROFESSIONAL') redirect('/profissional');
   const [unread, appNotifications] = await Promise.all([
     getUnreadConversations(user.tenant.id, 10),
     getUnreadNotifications(user.tenant.id, 10),

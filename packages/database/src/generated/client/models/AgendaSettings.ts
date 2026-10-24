@@ -57,6 +57,10 @@ export type AgendaSettingsMinAggregateOutputType = {
   cancellationPolicy: string | null
   confirmationMessage: string | null
   cancellationMessage: string | null
+  evalAfterAiService: boolean | null
+  evalAfterBooking: boolean | null
+  evalAfterService: boolean | null
+  evalAllowEdit: boolean | null
   updatedAt: Date | null
   updatedById: string | null
 }
@@ -76,6 +80,10 @@ export type AgendaSettingsMaxAggregateOutputType = {
   cancellationPolicy: string | null
   confirmationMessage: string | null
   cancellationMessage: string | null
+  evalAfterAiService: boolean | null
+  evalAfterBooking: boolean | null
+  evalAfterService: boolean | null
+  evalAllowEdit: boolean | null
   updatedAt: Date | null
   updatedById: string | null
 }
@@ -95,6 +103,10 @@ export type AgendaSettingsCountAggregateOutputType = {
   cancellationPolicy: number
   confirmationMessage: number
   cancellationMessage: number
+  evalAfterAiService: number
+  evalAfterBooking: number
+  evalAfterService: number
+  evalAllowEdit: number
   updatedAt: number
   updatedById: number
   _all: number
@@ -130,6 +142,10 @@ export type AgendaSettingsMinAggregateInputType = {
   cancellationPolicy?: true
   confirmationMessage?: true
   cancellationMessage?: true
+  evalAfterAiService?: true
+  evalAfterBooking?: true
+  evalAfterService?: true
+  evalAllowEdit?: true
   updatedAt?: true
   updatedById?: true
 }
@@ -149,6 +165,10 @@ export type AgendaSettingsMaxAggregateInputType = {
   cancellationPolicy?: true
   confirmationMessage?: true
   cancellationMessage?: true
+  evalAfterAiService?: true
+  evalAfterBooking?: true
+  evalAfterService?: true
+  evalAllowEdit?: true
   updatedAt?: true
   updatedById?: true
 }
@@ -168,6 +188,10 @@ export type AgendaSettingsCountAggregateInputType = {
   cancellationPolicy?: true
   confirmationMessage?: true
   cancellationMessage?: true
+  evalAfterAiService?: true
+  evalAfterBooking?: true
+  evalAfterService?: true
+  evalAllowEdit?: true
   updatedAt?: true
   updatedById?: true
   _all?: true
@@ -274,6 +298,10 @@ export type AgendaSettingsGroupByOutputType = {
   cancellationPolicy: string | null
   confirmationMessage: string | null
   cancellationMessage: string | null
+  evalAfterAiService: boolean
+  evalAfterBooking: boolean
+  evalAfterService: boolean
+  evalAllowEdit: boolean
   updatedAt: Date
   updatedById: string | null
   _count: AgendaSettingsCountAggregateOutputType | null
@@ -316,6 +344,10 @@ export type AgendaSettingsWhereInput = {
   cancellationPolicy?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
   confirmationMessage?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
   cancellationMessage?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
+  evalAfterAiService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAfterBooking?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAfterService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAllowEdit?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"AgendaSettings"> | Date | string
   updatedById?: Prisma.UuidNullableFilter<"AgendaSettings"> | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
@@ -337,6 +369,10 @@ export type AgendaSettingsOrderByWithRelationInput = {
   cancellationPolicy?: Prisma.SortOrderInput | Prisma.SortOrder
   confirmationMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  evalAfterAiService?: Prisma.SortOrder
+  evalAfterBooking?: Prisma.SortOrder
+  evalAfterService?: Prisma.SortOrder
+  evalAllowEdit?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
@@ -361,6 +397,10 @@ export type AgendaSettingsWhereUniqueInput = Prisma.AtLeast<{
   cancellationPolicy?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
   confirmationMessage?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
   cancellationMessage?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
+  evalAfterAiService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAfterBooking?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAfterService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAllowEdit?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"AgendaSettings"> | Date | string
   updatedById?: Prisma.UuidNullableFilter<"AgendaSettings"> | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
@@ -382,6 +422,10 @@ export type AgendaSettingsOrderByWithAggregationInput = {
   cancellationPolicy?: Prisma.SortOrderInput | Prisma.SortOrder
   confirmationMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  evalAfterAiService?: Prisma.SortOrder
+  evalAfterBooking?: Prisma.SortOrder
+  evalAfterService?: Prisma.SortOrder
+  evalAllowEdit?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AgendaSettingsCountOrderByAggregateInput
@@ -409,6 +453,10 @@ export type AgendaSettingsScalarWhereWithAggregatesInput = {
   cancellationPolicy?: Prisma.StringNullableWithAggregatesFilter<"AgendaSettings"> | string | null
   confirmationMessage?: Prisma.StringNullableWithAggregatesFilter<"AgendaSettings"> | string | null
   cancellationMessage?: Prisma.StringNullableWithAggregatesFilter<"AgendaSettings"> | string | null
+  evalAfterAiService?: Prisma.BoolWithAggregatesFilter<"AgendaSettings"> | boolean
+  evalAfterBooking?: Prisma.BoolWithAggregatesFilter<"AgendaSettings"> | boolean
+  evalAfterService?: Prisma.BoolWithAggregatesFilter<"AgendaSettings"> | boolean
+  evalAllowEdit?: Prisma.BoolWithAggregatesFilter<"AgendaSettings"> | boolean
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AgendaSettings"> | Date | string
   updatedById?: Prisma.UuidNullableWithAggregatesFilter<"AgendaSettings"> | string | null
 }
@@ -427,6 +475,10 @@ export type AgendaSettingsCreateInput = {
   cancellationPolicy?: string | null
   confirmationMessage?: string | null
   cancellationMessage?: string | null
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutAgendaSettingsInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutAgendaSettingsUpdatesInput
@@ -447,6 +499,10 @@ export type AgendaSettingsUncheckedCreateInput = {
   cancellationPolicy?: string | null
   confirmationMessage?: string | null
   cancellationMessage?: string | null
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: Date | string
   updatedById?: string | null
 }
@@ -465,6 +521,10 @@ export type AgendaSettingsUpdateInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAgendaSettingsNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutAgendaSettingsUpdatesNestedInput
@@ -485,6 +545,10 @@ export type AgendaSettingsUncheckedUpdateInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -504,6 +568,10 @@ export type AgendaSettingsCreateManyInput = {
   cancellationPolicy?: string | null
   confirmationMessage?: string | null
   cancellationMessage?: string | null
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: Date | string
   updatedById?: string | null
 }
@@ -522,6 +590,10 @@ export type AgendaSettingsUpdateManyMutationInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -540,6 +612,10 @@ export type AgendaSettingsUncheckedUpdateManyInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -574,6 +650,10 @@ export type AgendaSettingsCountOrderByAggregateInput = {
   cancellationPolicy?: Prisma.SortOrder
   confirmationMessage?: Prisma.SortOrder
   cancellationMessage?: Prisma.SortOrder
+  evalAfterAiService?: Prisma.SortOrder
+  evalAfterBooking?: Prisma.SortOrder
+  evalAfterService?: Prisma.SortOrder
+  evalAllowEdit?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
 }
@@ -600,6 +680,10 @@ export type AgendaSettingsMaxOrderByAggregateInput = {
   cancellationPolicy?: Prisma.SortOrder
   confirmationMessage?: Prisma.SortOrder
   cancellationMessage?: Prisma.SortOrder
+  evalAfterAiService?: Prisma.SortOrder
+  evalAfterBooking?: Prisma.SortOrder
+  evalAfterService?: Prisma.SortOrder
+  evalAllowEdit?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
 }
@@ -619,6 +703,10 @@ export type AgendaSettingsMinOrderByAggregateInput = {
   cancellationPolicy?: Prisma.SortOrder
   confirmationMessage?: Prisma.SortOrder
   cancellationMessage?: Prisma.SortOrder
+  evalAfterAiService?: Prisma.SortOrder
+  evalAfterBooking?: Prisma.SortOrder
+  evalAfterService?: Prisma.SortOrder
+  evalAllowEdit?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
 }
@@ -718,6 +806,10 @@ export type AgendaSettingsCreateWithoutTenantInput = {
   cancellationPolicy?: string | null
   confirmationMessage?: string | null
   cancellationMessage?: string | null
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: Date | string
   updatedBy?: Prisma.UserCreateNestedOneWithoutAgendaSettingsUpdatesInput
 }
@@ -736,6 +828,10 @@ export type AgendaSettingsUncheckedCreateWithoutTenantInput = {
   cancellationPolicy?: string | null
   confirmationMessage?: string | null
   cancellationMessage?: string | null
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: Date | string
   updatedById?: string | null
 }
@@ -770,6 +866,10 @@ export type AgendaSettingsUpdateWithoutTenantInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedBy?: Prisma.UserUpdateOneWithoutAgendaSettingsUpdatesNestedInput
 }
@@ -788,6 +888,10 @@ export type AgendaSettingsUncheckedUpdateWithoutTenantInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -806,6 +910,10 @@ export type AgendaSettingsCreateWithoutUpdatedByInput = {
   cancellationPolicy?: string | null
   confirmationMessage?: string | null
   cancellationMessage?: string | null
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutAgendaSettingsInput
 }
@@ -825,6 +933,10 @@ export type AgendaSettingsUncheckedCreateWithoutUpdatedByInput = {
   cancellationPolicy?: string | null
   confirmationMessage?: string | null
   cancellationMessage?: string | null
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: Date | string
 }
 
@@ -872,6 +984,10 @@ export type AgendaSettingsScalarWhereInput = {
   cancellationPolicy?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
   confirmationMessage?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
   cancellationMessage?: Prisma.StringNullableFilter<"AgendaSettings"> | string | null
+  evalAfterAiService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAfterBooking?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAfterService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  evalAllowEdit?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"AgendaSettings"> | Date | string
   updatedById?: Prisma.UuidNullableFilter<"AgendaSettings"> | string | null
 }
@@ -891,6 +1007,10 @@ export type AgendaSettingsCreateManyUpdatedByInput = {
   cancellationPolicy?: string | null
   confirmationMessage?: string | null
   cancellationMessage?: string | null
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: Date | string
 }
 
@@ -908,6 +1028,10 @@ export type AgendaSettingsUpdateWithoutUpdatedByInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAgendaSettingsNestedInput
 }
@@ -927,6 +1051,10 @@ export type AgendaSettingsUncheckedUpdateWithoutUpdatedByInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -945,6 +1073,10 @@ export type AgendaSettingsUncheckedUpdateManyWithoutUpdatedByInput = {
   cancellationPolicy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   confirmationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evalAfterAiService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -965,6 +1097,10 @@ export type AgendaSettingsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   cancellationPolicy?: boolean
   confirmationMessage?: boolean
   cancellationMessage?: boolean
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: boolean
   updatedById?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -986,6 +1122,10 @@ export type AgendaSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   cancellationPolicy?: boolean
   confirmationMessage?: boolean
   cancellationMessage?: boolean
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: boolean
   updatedById?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -1007,6 +1147,10 @@ export type AgendaSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   cancellationPolicy?: boolean
   confirmationMessage?: boolean
   cancellationMessage?: boolean
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: boolean
   updatedById?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -1028,11 +1172,15 @@ export type AgendaSettingsSelectScalar = {
   cancellationPolicy?: boolean
   confirmationMessage?: boolean
   cancellationMessage?: boolean
+  evalAfterAiService?: boolean
+  evalAfterBooking?: boolean
+  evalAfterService?: boolean
+  evalAllowEdit?: boolean
   updatedAt?: boolean
   updatedById?: boolean
 }
 
-export type AgendaSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "timezone" | "defaultDurationMinutes" | "defaultGapMinutes" | "minLeadMinutes" | "maxDaysAhead" | "requireClientConfirmation" | "aiCanCancel" | "aiCanReschedule" | "aiAutoAssignProfessional" | "cancellationPolicy" | "confirmationMessage" | "cancellationMessage" | "updatedAt" | "updatedById", ExtArgs["result"]["agendaSettings"]>
+export type AgendaSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "timezone" | "defaultDurationMinutes" | "defaultGapMinutes" | "minLeadMinutes" | "maxDaysAhead" | "requireClientConfirmation" | "aiCanCancel" | "aiCanReschedule" | "aiAutoAssignProfessional" | "cancellationPolicy" | "confirmationMessage" | "cancellationMessage" | "evalAfterAiService" | "evalAfterBooking" | "evalAfterService" | "evalAllowEdit" | "updatedAt" | "updatedById", ExtArgs["result"]["agendaSettings"]>
 export type AgendaSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.AgendaSettings$updatedByArgs<ExtArgs>
@@ -1105,6 +1253,17 @@ export type $AgendaSettingsPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * Mensagem extra enviada pela IA ao cancelar um agendamento.
      */
     cancellationMessage: string | null
+    /**
+     * ── Avaliações (out/2026) — quais tipos a IA solicita. False = não
+     * pedir (evita perguntas excessivas ao cliente).
+     */
+    evalAfterAiService: boolean
+    evalAfterBooking: boolean
+    evalAfterService: boolean
+    /**
+     * Cliente pode alterar a nota depois de enviada (update na mesma linha).
+     */
+    evalAllowEdit: boolean
     updatedAt: Date
     updatedById: string | null
   }, ExtArgs["result"]["agendaSettings"]>
@@ -1546,6 +1705,10 @@ export interface AgendaSettingsFieldRefs {
   readonly cancellationPolicy: Prisma.FieldRef<"AgendaSettings", 'String'>
   readonly confirmationMessage: Prisma.FieldRef<"AgendaSettings", 'String'>
   readonly cancellationMessage: Prisma.FieldRef<"AgendaSettings", 'String'>
+  readonly evalAfterAiService: Prisma.FieldRef<"AgendaSettings", 'Boolean'>
+  readonly evalAfterBooking: Prisma.FieldRef<"AgendaSettings", 'Boolean'>
+  readonly evalAfterService: Prisma.FieldRef<"AgendaSettings", 'Boolean'>
+  readonly evalAllowEdit: Prisma.FieldRef<"AgendaSettings", 'Boolean'>
   readonly updatedAt: Prisma.FieldRef<"AgendaSettings", 'DateTime'>
   readonly updatedById: Prisma.FieldRef<"AgendaSettings", 'String'>
 }

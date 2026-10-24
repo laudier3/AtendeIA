@@ -18,6 +18,9 @@ enum UserRole {
   MANAGER
   AGENT
   VIEWER
+  /// Acesso restrito de um profissional à PRÓPRIA agenda (/profissional).
+  /// Nunca dá acesso ao painel administrativo (canManageTenant não inclui).
+  PROFESSIONAL
 }
 
 /// Papel GLOBAL do usuário (fora de tenant). Só SUPER_ADMIN acessa /admin —
@@ -178,6 +181,7 @@ enum AiChatRole {
 /// agendamento feito pela IA).
 enum NotificationKind {
   APPOINTMENT_BOOKED // a IA marcou um horário com um cliente
+  PROFESSIONAL_REQUEST // profissional solicitou bloqueio/alteração de agenda
 }
 
 /// Status de um agendamento (módulo Agenda profissional). PENDING nasce
@@ -252,6 +256,7 @@ enum EmailTemplate {
   SUBSCRIPTION_CANCELED
   PAYMENT_FAILED
   MARKETING
+  PROFESSIONAL_INVITE
 }
 
 /// Status de um envio de e-mail.
@@ -314,10 +319,14 @@ model Tenant {
   aiAgents            AIAgent[]
   agentCommands       AgentCommand[]
   services            Service[]
+  professionalLinks   ProfessionalService[]
   professionals       Professional[]
+  professionalAccesses ProfessionalAccess[]
   professionalBlocks  ProfessionalBlock[]
   tenantBlocks        TenantBlock[]
   appointmentHistory  AppointmentHistory[]
+  evaluations         Evaluation[]
+  evaluationInvites   EvaluationInvite[]
   agendaSettings      AgendaSettings?
   faqItems            FaqItem[]
   agentKnowledgeItems AgentKnowledgeItem[]
@@ -417,6 +426,7 @@ model User {
   canceledAppointments    Appointment[]            @relation("AppointmentCanceledBy")
   appointmentHistory      AppointmentHistory[]     @relation("AppointmentHistoryActor")
   agendaSettingsUpdates   AgendaSettings[]         @relation("AgendaSettingsUpdatedBy")
+  professionalAccesses    ProfessionalAccess[]
   createdAt               DateTime                 @default(now())
   updatedAt               DateTime                 @updatedAt
 }
@@ -493,6 +503,8 @@ model Contact {
   conversations      Conversation[]
   payments           Payment[]
   appointments       Appointment[]
+  evaluations        Evaluation[]
+  evaluationInvites  EvaluationInvite[]
   campaignRecipients CampaignRecipient[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
@@ -521,6 +533,8 @@ model Conversation {
   lastMessageAt       DateTime            @default(now())
   messages            Message[]
   appointments        Appointment[]
+  evaluations         Evaluation[]
+  evaluationInvites   EvaluationInvite[]
   /// Soft delete pelo painel (espelha Message.deletedAt): a conversa some
   /// do painel/sino/busca, as mensagens ficam preservadas e a IA não
   /// responde mais nela. Inbound novo do cliente abre conversa NOVA.
@@ -771,6 +785,62 @@ enum AvatarType {
   UPLOAD
 }
 
+/// Tipo de item do catálogo de serviços (out/2026 — catálogo flexível):
+/// a empresa escolhe se o item é serviço agendável, produto ou ambos.
+/// PRODUCT nunca vira agendamento nem aparece na seleção da agenda.
+enum ServiceKind {
+  SERVICE // serviço/procedimento agendável
+  PRODUCT // produto (e-commerce) — não agendável
+  BOTH // produto e serviço agendável ao mesmo tempo
+}
+
+/// Modalidade de atendimento de um serviço.
+enum ServiceModality {
+  IN_PERSON
+  ONLINE
+  HOME_VISIT
+  OTHER
+}
+
+/// Status da associação profissional↔serviço. INACTIVE desabilita o
+/// vínculo SEM apagar histórico (a grade para de oferecer aquele
+/// procedimento para aquele profissional).
+enum ProfessionalServiceStatus {
+  ACTIVE
+  INACTIVE
+}
+
+/// Tipo de avaliação do cliente (out/2026). Eventos distintos não são
+/// equivalentes: sucesso da reserva ≠ fim da conversa ≠ serviço realizado.
+enum EvaluationType {
+  AI_SERVICE // avaliação do atendimento da IA (fim da conversa)
+  BOOKING // avaliação da experiência de agendamento
+  SERVICE // avaliação do serviço/procedimento realizado (pós-conclusão)
+}
+
+/// Canal de origem da avaliação/convite.
+enum EvaluationChannel {
+  WHATSAPP
+  PANEL
+}
+
+/// Status de um convite de avaliação. PENDING = pedido feito (ou
+/// aguardando janela do cliente), sem resposta ainda; ANSWERED = nota
+/// recebida; EXPIRED = não respondido (nunca conta como nota).
+enum EvaluationInviteStatus {
+  PENDING
+  ANSWERED
+  EXPIRED
+  CANCELLED
+}
+
+/// Status do acesso de um profissional ao painel restrito.
+enum ProfessionalAccessStatus {
+  INVITED // convite enviado, conta ainda não vinculada/ativada
+  ACTIVE // conta vinculada e acesso liberado
+  DISABLED // desativado pelo admin — acesso bloqueado
+}
+
 model Professional {
   id           String               @id @default(uuid()) @db.Uuid
   tenantId     String               @db.Uuid
@@ -797,10 +867,13 @@ model Professional {
   /// Observações internas (nunca aparecem para o cliente/IA).
   internalNotes String?
   active       Boolean              @default(true)
-  services     Service[]
+  serviceLinks ProfessionalService[]
+  access       ProfessionalAccess?
   windows      AvailabilityWindow[]
   blocks       ProfessionalBlock[]
   appointments Appointment[]
+  evaluations  Evaluation[]
+  evaluationInvites EvaluationInvite[]
   createdAt    DateTime             @default(now())
   updatedAt    DateTime             @updatedAt
 
@@ -808,25 +881,182 @@ model Professional {
   @@index([tenantId, active])
 }
 
-/// Serviço/produto do tenant (Fase 6 — base futura da agenda). Consultado
-/// pela tool get_services da IA em tempo real (anti-alucinação: nunca no
-/// prompt estático).
+/// Serviço/procedimento/produto do tenant (catálogo centralizado —
+/// out/2026). Consultado pela tool get_services da IA em tempo real
+/// (anti-alucinação: nunca no prompt estático). Categoria/segmento são
+/// organização SUGERIDA pela empresa — nada é imposto pelo sistema.
+/// kind controla se o item pode virar agendamento (PRODUCT não pode).
 model Service {
   id              String        @id @default(uuid()) @db.Uuid
   tenantId        String        @db.Uuid
   tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   name            String
   description     String?
+  /// Categoria de organização (ex.: "Consultas", "Cortes", "Suporte").
+  category        String?
+  /// Segmento do negócio (ex.: "Odontologia", "Beleza", "E-commerce").
+  segment         String?
+  /// Serviço agendável, produto ou ambos (a EMPRESA escolhe).
+  kind            ServiceKind   @default(SERVICE)
+  /// Modalidade do atendimento.
+  modality        ServiceModality @default(IN_PERSON)
   priceCents      Int? // preço em centavos; null = "sob consulta"
   durationMinutes Int? // duração típica; null = não informada
+  /// Intervalo necessário após o atendimento (min).
+  gapMinutes      Int?
+  /// Requisitos/orientações fornecidos pela empresa (exibidos à IA/cliente).
+  requirements    String?
+  /// Observações internas (nunca aparecem para o cliente/IA).
+  internalNotes   String?
   active          Boolean       @default(true)
   sortOrder       Int           @default(0)
   appointments    Appointment[]
-  professionals   Professional[]
+  professionalLinks ProfessionalService[]
+  evaluations     Evaluation[]
+  evaluationInvites EvaluationInvite[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   @@index([tenantId, active])
+  @@index([tenantId, category])
+  @@index([tenantId, active, kind])
+}
+
+/// Associação profissional↔serviço com configurações PRÓPRIAS do vínculo
+/// (out/2026): duração/intervalo/preço específicos substituem os valores
+/// padrão APENAS quando preenchidos (null = vale o padrão do serviço →
+/// profissional → agenda). Nenhum vínculo (lista vazia) = o profissional
+/// atende qualquer serviço ativo (compatível com o comportamento legado).
+/// Vínculo INACTIVE ou available=false tira a elegibilidade sem apagar
+/// o histórico.
+model ProfessionalService {
+  id              String                   @id @default(uuid()) @db.Uuid
+  tenantId        String                   @db.Uuid
+  tenant          Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  professionalId  String                   @db.Uuid
+  professional    Professional             @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  serviceId       String                   @db.Uuid
+  service         Service                  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  /// Duração específica DESTE profissional para ESTE procedimento (min).
+  durationMinutes Int?
+  /// Intervalo específico após este atendimento (min).
+  gapMinutes      Int?
+  /// Preço específico do profissional, quando autorizado pela empresa.
+  priceCents      Int?
+  /// Disponibilidade para realizar o procedimento.
+  available       Boolean                  @default(true)
+  /// Observações internas da associação.
+  notes           String?
+  status          ProfessionalServiceStatus @default(ACTIVE)
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  @@unique([professionalId, serviceId])
+  @@index([tenantId, professionalId, status])
+  @@index([tenantId, serviceId])
+}
+
+/// Acesso restrito de um profissional ao painel individual (/profissional).
+/// O vínculo com a conta NUNCA vem do frontend: só o admin cria/vincula
+/// (por e-mail do usuário existente ou convite por token hash-only).
+/// `professionalId @unique` = no máximo UM acesso por profissional.
+model ProfessionalAccess {
+  id              String                   @id @default(uuid()) @db.Uuid
+  tenantId        String                   @db.Uuid
+  tenant          Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  professionalId  String                   @unique @db.Uuid
+  professional    Professional             @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  /// E-mail do convite/conta (normalizado minúsculas no service layer).
+  email           String
+  /// Usuário vinculado. Null = convite ainda não ativado.
+  userId          String?                  @db.Uuid
+  user            User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status          ProfessionalAccessStatus @default(INVITED)
+  /// Hash do token do convite (padrão hash-only de PasswordResetToken).
+  inviteTokenHash String?                  @unique
+  inviteExpiresAt DateTime?
+  /// Ações permitidas (default: somente consulta da própria agenda).
+  canUpdateStatus  Boolean                 @default(false)
+  canAddNotes      Boolean                 @default(false)
+  canRequestChanges Boolean                @default(true)
+  invitedAt       DateTime                 @default(now())
+  activatedAt     DateTime?
+  revokedAt       DateTime?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  @@unique([tenantId, userId])
+  @@index([tenantId, email])
+  @@index([tenantId, status])
+}
+
+/// Avaliação de um cliente sobre o atendimento/agendamento/serviço
+/// (out/2026). `dedupeKey` (ex.: conv:<id>:ai, appt:<id>:service) garante
+/// estruturalmente UMA avaliação por evento por tenant — replay/corrida
+/// nunca duplicam; com evalAllowEdit a reenvio ATUALIZA a linha existente.
+model Evaluation {
+  id             String            @id @default(uuid()) @db.Uuid
+  tenantId       String            @db.Uuid
+  tenant         Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dedupeKey      String
+  type           EvaluationType
+  channel        EvaluationChannel @default(WHATSAPP)
+  rating         Int // 1–5
+  comment        String?
+  conversationId String?           @db.Uuid
+  conversation   Conversation?     @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  appointmentId  String?           @db.Uuid
+  appointment    Appointment?      @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  contactId      String?           @db.Uuid
+  contact        Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  professionalId String?           @db.Uuid
+  professional   Professional?     @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+  serviceId      String?           @db.Uuid
+  service        Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  invites        EvaluationInvite[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([tenantId, dedupeKey])
+  @@index([tenantId, type, createdAt])
+  @@index([tenantId, rating])
+  @@index([tenantId, professionalId, createdAt])
+  @@index([tenantId, serviceId, createdAt])
+}
+
+/// Convite de avaliação enviado ao cliente. PENDING sem resposta NUNCA
+/// conta como nota; ANSWERED liga à Evaluation. EXPIRED/CANCELLED são
+/// terminais. `dedupeKey` espelha a da Evaluation (idempotência).
+model EvaluationInvite {
+  id              String                 @id @default(uuid()) @db.Uuid
+  tenantId        String                 @db.Uuid
+  tenant          Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dedupeKey       String
+  type            EvaluationType
+  channel         EvaluationChannel      @default(WHATSAPP)
+  conversationId  String?                @db.Uuid
+  conversation    Conversation?          @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  appointmentId   String?                @db.Uuid
+  appointment     Appointment?           @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  contactId       String?                @db.Uuid
+  contact         Contact?               @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  professionalId  String?                @db.Uuid
+  professional    Professional?          @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+  serviceId       String?                @db.Uuid
+  service         Service?               @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  status          EvaluationInviteStatus @default(PENDING)
+  evaluationId    String?                @unique @db.Uuid
+  evaluation      Evaluation?            @relation(fields: [evaluationId], references: [id], onDelete: SetNull)
+  invitedAt       DateTime               @default(now())
+  /// Quando a pergunta FOI enviada ao cliente (null = convite criado mas
+  /// ainda não perguntado; a captura só aceita resposta de pergunta feita).
+  sentAt          DateTime?
+  respondedAt     DateTime?
+  updatedAt       DateTime               @updatedAt
+
+  @@unique([tenantId, dedupeKey])
+  @@index([tenantId, status, invitedAt])
+  @@index([tenantId, conversationId, status])
 }
 
 /// Pergunta frequente do tenant — consultada pela tool get_faq.
@@ -1081,6 +1311,13 @@ model AgendaSettings {
   confirmationMessage  String?
   /// Mensagem extra enviada pela IA ao cancelar um agendamento.
   cancellationMessage  String?
+  /// ── Avaliações (out/2026) — quais tipos a IA solicita. False = não
+  /// pedir (evita perguntas excessivas ao cliente).
+  evalAfterAiService Boolean @default(true)
+  evalAfterBooking   Boolean @default(true)
+  evalAfterService   Boolean @default(true)
+  /// Cliente pode alterar a nota depois de enviada (update na mesma linha).
+  evalAllowEdit      Boolean @default(true)
   updatedAt            DateTime @updatedAt
   updatedById          String?  @db.Uuid
   updatedBy            User?    @relation("AgendaSettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
@@ -1127,6 +1364,8 @@ model Appointment {
   canceledBy     User?          @relation("AppointmentCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
   notifications  Notification[]
   history        AppointmentHistory[]
+  evaluations    Evaluation[]
+  evaluationInvites EvaluationInvite[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 

@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Settings2,
+  Store,
   UserRound,
 } from 'lucide-react';
 
@@ -21,6 +22,7 @@ const TABS = [
   { href: '/painel/agenda/calendario', label: 'Calendário', icon: CalendarDays },
   { href: '/painel/agenda/disponibilidade', label: 'Disponibilidade', icon: Clock3 },
   { href: '/painel/agenda/profissionais', label: 'Profissionais', icon: UserRound },
+  { href: '/painel/agenda/servicos', label: 'Serviços', icon: Store },
   { href: '/painel/agenda/agendamentos', label: 'Agendamentos', icon: ListChecks },
   { href: '/painel/agenda/configuracoes', label: 'Configurações', icon: Settings2 },
 ] as const;

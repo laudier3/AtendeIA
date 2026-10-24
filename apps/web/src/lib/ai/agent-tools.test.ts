@@ -72,10 +72,11 @@ describe('sanitizeToolArgs', () => {
 });
 
 describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
-  it('expõe as 11 tools do agente, sem argumentos além dos documentados', () => {
+  it('expõe as 14 tools do agente, sem argumentos além dos documentados', () => {
     const names = ALL_AGENT_TOOL_DEFINITIONS.map((tool) => tool.function.name);
     expect(names).toEqual([
       'get_services',
+      'get_eligible_professionals',
       'get_faq',
       'get_working_hours',
       'get_business_info',
@@ -86,6 +87,8 @@ describe('ALL_AGENT_TOOL_DEFINITIONS', () => {
       'get_appointment_details',
       'cancel_appointment',
       'reschedule_appointment',
+      'request_evaluation',
+      'save_evaluation_comment',
     ]);
 
     const faq = ALL_AGENT_TOOL_DEFINITIONS.find((tool) => tool.function.name === 'get_faq');

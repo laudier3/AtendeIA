@@ -28,6 +28,8 @@ import { runAgentTurn, type AgentTurnResult } from '@/lib/ai/agent-core';
 import { resolveTenantCommand } from '@/lib/ai/agent-commands';
 import { getOrCreateDefaultAgent, logAiUsage, normalizeResponseLength } from '@/lib/ai/agent-store';
 import { buildAgentToolSet, hasAgentKnowledge } from '@/lib/ai/agent-tools';
+import { captureRatingAnswer } from '@/lib/evaluations/capture-rating';
+import { evaluationAskText, findUnsentInvites, markInviteSent } from '@/lib/evaluations/eval-core';
 import {
   buildMemoryBlock,
   parsePreferences,
@@ -146,7 +148,7 @@ type SendReplyInput = {
  * antes do envio; a janela leitura→envio não é atômica por design —
  * travar o banco ao longo de uma chamada de rede seria pior).
  */
-async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
+export async function sendReplyAndPersist(input: SendReplyInput): Promise<string> {
   // Última verificação ANTES do envio: se o humano assumiu/respondeu (ou
   // a conversa foi apagada) enquanto o turno era processado, NADA sai —
   // a IA não disputa a conversa com o atendente.
@@ -360,6 +362,27 @@ export async function processWhatsAppReply(
     return { id: 'skip:already-answered' };
   }
 
+  // 6b. Resposta de avaliação (determinística, ANTES de handoff/comandos/
+  //     IA): nota "1"–"5" isolada com convite PENDING já perguntado →
+  //     grava a avaliação e agradece sem gastar LLM. Sem convite pendente
+  //     (ou nota já fixada sem edição), um "5" solto segue o fluxo normal.
+  const ratingAnswer = await captureRatingAnswer({
+    tenantId: channel.tenantId,
+    conversationId,
+    body: inbound.body,
+  });
+  if (ratingAnswer) {
+    const sentId = await sendReplyAndPersist({
+      channel,
+      to,
+      tenantId: channel.tenantId,
+      conversationId,
+      body: ratingAnswer.reply,
+      status: 'OPEN',
+    });
+    return { id: sentId };
+  }
+
   // 7. Handoff por keyword (determinístico, ANTES da IA e do rate limit —
   //    o rate limit existe para custo de LLM, não para acolher humano).
   //    Envio falho lança → retry; pós-envio nada relança.
@@ -496,9 +519,47 @@ export async function processWhatsAppReply(
   await logUsageIfReal(channel.tenantId, conversationId, result);
   if (!sentId.startsWith('skip:')) {
     await auditAiResponse(channel.tenantId, conversationId, { degraded: result.degraded });
+    // 13b. Pergunta de avaliação pendente (convite criado pela IA neste
+    //     turno ou adiado desde a última janela Meta): envio determinístico
+    //     DEPOIS da resposta da IA — a pergunta nunca é confiada ao LLM
+    //     nem sai em branco. Falha de envio não lança: o convite continua
+    //     PENDING e é tentado no próximo inbound.
+    await sendUnsentEvaluationAsks({
+      tenantId: channel.tenantId,
+      conversationId,
+      channel,
+      to,
+    });
   }
 
   return { id: sentId };
+}
+
+/**
+ * Envia as perguntas de avaliação ainda não enviadas da conversa
+ * (convites PENDING com sentAt null). Cada envio segue o mesmo caminho
+ * guardado de sendReplyAndPersist — nunca disputa com o humano.
+ */
+async function sendUnsentEvaluationAsks(input: {
+  tenantId: string;
+  conversationId: string;
+  channel: ReplyChannel;
+  to: string;
+}): Promise<void> {
+  const invites = await findUnsentInvites(input.tenantId, input.conversationId);
+  for (const invite of invites) {
+    const sentId = await sendReplyAndPersist({
+      channel: input.channel,
+      to: input.to,
+      tenantId: input.tenantId,
+      conversationId: input.conversationId,
+      body: evaluationAskText(invite.type),
+      status: 'OPEN',
+    });
+    if (!sentId.startsWith('skip:')) {
+      await markInviteSent(invite.id);
+    }
+  }
 }
 
 /**

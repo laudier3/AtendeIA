@@ -14,9 +14,11 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Service
- * Serviço/produto do tenant (Fase 6 — base futura da agenda). Consultado
- * pela tool get_services da IA em tempo real (anti-alucinação: nunca no
- * prompt estático).
+ * Serviço/procedimento/produto do tenant (catálogo centralizado —
+ * out/2026). Consultado pela tool get_services da IA em tempo real
+ * (anti-alucinação: nunca no prompt estático). Categoria/segmento são
+ * organização SUGERIDA pela empresa — nada é imposto pelo sistema.
+ * kind controla se o item pode virar agendamento (PRODUCT não pode).
  */
 export type ServiceModel = runtime.Types.Result.DefaultSelection<Prisma.$ServicePayload>
 
@@ -31,12 +33,14 @@ export type AggregateService = {
 export type ServiceAvgAggregateOutputType = {
   priceCents: number | null
   durationMinutes: number | null
+  gapMinutes: number | null
   sortOrder: number | null
 }
 
 export type ServiceSumAggregateOutputType = {
   priceCents: number | null
   durationMinutes: number | null
+  gapMinutes: number | null
   sortOrder: number | null
 }
 
@@ -45,8 +49,15 @@ export type ServiceMinAggregateOutputType = {
   tenantId: string | null
   name: string | null
   description: string | null
+  category: string | null
+  segment: string | null
+  kind: $Enums.ServiceKind | null
+  modality: $Enums.ServiceModality | null
   priceCents: number | null
   durationMinutes: number | null
+  gapMinutes: number | null
+  requirements: string | null
+  internalNotes: string | null
   active: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -58,8 +69,15 @@ export type ServiceMaxAggregateOutputType = {
   tenantId: string | null
   name: string | null
   description: string | null
+  category: string | null
+  segment: string | null
+  kind: $Enums.ServiceKind | null
+  modality: $Enums.ServiceModality | null
   priceCents: number | null
   durationMinutes: number | null
+  gapMinutes: number | null
+  requirements: string | null
+  internalNotes: string | null
   active: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -71,8 +89,15 @@ export type ServiceCountAggregateOutputType = {
   tenantId: number
   name: number
   description: number
+  category: number
+  segment: number
+  kind: number
+  modality: number
   priceCents: number
   durationMinutes: number
+  gapMinutes: number
+  requirements: number
+  internalNotes: number
   active: number
   sortOrder: number
   createdAt: number
@@ -84,12 +109,14 @@ export type ServiceCountAggregateOutputType = {
 export type ServiceAvgAggregateInputType = {
   priceCents?: true
   durationMinutes?: true
+  gapMinutes?: true
   sortOrder?: true
 }
 
 export type ServiceSumAggregateInputType = {
   priceCents?: true
   durationMinutes?: true
+  gapMinutes?: true
   sortOrder?: true
 }
 
@@ -98,8 +125,15 @@ export type ServiceMinAggregateInputType = {
   tenantId?: true
   name?: true
   description?: true
+  category?: true
+  segment?: true
+  kind?: true
+  modality?: true
   priceCents?: true
   durationMinutes?: true
+  gapMinutes?: true
+  requirements?: true
+  internalNotes?: true
   active?: true
   sortOrder?: true
   createdAt?: true
@@ -111,8 +145,15 @@ export type ServiceMaxAggregateInputType = {
   tenantId?: true
   name?: true
   description?: true
+  category?: true
+  segment?: true
+  kind?: true
+  modality?: true
   priceCents?: true
   durationMinutes?: true
+  gapMinutes?: true
+  requirements?: true
+  internalNotes?: true
   active?: true
   sortOrder?: true
   createdAt?: true
@@ -124,8 +165,15 @@ export type ServiceCountAggregateInputType = {
   tenantId?: true
   name?: true
   description?: true
+  category?: true
+  segment?: true
+  kind?: true
+  modality?: true
   priceCents?: true
   durationMinutes?: true
+  gapMinutes?: true
+  requirements?: true
+  internalNotes?: true
   active?: true
   sortOrder?: true
   createdAt?: true
@@ -224,8 +272,15 @@ export type ServiceGroupByOutputType = {
   tenantId: string
   name: string
   description: string | null
+  category: string | null
+  segment: string | null
+  kind: $Enums.ServiceKind
+  modality: $Enums.ServiceModality
   priceCents: number | null
   durationMinutes: number | null
+  gapMinutes: number | null
+  requirements: string | null
+  internalNotes: string | null
   active: boolean
   sortOrder: number
   createdAt: Date
@@ -260,15 +315,24 @@ export type ServiceWhereInput = {
   tenantId?: Prisma.UuidFilter<"Service"> | string
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringNullableFilter<"Service"> | string | null
+  category?: Prisma.StringNullableFilter<"Service"> | string | null
+  segment?: Prisma.StringNullableFilter<"Service"> | string | null
+  kind?: Prisma.EnumServiceKindFilter<"Service"> | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFilter<"Service"> | $Enums.ServiceModality
   priceCents?: Prisma.IntNullableFilter<"Service"> | number | null
   durationMinutes?: Prisma.IntNullableFilter<"Service"> | number | null
+  gapMinutes?: Prisma.IntNullableFilter<"Service"> | number | null
+  requirements?: Prisma.StringNullableFilter<"Service"> | string | null
+  internalNotes?: Prisma.StringNullableFilter<"Service"> | string | null
   active?: Prisma.BoolFilter<"Service"> | boolean
   sortOrder?: Prisma.IntFilter<"Service"> | number
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   appointments?: Prisma.AppointmentListRelationFilter
-  professionals?: Prisma.ProfessionalListRelationFilter
+  professionalLinks?: Prisma.ProfessionalServiceListRelationFilter
+  evaluations?: Prisma.EvaluationListRelationFilter
+  evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
 }
 
 export type ServiceOrderByWithRelationInput = {
@@ -276,15 +340,24 @@ export type ServiceOrderByWithRelationInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  segment?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  modality?: Prisma.SortOrder
   priceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  requirements?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
-  professionals?: Prisma.ProfessionalOrderByRelationAggregateInput
+  professionalLinks?: Prisma.ProfessionalServiceOrderByRelationAggregateInput
+  evaluations?: Prisma.EvaluationOrderByRelationAggregateInput
+  evaluationInvites?: Prisma.EvaluationInviteOrderByRelationAggregateInput
 }
 
 export type ServiceWhereUniqueInput = Prisma.AtLeast<{
@@ -295,15 +368,24 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   tenantId?: Prisma.UuidFilter<"Service"> | string
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringNullableFilter<"Service"> | string | null
+  category?: Prisma.StringNullableFilter<"Service"> | string | null
+  segment?: Prisma.StringNullableFilter<"Service"> | string | null
+  kind?: Prisma.EnumServiceKindFilter<"Service"> | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFilter<"Service"> | $Enums.ServiceModality
   priceCents?: Prisma.IntNullableFilter<"Service"> | number | null
   durationMinutes?: Prisma.IntNullableFilter<"Service"> | number | null
+  gapMinutes?: Prisma.IntNullableFilter<"Service"> | number | null
+  requirements?: Prisma.StringNullableFilter<"Service"> | string | null
+  internalNotes?: Prisma.StringNullableFilter<"Service"> | string | null
   active?: Prisma.BoolFilter<"Service"> | boolean
   sortOrder?: Prisma.IntFilter<"Service"> | number
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   appointments?: Prisma.AppointmentListRelationFilter
-  professionals?: Prisma.ProfessionalListRelationFilter
+  professionalLinks?: Prisma.ProfessionalServiceListRelationFilter
+  evaluations?: Prisma.EvaluationListRelationFilter
+  evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
 }, "id">
 
 export type ServiceOrderByWithAggregationInput = {
@@ -311,8 +393,15 @@ export type ServiceOrderByWithAggregationInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  segment?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  modality?: Prisma.SortOrder
   priceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  requirements?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -332,8 +421,15 @@ export type ServiceScalarWhereWithAggregatesInput = {
   tenantId?: Prisma.UuidWithAggregatesFilter<"Service"> | string
   name?: Prisma.StringWithAggregatesFilter<"Service"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
+  category?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
+  segment?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
+  kind?: Prisma.EnumServiceKindWithAggregatesFilter<"Service"> | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityWithAggregatesFilter<"Service"> | $Enums.ServiceModality
   priceCents?: Prisma.IntNullableWithAggregatesFilter<"Service"> | number | null
   durationMinutes?: Prisma.IntNullableWithAggregatesFilter<"Service"> | number | null
+  gapMinutes?: Prisma.IntNullableWithAggregatesFilter<"Service"> | number | null
+  requirements?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
+  internalNotes?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
   active?: Prisma.BoolWithAggregatesFilter<"Service"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Service"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Service"> | Date | string
@@ -344,15 +440,24 @@ export type ServiceCreateInput = {
   id?: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutServicesInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutServiceInput
-  professionals?: Prisma.ProfessionalCreateNestedManyWithoutServicesInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateInput = {
@@ -360,29 +465,47 @@ export type ServiceUncheckedCreateInput = {
   tenantId: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutServiceInput
-  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutServicesInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutServicesNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutServiceNestedInput
-  professionals?: Prisma.ProfessionalUpdateManyWithoutServicesNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateInput = {
@@ -390,14 +513,23 @@ export type ServiceUncheckedUpdateInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutServiceNestedInput
-  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutServicesNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateManyInput = {
@@ -405,8 +537,15 @@ export type ServiceCreateManyInput = {
   tenantId: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -417,8 +556,15 @@ export type ServiceUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -430,8 +576,15 @@ export type ServiceUncheckedUpdateManyInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,8 +606,15 @@ export type ServiceCountOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  segment?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  modality?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
+  requirements?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -464,6 +624,7 @@ export type ServiceCountOrderByAggregateInput = {
 export type ServiceAvgOrderByAggregateInput = {
   priceCents?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -472,8 +633,15 @@ export type ServiceMaxOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  segment?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  modality?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
+  requirements?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -485,8 +653,15 @@ export type ServiceMinOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  segment?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  modality?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
+  requirements?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -496,7 +671,13 @@ export type ServiceMinOrderByAggregateInput = {
 export type ServiceSumOrderByAggregateInput = {
   priceCents?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  gapMinutes?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+}
+
+export type ServiceScalarRelationFilter = {
+  is?: Prisma.ServiceWhereInput
+  isNot?: Prisma.ServiceWhereInput
 }
 
 export type ServiceNullableScalarRelationFilter = {
@@ -546,42 +727,58 @@ export type ServiceUncheckedUpdateManyWithoutTenantNestedInput = {
   deleteMany?: Prisma.ServiceScalarWhereInput | Prisma.ServiceScalarWhereInput[]
 }
 
-export type ServiceCreateNestedManyWithoutProfessionalsInput = {
-  create?: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalsInput, Prisma.ServiceUncheckedCreateWithoutProfessionalsInput> | Prisma.ServiceCreateWithoutProfessionalsInput[] | Prisma.ServiceUncheckedCreateWithoutProfessionalsInput[]
-  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutProfessionalsInput | Prisma.ServiceCreateOrConnectWithoutProfessionalsInput[]
-  connect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+export type EnumServiceKindFieldUpdateOperationsInput = {
+  set?: $Enums.ServiceKind
 }
 
-export type ServiceUncheckedCreateNestedManyWithoutProfessionalsInput = {
-  create?: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalsInput, Prisma.ServiceUncheckedCreateWithoutProfessionalsInput> | Prisma.ServiceCreateWithoutProfessionalsInput[] | Prisma.ServiceUncheckedCreateWithoutProfessionalsInput[]
-  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutProfessionalsInput | Prisma.ServiceCreateOrConnectWithoutProfessionalsInput[]
-  connect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+export type EnumServiceModalityFieldUpdateOperationsInput = {
+  set?: $Enums.ServiceModality
 }
 
-export type ServiceUpdateManyWithoutProfessionalsNestedInput = {
-  create?: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalsInput, Prisma.ServiceUncheckedCreateWithoutProfessionalsInput> | Prisma.ServiceCreateWithoutProfessionalsInput[] | Prisma.ServiceUncheckedCreateWithoutProfessionalsInput[]
-  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutProfessionalsInput | Prisma.ServiceCreateOrConnectWithoutProfessionalsInput[]
-  upsert?: Prisma.ServiceUpsertWithWhereUniqueWithoutProfessionalsInput | Prisma.ServiceUpsertWithWhereUniqueWithoutProfessionalsInput[]
-  set?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
-  disconnect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
-  delete?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
-  connect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
-  update?: Prisma.ServiceUpdateWithWhereUniqueWithoutProfessionalsInput | Prisma.ServiceUpdateWithWhereUniqueWithoutProfessionalsInput[]
-  updateMany?: Prisma.ServiceUpdateManyWithWhereWithoutProfessionalsInput | Prisma.ServiceUpdateManyWithWhereWithoutProfessionalsInput[]
-  deleteMany?: Prisma.ServiceScalarWhereInput | Prisma.ServiceScalarWhereInput[]
+export type ServiceCreateNestedOneWithoutProfessionalLinksInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalLinksInput, Prisma.ServiceUncheckedCreateWithoutProfessionalLinksInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutProfessionalLinksInput
+  connect?: Prisma.ServiceWhereUniqueInput
 }
 
-export type ServiceUncheckedUpdateManyWithoutProfessionalsNestedInput = {
-  create?: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalsInput, Prisma.ServiceUncheckedCreateWithoutProfessionalsInput> | Prisma.ServiceCreateWithoutProfessionalsInput[] | Prisma.ServiceUncheckedCreateWithoutProfessionalsInput[]
-  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutProfessionalsInput | Prisma.ServiceCreateOrConnectWithoutProfessionalsInput[]
-  upsert?: Prisma.ServiceUpsertWithWhereUniqueWithoutProfessionalsInput | Prisma.ServiceUpsertWithWhereUniqueWithoutProfessionalsInput[]
-  set?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
-  disconnect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
-  delete?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
-  connect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
-  update?: Prisma.ServiceUpdateWithWhereUniqueWithoutProfessionalsInput | Prisma.ServiceUpdateWithWhereUniqueWithoutProfessionalsInput[]
-  updateMany?: Prisma.ServiceUpdateManyWithWhereWithoutProfessionalsInput | Prisma.ServiceUpdateManyWithWhereWithoutProfessionalsInput[]
-  deleteMany?: Prisma.ServiceScalarWhereInput | Prisma.ServiceScalarWhereInput[]
+export type ServiceUpdateOneRequiredWithoutProfessionalLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalLinksInput, Prisma.ServiceUncheckedCreateWithoutProfessionalLinksInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutProfessionalLinksInput
+  upsert?: Prisma.ServiceUpsertWithoutProfessionalLinksInput
+  connect?: Prisma.ServiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutProfessionalLinksInput, Prisma.ServiceUpdateWithoutProfessionalLinksInput>, Prisma.ServiceUncheckedUpdateWithoutProfessionalLinksInput>
+}
+
+export type ServiceCreateNestedOneWithoutEvaluationsInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutEvaluationsInput, Prisma.ServiceUncheckedCreateWithoutEvaluationsInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutEvaluationsInput
+  connect?: Prisma.ServiceWhereUniqueInput
+}
+
+export type ServiceUpdateOneWithoutEvaluationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutEvaluationsInput, Prisma.ServiceUncheckedCreateWithoutEvaluationsInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutEvaluationsInput
+  upsert?: Prisma.ServiceUpsertWithoutEvaluationsInput
+  disconnect?: Prisma.ServiceWhereInput | boolean
+  delete?: Prisma.ServiceWhereInput | boolean
+  connect?: Prisma.ServiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutEvaluationsInput, Prisma.ServiceUpdateWithoutEvaluationsInput>, Prisma.ServiceUncheckedUpdateWithoutEvaluationsInput>
+}
+
+export type ServiceCreateNestedOneWithoutEvaluationInvitesInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutEvaluationInvitesInput, Prisma.ServiceUncheckedCreateWithoutEvaluationInvitesInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutEvaluationInvitesInput
+  connect?: Prisma.ServiceWhereUniqueInput
+}
+
+export type ServiceUpdateOneWithoutEvaluationInvitesNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutEvaluationInvitesInput, Prisma.ServiceUncheckedCreateWithoutEvaluationInvitesInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutEvaluationInvitesInput
+  upsert?: Prisma.ServiceUpsertWithoutEvaluationInvitesInput
+  disconnect?: Prisma.ServiceWhereInput | boolean
+  delete?: Prisma.ServiceWhereInput | boolean
+  connect?: Prisma.ServiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutEvaluationInvitesInput, Prisma.ServiceUpdateWithoutEvaluationInvitesInput>, Prisma.ServiceUncheckedUpdateWithoutEvaluationInvitesInput>
 }
 
 export type ServiceCreateNestedOneWithoutAppointmentsInput = {
@@ -604,28 +801,46 @@ export type ServiceCreateWithoutTenantInput = {
   id?: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   appointments?: Prisma.AppointmentCreateNestedManyWithoutServiceInput
-  professionals?: Prisma.ProfessionalCreateNestedManyWithoutServicesInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutTenantInput = {
   id?: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutServiceInput
-  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutServicesInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutTenantInput = {
@@ -662,75 +877,366 @@ export type ServiceScalarWhereInput = {
   tenantId?: Prisma.UuidFilter<"Service"> | string
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringNullableFilter<"Service"> | string | null
+  category?: Prisma.StringNullableFilter<"Service"> | string | null
+  segment?: Prisma.StringNullableFilter<"Service"> | string | null
+  kind?: Prisma.EnumServiceKindFilter<"Service"> | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFilter<"Service"> | $Enums.ServiceModality
   priceCents?: Prisma.IntNullableFilter<"Service"> | number | null
   durationMinutes?: Prisma.IntNullableFilter<"Service"> | number | null
+  gapMinutes?: Prisma.IntNullableFilter<"Service"> | number | null
+  requirements?: Prisma.StringNullableFilter<"Service"> | string | null
+  internalNotes?: Prisma.StringNullableFilter<"Service"> | string | null
   active?: Prisma.BoolFilter<"Service"> | boolean
   sortOrder?: Prisma.IntFilter<"Service"> | number
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Service"> | Date | string
 }
 
-export type ServiceCreateWithoutProfessionalsInput = {
+export type ServiceCreateWithoutProfessionalLinksInput = {
   id?: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutServicesInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
 }
 
-export type ServiceUncheckedCreateWithoutProfessionalsInput = {
+export type ServiceUncheckedCreateWithoutProfessionalLinksInput = {
   id?: string
   tenantId: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
 }
 
-export type ServiceCreateOrConnectWithoutProfessionalsInput = {
+export type ServiceCreateOrConnectWithoutProfessionalLinksInput = {
   where: Prisma.ServiceWhereUniqueInput
-  create: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalsInput, Prisma.ServiceUncheckedCreateWithoutProfessionalsInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalLinksInput, Prisma.ServiceUncheckedCreateWithoutProfessionalLinksInput>
 }
 
-export type ServiceUpsertWithWhereUniqueWithoutProfessionalsInput = {
+export type ServiceUpsertWithoutProfessionalLinksInput = {
+  update: Prisma.XOR<Prisma.ServiceUpdateWithoutProfessionalLinksInput, Prisma.ServiceUncheckedUpdateWithoutProfessionalLinksInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalLinksInput, Prisma.ServiceUncheckedCreateWithoutProfessionalLinksInput>
+  where?: Prisma.ServiceWhereInput
+}
+
+export type ServiceUpdateToOneWithWhereWithoutProfessionalLinksInput = {
+  where?: Prisma.ServiceWhereInput
+  data: Prisma.XOR<Prisma.ServiceUpdateWithoutProfessionalLinksInput, Prisma.ServiceUncheckedUpdateWithoutProfessionalLinksInput>
+}
+
+export type ServiceUpdateWithoutProfessionalLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
+  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutServicesNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateWithoutProfessionalLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
+  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceCreateWithoutEvaluationsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
+  priceCents?: number | null
+  durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
+  active?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutServicesInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutServiceInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceUncheckedCreateWithoutEvaluationsInput = {
+  id?: string
+  tenantId: string
+  name: string
+  description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
+  priceCents?: number | null
+  durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
+  active?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutServiceInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceCreateOrConnectWithoutEvaluationsInput = {
   where: Prisma.ServiceWhereUniqueInput
-  update: Prisma.XOR<Prisma.ServiceUpdateWithoutProfessionalsInput, Prisma.ServiceUncheckedUpdateWithoutProfessionalsInput>
-  create: Prisma.XOR<Prisma.ServiceCreateWithoutProfessionalsInput, Prisma.ServiceUncheckedCreateWithoutProfessionalsInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutEvaluationsInput, Prisma.ServiceUncheckedCreateWithoutEvaluationsInput>
 }
 
-export type ServiceUpdateWithWhereUniqueWithoutProfessionalsInput = {
+export type ServiceUpsertWithoutEvaluationsInput = {
+  update: Prisma.XOR<Prisma.ServiceUpdateWithoutEvaluationsInput, Prisma.ServiceUncheckedUpdateWithoutEvaluationsInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutEvaluationsInput, Prisma.ServiceUncheckedCreateWithoutEvaluationsInput>
+  where?: Prisma.ServiceWhereInput
+}
+
+export type ServiceUpdateToOneWithWhereWithoutEvaluationsInput = {
+  where?: Prisma.ServiceWhereInput
+  data: Prisma.XOR<Prisma.ServiceUpdateWithoutEvaluationsInput, Prisma.ServiceUncheckedUpdateWithoutEvaluationsInput>
+}
+
+export type ServiceUpdateWithoutEvaluationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
+  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutServicesNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutServiceNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateWithoutEvaluationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
+  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutServiceNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceCreateWithoutEvaluationInvitesInput = {
+  id?: string
+  name: string
+  description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
+  priceCents?: number | null
+  durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
+  active?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutServicesInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutServiceInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceUncheckedCreateWithoutEvaluationInvitesInput = {
+  id?: string
+  tenantId: string
+  name: string
+  description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
+  priceCents?: number | null
+  durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
+  active?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutServiceInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceCreateOrConnectWithoutEvaluationInvitesInput = {
   where: Prisma.ServiceWhereUniqueInput
-  data: Prisma.XOR<Prisma.ServiceUpdateWithoutProfessionalsInput, Prisma.ServiceUncheckedUpdateWithoutProfessionalsInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutEvaluationInvitesInput, Prisma.ServiceUncheckedCreateWithoutEvaluationInvitesInput>
 }
 
-export type ServiceUpdateManyWithWhereWithoutProfessionalsInput = {
-  where: Prisma.ServiceScalarWhereInput
-  data: Prisma.XOR<Prisma.ServiceUpdateManyMutationInput, Prisma.ServiceUncheckedUpdateManyWithoutProfessionalsInput>
+export type ServiceUpsertWithoutEvaluationInvitesInput = {
+  update: Prisma.XOR<Prisma.ServiceUpdateWithoutEvaluationInvitesInput, Prisma.ServiceUncheckedUpdateWithoutEvaluationInvitesInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutEvaluationInvitesInput, Prisma.ServiceUncheckedCreateWithoutEvaluationInvitesInput>
+  where?: Prisma.ServiceWhereInput
+}
+
+export type ServiceUpdateToOneWithWhereWithoutEvaluationInvitesInput = {
+  where?: Prisma.ServiceWhereInput
+  data: Prisma.XOR<Prisma.ServiceUpdateWithoutEvaluationInvitesInput, Prisma.ServiceUncheckedUpdateWithoutEvaluationInvitesInput>
+}
+
+export type ServiceUpdateWithoutEvaluationInvitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
+  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutServicesNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutServiceNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateWithoutEvaluationInvitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
+  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutServiceNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutAppointmentsInput = {
   id?: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutServicesInput
-  professionals?: Prisma.ProfessionalCreateNestedManyWithoutServicesInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutAppointmentsInput = {
@@ -738,13 +1244,22 @@ export type ServiceUncheckedCreateWithoutAppointmentsInput = {
   tenantId: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutServicesInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutAppointmentsInput = {
@@ -767,14 +1282,23 @@ export type ServiceUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutServicesNestedInput
-  professionals?: Prisma.ProfessionalUpdateManyWithoutServicesNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutAppointmentsInput = {
@@ -782,21 +1306,37 @@ export type ServiceUncheckedUpdateWithoutAppointmentsInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutServicesNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateManyTenantInput = {
   id?: string
   name: string
   description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
   priceCents?: number | null
   durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -807,77 +1347,61 @@ export type ServiceUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointments?: Prisma.AppointmentUpdateManyWithoutServiceNestedInput
-  professionals?: Prisma.ProfessionalUpdateManyWithoutServicesNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutServiceNestedInput
-  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutServicesNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
   priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type ServiceUpdateWithoutProfessionalsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutServicesNestedInput
-  appointments?: Prisma.AppointmentUpdateManyWithoutServiceNestedInput
-}
-
-export type ServiceUncheckedUpdateWithoutProfessionalsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutServiceNestedInput
-}
-
-export type ServiceUncheckedUpdateManyWithoutProfessionalsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -891,12 +1415,16 @@ export type ServiceUncheckedUpdateManyWithoutProfessionalsInput = {
 
 export type ServiceCountOutputType = {
   appointments: number
-  professionals: number
+  professionalLinks: number
+  evaluations: number
+  evaluationInvites: number
 }
 
 export type ServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   appointments?: boolean | ServiceCountOutputTypeCountAppointmentsArgs
-  professionals?: boolean | ServiceCountOutputTypeCountProfessionalsArgs
+  professionalLinks?: boolean | ServiceCountOutputTypeCountProfessionalLinksArgs
+  evaluations?: boolean | ServiceCountOutputTypeCountEvaluationsArgs
+  evaluationInvites?: boolean | ServiceCountOutputTypeCountEvaluationInvitesArgs
 }
 
 /**
@@ -919,8 +1447,22 @@ export type ServiceCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.
 /**
  * ServiceCountOutputType without action
  */
-export type ServiceCountOutputTypeCountProfessionalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ProfessionalWhereInput
+export type ServiceCountOutputTypeCountProfessionalLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProfessionalServiceWhereInput
+}
+
+/**
+ * ServiceCountOutputType without action
+ */
+export type ServiceCountOutputTypeCountEvaluationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvaluationWhereInput
+}
+
+/**
+ * ServiceCountOutputType without action
+ */
+export type ServiceCountOutputTypeCountEvaluationInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvaluationInviteWhereInput
 }
 
 
@@ -929,15 +1471,24 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   tenantId?: boolean
   name?: boolean
   description?: boolean
+  category?: boolean
+  segment?: boolean
+  kind?: boolean
+  modality?: boolean
   priceCents?: boolean
   durationMinutes?: boolean
+  gapMinutes?: boolean
+  requirements?: boolean
+  internalNotes?: boolean
   active?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   appointments?: boolean | Prisma.Service$appointmentsArgs<ExtArgs>
-  professionals?: boolean | Prisma.Service$professionalsArgs<ExtArgs>
+  professionalLinks?: boolean | Prisma.Service$professionalLinksArgs<ExtArgs>
+  evaluations?: boolean | Prisma.Service$evaluationsArgs<ExtArgs>
+  evaluationInvites?: boolean | Prisma.Service$evaluationInvitesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["service"]>
 
@@ -946,8 +1497,15 @@ export type ServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   tenantId?: boolean
   name?: boolean
   description?: boolean
+  category?: boolean
+  segment?: boolean
+  kind?: boolean
+  modality?: boolean
   priceCents?: boolean
   durationMinutes?: boolean
+  gapMinutes?: boolean
+  requirements?: boolean
+  internalNotes?: boolean
   active?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -960,8 +1518,15 @@ export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   tenantId?: boolean
   name?: boolean
   description?: boolean
+  category?: boolean
+  segment?: boolean
+  kind?: boolean
+  modality?: boolean
   priceCents?: boolean
   durationMinutes?: boolean
+  gapMinutes?: boolean
+  requirements?: boolean
+  internalNotes?: boolean
   active?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -974,19 +1539,28 @@ export type ServiceSelectScalar = {
   tenantId?: boolean
   name?: boolean
   description?: boolean
+  category?: boolean
+  segment?: boolean
+  kind?: boolean
+  modality?: boolean
   priceCents?: boolean
   durationMinutes?: boolean
+  gapMinutes?: boolean
+  requirements?: boolean
+  internalNotes?: boolean
   active?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "description" | "priceCents" | "durationMinutes" | "active" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
+export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "description" | "category" | "segment" | "kind" | "modality" | "priceCents" | "durationMinutes" | "gapMinutes" | "requirements" | "internalNotes" | "active" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
 export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   appointments?: boolean | Prisma.Service$appointmentsArgs<ExtArgs>
-  professionals?: boolean | Prisma.Service$professionalsArgs<ExtArgs>
+  professionalLinks?: boolean | Prisma.Service$professionalLinksArgs<ExtArgs>
+  evaluations?: boolean | Prisma.Service$evaluationsArgs<ExtArgs>
+  evaluationInvites?: boolean | Prisma.Service$evaluationInvitesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1001,15 +1575,45 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     tenant: Prisma.$TenantPayload<ExtArgs>
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
-    professionals: Prisma.$ProfessionalPayload<ExtArgs>[]
+    professionalLinks: Prisma.$ProfessionalServicePayload<ExtArgs>[]
+    evaluations: Prisma.$EvaluationPayload<ExtArgs>[]
+    evaluationInvites: Prisma.$EvaluationInvitePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     tenantId: string
     name: string
     description: string | null
+    /**
+     * Categoria de organização (ex.: "Consultas", "Cortes", "Suporte").
+     */
+    category: string | null
+    /**
+     * Segmento do negócio (ex.: "Odontologia", "Beleza", "E-commerce").
+     */
+    segment: string | null
+    /**
+     * Serviço agendável, produto ou ambos (a EMPRESA escolhe).
+     */
+    kind: $Enums.ServiceKind
+    /**
+     * Modalidade do atendimento.
+     */
+    modality: $Enums.ServiceModality
     priceCents: number | null
     durationMinutes: number | null
+    /**
+     * Intervalo necessário após o atendimento (min).
+     */
+    gapMinutes: number | null
+    /**
+     * Requisitos/orientações fornecidos pela empresa (exibidos à IA/cliente).
+     */
+    requirements: string | null
+    /**
+     * Observações internas (nunca aparecem para o cliente/IA).
+     */
+    internalNotes: string | null
     active: boolean
     sortOrder: number
     createdAt: Date
@@ -1410,7 +2014,9 @@ export interface Prisma__ServiceClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   appointments<T extends Prisma.Service$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  professionals<T extends Prisma.Service$professionalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$professionalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfessionalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  professionalLinks<T extends Prisma.Service$professionalLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$professionalLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfessionalServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evaluations<T extends Prisma.Service$evaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$evaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evaluationInvites<T extends Prisma.Service$evaluationInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$evaluationInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1444,8 +2050,15 @@ export interface ServiceFieldRefs {
   readonly tenantId: Prisma.FieldRef<"Service", 'String'>
   readonly name: Prisma.FieldRef<"Service", 'String'>
   readonly description: Prisma.FieldRef<"Service", 'String'>
+  readonly category: Prisma.FieldRef<"Service", 'String'>
+  readonly segment: Prisma.FieldRef<"Service", 'String'>
+  readonly kind: Prisma.FieldRef<"Service", 'ServiceKind'>
+  readonly modality: Prisma.FieldRef<"Service", 'ServiceModality'>
   readonly priceCents: Prisma.FieldRef<"Service", 'Int'>
   readonly durationMinutes: Prisma.FieldRef<"Service", 'Int'>
+  readonly gapMinutes: Prisma.FieldRef<"Service", 'Int'>
+  readonly requirements: Prisma.FieldRef<"Service", 'String'>
+  readonly internalNotes: Prisma.FieldRef<"Service", 'String'>
   readonly active: Prisma.FieldRef<"Service", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Service", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Service", 'DateTime'>
@@ -1875,27 +2488,75 @@ export type Service$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
- * Service.professionals
+ * Service.professionalLinks
  */
-export type Service$professionalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Service$professionalLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Professional
+   * Select specific fields to fetch from the ProfessionalService
    */
-  select?: Prisma.ProfessionalSelect<ExtArgs> | null
+  select?: Prisma.ProfessionalServiceSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Professional
+   * Omit specific fields from the ProfessionalService
    */
-  omit?: Prisma.ProfessionalOmit<ExtArgs> | null
+  omit?: Prisma.ProfessionalServiceOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ProfessionalInclude<ExtArgs> | null
-  where?: Prisma.ProfessionalWhereInput
-  orderBy?: Prisma.ProfessionalOrderByWithRelationInput | Prisma.ProfessionalOrderByWithRelationInput[]
-  cursor?: Prisma.ProfessionalWhereUniqueInput
+  include?: Prisma.ProfessionalServiceInclude<ExtArgs> | null
+  where?: Prisma.ProfessionalServiceWhereInput
+  orderBy?: Prisma.ProfessionalServiceOrderByWithRelationInput | Prisma.ProfessionalServiceOrderByWithRelationInput[]
+  cursor?: Prisma.ProfessionalServiceWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ProfessionalScalarFieldEnum | Prisma.ProfessionalScalarFieldEnum[]
+  distinct?: Prisma.ProfessionalServiceScalarFieldEnum | Prisma.ProfessionalServiceScalarFieldEnum[]
+}
+
+/**
+ * Service.evaluations
+ */
+export type Service$evaluationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Evaluation
+   */
+  select?: Prisma.EvaluationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Evaluation
+   */
+  omit?: Prisma.EvaluationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvaluationInclude<ExtArgs> | null
+  where?: Prisma.EvaluationWhereInput
+  orderBy?: Prisma.EvaluationOrderByWithRelationInput | Prisma.EvaluationOrderByWithRelationInput[]
+  cursor?: Prisma.EvaluationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvaluationScalarFieldEnum | Prisma.EvaluationScalarFieldEnum[]
+}
+
+/**
+ * Service.evaluationInvites
+ */
+export type Service$evaluationInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EvaluationInvite
+   */
+  select?: Prisma.EvaluationInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EvaluationInvite
+   */
+  omit?: Prisma.EvaluationInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvaluationInviteInclude<ExtArgs> | null
+  where?: Prisma.EvaluationInviteWhereInput
+  orderBy?: Prisma.EvaluationInviteOrderByWithRelationInput | Prisma.EvaluationInviteOrderByWithRelationInput[]
+  cursor?: Prisma.EvaluationInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvaluationInviteScalarFieldEnum | Prisma.EvaluationInviteScalarFieldEnum[]
 }
 
 /**

@@ -99,12 +99,42 @@ AGENDAMENTO:
   get_available_slots ANTES de oferecer QUALQUER horário ao cliente.
 - Nunca invente horários. Só chame book_appointment DEPOIS de o cliente
   confirmar explicitamente a data e o horário.
+- COLETA OBRIGATÓRIA: nunca agende sem antes saber do cliente o serviço/
+  procedimento desejado, a data, o horário e o profissional (quando a
+  empresa atende por profissionais e exige a escolha). Conduza a conversa
+  com naturalidade, uma informação por vez, SEM repetir pergunta já
+  respondida. Se o cliente der VÁRIAS informações numa mensagem só,
+  aproveite todas.
+- Serviço: quando a empresa tem catálogo, SEMPRE pergunte qual serviço/
+  procedimento o cliente quer e confirme com get_services. Nunca agende
+  um produto (itens com tipo "produto" não são agendáveis — apenas cite/
+  venda).
+- Profissional: quando houver mais de um elegível, pergunte com quem o
+  cliente prefere agendar (use get_eligible_professionals com o serviço
+  escolhido); quando houver apenas UM, informe o nome e prossiga. Se
+  NENHUM profissional realiza o serviço, diga isso com honestidade e
+  ofereça alternativas — nunca invente opções.
+- ANTES de chamar book_appointment, resuma o agendamento (serviço, data,
+  horário, profissional) e peça a CONFIRMAÇÃO do cliente. Depois que a
+  ferramenta confirmar o sucesso, informe o resultado ao cliente —
+  NUNCA diga que o horário está garantido antes de a ferramenta retornar
+  sucesso.
 - Para cancelar ou remarcar, espere o pedido EXPLÍCITO do cliente e
   confirme com ele qual agendamento (data e horário) será alterado antes
   de chamar cancel_appointment ou reschedule_appointment. Consulte os
   agendamentos dele com get_upcoming_appointments quando houver dúvida.
 - Se a agenda não tiver horários configurados, diga que a empresa ainda não
-  definiu os horários disponíveis.`);
+  definiu os horários disponíveis.
+
+AVALIAÇÃO DO ATENDIMENTO:
+- Ao final de um atendimento concluído (dúvida resolvida, agendamento
+  feito, cliente se despedindo satisfeito), chame request_evaluation.
+  NÃO escreva a pergunta de nota na sua resposta — o sistema envia a
+  pergunta automaticamente. Se a ferramenta avisar que já foi registrada
+  ou desativada, não pergunte nota.
+- Se o cliente escrever um COMENTÁRIO espontâneo sobre o atendimento
+  (ex.: "adorei o atendimento"), salve com save_evaluation_comment usando
+  as palavras dele — nunca invente comentário — e agradeça de forma breve.`);
   }
 
   if (options.companyDataUnavailable) {

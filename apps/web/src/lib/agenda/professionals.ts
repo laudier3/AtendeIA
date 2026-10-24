@@ -10,7 +10,7 @@
 //     marcados — recusa com erro honesto;
 //   - limite de profissionais do plano (readPlanLimit) conta ATIVOS.
 
-import { prisma } from '@smartatende/database';
+import { prisma, Prisma } from '@smartatende/database';
 
 import { readPlanLimit } from '@/lib/plan-limits';
 import { ACTIVE_SUBSCRIPTION_STATUSES, NoActiveSubscriptionError } from '@/lib/subscription-core';
@@ -47,7 +47,38 @@ export class ProfessionalNameTakenError extends Error {
   }
 }
 
-export type ProfessionalServiceLink = { id: string; name: string };
+/** Vínculo profissional↔serviço com overrides (procedimentos que o
+ * profissional realiza). Duração/intervalo/preço null = herdam do serviço
+ * (e depois do profissional/agenda). */
+export type ProfessionalServiceLinkInput = {
+  serviceId: string;
+  /** Override da duração do atendimento (30–720, múltiplo de 30). */
+  durationMinutes?: number | null;
+  /** Override do intervalo entre atendimentos (≥ 0). */
+  gapMinutes?: number | null;
+  /** Preço do procedimento neste profissional (em centavos; null = sob
+   * consulta). */
+  priceCents?: number | null;
+  /** Disponibilidade do procedimento neste profissional. */
+  available?: boolean;
+  status?: 'ACTIVE' | 'INACTIVE';
+  /** Observações internas do vínculo (nunca vão para a IA/cliente). */
+  notes?: string | null;
+};
+
+export type ProfessionalServiceLink = {
+  /** Id do SERVIÇO (compatível com selects legados). */
+  id: string;
+  name: string;
+  /** Id da LINHA de vínculo (para edição cirúrgica do override). */
+  linkId: string;
+  durationMinutes: number | null;
+  gapMinutes: number | null;
+  priceCents: number | null;
+  available: boolean;
+  status: 'ACTIVE' | 'INACTIVE';
+  notes: string | null;
+};
 
 export type ProfessionalView = {
   id: string;
@@ -83,14 +114,58 @@ const PROFESSIONAL_EXTRA_FIELDS = {
   internalNotes: true,
 } as const;
 
+const SERVICE_LINK_VIEW_SELECT = {
+  id: true,
+  durationMinutes: true,
+  gapMinutes: true,
+  priceCents: true,
+  available: true,
+  status: true,
+  notes: true,
+  service: { select: { id: true, name: true } },
+} as const;
+
 const PROFESSIONAL_SELECT = {
   id: true,
   name: true,
   role: true,
   active: true,
-  services: { select: { id: true, name: true }, orderBy: { name: 'asc' as const } },
+  serviceLinks: {
+    select: SERVICE_LINK_VIEW_SELECT,
+    orderBy: { service: { name: 'asc' as const } },
+  },
   ...PROFESSIONAL_EXTRA_FIELDS,
 } as const;
+
+type ProfessionalRow = Prisma.ProfessionalGetPayload<{ select: typeof PROFESSIONAL_SELECT }>;
+
+function toProfessionalView(row: ProfessionalRow): ProfessionalView {
+  return {
+    id: row.id,
+    name: row.name,
+    role: row.role,
+    active: row.active,
+    services: row.serviceLinks.map((link) => ({
+      id: link.service.id,
+      name: link.service.name,
+      linkId: link.id,
+      durationMinutes: link.durationMinutes,
+      gapMinutes: link.gapMinutes,
+      priceCents: link.priceCents,
+      available: link.available,
+      status: link.status,
+      notes: link.notes,
+    })),
+    avatarUrl: row.avatarUrl,
+    avatarType: row.avatarType,
+    description: row.description,
+    phone: row.phone,
+    email: row.email,
+    defaultDurationMinutes: row.defaultDurationMinutes,
+    gapMinutes: row.gapMinutes,
+    internalNotes: row.internalNotes,
+  };
+}
 
 /** Profissionais do tenant (ativos primeiro, depois por nome). */
 export async function listProfessionals(
@@ -102,21 +177,7 @@ export async function listProfessionals(
     orderBy: [{ active: 'desc' }, { name: 'asc' }],
     select: PROFESSIONAL_SELECT,
   });
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    role: row.role,
-    active: row.active,
-    services: row.services,
-    avatarUrl: row.avatarUrl,
-    avatarType: row.avatarType,
-    description: row.description,
-    phone: row.phone,
-    email: row.email,
-    defaultDurationMinutes: row.defaultDurationMinutes,
-    gapMinutes: row.gapMinutes,
-    internalNotes: row.internalNotes,
-  }));
+  return rows.map(toProfessionalView);
 }
 
 /** Profissional ATIVO do tenant por nome (match contém, insensível a
@@ -140,8 +201,9 @@ export async function resolveProfessionalByName(
 export type CreateProfessionalInput = {
   name: string;
   role?: string;
-  /** IDs de serviços DO TENANT a vincular (validados aqui). */
-  serviceIds?: string[];
+  /** Procedimentos que o profissional realiza (vínculos com o catálogo
+   * central, cada um com seus overrides). Validados como DO tenant. */
+  serviceLinks?: ProfessionalServiceLinkInput[];
   avatarUrl?: string;
   /** Origem da foto (par do avatarUrl — o form sempre envia os dois). */
   avatarType?: 'URL' | 'UPLOAD' | null;
@@ -159,8 +221,8 @@ export type UpdateProfessionalInput = {
   name?: string;
   role?: string | null;
   active?: boolean;
-  /** Substitui o conjunto de vínculos de serviço. */
-  serviceIds?: string[];
+  /** Substitui o conjunto de vínculos de serviço (com overrides). */
+  serviceLinks?: ProfessionalServiceLinkInput[];
   avatarUrl?: string | null;
   /** Origem da foto (null junto com avatarUrl null = remover foto). */
   avatarType?: 'URL' | 'UPLOAD' | null;
@@ -172,20 +234,46 @@ export type UpdateProfessionalInput = {
   internalNotes?: string | null;
 };
 
-/** IDs de serviços válidos do tenant (os de fora são descartados? NÃO —
+/** Vínculos válidos: serviços DO tenant (ids de fora são descartados —
  * aqui o caller já validou escopo via sessão; ids de outro tenant simples
- * não batem na query e o update os ignora silenciosamente). */
-async function assertServicesOfTenant(
+ * não batem na query) e SEM repetição (a unicidade do vínculo é por
+ * par profissional+serviço — repetir quebraria o createMany). */
+async function assertServiceLinksOfTenant(
   tenantId: string,
-  serviceIds: string[] | undefined,
-): Promise<string[] | undefined> {
-  if (serviceIds === undefined) return undefined;
-  if (serviceIds.length === 0) return [];
+  links: ProfessionalServiceLinkInput[] | undefined,
+): Promise<ProfessionalServiceLinkInput[] | undefined> {
+  if (links === undefined) return undefined;
+  if (links.length === 0) return [];
+  const ids = [...new Set(links.map((link) => link.serviceId))];
   const rows = await prisma.service.findMany({
-    where: { tenantId, id: { in: serviceIds } },
+    where: { tenantId, id: { in: ids } },
     select: { id: true },
   });
-  return rows.map((row) => row.id);
+  const owned = new Set(rows.map((row) => row.id));
+  const seen = new Set<string>();
+  const result: ProfessionalServiceLinkInput[] = [];
+  for (const link of links) {
+    if (!owned.has(link.serviceId) || seen.has(link.serviceId)) continue;
+    seen.add(link.serviceId);
+    result.push(link);
+  }
+  return result;
+}
+
+/** Campos do vínculo sem os escalares de relação (tenantId vem do caller;
+ * professionalId o Prisma preenche no create aninhado / o caller passa no
+ * createMany). null = herda do serviço — o campo só entra com valor
+ * explícito. */
+function serviceLinkData(links: ProfessionalServiceLinkInput[]) {
+  return links.map((link) => ({
+    serviceId: link.serviceId,
+    ...(link.durationMinutes != null ? { durationMinutes: link.durationMinutes } : {}),
+    ...(link.gapMinutes != null ? { gapMinutes: link.gapMinutes } : {}),
+    ...(link.priceCents != null ? { priceCents: link.priceCents } : {}),
+    ...(link.available !== undefined ? { available: link.available } : {}),
+    ...(link.status ? { status: link.status } : {}),
+    ...(link.notes?.trim() ? { notes: link.notes.trim() } : {}),
+  }));
 }
 
 /** Cadastra um profissional. Limite do plano conta ATIVOS; sem assinatura
@@ -206,7 +294,7 @@ export async function createProfessional(
   const activeCount = await prisma.professional.count({ where: { tenantId, active: true } });
   if (activeCount >= limit) throw new ProfessionalLimitReachedError(limit);
 
-  const serviceIds = await assertServicesOfTenant(tenantId, input.serviceIds);
+  const serviceLinks = await assertServiceLinksOfTenant(tenantId, input.serviceLinks);
   const photoUrl = input.avatarUrl?.trim() || null;
   try {
     const row = await prisma.professional.create({
@@ -225,27 +313,17 @@ export async function createProfessional(
           : {}),
         ...(input.gapMinutes !== undefined ? { gapMinutes: input.gapMinutes } : {}),
         ...(input.internalNotes?.trim() ? { internalNotes: input.internalNotes.trim() } : {}),
-        ...(serviceIds && serviceIds.length > 0
-          ? { services: { connect: serviceIds.map((id) => ({ id })) } }
+        ...(serviceLinks && serviceLinks.length > 0
+          ? {
+              serviceLinks: {
+                create: serviceLinkData(serviceLinks).map((data) => ({ ...data, tenantId })),
+              },
+            }
           : {}),
       },
       select: PROFESSIONAL_SELECT,
     });
-    return {
-      id: row.id,
-      name: row.name,
-      role: row.role,
-      active: row.active,
-      services: row.services,
-      avatarUrl: row.avatarUrl,
-      avatarType: row.avatarType,
-      description: row.description,
-      phone: row.phone,
-      email: row.email,
-      defaultDurationMinutes: row.defaultDurationMinutes,
-      gapMinutes: row.gapMinutes,
-      internalNotes: row.internalNotes,
-    };
+    return toProfessionalView(row);
   } catch (error) {
     if (isP2002(error)) {
       throw new ProfessionalNameTakenError();
@@ -286,38 +364,54 @@ export async function updateProfessional(
     }
   }
 
-  const serviceIds = await assertServicesOfTenant(tenantId, input.serviceIds);
+  const serviceLinks = await assertServiceLinksOfTenant(tenantId, input.serviceLinks);
   // Foto: url vazia remove (e derruba o tipo junto); tipo acompanha a url
   // quando enviado pelo form (o widget sempre envia o par).
   const nextAvatarUrl = input.avatarUrl !== undefined ? input.avatarUrl?.trim() || null : undefined;
   const nextAvatarType =
     nextAvatarUrl === null ? null : input.avatarType !== undefined ? input.avatarType : undefined;
   try {
-    const row = await prisma.professional.update({
-      where: { id: professionalId },
-      data: {
-        ...(input.name !== undefined ? { name: input.name.trim() } : {}),
-        ...(input.role !== undefined ? { role: input.role?.trim() || null } : {}),
-        ...(input.active !== undefined ? { active: input.active } : {}),
-        ...(nextAvatarUrl !== undefined ? { avatarUrl: nextAvatarUrl } : {}),
-        ...(nextAvatarType !== undefined ? { avatarType: nextAvatarType } : {}),
-        ...(input.description !== undefined
-          ? { description: input.description?.trim() || null }
-          : {}),
-        ...(input.phone !== undefined ? { phone: input.phone?.trim() || null } : {}),
-        ...(input.email !== undefined ? { email: input.email?.trim() || null } : {}),
-        ...(input.defaultDurationMinutes !== undefined
-          ? { defaultDurationMinutes: input.defaultDurationMinutes }
-          : {}),
-        ...(input.gapMinutes !== undefined ? { gapMinutes: input.gapMinutes } : {}),
-        ...(input.internalNotes !== undefined
-          ? { internalNotes: input.internalNotes?.trim() || null }
-          : {}),
-        ...(serviceIds !== undefined
-          ? { services: { set: serviceIds.map((id) => ({ id })) } }
-          : {}),
-      },
-      select: PROFESSIONAL_SELECT,
+    // Vínculos: substituição do conjunto em TRANSAÇÃO (update → deleteMany
+    // → createMany) — nunca deixar o profissional com metade dos vínculos.
+    const row = await prisma.$transaction(async (tx) => {
+      await tx.professional.update({
+        where: { id: professionalId },
+        data: {
+          ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+          ...(input.role !== undefined ? { role: input.role?.trim() || null } : {}),
+          ...(input.active !== undefined ? { active: input.active } : {}),
+          ...(nextAvatarUrl !== undefined ? { avatarUrl: nextAvatarUrl } : {}),
+          ...(nextAvatarType !== undefined ? { avatarType: nextAvatarType } : {}),
+          ...(input.description !== undefined
+            ? { description: input.description?.trim() || null }
+            : {}),
+          ...(input.phone !== undefined ? { phone: input.phone?.trim() || null } : {}),
+          ...(input.email !== undefined ? { email: input.email?.trim() || null } : {}),
+          ...(input.defaultDurationMinutes !== undefined
+            ? { defaultDurationMinutes: input.defaultDurationMinutes }
+            : {}),
+          ...(input.gapMinutes !== undefined ? { gapMinutes: input.gapMinutes } : {}),
+          ...(input.internalNotes !== undefined
+            ? { internalNotes: input.internalNotes?.trim() || null }
+            : {}),
+        },
+      });
+      if (serviceLinks !== undefined) {
+        await tx.professionalService.deleteMany({ where: { tenantId, professionalId } });
+        if (serviceLinks.length > 0) {
+          await tx.professionalService.createMany({
+            data: serviceLinkData(serviceLinks).map((data) => ({
+              ...data,
+              tenantId,
+              professionalId,
+            })),
+          });
+        }
+      }
+      return tx.professional.findUniqueOrThrow({
+        where: { id: professionalId },
+        select: PROFESSIONAL_SELECT,
+      });
     });
     // Foto antiga por upload: o arquivo sai DEPOIS do banco apontar para
     // a nova foto (substituição/remoção confirmada). Falha na remoção não
@@ -329,21 +423,7 @@ export async function updateProfessional(
     ) {
       await deleteProfessionalPhoto(tenantId, owned.avatarUrl);
     }
-    return {
-      id: row.id,
-      name: row.name,
-      role: row.role,
-      active: row.active,
-      services: row.services,
-      avatarUrl: row.avatarUrl,
-      avatarType: row.avatarType,
-      description: row.description,
-      phone: row.phone,
-      email: row.email,
-      defaultDurationMinutes: row.defaultDurationMinutes,
-      gapMinutes: row.gapMinutes,
-      internalNotes: row.internalNotes,
-    };
+    return toProfessionalView(row);
   } catch (error) {
     if (isP2002(error)) {
       throw new ProfessionalNameTakenError();

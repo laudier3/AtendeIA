@@ -17,11 +17,15 @@ import {
   minutesToTimeLabel,
   readAgendaSettings,
   rescheduleAppointment,
+  resolveServiceLink,
   timeLabelToMinutes,
   WEEKDAY_LABELS_PT,
   weekdayOfDate,
 } from '@/lib/agenda/scheduling-core';
 import { listProfessionals, resolveProfessionalByName } from '@/lib/agenda/professionals';
+import { resolveServiceByName } from '@/lib/agenda/services';
+import { createEvaluationInvite, saveEvaluationComment } from '@/lib/evaluations/eval-core';
+import { requestEvaluation } from '@/lib/evaluations/eval-request';
 import type { ChatToolDefinition } from '@/lib/ai/provider';
 
 const MAX_FAQ_RESULTS = 10;
@@ -43,8 +47,27 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
     function: {
       name: 'get_services',
       description:
-        'Lista os serviços da empresa com preços e duração. Use ANTES de citar qualquer serviço, preço ou procedimento.',
+        'Lista os serviços e produtos da empresa com preços, duração, categoria e tipo. Use ANTES de citar qualquer serviço, procedimento, preço ou duração. Itens com tipo "produto" NUNCA podem ser agendados — apenas citados/vendidos.',
       parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_eligible_professionals',
+      description:
+        'Lista os profissionais que REALIZAM um serviço específico (procedimentos vinculados e disponíveis). Use quando o cliente quer saber quem faz um procedimento, ou ANTES de agendar com profissional, para nunca oferecer um profissional que não atende o serviço escolhido.',
+      parameters: {
+        type: 'object',
+        properties: {
+          service: {
+            type: 'string',
+            description: 'Nome do serviço desejado (use get_services antes).',
+          },
+        },
+        required: ['service'],
+        additionalProperties: false,
+      },
     },
   },
   {
@@ -233,6 +256,34 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'request_evaluation',
+      description:
+        'Registra o pedido de avaliação do atendimento (nota de 1 a 5) ao final de um atendimento concluído — após resolver a dúvida do cliente, concluir um agendamento ou quando o cliente se despede. O sistema envia a pergunta de nota automaticamente: NÃO escreva a pergunta na sua resposta, apenas continue a conversa naturalmente. Se retornar "já registrado", não registre de novo.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'save_evaluation_comment',
+      description:
+        'Salva um comentário que o cliente fez sobre o atendimento (ex.: "adorei o atendimento da Ana"). Use quando o cliente escreve uma OPINIÃO espontânea sobre o serviço, principalmente depois de dar uma nota. NUNCA invente comentário: salve apenas o que o cliente escreveu.',
+      parameters: {
+        type: 'object',
+        properties: {
+          comment: {
+            type: 'string',
+            description: 'O comentário do cliente, com as palavras dele.',
+          },
+        },
+        required: ['comment'],
+        additionalProperties: false,
+      },
+    },
+  },
 ];
 
 /** Data civil 'YYYY-MM-DD'. */
@@ -310,6 +361,18 @@ export function sanitizeToolArgs(
     if (newTime) result['new_time'] = newTime;
     return result;
   }
+  if (name === 'get_eligible_professionals') {
+    const service = typeof args['service'] === 'string' ? args['service'].trim().slice(0, 120) : '';
+    return service ? { service } : {};
+  }
+  if (name === 'save_evaluation_comment') {
+    const comment =
+      typeof args['comment'] === 'string' ? args['comment'].trim().slice(0, 1000) : '';
+    return comment ? { comment } : {};
+  }
+  if (name === 'request_evaluation') {
+    return {};
+  }
   return {};
 }
 
@@ -323,7 +386,17 @@ async function runGetServices(tenantId: string): Promise<ToolResult> {
     where: { tenantId, active: true },
     orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     take: MAX_SERVICES_RESULTS,
-    select: { name: true, description: true, priceCents: true, durationMinutes: true },
+    select: {
+      name: true,
+      description: true,
+      priceCents: true,
+      durationMinutes: true,
+      gapMinutes: true,
+      kind: true,
+      category: true,
+      modality: true,
+      requirements: true,
+    },
   });
 
   return {
@@ -331,13 +404,28 @@ async function runGetServices(tenantId: string): Promise<ToolResult> {
       total: services.length,
       servicos: services.map((service) => ({
         nome: service.name,
+        ...(service.category ? { categoria: service.category } : {}),
+        // "produto" nunca é agendável — o prompt proíbe oferecer horário.
+        tipo: service.kind === 'PRODUCT' ? 'produto' : 'serviço',
+        ...(service.modality !== 'IN_PERSON'
+          ? { modalidade: SERVICE_MODALITY_LABELS[service.modality] }
+          : {}),
         descricao: service.description ? truncateResponse(service.description) : null,
         preco: formatPrice(service.priceCents),
         ...(service.durationMinutes !== null ? { duracao_min: service.durationMinutes } : {}),
+        ...(service.gapMinutes !== null ? { intervalo_pos_min: service.gapMinutes } : {}),
+        ...(service.requirements ? { requisitos: truncateResponse(service.requirements) } : {}),
       })),
     }),
   };
 }
+
+const SERVICE_MODALITY_LABELS: Record<string, string> = {
+  IN_PERSON: 'presencial',
+  ONLINE: 'online',
+  HOME_VISIT: 'domiciliar',
+  OTHER: 'outra',
+};
 
 async function runGetFaq(tenantId: string, query?: string): Promise<ToolResult> {
   const items = await prisma.faqItem.findMany({
@@ -432,6 +520,72 @@ async function runListProfessionals(tenantId: string): Promise<ToolResult> {
       ...(professionals.length === 0
         ? { mensagem: 'Esta empresa não atende por profissionais.' }
         : {}),
+    }),
+  };
+}
+
+/** Profissionais que REALIZAM um serviço (procedimentos vinculados):
+ * a MESMA regra do agendamento (resolveServiceLink): sem vínculos ativos
+ * cadastrados, todos os profissionais ativos atendem; com vínculos, só os
+ * disponíveis para aquele serviço entram. Resposta honesta quando não há
+ * ninguém — o modelo informa sem inventar opções. */
+async function runGetEligibleProfessionals(
+  tenantId: string,
+  service?: string,
+): Promise<ToolResult> {
+  if (!service) {
+    return { json: JSON.stringify({ sucesso: false, erro: 'informe o serviço desejado' }) };
+  }
+  const resolved = await resolveServiceByName(tenantId, service);
+  if (!resolved) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: `serviço "${service}" não encontrado no catálogo`,
+      }),
+    };
+  }
+
+  const professionals = await listProfessionals(tenantId);
+  const eligible = professionals.filter(
+    (professional) =>
+      resolveServiceLink(
+        // MESMA semântica do agendamento: só associações ATIVAS contam
+        // (INACTIVA = vínculo desativado, como se não existisse).
+        professional.services
+          .filter((link) => link.status === 'ACTIVE')
+          .map((link) => ({
+            serviceId: link.id,
+            available: link.available,
+            durationMinutes: link.durationMinutes,
+            gapMinutes: link.gapMinutes,
+            priceCents: link.priceCents,
+          })),
+        resolved.id,
+      ).eligible,
+  );
+
+  if (eligible.length === 0) {
+    return {
+      json: JSON.stringify({
+        sucesso: true,
+        servico: resolved.name,
+        total: 0,
+        mensagem:
+          'Nenhum profissional está disponível para realizar este serviço no momento. Informe o cliente com honestidade e ofereça outro serviço ou peça para ele entrar em contato mais tarde.',
+      }),
+    };
+  }
+
+  return {
+    json: JSON.stringify({
+      sucesso: true,
+      servico: resolved.name,
+      total: eligible.length,
+      profissionais: eligible.map((professional) => ({
+        nome: professional.name,
+        ...(professional.role ? { cargo: professional.role } : {}),
+      })),
     }),
   };
 }
@@ -550,9 +704,57 @@ async function runBookAppointment(
     return { json: JSON.stringify({ sucesso: false, erro: 'data e horário são obrigatórios' }) };
   }
 
-  // Profissional pelo NOME (o modelo não conhece ids). Sem profissional a
-  // lib exige quando o tenant atende por profissionais — erro honesto que
-  // volta ao modelo com os horários livres para reofertar.
+  const settings = await readAgendaSettings(tenantId);
+  const professionals = await listProfessionals(tenantId);
+
+  // ─── Coleta obrigatória (espec. de evolução): serviço e profissional ──
+  // nunca são assumidos pela IA. A lib exige serviço quando o catálogo tem
+  // itens agendáveis, e profissional quando a empresa atende por
+  // profissionais SEM auto-atribuição — erros honestos que voltam ao
+  // modelo para ele perguntar ao cliente (nada é inventado aqui).
+
+  // Serviço pelo NOME (o modelo não conhece ids): match insensível a
+  // maiúsculas via resolveServiceByName (só itens agendáveis: SERVICE/BOTH).
+  let serviceId: string | undefined;
+  let serviceName: string | undefined;
+  let serviceDuration: number | undefined;
+  if (args.service) {
+    const service = await resolveServiceByName(tenantId, args.service);
+    if (!service) {
+      return {
+        json: JSON.stringify({
+          sucesso: false,
+          erro: `serviço "${args.service}" não encontrado no catálogo — confirme com o cliente qual serviço ele quer (use get_services)`,
+        }),
+      };
+    }
+    serviceId = service.id;
+    serviceName = service.name;
+    const duration = await prisma.service.findUnique({
+      where: { id: service.id },
+      select: { durationMinutes: true },
+    });
+    if (duration?.durationMinutes !== null && duration?.durationMinutes !== undefined) {
+      serviceDuration = duration.durationMinutes;
+    }
+  } else {
+    const bookableCount = await prisma.service.count({
+      where: { tenantId, active: true, kind: { in: ['SERVICE', 'BOTH'] } },
+    });
+    if (bookableCount > 0) {
+      const horarios = await getAvailableSlots(tenantId, args.date);
+      return {
+        json: JSON.stringify({
+          sucesso: false,
+          erro: 'o cliente precisa escolher um serviço/procedimento para agendar (use get_services)',
+          horarios_disponiveis: horarios,
+        }),
+      };
+    }
+  }
+
+  // Profissional pelo NOME. Sem profissional, a lib exige quando o tenant
+  // atende por profissionais e a empresa NÃO auto-atribui.
   let professionalId: string | undefined;
   if (args.professional) {
     const resolved = await resolveProfessionalByName(tenantId, args.professional);
@@ -565,29 +767,82 @@ async function runBookAppointment(
       };
     }
     professionalId = resolved.id;
+  } else if (professionals.length > 0 && !settings.aiAutoAssignProfessional) {
+    const eligible = serviceId
+      ? professionals.filter(
+          (professional) =>
+            resolveServiceLink(
+              professional.services
+                .filter((link) => link.status === 'ACTIVE')
+                .map((link) => ({
+                  serviceId: link.id,
+                  available: link.available,
+                  durationMinutes: link.durationMinutes,
+                  gapMinutes: link.gapMinutes,
+                  priceCents: link.priceCents,
+                })),
+              serviceId,
+            ).eligible,
+        )
+      : professionals;
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        erro: 'a empresa exige a escolha do profissional — pergunte ao cliente com quem ele prefere agendar',
+        profissionais: eligible.map((item) => ({ nome: item.name })),
+      }),
+    };
   }
 
-  // Serviço pelo NOME (o modelo não conhece ids): match insensível a
-  // maiúsculas; sem match o agendamento segue sem serviço.
-  let serviceId: string | undefined;
-  let serviceName: string | undefined;
-  let serviceDuration: number | undefined;
-  if (args.service) {
-    const service = await prisma.service.findFirst({
-      where: { tenantId, active: true, name: { contains: args.service, mode: 'insensitive' } },
-      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      select: { id: true, name: true, durationMinutes: true },
-    });
-    if (service) {
-      serviceId = service.id;
-      serviceName = service.name;
-      if (service.durationMinutes !== null) serviceDuration = service.durationMinutes;
+  // Elegibilidade do PAR (serviço × profissional) — a MESMA regra do
+  // agendamento; erro honesto traz as alternativas válidas para o modelo.
+  if (serviceId && professionalId) {
+    const professional = professionals.find((item) => item.id === professionalId);
+    const eligible =
+      professional === undefined ||
+      resolveServiceLink(
+        professional.services
+          .filter((link) => link.status === 'ACTIVE')
+          .map((link) => ({
+            serviceId: link.id,
+            available: link.available,
+            durationMinutes: link.durationMinutes,
+            gapMinutes: link.gapMinutes,
+            priceCents: link.priceCents,
+          })),
+        serviceId,
+      ).eligible;
+    if (!eligible) {
+      const alternatives = professionals.filter(
+        (item) =>
+          resolveServiceLink(
+            item.services
+              .filter((link) => link.status === 'ACTIVE')
+              .map((link) => ({
+                serviceId: link.id,
+                available: link.available,
+                durationMinutes: link.durationMinutes,
+                gapMinutes: link.gapMinutes,
+                priceCents: link.priceCents,
+              })),
+            serviceId,
+          ).eligible,
+      );
+      return {
+        json: JSON.stringify({
+          sucesso: false,
+          erro: `o profissional ${professional?.name ?? 'escolhido'} não realiza este serviço`,
+          profissionais_que_atendem: alternatives.map((item) => ({
+            nome: item.name,
+            ...(item.role ? { cargo: item.role } : {}),
+          })),
+        }),
+      };
     }
   }
 
   const clientName = ctx.contactName ?? args.client_name;
   const serviceLabel = serviceName ?? args.service;
-  const settings = await readAgendaSettings(tenantId);
   const result = await bookAppointment(tenantId, {
     date: args.date,
     time: args.time,
@@ -613,6 +868,27 @@ async function runBookAppointment(
       }),
     };
   }
+
+  // Avaliação pós-agendamento (se a empresa configurou): convite BOOKING
+  // idempotente (appt:<id>:booking) — o worker pergunta a nota 1–5 na
+  // janela da Meta. Melhor esforço: falha aqui não afeta o agendamento.
+  if (ctx.conversationId) {
+    try {
+      await requestEvaluation({
+        tenantId,
+        type: 'BOOKING',
+        channel: 'WHATSAPP',
+        conversationId: ctx.conversationId,
+        appointmentId: result.appointmentId,
+        contactId: ctx.contactId ?? null,
+        professionalId: professionalId ?? null,
+        serviceId: serviceId ?? null,
+      });
+    } catch (error) {
+      console.warn('[ai] falha ao solicitar avaliação pós-agendamento:', error);
+    }
+  }
+
   // Empresa exige confirmação → o agendamento nasce PENDING e o cliente
   // precisa saber que ainda não está garantido (sem falsa confirmação).
   if (settings.requireClientConfirmation) {
@@ -633,6 +909,84 @@ async function runBookAppointment(
       horario: result.time,
       status: 'CONFIRMADO',
       mensagem: `Horário ${result.time} do dia ${formatBrazilDate(result.date)} confirmado.`,
+    }),
+  };
+}
+
+/** Solicita a avaliação de ATENDIMENTO (AI_SERVICE) ao fim de um
+ * atendimento concluído: cria o convite idempotente (conv:<id>:ai) e o
+ * reply-core envia a pergunta de nota LOGO DEPOIS da resposta da IA —
+ * o modelo só avisa que o pedido foi registrado. Sem conversa vinculada
+ * (chat do painel) a pergunta não pode ser entregue → não perguntar. */
+async function runRequestEvaluation(tenantId: string, ctx: AgentToolContext): Promise<ToolResult> {
+  if (!ctx.conversationId) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        mensagem: 'Não pergunte a nota — esta conversa não tem canal para receber a avaliação.',
+      }),
+    };
+  }
+  const invite = await createEvaluationInvite({
+    tenantId,
+    type: 'AI_SERVICE',
+    channel: 'WHATSAPP',
+    conversationId: ctx.conversationId,
+    contactId: ctx.contactId ?? null,
+  });
+  if (!invite) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        mensagem:
+          'A empresa desativou a avaliação de atendimento nas configurações — não pergunte nota ao cliente.',
+      }),
+    };
+  }
+  if (!invite.created) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        mensagem: 'A avaliação deste atendimento já foi registrada — não pergunte nota de novo.',
+      }),
+    };
+  }
+  return {
+    json: JSON.stringify({
+      sucesso: true,
+      mensagem:
+        'Pedido de avaliação registrado. NÃO escreva a pergunta de nota na sua resposta — o sistema envia a pergunta automaticamente em seguida. Continue a conversa naturalmente.',
+    }),
+  };
+}
+
+/** Comentário ESPONTÂNEO do cliente sobre o atendimento (o modelo nunca
+ * inventa comentário): anexa à avaliação mais recente da conversa. */
+async function runSaveEvaluationComment(
+  tenantId: string,
+  ctx: AgentToolContext,
+  comment?: string,
+): Promise<ToolResult> {
+  if (!comment || !ctx.conversationId) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        mensagem: 'Não havia comentário para salvar — apenas agradeça o cliente.',
+      }),
+    };
+  }
+  const outcome = await saveEvaluationComment({
+    tenantId,
+    conversationId: ctx.conversationId,
+    comment,
+  });
+  return {
+    json: JSON.stringify({
+      sucesso: outcome === 'saved',
+      mensagem:
+        outcome === 'saved'
+          ? 'Comentário salvo. Agradeça o cliente de forma breve e natural.'
+          : 'Comentário não salvo (sem avaliação registrada ou já comentada) — apenas agradeça o cliente.',
     }),
   };
 }
@@ -931,6 +1285,26 @@ export async function executeAgentTool(
         break;
       case 'list_professionals':
         json = (await runListProfessionals(tenantId)).json;
+        break;
+      case 'get_eligible_professionals':
+        json = (
+          await runGetEligibleProfessionals(
+            tenantId,
+            typeof sanitized['service'] === 'string' ? sanitized['service'] : undefined,
+          )
+        ).json;
+        break;
+      case 'request_evaluation':
+        json = (await runRequestEvaluation(tenantId, ctx)).json;
+        break;
+      case 'save_evaluation_comment':
+        json = (
+          await runSaveEvaluationComment(
+            tenantId,
+            ctx,
+            typeof sanitized['comment'] === 'string' ? sanitized['comment'] : undefined,
+          )
+        ).json;
         break;
       case 'book_appointment':
         json = (

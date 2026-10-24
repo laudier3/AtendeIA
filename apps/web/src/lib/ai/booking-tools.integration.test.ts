@@ -164,7 +164,11 @@ describe('book_appointment (com ctx da conversa)', () => {
 
   it('slot já ocupado: falha com horarios_disponiveis para o LLM reofertar', async () => {
     const json = JSON.parse(
-      await executeAgentTool(tenantId, 'book_appointment', { date: bookDate, time: '08:00' }),
+      await executeAgentTool(tenantId, 'book_appointment', {
+        date: bookDate,
+        time: '08:00',
+        service: 'corte',
+      }),
     ) as { sucesso: boolean; erro: string; horarios_disponiveis: string[] };
     expect(json.sucesso).toBe(false);
     // Sequencial: a pré-checagem vê o primeiro já gravado.
@@ -174,7 +178,11 @@ describe('book_appointment (com ctx da conversa)', () => {
 
   it('horário fora da grade → falha com os horários livres do dia', async () => {
     const json = JSON.parse(
-      await executeAgentTool(tenantId, 'book_appointment', { date: bookDate, time: '22:00' }),
+      await executeAgentTool(tenantId, 'book_appointment', {
+        date: bookDate,
+        time: '22:00',
+        service: 'corte',
+      }),
     ) as { sucesso: boolean; erro: string; horarios_disponiveis: string[] };
     expect(json.sucesso).toBe(false);
     expect(json.erro).toBe('horário fora do horário de atendimento da empresa');
@@ -294,7 +302,7 @@ describe('get_upcoming_appointments / cancel / reschedule (evolução da IA)', (
       await executeAgentTool(
         tenantId,
         'book_appointment',
-        { date: bookDate, time: '08:30' },
+        { date: bookDate, time: '08:30', service: 'corte' },
         ctx(),
       ),
     ) as { sucesso: boolean };

@@ -4,6 +4,7 @@ import { createRedisConnection } from '../lib/redis';
 import { createCampaignProcessor } from './campaign-processor';
 import { createCampaignSweepProcessor } from './campaign-sweep-processor';
 import { createEmailProcessor } from './email-processor';
+import { createEvaluationProcessor } from './evaluation-processor';
 import { createHealthPingProcessor } from './health-ping';
 import { createWhatsAppReplyProcessor } from './whatsapp-processor';
 
@@ -19,7 +20,9 @@ import { createWhatsAppReplyProcessor } from './whatsapp-processor';
  * - fila `whatsapp-campaigns` (Fase 9): envio de campanhas agendadas
  *   (concurrency 1 — pacing por job) com checkpoint de PENDING;
  * - fila `whatsapp-campaign-sweep` (Fase 9): job recorrente de 60s que
- *   re-enfileira SCHEDULED vencidas sem job (rede de segurança).
+ *   re-enfileira SCHEDULED vencidas sem job (rede de segurança);
+ * - fila `evaluations` (Fase 13): pergunta de avaliação 1–5 ao cliente
+ *   (BOOKING/SERVICE) respeitando a janela de 24h da Meta.
  *
  * BullMQ 5.81.0 (pinned): no v6 `repeat` virou Job Scheduler — não
  * atualizar sem migrar a API.
@@ -119,6 +122,25 @@ campaignSweepWorker.on('failed', (job, err) => {
   console.error(`[campaign-sweep] varredura #${job?.id ?? '?'} falhou:`, err);
 });
 
+const evaluationQueue = new Queue(QUEUES.evaluations, { connection });
+const evaluationWorker = new Worker(QUEUES.evaluations, createEvaluationProcessor(), {
+  connection,
+  concurrency: 5,
+});
+
+evaluationWorker.on('completed', (job, result) => {
+  console.log(
+    `[evaluation-worker] convite ${job.data.inviteId} → ${result.id ?? `skip:${result.skipped}`}`,
+  );
+});
+
+evaluationWorker.on('failed', (job, err) => {
+  console.error(
+    `[evaluation-worker] convite ${job?.data.inviteId ?? '?'} falhou (tentativa ${job?.attemptsMade ?? '?'}):`,
+    err,
+  );
+});
+
 async function start(): Promise<void> {
   // Registro idempotente: mesmo jobId + repeat não duplica entre restarts.
   await healthQueue.add(
@@ -150,6 +172,7 @@ async function start(): Promise<void> {
   console.log(
     `[worker] fila "${QUEUES.whatsappCampaignSweep}" ativa — sweep de agendadas a cada 60s`,
   );
+  console.log(`[worker] fila "${QUEUES.evaluations}" ativa — perguntas de avaliação (1–5)`);
 }
 
 let shuttingDown = false;
@@ -163,12 +186,14 @@ function shutdown(signal: string): void {
     await whatsAppReplyWorker.close();
     await campaignWorker.close();
     await campaignSweepWorker.close();
+    await evaluationWorker.close();
     await emailQueue.close();
     await emailDlq.close();
     await healthQueue.close();
     await whatsAppReplyQueue.close();
     await campaignQueue.close();
     await campaignSweepQueue.close();
+    await evaluationQueue.close();
     connection.quit();
     process.exit(0);
   })();

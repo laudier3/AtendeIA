@@ -234,6 +234,8 @@ export type ContactWhereInput = {
   conversations?: Prisma.ConversationListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  evaluations?: Prisma.EvaluationListRelationFilter
+  evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   campaignRecipients?: Prisma.CampaignRecipientListRelationFilter
 }
 
@@ -254,6 +256,8 @@ export type ContactOrderByWithRelationInput = {
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  evaluations?: Prisma.EvaluationOrderByRelationAggregateInput
+  evaluationInvites?: Prisma.EvaluationInviteOrderByRelationAggregateInput
   campaignRecipients?: Prisma.CampaignRecipientOrderByRelationAggregateInput
 }
 
@@ -278,6 +282,8 @@ export type ContactWhereUniqueInput = Prisma.AtLeast<{
   conversations?: Prisma.ConversationListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  evaluations?: Prisma.EvaluationListRelationFilter
+  evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   campaignRecipients?: Prisma.CampaignRecipientListRelationFilter
 }, "id" | "tenantId_phone">
 
@@ -333,6 +339,8 @@ export type ContactCreateInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
 }
 
@@ -352,6 +360,8 @@ export type ContactUncheckedCreateInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
 }
 
@@ -371,6 +381,8 @@ export type ContactUpdateInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
 }
 
@@ -390,6 +402,8 @@ export type ContactUncheckedUpdateInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
 }
 
@@ -583,6 +597,38 @@ export type ContactUpdateOneWithoutPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutPaymentsInput, Prisma.ContactUpdateWithoutPaymentsInput>, Prisma.ContactUncheckedUpdateWithoutPaymentsInput>
 }
 
+export type ContactCreateNestedOneWithoutEvaluationsInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutEvaluationsInput, Prisma.ContactUncheckedCreateWithoutEvaluationsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutEvaluationsInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneWithoutEvaluationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutEvaluationsInput, Prisma.ContactUncheckedCreateWithoutEvaluationsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutEvaluationsInput
+  upsert?: Prisma.ContactUpsertWithoutEvaluationsInput
+  disconnect?: Prisma.ContactWhereInput | boolean
+  delete?: Prisma.ContactWhereInput | boolean
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutEvaluationsInput, Prisma.ContactUpdateWithoutEvaluationsInput>, Prisma.ContactUncheckedUpdateWithoutEvaluationsInput>
+}
+
+export type ContactCreateNestedOneWithoutEvaluationInvitesInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutEvaluationInvitesInput, Prisma.ContactUncheckedCreateWithoutEvaluationInvitesInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutEvaluationInvitesInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneWithoutEvaluationInvitesNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutEvaluationInvitesInput, Prisma.ContactUncheckedCreateWithoutEvaluationInvitesInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutEvaluationInvitesInput
+  upsert?: Prisma.ContactUpsertWithoutEvaluationInvitesInput
+  disconnect?: Prisma.ContactWhereInput | boolean
+  delete?: Prisma.ContactWhereInput | boolean
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutEvaluationInvitesInput, Prisma.ContactUpdateWithoutEvaluationInvitesInput>, Prisma.ContactUncheckedUpdateWithoutEvaluationInvitesInput>
+}
+
 export type ContactCreateNestedOneWithoutAppointmentsInput = {
   create?: Prisma.XOR<Prisma.ContactCreateWithoutAppointmentsInput, Prisma.ContactUncheckedCreateWithoutAppointmentsInput>
   connectOrCreate?: Prisma.ContactCreateOrConnectWithoutAppointmentsInput
@@ -630,6 +676,8 @@ export type ContactCreateWithoutTenantInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
 }
 
@@ -648,6 +696,8 @@ export type ContactUncheckedCreateWithoutTenantInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
 }
 
@@ -710,6 +760,8 @@ export type ContactCreateWithoutConversationsInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
 }
 
@@ -728,6 +780,8 @@ export type ContactUncheckedCreateWithoutConversationsInput = {
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
 }
 
@@ -762,6 +816,8 @@ export type ContactUpdateWithoutConversationsInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
 }
 
@@ -780,6 +836,8 @@ export type ContactUncheckedUpdateWithoutConversationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
 }
 
@@ -798,6 +856,8 @@ export type ContactCreateWithoutPaymentsInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
 }
 
@@ -816,6 +876,8 @@ export type ContactUncheckedCreateWithoutPaymentsInput = {
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
 }
 
@@ -850,6 +912,8 @@ export type ContactUpdateWithoutPaymentsInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
 }
 
@@ -868,6 +932,200 @@ export type ContactUncheckedUpdateWithoutPaymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+}
+
+export type ContactCreateWithoutEvaluationsInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutEvaluationsInput = {
+  id?: string
+  tenantId: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutEvaluationsInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutEvaluationsInput, Prisma.ContactUncheckedCreateWithoutEvaluationsInput>
+}
+
+export type ContactUpsertWithoutEvaluationsInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutEvaluationsInput, Prisma.ContactUncheckedUpdateWithoutEvaluationsInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutEvaluationsInput, Prisma.ContactUncheckedCreateWithoutEvaluationsInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutEvaluationsInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutEvaluationsInput, Prisma.ContactUncheckedUpdateWithoutEvaluationsInput>
+}
+
+export type ContactUpdateWithoutEvaluationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutEvaluationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+}
+
+export type ContactCreateWithoutEvaluationInvitesInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutEvaluationInvitesInput = {
+  id?: string
+  tenantId: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutEvaluationInvitesInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutEvaluationInvitesInput, Prisma.ContactUncheckedCreateWithoutEvaluationInvitesInput>
+}
+
+export type ContactUpsertWithoutEvaluationInvitesInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutEvaluationInvitesInput, Prisma.ContactUncheckedUpdateWithoutEvaluationInvitesInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutEvaluationInvitesInput, Prisma.ContactUncheckedCreateWithoutEvaluationInvitesInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutEvaluationInvitesInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutEvaluationInvitesInput, Prisma.ContactUncheckedUpdateWithoutEvaluationInvitesInput>
+}
+
+export type ContactUpdateWithoutEvaluationInvitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutEvaluationInvitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
 }
 
@@ -886,6 +1144,8 @@ export type ContactCreateWithoutAppointmentsInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
 }
 
@@ -904,6 +1164,8 @@ export type ContactUncheckedCreateWithoutAppointmentsInput = {
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
 }
 
@@ -938,6 +1200,8 @@ export type ContactUpdateWithoutAppointmentsInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
 }
 
@@ -956,6 +1220,8 @@ export type ContactUncheckedUpdateWithoutAppointmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
 }
 
@@ -975,6 +1241,8 @@ export type ContactCreateWithoutCampaignRecipientsInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutCampaignRecipientsInput = {
@@ -993,6 +1261,8 @@ export type ContactUncheckedCreateWithoutCampaignRecipientsInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutCampaignRecipientsInput = {
@@ -1027,6 +1297,8 @@ export type ContactUpdateWithoutCampaignRecipientsInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutCampaignRecipientsInput = {
@@ -1045,6 +1317,8 @@ export type ContactUncheckedUpdateWithoutCampaignRecipientsInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateManyTenantInput = {
@@ -1076,6 +1350,8 @@ export type ContactUpdateWithoutTenantInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
 }
 
@@ -1094,6 +1370,8 @@ export type ContactUncheckedUpdateWithoutTenantInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
 }
 
@@ -1120,6 +1398,8 @@ export type ContactCountOutputType = {
   conversations: number
   payments: number
   appointments: number
+  evaluations: number
+  evaluationInvites: number
   campaignRecipients: number
 }
 
@@ -1127,6 +1407,8 @@ export type ContactCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   conversations?: boolean | ContactCountOutputTypeCountConversationsArgs
   payments?: boolean | ContactCountOutputTypeCountPaymentsArgs
   appointments?: boolean | ContactCountOutputTypeCountAppointmentsArgs
+  evaluations?: boolean | ContactCountOutputTypeCountEvaluationsArgs
+  evaluationInvites?: boolean | ContactCountOutputTypeCountEvaluationInvitesArgs
   campaignRecipients?: boolean | ContactCountOutputTypeCountCampaignRecipientsArgs
 }
 
@@ -1164,6 +1446,20 @@ export type ContactCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.
 /**
  * ContactCountOutputType without action
  */
+export type ContactCountOutputTypeCountEvaluationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvaluationWhereInput
+}
+
+/**
+ * ContactCountOutputType without action
+ */
+export type ContactCountOutputTypeCountEvaluationInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvaluationInviteWhereInput
+}
+
+/**
+ * ContactCountOutputType without action
+ */
 export type ContactCountOutputTypeCountCampaignRecipientsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CampaignRecipientWhereInput
 }
@@ -1186,6 +1482,8 @@ export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   conversations?: boolean | Prisma.Contact$conversationsArgs<ExtArgs>
   payments?: boolean | Prisma.Contact$paymentsArgs<ExtArgs>
   appointments?: boolean | Prisma.Contact$appointmentsArgs<ExtArgs>
+  evaluations?: boolean | Prisma.Contact$evaluationsArgs<ExtArgs>
+  evaluationInvites?: boolean | Prisma.Contact$evaluationInvitesArgs<ExtArgs>
   campaignRecipients?: boolean | Prisma.Contact$campaignRecipientsArgs<ExtArgs>
   _count?: boolean | Prisma.ContactCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contact"]>
@@ -1243,6 +1541,8 @@ export type ContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   conversations?: boolean | Prisma.Contact$conversationsArgs<ExtArgs>
   payments?: boolean | Prisma.Contact$paymentsArgs<ExtArgs>
   appointments?: boolean | Prisma.Contact$appointmentsArgs<ExtArgs>
+  evaluations?: boolean | Prisma.Contact$evaluationsArgs<ExtArgs>
+  evaluationInvites?: boolean | Prisma.Contact$evaluationInvitesArgs<ExtArgs>
   campaignRecipients?: boolean | Prisma.Contact$campaignRecipientsArgs<ExtArgs>
   _count?: boolean | Prisma.ContactCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1260,6 +1560,8 @@ export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     conversations: Prisma.$ConversationPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    evaluations: Prisma.$EvaluationPayload<ExtArgs>[]
+    evaluationInvites: Prisma.$EvaluationInvitePayload<ExtArgs>[]
     campaignRecipients: Prisma.$CampaignRecipientPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1687,6 +1989,8 @@ export interface Prisma__ContactClient<T, Null = never, ExtArgs extends runtime.
   conversations<T extends Prisma.Contact$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Contact$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.Contact$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evaluations<T extends Prisma.Contact$evaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$evaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evaluationInvites<T extends Prisma.Contact$evaluationInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$evaluationInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaignRecipients<T extends Prisma.Contact$campaignRecipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$campaignRecipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2199,6 +2503,54 @@ export type Contact$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * Contact.evaluations
+ */
+export type Contact$evaluationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Evaluation
+   */
+  select?: Prisma.EvaluationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Evaluation
+   */
+  omit?: Prisma.EvaluationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvaluationInclude<ExtArgs> | null
+  where?: Prisma.EvaluationWhereInput
+  orderBy?: Prisma.EvaluationOrderByWithRelationInput | Prisma.EvaluationOrderByWithRelationInput[]
+  cursor?: Prisma.EvaluationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvaluationScalarFieldEnum | Prisma.EvaluationScalarFieldEnum[]
+}
+
+/**
+ * Contact.evaluationInvites
+ */
+export type Contact$evaluationInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EvaluationInvite
+   */
+  select?: Prisma.EvaluationInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EvaluationInvite
+   */
+  omit?: Prisma.EvaluationInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvaluationInviteInclude<ExtArgs> | null
+  where?: Prisma.EvaluationInviteWhereInput
+  orderBy?: Prisma.EvaluationInviteOrderByWithRelationInput | Prisma.EvaluationInviteOrderByWithRelationInput[]
+  cursor?: Prisma.EvaluationInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvaluationInviteScalarFieldEnum | Prisma.EvaluationInviteScalarFieldEnum[]
 }
 
 /**

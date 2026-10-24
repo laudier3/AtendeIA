@@ -28,6 +28,12 @@ const DATA: TemplateDataMap = {
     content: 'Linha um\nLinha dois',
     optOutLink: 'http://localhost:3100/api/descadastro?token=opt',
   },
+  professionalInvite: {
+    professionalName: 'Maria',
+    companyName: 'Clínica Vida',
+    inviteLink: 'http://localhost:3100/registrar?convite=token',
+    linked: false,
+  },
 };
 
 describe('templates de e-mail', () => {
@@ -41,7 +47,7 @@ describe('templates de e-mail', () => {
     },
   );
 
-  it('os 9 templates mapeiam para o enum do EmailLog', () => {
+  it('os 10 templates mapeiam para o enum do EmailLog', () => {
     expect(EMAIL_TEMPLATE_TO_ENUM).toEqual({
       welcome: 'WELCOME',
       verifyEmail: 'VERIFY_EMAIL',
@@ -52,6 +58,7 @@ describe('templates de e-mail', () => {
       subscriptionCanceled: 'SUBSCRIPTION_CANCELED',
       paymentFailed: 'PAYMENT_FAILED',
       marketing: 'MARKETING',
+      professionalInvite: 'PROFESSIONAL_INVITE',
     });
   });
 

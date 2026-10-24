@@ -7,15 +7,21 @@ import { Badge, Button, cn } from '@smartatende/ui';
 import { updateProfessionalAction, type ProfessionalActionState } from '@/app/actions/agenda';
 import { AvailabilityForm } from '@/components/painel/availability-form';
 import { ProfessionalBlocks, type BlockView } from '@/components/painel/professional-blocks';
-import { ProfessionalForm, type ServiceOption } from '@/components/painel/professional-form';
+import {
+  ProfessionalForm,
+  type ProfessionalServiceLinkView,
+  type ServiceOption,
+} from '@/components/painel/professional-form';
 import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
+import { ProfessionalAccessPanel } from '@/components/painel/professional-access-panel';
+import type { ProfessionalAccessView } from '@/lib/agenda/professional-access';
 
 export type ProfessionalView = {
   id: string;
   name: string;
   role: string | null;
   active: boolean;
-  services: { id: string; name: string }[];
+  services: ProfessionalServiceLinkView[];
   windows: { dayOfWeek: number; startMinutes: number; endMinutes: number }[];
   avatarUrl: string | null;
   avatarType: 'URL' | 'UPLOAD' | null;
@@ -37,15 +43,17 @@ export function ProfessionalsManager({
   professionals,
   services,
   blocksByProfessional,
+  accessesByProfessional,
   canEdit,
 }: {
   professionals: readonly ProfessionalView[];
   services: readonly ServiceOption[];
   blocksByProfessional: Record<string, readonly BlockView[]>;
+  accessesByProfessional: Record<string, ProfessionalAccessView>;
   canEdit: boolean;
 }) {
   const [showCreate, setShowCreate] = useState(false);
-  // Painel aberto por profissional: 'edit' | 'grade' | 'bloqueios' | null.
+  // Painel aberto por profissional: 'edit' | 'grade' | 'bloqueios' | 'acesso' | null.
   const [openPanel, setOpenPanel] = useState<{ id: string; kind: string } | null>(null);
 
   const togglePanel = (id: string, kind: string) => {
@@ -139,6 +147,14 @@ export function ProfessionalsManager({
                     >
                       Bloqueios
                     </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => togglePanel(professional.id, 'acesso')}
+                    >
+                      Acesso
+                    </Button>
                     <ActivateToggle professional={professional} />
                   </div>
                 ) : null}
@@ -156,7 +172,7 @@ export function ProfessionalsManager({
                       id: professional.id,
                       name: professional.name,
                       role: professional.role,
-                      serviceIds: professional.services.map((service) => service.id),
+                      serviceLinks: professional.services,
                       avatarUrl: professional.avatarUrl,
                       avatarType: professional.avatarType,
                       description: professional.description,
@@ -195,6 +211,19 @@ export function ProfessionalsManager({
                   <ProfessionalBlocks
                     professionalId={professional.id}
                     blocks={blocksByProfessional[professional.id] ?? []}
+                  />
+                </div>
+              ) : null}
+
+              {canEdit && openPanel?.id === professional.id && openPanel.kind === 'acesso' ? (
+                <div className="mt-4 border-t border-border/60 pt-4">
+                  <h4 className="mb-2 text-sm font-semibold tracking-tight">
+                    Acesso de {professional.name}
+                  </h4>
+                  <ProfessionalAccessPanel
+                    access={accessesByProfessional[professional.id] ?? null}
+                    professionalId={professional.id}
+                    professionalName={professional.name}
                   />
                 </div>
               ) : null}

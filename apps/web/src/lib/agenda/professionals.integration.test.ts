@@ -127,7 +127,10 @@ beforeAll(async () => {
   const ana = await createProfessional(tenantA, {
     name: ' Dra. Ana ',
     role: ' Dentista ',
-    serviceIds: [serviceConsultId, serviceTenantBId], // o do B deve ser descartado
+    serviceLinks: [
+      { serviceId: serviceConsultId },
+      { serviceId: serviceTenantBId }, // o do B deve ser descartado
+    ],
   });
   anaId = ana.id;
 });
@@ -193,18 +196,27 @@ describe('cadastro de profissionais', () => {
   it('update: edita campos, substitui vínculos e NÃO acha id de outro tenant', async () => {
     const updated = await updateProfessional(tenantA, anaId, {
       role: 'Ortodontista',
-      serviceIds: [serviceConsultId, serviceLimpezaId],
+      serviceLinks: [
+        { serviceId: serviceConsultId, durationMinutes: 60, priceCents: 20000 },
+        { serviceId: serviceLimpezaId },
+      ],
     });
     expect(updated?.role).toBe('Ortodontista');
     expect(updated?.services.map((service) => service.id).sort()).toEqual(
       [serviceConsultId, serviceLimpezaId].sort(),
     );
+    // Override do vínculo gravado só no vínculo da Consulta.
+    const consulta = updated?.services.find((service) => service.id === serviceConsultId);
+    expect(consulta?.durationMinutes).toBe(60);
+    expect(consulta?.priceCents).toBe(20000);
+    const limpeza = updated?.services.find((service) => service.id === serviceLimpezaId);
+    expect(limpeza?.durationMinutes).toBeNull();
 
     // id válido de OUTRO tenant → null (anti-IDOR no where tenantId).
     await expect(updateProfessional(tenantB, anaId, { role: 'X' })).resolves.toBeNull();
 
     // Restaura o vínculo original (só Consulta) para os testes seguintes.
-    await updateProfessional(tenantA, anaId, { serviceIds: [serviceConsultId] });
+    await updateProfessional(tenantA, anaId, { serviceLinks: [{ serviceId: serviceConsultId }] });
   });
 
   it('listProfessionals esconde inativos por padrão; includeInactive mostra', async () => {
