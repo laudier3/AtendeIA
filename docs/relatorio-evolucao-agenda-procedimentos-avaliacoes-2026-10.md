@@ -1,6 +1,6 @@
 # Relatório — Evolução da Agenda: Procedimentos por Profissional, Avaliações e Acesso Restrito
 
-**Data:** 24/out/2026 · **Commits:** `__COMMITS__` · **Escopo:** spec integral do dono — §1 catálogo central de serviços/produtos, §2 procedimentos por profissional com sobrescritas, §3 coleta obrigatória de dados pela IA, §4 avaliações 1–5 estrelas com idempotência, §5 aba "Avaliações" no admin (KPIs/gráficos/resumos), §6 acesso restrito do profissional com permissões no backend, §7 fluxo de integração, §8 banco/migrações/segurança, §9 testes reais, §10 critérios de conclusão + relatório final.
+**Data:** 24/out/2026 · **Commit:** `0a93b98` · **Escopo:** spec integral do dono — §1 catálogo central de serviços/produtos, §2 procedimentos por profissional com sobrescritas, §3 coleta obrigatória de dados pela IA, §4 avaliações 1–5 estrelas com idempotência, §5 aba "Avaliações" no admin (KPIs/gráficos/resumos), §6 acesso restrito do profissional com permissões no backend, §7 fluxo de integração, §8 banco/migrações/segurança, §9 testes reais, §10 critérios de conclusão + relatório final.
 
 ---
 
@@ -74,7 +74,8 @@ Cadastro/edição do profissional → vínculo de procedimentos (B.2) → convit
   1. `services-catalog.spec.ts` — cadastro completo (serviço + produto), duplicar, desativar/reativar, busca.
   2. `avaliacoes.spec.ts` — KPIs reais (total/média/%/convites), distribuição, tabela, busca e filtro por nota.
   3–6. `professional-access.spec.ts` — convite pelo painel (reenvio/revogação), registro por token, área própria + 404 anti-IDOR + transições de status, bloqueio imediato de acesso desativado.
-- **Deploy**: `update.sh` na VPS; migrações aplicadas em prod; smoke `GET /` 200; logs limpos.
+- **Baseline adaptada**: `agenda-professional-photo` e `agenda` passaram a vincular procedimento pelo seletor do catálogo (o form da evolução substituiu o checkbox); os specs de campanha voltaram a passar com o `next dev` iniciado com `E2E_FIXTURES=1 SITE_FETCH_ALLOWED_HOSTS=127.0.0.1,localhost` (o guard SSRF bloqueia a fixture em 127.0.0.1 sem essas variáveis — inclusive o `GET /api/e2e/fixtures/*` some).
+- **Deploy**: `update.sh` na VPS (24/out/2026) — migrações `20261024020000_evolution_agenda_procedimentos_avaliacoes_acesso` e `20261024030000_evaluation_invite_sent_at` aplicadas em prod (conferido na `_prisma_migrations`); web+worker saudáveis; `GET /` 200 e `/painel` redirecionando ao login; logs do container sem erros.
 
 ## D. Critérios de conclusão (§10)
 
