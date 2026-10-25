@@ -53,6 +53,36 @@ const STATUS_OPTIONS = [
   { value: 'NO_SHOW', label: 'Não compareceu' },
 ] as const;
 
+const PRECHART_BADGES: Record<
+  Exclude<AppointmentListRow['preChartStatus'], 'NONE'>,
+  { label: string; className: string }
+> = {
+  DRAFT: { label: 'Aguardando dados', className: 'bg-sky-500/10 text-sky-700 ring-sky-500/30' },
+  PENDING_REVIEW: {
+    label: 'Aguardando revisão',
+    className: 'bg-amber-500/10 text-amber-700 ring-amber-500/30',
+  },
+  REVIEWED: {
+    label: 'Revisado',
+    className: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/30',
+  },
+  ERROR: { label: 'Erro', className: 'bg-destructive/10 text-destructive ring-destructive/30' },
+};
+
+/** Indicador do pré-prontuário na lista (spec out/2026) — vazio quando não
+ * se aplica (agendamento manual/sem confirmação). */
+function PreChartBadge({ status }: { status: AppointmentListRow['preChartStatus'] }) {
+  if (status === 'NONE') return <span className="text-muted-foreground">—</span>;
+  const badge = PRECHART_BADGES[status];
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${badge.className}`}
+    >
+      {badge.label}
+    </span>
+  );
+}
+
 /**
  * Tabela de agendamentos: busca, filtros, ordenação, paginação e clique
  * na linha → painel de detalhe com histórico. Inclui CANCELLED (a coluna
@@ -267,6 +297,9 @@ export function AppointmentTable({
                   <th scope="col" className="px-4 py-2 font-medium">
                     Origem
                   </th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    Pré-prontuário
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -316,6 +349,9 @@ export function AppointmentTable({
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground">
                       {ORIGIN_LABELS[row.origin] ?? row.origin}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <PreChartBadge status={row.preChartStatus} />
                     </td>
                   </tr>
                 ))}

@@ -13,10 +13,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { prisma } from '@smartatende/database';
 import { buildAgentToolSet, executeAgentTool, hasAgentKnowledge } from '@/lib/ai/agent-tools';
+import { getPreChartView } from '@/lib/agenda/prechart-core';
 import {
   addDaysToDate,
   getAvailableSlots,
   getBrazilDateParts,
+  updateAppointmentStatus,
   WEEKDAY_LABELS_PT,
   weekdayOfDate,
 } from '@/lib/agenda/scheduling-core';
@@ -194,6 +196,183 @@ describe('book_appointment (com ctx da conversa)', () => {
       await executeAgentTool(tenantId, 'book_appointment', { client_name: 'Ana' }),
     ) as { sucesso: boolean; erro: string };
     expect(json).toEqual({ sucesso: false, erro: 'data e horário são obrigatórios' });
+  });
+});
+
+// ─── Pré-prontuário da tool book_appointment (spec out/2026) ─────────
+// Tenant próprio (janela 08:00–18:00) para não disputar slots com os
+// testes acima: motivo/observações só com o que o LLM passou, CPF só
+// entra VÁLIDO e quando o serviço exige documento (fonte única =
+// Contact.document), nome mais completo atualiza o contato.
+describe('book_appointment com pré-prontuário (motivo/observações/CPF/nome)', () => {
+  let pcTenantId = '';
+  let pcContactId = '';
+  let pcConversationId = '';
+  let plainServiceId = '';
+  let docServiceId = '';
+  let pcDate = '';
+
+  beforeAll(async () => {
+    const tenant = await seedTenant('prechart');
+    pcTenantId = tenant.id;
+    pcDate = addDaysToDate(getBrazilDateParts().date, 9);
+
+    await prisma.availabilityWindow.createMany({
+      data: Array.from({ length: 7 }, (_, dayOfWeek) => ({
+        tenantId: pcTenantId,
+        dayOfWeek,
+        startMinutes: 480,
+        endMinutes: 1080,
+      })),
+    });
+    const [contact, plain, doc] = await Promise.all([
+      prisma.contact.create({
+        data: {
+          tenantId: pcTenantId,
+          name: 'Bruno Lima',
+          phone: `5512${parseInt(runId.slice(0, 8), 16)}`,
+        },
+      }),
+      prisma.service.create({
+        data: { tenantId: pcTenantId, name: 'Consulta simples', durationMinutes: 30 },
+      }),
+      prisma.service.create({
+        data: {
+          tenantId: pcTenantId,
+          name: 'Avaliação com documentação',
+          durationMinutes: 30,
+          requiresDocument: true,
+        },
+      }),
+    ]);
+    pcContactId = contact.id;
+    plainServiceId = plain.id;
+    docServiceId = doc.id;
+    pcConversationId = (
+      await prisma.conversation.create({
+        data: { tenantId: pcTenantId, contactId: contact.id, status: 'OPEN' },
+      })
+    ).id;
+  });
+
+  it('motivo/observações fluem para o agendamento e o pré-prontuário nasce PENDING_REVIEW', async () => {
+    const json = JSON.parse(
+      await executeAgentTool(
+        pcTenantId,
+        'book_appointment',
+        {
+          date: pcDate,
+          time: '08:00',
+          service: 'consulta',
+          motivo: 'Dor no dente há dois dias',
+          observacoes: 'Prefere horários de manhã',
+        },
+        { conversationId: pcConversationId, contactId: pcContactId, contactName: 'Bruno Lima' },
+      ),
+    ) as { sucesso: boolean; horario: string };
+    expect(json.sucesso).toBe(true);
+    expect(json.horario).toBe('08:00');
+
+    const appointment = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId: pcTenantId, date: pcDate, startMinutes: 480 },
+    });
+    expect(appointment.clientReason).toBe('Dor no dente há dois dias');
+    expect(appointment.clientObservations).toBe('Prefere horários de manhã');
+
+    const view = await getPreChartView(pcTenantId, appointment.id);
+    expect(view?.status).toBe('PENDING_REVIEW');
+    expect(view?.missingFields).toEqual([]);
+    expect(view?.reason).toBe('Dor no dente há dois dias');
+    expect(view?.clientObservations).toBe('Prefere horários de manhã');
+  });
+
+  it('CPF válido em serviço que exige documento → dígitos no CONTATO (fonte única) + nada pendente', async () => {
+    const json = JSON.parse(
+      await executeAgentTool(
+        pcTenantId,
+        'book_appointment',
+        { date: pcDate, time: '08:30', service: 'avaliação', cpf: '111.444.777-35' },
+        { contactId: pcContactId },
+      ),
+    ) as { sucesso: boolean; cpf?: string };
+    expect(json.sucesso).toBe(true);
+    expect(json.cpf).toBeUndefined(); // válido → nenhum aviso ao LLM
+
+    const contact = await prisma.contact.findUniqueOrThrow({ where: { id: pcContactId } });
+    expect(contact.document).toBe('11144477735'); // só dígitos (LGPD: nunca máscara)
+
+    const appointment = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId: pcTenantId, date: pcDate, startMinutes: 510 },
+    });
+    const view = await getPreChartView(pcTenantId, appointment.id);
+    expect(view?.status).toBe('PENDING_REVIEW');
+    expect(view?.missingFields).toEqual([]);
+  });
+
+  it('CPF INVÁLIDO → nada é salvo, a reserva segue e o LLM é avisado (prechart fica DRAFT com [cpf])', async () => {
+    const other = await prisma.contact.create({
+      data: {
+        tenantId: pcTenantId,
+        name: 'Carla Souza',
+        phone: `5513${parseInt(runId.slice(0, 8), 16)}`,
+      },
+    });
+    const json = JSON.parse(
+      await executeAgentTool(
+        pcTenantId,
+        'book_appointment',
+        { date: pcDate, time: '09:00', service: 'avaliação', cpf: '123.456.789-00' },
+        { contactId: other.id },
+      ),
+    ) as { sucesso: boolean; cpf?: string };
+    expect(json.sucesso).toBe(true);
+    expect(json.cpf).toContain('não é válido');
+
+    const contact = await prisma.contact.findUniqueOrThrow({ where: { id: other.id } });
+    expect(contact.document).toBeNull(); // inválido nunca persiste
+
+    const appointment = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId: pcTenantId, date: pcDate, startMinutes: 540 },
+    });
+    const view = await getPreChartView(pcTenantId, appointment.id);
+    expect(view?.status).toBe('DRAFT');
+    expect(view?.missingFields).toEqual(['cpf']);
+  });
+
+  it('minimização: CPF em serviço SEM exigência não é armazenado', async () => {
+    const other = await prisma.contact.create({
+      data: {
+        tenantId: pcTenantId,
+        name: 'Diego Alves',
+        phone: `5514${parseInt(runId.slice(0, 8), 16)}`,
+      },
+    });
+    const json = JSON.parse(
+      await executeAgentTool(
+        pcTenantId,
+        'book_appointment',
+        { date: pcDate, time: '09:30', service: 'consulta', cpf: '11144477735' },
+        { contactId: other.id },
+      ),
+    ) as { sucesso: boolean };
+    expect(json.sucesso).toBe(true);
+
+    const contact = await prisma.contact.findUniqueOrThrow({ where: { id: other.id } });
+    expect(contact.document).toBeNull();
+  });
+
+  it('nome mais completo informado na conversa atualiza o contato (o curto não regride)', async () => {
+    const other = await prisma.contact.create({
+      data: { tenantId: pcTenantId, name: 'Ana', phone: `5515${parseInt(runId.slice(0, 8), 16)}` },
+    });
+    await executeAgentTool(
+      pcTenantId,
+      'book_appointment',
+      { date: pcDate, time: '10:00', service: 'consulta', client_name: 'Ana Souza Silva' },
+      { contactId: other.id, contactName: 'Ana' },
+    );
+    const contact = await prisma.contact.findUniqueOrThrow({ where: { id: other.id } });
+    expect(contact.name).toBe('Ana Souza Silva');
   });
 });
 
@@ -453,5 +632,120 @@ describe('get_upcoming_appointments / cancel / reschedule (evolução da IA)', (
     expect(
       await prisma.appointment.count({ where: { tenantId, date: bookDate, startMinutes: 480 } }),
     ).toBe(before);
+  });
+});
+
+describe('avaliação pós-agendamento (só nasce com a confirmação REAL)', () => {
+  let confirmTenantId = '';
+  let confirmContactId = '';
+  let confirmConversationId = '';
+  let confirmDate = '';
+
+  beforeAll(async () => {
+    const tenant = await seedTenant('confirm');
+    confirmTenantId = tenant.id;
+    confirmDate = addDaysToDate(getBrazilDateParts().date, 8);
+
+    const contact = await prisma.contact.create({
+      data: {
+        tenantId: tenant.id,
+        name: 'Cliente Confirma',
+        phone: `5521${parseInt(runId.slice(0, 8), 16)}`,
+      },
+    });
+    confirmContactId = contact.id;
+    const conversation = await prisma.conversation.create({
+      data: { tenantId: tenant.id, contactId: contact.id, status: 'OPEN' },
+    });
+    confirmConversationId = conversation.id;
+    // Catálogo do tenant (a tool resolve o serviço por NOME: 'consulta').
+    await prisma.service.create({
+      data: { tenantId: tenant.id, name: 'Consulta', durationMinutes: 30 },
+    });
+    await prisma.availabilityWindow.createMany({
+      data: ALL_DAYS_WINDOWS.map((window) => ({ tenantId: tenant.id, ...window })),
+    });
+    // Empresa exige confirmação → agendamento da IA nasce PENDING.
+    await prisma.agendaSettings.create({
+      data: { tenantId: tenant.id, requireClientConfirmation: true },
+    });
+  });
+
+  it('nasce CONFIRMADO: convite BOOKING criado na hora (idempotente)', async () => {
+    const json = JSON.parse(
+      await executeAgentTool(
+        tenantId,
+        'book_appointment',
+        { date: bookDate, time: '08:30', service: 'corte' },
+        { conversationId, contactId, contactName: 'Ana Cliente' },
+      ),
+    ) as { sucesso: boolean; status: string };
+    expect(json.sucesso).toBe(true);
+    expect(json.status).toBe('CONFIRMADO');
+
+    // 08:30 já teve reservas CANCELLADAS em testes anteriores — a linha
+    // deste teste é a mais recente.
+    const appointment = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId, date: bookDate, startMinutes: 510 },
+      orderBy: { createdAt: 'desc' },
+    });
+    const invite = await prisma.evaluationInvite.findFirstOrThrow({
+      where: { tenantId, appointmentId: appointment.id, type: 'BOOKING' },
+    });
+    expect(invite.dedupeKey).toBe(`appt:${appointment.id}:booking`);
+  });
+
+  it('nasce PENDING (empresa exige confirmação): NENHUM convite antes de confirmar', async () => {
+    const json = JSON.parse(
+      await executeAgentTool(
+        confirmTenantId,
+        'book_appointment',
+        { date: confirmDate, time: '08:00', service: 'consulta' },
+        {
+          conversationId: confirmConversationId,
+          contactId: confirmContactId,
+          contactName: 'Cliente Confirma',
+        },
+      ),
+    ) as { sucesso: boolean; status: string; nao_solicite_avaliacao?: boolean };
+    expect(json.sucesso).toBe(true);
+    expect(json.status).toBe('PENDENTE');
+    expect(json.nao_solicite_avaliacao).toBe(true);
+
+    const appointment = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId: confirmTenantId, date: confirmDate, startMinutes: 480 },
+    });
+    expect(appointment.status).toBe('PENDING');
+    const invite = await prisma.evaluationInvite.findFirst({
+      where: { tenantId: confirmTenantId, appointmentId: appointment.id, type: 'BOOKING' },
+    });
+    expect(invite).toBeNull();
+  });
+
+  it('transição PENDING→CONFIRMED: convite BOOKING nasce só aqui (e nunca duplica)', async () => {
+    const appointment = await prisma.appointment.findFirstOrThrow({
+      where: { tenantId: confirmTenantId, date: confirmDate, startMinutes: 480 },
+    });
+
+    const result = await updateAppointmentStatus(confirmTenantId, appointment.id, 'CONFIRMED', {
+      actorSource: 'Painel',
+    });
+    expect(result).toEqual({ ok: true, changed: true, status: 'CONFIRMED' });
+
+    let invites = await prisma.evaluationInvite.findMany({
+      where: { tenantId: confirmTenantId, appointmentId: appointment.id, type: 'BOOKING' },
+    });
+    expect(invites).toHaveLength(1);
+    expect(invites[0]?.conversationId).toBe(confirmConversationId);
+
+    // Evento repetido (mesma transição já feita / replay): sem duplicar.
+    const again = await updateAppointmentStatus(confirmTenantId, appointment.id, 'CONFIRMED', {
+      actorSource: 'Painel',
+    });
+    expect(again).toEqual({ ok: true, changed: false, status: 'CONFIRMED' });
+    invites = await prisma.evaluationInvite.findMany({
+      where: { tenantId: confirmTenantId, appointmentId: appointment.id, type: 'BOOKING' },
+    });
+    expect(invites).toHaveLength(1);
   });
 });

@@ -25,9 +25,11 @@
 import { prisma } from '@smartatende/database';
 
 import { runAgentTurn, type AgentTurnResult } from '@/lib/ai/agent-core';
+import type { CompanyProfile } from '@/lib/ai/prompt';
 import { resolveTenantCommand } from '@/lib/ai/agent-commands';
 import { getOrCreateDefaultAgent, logAiUsage, normalizeResponseLength } from '@/lib/ai/agent-store';
 import { buildAgentToolSet, hasAgentKnowledge } from '@/lib/ai/agent-tools';
+import { getCompanyProfile } from '@/lib/company-config-core';
 import { captureRatingAnswer } from '@/lib/evaluations/capture-rating';
 import { evaluationAskText, findUnsentInvites, markInviteSent } from '@/lib/evaluations/eval-core';
 import {
@@ -466,6 +468,15 @@ export async function processWhatsAppReply(
       })
     : undefined;
 
+  // Perfil da empresa (configuração obrigatória) — melhor esforço: falha
+  // de leitura nunca derruba o turno; o prompt antigo permanece válido.
+  let companyProfile: CompanyProfile | null = null;
+  try {
+    companyProfile = await getCompanyProfile(channel.tenantId);
+  } catch (error) {
+    console.warn('[whatsapp] falha ao ler perfil da empresa:', error);
+  }
+
   const result = await runAgentTurn({
     agent: { ...agent, responseLength: normalizeResponseLength(agent.responseLength) },
     tenantName: channel.tenantName,
@@ -474,6 +485,7 @@ export async function processWhatsAppReply(
     ...(memoryBlock ? { memoryBlock } : {}),
     handoff: true,
     companyDataUnavailable: !hasKnowledge,
+    ...(companyProfile ? { companyProfile } : {}),
   });
 
   // 12. Handoff pedido pelo LLM ([HANDOFF]): texto limpo (ou a mensagem

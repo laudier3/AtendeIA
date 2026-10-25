@@ -12,6 +12,7 @@ import {
 } from '@/lib/ai/chat';
 import { runAgentTurn } from '@/lib/ai/agent-core';
 import { buildAgentToolSet, hasAgentKnowledge } from '@/lib/ai/agent-tools';
+import { getCompanyProfile } from '@/lib/company-config-core';
 import { FixedWindowRateLimitError, enforceFixedWindowRateLimit } from '@/lib/rate-limit';
 import { hasActiveSubscription } from '@/lib/subscription';
 
@@ -83,12 +84,20 @@ export async function POST(request: Request): Promise<Response> {
   const hasKnowledge = await hasAgentKnowledge(user.tenant.id);
   const tools = hasKnowledge ? buildAgentToolSet(user.tenant.id) : undefined;
 
+  // Perfil da empresa (configuração obrigatória) — mesmo fluxo do
+  // atendimento do WhatsApp (melhor esforço: nunca derruba o turno).
+  const companyProfile = await getCompanyProfile(user.tenant.id).catch((error) => {
+    console.warn('[painel] falha ao ler perfil da empresa:', error);
+    return null;
+  });
+
   const result = await runAgentTurn({
     agent: { ...agent, responseLength: normalizeResponseLength(agent.responseLength) },
     tenantName: user.tenant.name,
     history: parsed.data.messages,
     ...(tools ? { tools } : {}),
     companyDataUnavailable: !hasKnowledge,
+    ...(companyProfile ? { companyProfile } : {}),
   });
 
   const persisted = await appendChatMessages(

@@ -58,6 +58,8 @@ export type AppointmentMinAggregateOutputType = {
   origin: $Enums.AppointmentOrigin | null
   clientPhone: string | null
   notes: string | null
+  clientReason: string | null
+  clientObservations: string | null
   internalNotes: string | null
   createdById: string | null
   canceledAt: Date | null
@@ -80,6 +82,8 @@ export type AppointmentMaxAggregateOutputType = {
   origin: $Enums.AppointmentOrigin | null
   clientPhone: string | null
   notes: string | null
+  clientReason: string | null
+  clientObservations: string | null
   internalNotes: string | null
   createdById: string | null
   canceledAt: Date | null
@@ -102,6 +106,8 @@ export type AppointmentCountAggregateOutputType = {
   origin: number
   clientPhone: number
   notes: number
+  clientReason: number
+  clientObservations: number
   internalNotes: number
   createdById: number
   canceledAt: number
@@ -136,6 +142,8 @@ export type AppointmentMinAggregateInputType = {
   origin?: true
   clientPhone?: true
   notes?: true
+  clientReason?: true
+  clientObservations?: true
   internalNotes?: true
   createdById?: true
   canceledAt?: true
@@ -158,6 +166,8 @@ export type AppointmentMaxAggregateInputType = {
   origin?: true
   clientPhone?: true
   notes?: true
+  clientReason?: true
+  clientObservations?: true
   internalNotes?: true
   createdById?: true
   canceledAt?: true
@@ -180,6 +190,8 @@ export type AppointmentCountAggregateInputType = {
   origin?: true
   clientPhone?: true
   notes?: true
+  clientReason?: true
+  clientObservations?: true
   internalNotes?: true
   createdById?: true
   canceledAt?: true
@@ -289,6 +301,8 @@ export type AppointmentGroupByOutputType = {
   origin: $Enums.AppointmentOrigin
   clientPhone: string | null
   notes: string | null
+  clientReason: string | null
+  clientObservations: string | null
   internalNotes: string | null
   createdById: string | null
   canceledAt: Date | null
@@ -334,6 +348,8 @@ export type AppointmentWhereInput = {
   origin?: Prisma.EnumAppointmentOriginFilter<"Appointment"> | $Enums.AppointmentOrigin
   clientPhone?: Prisma.StringNullableFilter<"Appointment"> | string | null
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  clientReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  clientObservations?: Prisma.StringNullableFilter<"Appointment"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"Appointment"> | string | null
   createdById?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   canceledAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
@@ -345,6 +361,7 @@ export type AppointmentWhereInput = {
   conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
   service?: Prisma.XOR<Prisma.ServiceNullableScalarRelationFilter, Prisma.ServiceWhereInput> | null
   professional?: Prisma.XOR<Prisma.ProfessionalNullableScalarRelationFilter, Prisma.ProfessionalWhereInput> | null
+  preChart?: Prisma.XOR<Prisma.PreChartNullableScalarRelationFilter, Prisma.PreChartWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   canceledBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   notifications?: Prisma.NotificationListRelationFilter
@@ -367,6 +384,8 @@ export type AppointmentOrderByWithRelationInput = {
   origin?: Prisma.SortOrder
   clientPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientObservations?: Prisma.SortOrderInput | Prisma.SortOrder
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   canceledAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -378,6 +397,7 @@ export type AppointmentOrderByWithRelationInput = {
   conversation?: Prisma.ConversationOrderByWithRelationInput
   service?: Prisma.ServiceOrderByWithRelationInput
   professional?: Prisma.ProfessionalOrderByWithRelationInput
+  preChart?: Prisma.PreChartOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   canceledBy?: Prisma.UserOrderByWithRelationInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
@@ -403,6 +423,8 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   origin?: Prisma.EnumAppointmentOriginFilter<"Appointment"> | $Enums.AppointmentOrigin
   clientPhone?: Prisma.StringNullableFilter<"Appointment"> | string | null
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  clientReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  clientObservations?: Prisma.StringNullableFilter<"Appointment"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"Appointment"> | string | null
   createdById?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   canceledAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
@@ -414,6 +436,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
   service?: Prisma.XOR<Prisma.ServiceNullableScalarRelationFilter, Prisma.ServiceWhereInput> | null
   professional?: Prisma.XOR<Prisma.ProfessionalNullableScalarRelationFilter, Prisma.ProfessionalWhereInput> | null
+  preChart?: Prisma.XOR<Prisma.PreChartNullableScalarRelationFilter, Prisma.PreChartWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   canceledBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   notifications?: Prisma.NotificationListRelationFilter
@@ -436,6 +459,8 @@ export type AppointmentOrderByWithAggregationInput = {
   origin?: Prisma.SortOrder
   clientPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientObservations?: Prisma.SortOrderInput | Prisma.SortOrder
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   canceledAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -466,6 +491,8 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   origin?: Prisma.EnumAppointmentOriginWithAggregatesFilter<"Appointment"> | $Enums.AppointmentOrigin
   clientPhone?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
+  clientReason?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
+  clientObservations?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
   internalNotes?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
   createdById?: Prisma.UuidNullableWithAggregatesFilter<"Appointment"> | string | null
   canceledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Appointment"> | Date | string | null
@@ -483,6 +510,8 @@ export type AppointmentCreateInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -492,6 +521,7 @@ export type AppointmentCreateInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -514,12 +544,15 @@ export type AppointmentUncheckedCreateInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -535,6 +568,8 @@ export type AppointmentUpdateInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -544,6 +579,7 @@ export type AppointmentUpdateInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -566,12 +602,15 @@ export type AppointmentUncheckedUpdateInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -592,6 +631,8 @@ export type AppointmentCreateManyInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
@@ -609,6 +650,8 @@ export type AppointmentUpdateManyMutationInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -629,6 +672,8 @@ export type AppointmentUncheckedUpdateManyInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -671,6 +716,8 @@ export type AppointmentCountOrderByAggregateInput = {
   origin?: Prisma.SortOrder
   clientPhone?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  clientReason?: Prisma.SortOrder
+  clientObservations?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   canceledAt?: Prisma.SortOrder
@@ -698,6 +745,8 @@ export type AppointmentMaxOrderByAggregateInput = {
   origin?: Prisma.SortOrder
   clientPhone?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  clientReason?: Prisma.SortOrder
+  clientObservations?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   canceledAt?: Prisma.SortOrder
@@ -720,6 +769,8 @@ export type AppointmentMinOrderByAggregateInput = {
   origin?: Prisma.SortOrder
   clientPhone?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  clientReason?: Prisma.SortOrder
+  clientObservations?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   canceledAt?: Prisma.SortOrder
@@ -1081,6 +1132,20 @@ export type EnumAppointmentOriginFieldUpdateOperationsInput = {
   set?: $Enums.AppointmentOrigin
 }
 
+export type AppointmentCreateNestedOneWithoutPreChartInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutPreChartInput, Prisma.AppointmentUncheckedCreateWithoutPreChartInput>
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutPreChartInput
+  connect?: Prisma.AppointmentWhereUniqueInput
+}
+
+export type AppointmentUpdateOneRequiredWithoutPreChartNestedInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutPreChartInput, Prisma.AppointmentUncheckedCreateWithoutPreChartInput>
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutPreChartInput
+  upsert?: Prisma.AppointmentUpsertWithoutPreChartInput
+  connect?: Prisma.AppointmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AppointmentUpdateToOneWithWhereWithoutPreChartInput, Prisma.AppointmentUpdateWithoutPreChartInput>, Prisma.AppointmentUncheckedUpdateWithoutPreChartInput>
+}
+
 export type AppointmentCreateNestedOneWithoutNotificationsInput = {
   create?: Prisma.XOR<Prisma.AppointmentCreateWithoutNotificationsInput, Prisma.AppointmentUncheckedCreateWithoutNotificationsInput>
   connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutNotificationsInput
@@ -1106,6 +1171,8 @@ export type AppointmentCreateWithoutTenantInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1114,6 +1181,7 @@ export type AppointmentCreateWithoutTenantInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -1135,12 +1203,15 @@ export type AppointmentUncheckedCreateWithoutTenantInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1190,6 +1261,8 @@ export type AppointmentScalarWhereInput = {
   origin?: Prisma.EnumAppointmentOriginFilter<"Appointment"> | $Enums.AppointmentOrigin
   clientPhone?: Prisma.StringNullableFilter<"Appointment"> | string | null
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  clientReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  clientObservations?: Prisma.StringNullableFilter<"Appointment"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"Appointment"> | string | null
   createdById?: Prisma.UuidNullableFilter<"Appointment"> | string | null
   canceledAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
@@ -1207,6 +1280,8 @@ export type AppointmentCreateWithoutCreatedByInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1216,6 +1291,7 @@ export type AppointmentCreateWithoutCreatedByInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryCreateNestedManyWithoutAppointmentInput
@@ -1237,11 +1313,14 @@ export type AppointmentUncheckedCreateWithoutCreatedByInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1267,6 +1346,8 @@ export type AppointmentCreateWithoutCanceledByInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1276,6 +1357,7 @@ export type AppointmentCreateWithoutCanceledByInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryCreateNestedManyWithoutAppointmentInput
@@ -1297,11 +1379,14 @@ export type AppointmentUncheckedCreateWithoutCanceledByInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1359,6 +1444,8 @@ export type AppointmentCreateWithoutContactInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1367,6 +1454,7 @@ export type AppointmentCreateWithoutContactInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -1388,12 +1476,15 @@ export type AppointmentUncheckedCreateWithoutContactInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1435,6 +1526,8 @@ export type AppointmentCreateWithoutConversationInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1443,6 +1536,7 @@ export type AppointmentCreateWithoutConversationInput = {
   contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -1464,12 +1558,15 @@ export type AppointmentUncheckedCreateWithoutConversationInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1511,6 +1608,8 @@ export type AppointmentCreateWithoutProfessionalInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1519,6 +1618,7 @@ export type AppointmentCreateWithoutProfessionalInput = {
   contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -1540,12 +1640,15 @@ export type AppointmentUncheckedCreateWithoutProfessionalInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1587,6 +1690,8 @@ export type AppointmentCreateWithoutServiceInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1595,6 +1700,7 @@ export type AppointmentCreateWithoutServiceInput = {
   contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -1616,12 +1722,15 @@ export type AppointmentUncheckedCreateWithoutServiceInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1663,6 +1772,8 @@ export type AppointmentCreateWithoutEvaluationsInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1672,6 +1783,7 @@ export type AppointmentCreateWithoutEvaluationsInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -1693,12 +1805,15 @@ export type AppointmentUncheckedCreateWithoutEvaluationsInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1729,6 +1844,8 @@ export type AppointmentUpdateWithoutEvaluationsInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1738,6 +1855,7 @@ export type AppointmentUpdateWithoutEvaluationsInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -1759,12 +1877,15 @@ export type AppointmentUncheckedUpdateWithoutEvaluationsInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -1779,6 +1900,8 @@ export type AppointmentCreateWithoutEvaluationInvitesInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1788,6 +1911,7 @@ export type AppointmentCreateWithoutEvaluationInvitesInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -1809,12 +1933,15 @@ export type AppointmentUncheckedCreateWithoutEvaluationInvitesInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1845,6 +1972,8 @@ export type AppointmentUpdateWithoutEvaluationInvitesInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1854,6 +1983,7 @@ export type AppointmentUpdateWithoutEvaluationInvitesInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -1875,12 +2005,15 @@ export type AppointmentUncheckedUpdateWithoutEvaluationInvitesInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -1895,6 +2028,8 @@ export type AppointmentCreateWithoutHistoryInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -1904,6 +2039,7 @@ export type AppointmentCreateWithoutHistoryInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
@@ -1925,12 +2061,15 @@ export type AppointmentUncheckedCreateWithoutHistoryInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutAppointmentInput
@@ -1961,6 +2100,8 @@ export type AppointmentUpdateWithoutHistoryInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1970,6 +2111,7 @@ export type AppointmentUpdateWithoutHistoryInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -1991,6 +2133,136 @@ export type AppointmentUncheckedUpdateWithoutHistoryInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutAppointmentNestedInput
+}
+
+export type AppointmentCreateWithoutPreChartInput = {
+  id?: string
+  date: string
+  startMinutes: number
+  durationMinutes?: number
+  status?: $Enums.AppointmentStatus
+  origin?: $Enums.AppointmentOrigin
+  clientPhone?: string | null
+  notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
+  internalNotes?: string | null
+  canceledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutAppointmentsInput
+  contact?: Prisma.ContactCreateNestedOneWithoutAppointmentsInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
+  service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
+  professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
+  canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
+  history?: Prisma.AppointmentHistoryCreateNestedManyWithoutAppointmentInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutAppointmentInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutAppointmentInput
+}
+
+export type AppointmentUncheckedCreateWithoutPreChartInput = {
+  id?: string
+  tenantId: string
+  contactId?: string | null
+  conversationId?: string | null
+  serviceId?: string | null
+  professionalId?: string | null
+  date: string
+  startMinutes: number
+  durationMinutes?: number
+  status?: $Enums.AppointmentStatus
+  origin?: $Enums.AppointmentOrigin
+  clientPhone?: string | null
+  notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
+  internalNotes?: string | null
+  createdById?: string | null
+  canceledAt?: Date | string | null
+  canceledById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
+  history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutAppointmentInput
+}
+
+export type AppointmentCreateOrConnectWithoutPreChartInput = {
+  where: Prisma.AppointmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AppointmentCreateWithoutPreChartInput, Prisma.AppointmentUncheckedCreateWithoutPreChartInput>
+}
+
+export type AppointmentUpsertWithoutPreChartInput = {
+  update: Prisma.XOR<Prisma.AppointmentUpdateWithoutPreChartInput, Prisma.AppointmentUncheckedUpdateWithoutPreChartInput>
+  create: Prisma.XOR<Prisma.AppointmentCreateWithoutPreChartInput, Prisma.AppointmentUncheckedCreateWithoutPreChartInput>
+  where?: Prisma.AppointmentWhereInput
+}
+
+export type AppointmentUpdateToOneWithWhereWithoutPreChartInput = {
+  where?: Prisma.AppointmentWhereInput
+  data: Prisma.XOR<Prisma.AppointmentUpdateWithoutPreChartInput, Prisma.AppointmentUncheckedUpdateWithoutPreChartInput>
+}
+
+export type AppointmentUpdateWithoutPreChartInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.StringFieldUpdateOperationsInput | string
+  startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
+  origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
+  clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutAppointmentsNestedInput
+  contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
+  service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
+  professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
+  canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
+  history?: Prisma.AppointmentHistoryUpdateManyWithoutAppointmentNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutAppointmentNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutAppointmentNestedInput
+}
+
+export type AppointmentUncheckedUpdateWithoutPreChartInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  professionalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.StringFieldUpdateOperationsInput | string
+  startMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
+  origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
+  clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1998,6 +2270,7 @@ export type AppointmentUncheckedUpdateWithoutHistoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
+  history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutAppointmentNestedInput
 }
@@ -2011,6 +2284,8 @@ export type AppointmentCreateWithoutNotificationsInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   createdAt?: Date | string
@@ -2020,6 +2295,7 @@ export type AppointmentCreateWithoutNotificationsInput = {
   conversation?: Prisma.ConversationCreateNestedOneWithoutAppointmentsInput
   service?: Prisma.ServiceCreateNestedOneWithoutAppointmentsInput
   professional?: Prisma.ProfessionalCreateNestedOneWithoutAppointmentsInput
+  preChart?: Prisma.PreChartCreateNestedOneWithoutAppointmentInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedAppointmentsInput
   canceledBy?: Prisma.UserCreateNestedOneWithoutCanceledAppointmentsInput
   history?: Prisma.AppointmentHistoryCreateNestedManyWithoutAppointmentInput
@@ -2041,12 +2317,15 @@ export type AppointmentUncheckedCreateWithoutNotificationsInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  preChart?: Prisma.PreChartUncheckedCreateNestedOneWithoutAppointmentInput
   history?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutAppointmentInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutAppointmentInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutAppointmentInput
@@ -2077,6 +2356,8 @@ export type AppointmentUpdateWithoutNotificationsInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2086,6 +2367,7 @@ export type AppointmentUpdateWithoutNotificationsInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   history?: Prisma.AppointmentHistoryUpdateManyWithoutAppointmentNestedInput
@@ -2107,12 +2389,15 @@ export type AppointmentUncheckedUpdateWithoutNotificationsInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -2131,6 +2416,8 @@ export type AppointmentCreateManyTenantInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
@@ -2148,6 +2435,8 @@ export type AppointmentUpdateWithoutTenantInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2156,6 +2445,7 @@ export type AppointmentUpdateWithoutTenantInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -2177,12 +2467,15 @@ export type AppointmentUncheckedUpdateWithoutTenantInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -2202,6 +2495,8 @@ export type AppointmentUncheckedUpdateManyWithoutTenantInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2224,6 +2519,8 @@ export type AppointmentCreateManyCreatedByInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   canceledAt?: Date | string | null
   canceledById?: string | null
@@ -2245,6 +2542,8 @@ export type AppointmentCreateManyCanceledByInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
@@ -2261,6 +2560,8 @@ export type AppointmentUpdateWithoutCreatedByInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2270,6 +2571,7 @@ export type AppointmentUpdateWithoutCreatedByInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUpdateManyWithoutAppointmentNestedInput
@@ -2291,11 +2593,14 @@ export type AppointmentUncheckedUpdateWithoutCreatedByInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -2316,6 +2621,8 @@ export type AppointmentUncheckedUpdateManyWithoutCreatedByInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2332,6 +2639,8 @@ export type AppointmentUpdateWithoutCanceledByInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2341,6 +2650,7 @@ export type AppointmentUpdateWithoutCanceledByInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUpdateManyWithoutAppointmentNestedInput
@@ -2362,11 +2672,14 @@ export type AppointmentUncheckedUpdateWithoutCanceledByInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -2387,6 +2700,8 @@ export type AppointmentUncheckedUpdateManyWithoutCanceledByInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2407,6 +2722,8 @@ export type AppointmentCreateManyContactInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
@@ -2424,6 +2741,8 @@ export type AppointmentUpdateWithoutContactInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2432,6 +2751,7 @@ export type AppointmentUpdateWithoutContactInput = {
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -2453,12 +2773,15 @@ export type AppointmentUncheckedUpdateWithoutContactInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -2478,6 +2801,8 @@ export type AppointmentUncheckedUpdateManyWithoutContactInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2499,6 +2824,8 @@ export type AppointmentCreateManyConversationInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
@@ -2516,6 +2843,8 @@ export type AppointmentUpdateWithoutConversationInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2524,6 +2853,7 @@ export type AppointmentUpdateWithoutConversationInput = {
   contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -2545,12 +2875,15 @@ export type AppointmentUncheckedUpdateWithoutConversationInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -2570,6 +2903,8 @@ export type AppointmentUncheckedUpdateManyWithoutConversationInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2591,6 +2926,8 @@ export type AppointmentCreateManyProfessionalInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
@@ -2608,6 +2945,8 @@ export type AppointmentUpdateWithoutProfessionalInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2616,6 +2955,7 @@ export type AppointmentUpdateWithoutProfessionalInput = {
   contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   service?: Prisma.ServiceUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -2637,12 +2977,15 @@ export type AppointmentUncheckedUpdateWithoutProfessionalInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -2662,6 +3005,8 @@ export type AppointmentUncheckedUpdateManyWithoutProfessionalInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2683,6 +3028,8 @@ export type AppointmentCreateManyServiceInput = {
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
   notes?: string | null
+  clientReason?: string | null
+  clientObservations?: string | null
   internalNotes?: string | null
   createdById?: string | null
   canceledAt?: Date | string | null
@@ -2700,6 +3047,8 @@ export type AppointmentUpdateWithoutServiceInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2708,6 +3057,7 @@ export type AppointmentUpdateWithoutServiceInput = {
   contact?: Prisma.ContactUpdateOneWithoutAppointmentsNestedInput
   conversation?: Prisma.ConversationUpdateOneWithoutAppointmentsNestedInput
   professional?: Prisma.ProfessionalUpdateOneWithoutAppointmentsNestedInput
+  preChart?: Prisma.PreChartUpdateOneWithoutAppointmentNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedAppointmentsNestedInput
   canceledBy?: Prisma.UserUpdateOneWithoutCanceledAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
@@ -2729,12 +3079,15 @@ export type AppointmentUncheckedUpdateWithoutServiceInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   canceledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preChart?: Prisma.PreChartUncheckedUpdateOneWithoutAppointmentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
   history?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutAppointmentNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -2754,6 +3107,8 @@ export type AppointmentUncheckedUpdateManyWithoutServiceInput = {
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2834,6 +3189,8 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   origin?: boolean
   clientPhone?: boolean
   notes?: boolean
+  clientReason?: boolean
+  clientObservations?: boolean
   internalNotes?: boolean
   createdById?: boolean
   canceledAt?: boolean
@@ -2845,6 +3202,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   conversation?: boolean | Prisma.Appointment$conversationArgs<ExtArgs>
   service?: boolean | Prisma.Appointment$serviceArgs<ExtArgs>
   professional?: boolean | Prisma.Appointment$professionalArgs<ExtArgs>
+  preChart?: boolean | Prisma.Appointment$preChartArgs<ExtArgs>
   createdBy?: boolean | Prisma.Appointment$createdByArgs<ExtArgs>
   canceledBy?: boolean | Prisma.Appointment$canceledByArgs<ExtArgs>
   notifications?: boolean | Prisma.Appointment$notificationsArgs<ExtArgs>
@@ -2868,6 +3226,8 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   origin?: boolean
   clientPhone?: boolean
   notes?: boolean
+  clientReason?: boolean
+  clientObservations?: boolean
   internalNotes?: boolean
   createdById?: boolean
   canceledAt?: boolean
@@ -2897,6 +3257,8 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   origin?: boolean
   clientPhone?: boolean
   notes?: boolean
+  clientReason?: boolean
+  clientObservations?: boolean
   internalNotes?: boolean
   createdById?: boolean
   canceledAt?: boolean
@@ -2926,6 +3288,8 @@ export type AppointmentSelectScalar = {
   origin?: boolean
   clientPhone?: boolean
   notes?: boolean
+  clientReason?: boolean
+  clientObservations?: boolean
   internalNotes?: boolean
   createdById?: boolean
   canceledAt?: boolean
@@ -2934,13 +3298,14 @@ export type AppointmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "conversationId" | "serviceId" | "professionalId" | "date" | "startMinutes" | "durationMinutes" | "status" | "origin" | "clientPhone" | "notes" | "internalNotes" | "createdById" | "canceledAt" | "canceledById" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "conversationId" | "serviceId" | "professionalId" | "date" | "startMinutes" | "durationMinutes" | "status" | "origin" | "clientPhone" | "notes" | "clientReason" | "clientObservations" | "internalNotes" | "createdById" | "canceledAt" | "canceledById" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.Appointment$contactArgs<ExtArgs>
   conversation?: boolean | Prisma.Appointment$conversationArgs<ExtArgs>
   service?: boolean | Prisma.Appointment$serviceArgs<ExtArgs>
   professional?: boolean | Prisma.Appointment$professionalArgs<ExtArgs>
+  preChart?: boolean | Prisma.Appointment$preChartArgs<ExtArgs>
   createdBy?: boolean | Prisma.Appointment$createdByArgs<ExtArgs>
   canceledBy?: boolean | Prisma.Appointment$canceledByArgs<ExtArgs>
   notifications?: boolean | Prisma.Appointment$notificationsArgs<ExtArgs>
@@ -2976,6 +3341,10 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     conversation: Prisma.$ConversationPayload<ExtArgs> | null
     service: Prisma.$ServicePayload<ExtArgs> | null
     professional: Prisma.$ProfessionalPayload<ExtArgs> | null
+    /**
+     * Pré-prontuário 1:1 deste agendamento (só para agendamentos da IA).
+     */
+    preChart: Prisma.$PreChartPayload<ExtArgs> | null
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     canceledBy: Prisma.$UserPayload<ExtArgs> | null
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
@@ -3007,6 +3376,16 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * Nome do cliente/serviço em texto livre para exibição.
      */
     notes: string | null
+    /**
+     * Motivo do atendimento (pré-prontuário) — coletado pela IA com o
+     * cliente. Fonte única junto com clientObservations: o PreChart não
+     * duplica estes textos.
+     */
+    clientReason: string | null
+    /**
+     * Observações iniciais do cliente (pré-prontuário).
+     */
+    clientObservations: string | null
     /**
      * Observações INTERNAS do atendimento (nunca exibidas à IA/cliente).
      */
@@ -3415,6 +3794,7 @@ export interface Prisma__AppointmentClient<T, Null = never, ExtArgs extends runt
   conversation<T extends Prisma.Appointment$conversationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$conversationArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   service<T extends Prisma.Appointment$serviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$serviceArgs<ExtArgs>>): Prisma.Prisma__ServiceClient<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   professional<T extends Prisma.Appointment$professionalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$professionalArgs<ExtArgs>>): Prisma.Prisma__ProfessionalClient<runtime.Types.Result.GetResult<Prisma.$ProfessionalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  preChart<T extends Prisma.Appointment$preChartArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$preChartArgs<ExtArgs>>): Prisma.Prisma__PreChartClient<runtime.Types.Result.GetResult<Prisma.$PreChartPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.Appointment$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   canceledBy<T extends Prisma.Appointment$canceledByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$canceledByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   notifications<T extends Prisma.Appointment$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3463,6 +3843,8 @@ export interface AppointmentFieldRefs {
   readonly origin: Prisma.FieldRef<"Appointment", 'AppointmentOrigin'>
   readonly clientPhone: Prisma.FieldRef<"Appointment", 'String'>
   readonly notes: Prisma.FieldRef<"Appointment", 'String'>
+  readonly clientReason: Prisma.FieldRef<"Appointment", 'String'>
+  readonly clientObservations: Prisma.FieldRef<"Appointment", 'String'>
   readonly internalNotes: Prisma.FieldRef<"Appointment", 'String'>
   readonly createdById: Prisma.FieldRef<"Appointment", 'String'>
   readonly canceledAt: Prisma.FieldRef<"Appointment", 'DateTime'>
@@ -3943,6 +4325,25 @@ export type Appointment$professionalArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.ProfessionalInclude<ExtArgs> | null
   where?: Prisma.ProfessionalWhereInput
+}
+
+/**
+ * Appointment.preChart
+ */
+export type Appointment$preChartArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PreChart
+   */
+  select?: Prisma.PreChartSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PreChart
+   */
+  omit?: Prisma.PreChartOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PreChartInclude<ExtArgs> | null
+  where?: Prisma.PreChartWhereInput
 }
 
 /**

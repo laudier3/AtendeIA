@@ -219,6 +219,60 @@ async function seedDemoAgentKnowledge(tenantId: string): Promise<void> {
   );
 }
 
+/**
+ * Configuração obrigatória da empresa COMPLETA para os tenants de dev/e2e
+ * (demo, agenda-e2e, campanhas-e2e): sem ela o modal de configuração abre
+ * sozinho em TODO login do painel e o backdrop/aria-hidden do dialog
+ * quebra os specs (nenhum clique/role funciona). Idempotente e não
+ * destrutiva: cria cada pré-requisito (1 serviço ativo, 1 janela de
+ * agenda, 1 FAQ ativa) SÓ quando o tenant não tem nenhum, e nunca
+ * sobrescreve edição manual (`update: {}`) — tenant novo registrado pelo
+ * /registrar continua nascendo NOT_CONFIGURED, como manda a spec.
+ */
+async function seedE2ECompanyConfig(
+  tenantId: string,
+  userId: string,
+  identity: { segment: string; description: string },
+): Promise<void> {
+  const [services, windows, faqs] = await Promise.all([
+    prisma.service.count({ where: { tenantId, active: true } }),
+    prisma.availabilityWindow.count({ where: { tenantId } }),
+    prisma.faqItem.count({ where: { tenantId, active: true } }),
+  ]);
+  if (services === 0) {
+    await prisma.service.create({
+      data: { tenantId, name: 'Consulta (seed do e2e)', durationMinutes: 30, sortOrder: 0 },
+    });
+  }
+  if (windows === 0) {
+    await prisma.availabilityWindow.create({
+      data: { tenantId, dayOfWeek: 1, startMinutes: 480, endMinutes: 1080 },
+    });
+  }
+  if (faqs === 0) {
+    await prisma.faqItem.create({
+      data: {
+        tenantId,
+        question: 'Quais são os horários de atendimento?',
+        answer: 'Segunda a sexta, das 8h às 18h.',
+        sortOrder: 0,
+      },
+    });
+  }
+  await prisma.companyConfig.upsert({
+    where: { tenantId },
+    update: {},
+    create: {
+      tenantId,
+      status: 'COMPLETE',
+      completedAt: new Date(),
+      segment: identity.segment,
+      description: identity.description,
+      updatedById: userId,
+    },
+  });
+}
+
 const PLANS = [
   {
     code: 'STARTER',
@@ -556,6 +610,19 @@ async function main(): Promise<void> {
     },
   });
 
+  // Configuração obrigatória COMPLETA dos tenants dedicados de e2e (o
+  // modal nunca abre sozinho neles — ver seedE2ECompanyConfig). Os specs
+  // limpam SÓ itens com prefixo próprio, então estes pré-requisitos
+  // mínimos sobrevivem aos beforeEach.
+  await seedE2ECompanyConfig(campaignsE2ETenant.id, campaignsE2EUser.id, {
+    segment: 'Agência de marketing',
+    description: 'Tenant dedicado ao e2e de campanhas de WhatsApp.',
+  });
+  await seedE2ECompanyConfig(agendaE2ETenant.id, agendaE2EUser.id, {
+    segment: 'Odontologia',
+    description: 'Tenant dedicado ao e2e da agenda com profissionais.',
+  });
+
   // Agente de IA padrão da Clínica Demo (spec §9) — usado pelo chat /painel/ia.
   await prisma.aIAgent.upsert({
     where: { id: '00000000-0000-4000-8000-000000000001' },
@@ -575,6 +642,10 @@ async function main(): Promise<void> {
 
   await seedDemoDashboardData(demoTenant.id);
   await seedDemoAgentKnowledge(demoTenant.id);
+  await seedE2ECompanyConfig(demoTenant.id, demoUser.id, {
+    segment: 'Odontologia',
+    description: 'Clínica odontológica fictícia do ambiente de desenvolvimento.',
+  });
 
   console.log('Seed concluído: planos, tenant "demo", usuário OWNER e dados de demonstração.');
 }

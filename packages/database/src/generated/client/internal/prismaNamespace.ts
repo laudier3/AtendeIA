@@ -420,6 +420,7 @@ export const ModelName = {
   Evaluation: 'Evaluation',
   EvaluationInvite: 'EvaluationInvite',
   FaqItem: 'FaqItem',
+  CompanyConfig: 'CompanyConfig',
   SupportFaqItem: 'SupportFaqItem',
   Feedback: 'Feedback',
   AgentKnowledgeItem: 'AgentKnowledgeItem',
@@ -432,6 +433,7 @@ export const ModelName = {
   AppointmentHistory: 'AppointmentHistory',
   AgendaSettings: 'AgendaSettings',
   Appointment: 'Appointment',
+  PreChart: 'PreChart',
   Notification: 'Notification',
   EmailLog: 'EmailLog',
   EmailVerificationToken: 'EmailVerificationToken',
@@ -464,7 +466,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "evolutionInstance" | "webhookEvent" | "aIAgent" | "agentCommand" | "professional" | "service" | "professionalService" | "professionalAccess" | "evaluation" | "evaluationInvite" | "faqItem" | "supportFaqItem" | "feedback" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "professionalBlock" | "tenantBlock" | "appointmentHistory" | "agendaSettings" | "appointment" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
+    modelProps: "tenant" | "plan" | "user" | "userTenant" | "session" | "auditLog" | "contact" | "conversation" | "message" | "payment" | "subscription" | "whatsAppConnection" | "evolutionInstance" | "webhookEvent" | "aIAgent" | "agentCommand" | "professional" | "service" | "professionalService" | "professionalAccess" | "evaluation" | "evaluationInvite" | "faqItem" | "companyConfig" | "supportFaqItem" | "feedback" | "agentKnowledgeItem" | "aiChatConversation" | "aiChatMessage" | "aIUsage" | "availabilityWindow" | "professionalBlock" | "tenantBlock" | "appointmentHistory" | "agendaSettings" | "appointment" | "preChart" | "notification" | "emailLog" | "emailVerificationToken" | "passwordResetToken" | "campaign" | "campaignRecipient" | "marketingOptOut" | "emailUsage" | "site" | "siteOffer" | "affiliate" | "affiliatePixKeyHistory" | "affiliateClick" | "referral" | "affiliateCommission" | "affiliatePayout" | "affiliateSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2170,6 +2172,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CompanyConfig: {
+      payload: Prisma.$CompanyConfigPayload<ExtArgs>
+      fields: Prisma.CompanyConfigFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompanyConfigFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompanyConfigFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>
+        }
+        findFirst: {
+          args: Prisma.CompanyConfigFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompanyConfigFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>
+        }
+        findMany: {
+          args: Prisma.CompanyConfigFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>[]
+        }
+        create: {
+          args: Prisma.CompanyConfigCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>
+        }
+        createMany: {
+          args: Prisma.CompanyConfigCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CompanyConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>[]
+        }
+        delete: {
+          args: Prisma.CompanyConfigDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>
+        }
+        update: {
+          args: Prisma.CompanyConfigUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>
+        }
+        deleteMany: {
+          args: Prisma.CompanyConfigDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompanyConfigUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CompanyConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>[]
+        }
+        upsert: {
+          args: Prisma.CompanyConfigUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyConfigPayload>
+        }
+        aggregate: {
+          args: Prisma.CompanyConfigAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompanyConfig>
+        }
+        groupBy: {
+          args: Prisma.CompanyConfigGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyConfigGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompanyConfigCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyConfigCountAggregateOutputType> | number
+        }
+      }
+    }
     SupportFaqItem: {
       payload: Prisma.$SupportFaqItemPayload<ExtArgs>
       fields: Prisma.SupportFaqItemFieldRefs
@@ -3055,6 +3131,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AppointmentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AppointmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    PreChart: {
+      payload: Prisma.$PreChartPayload<ExtArgs>
+      fields: Prisma.PreChartFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PreChartFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PreChartFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>
+        }
+        findFirst: {
+          args: Prisma.PreChartFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PreChartFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>
+        }
+        findMany: {
+          args: Prisma.PreChartFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>[]
+        }
+        create: {
+          args: Prisma.PreChartCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>
+        }
+        createMany: {
+          args: Prisma.PreChartCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PreChartCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>[]
+        }
+        delete: {
+          args: Prisma.PreChartDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>
+        }
+        update: {
+          args: Prisma.PreChartUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>
+        }
+        deleteMany: {
+          args: Prisma.PreChartDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PreChartUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PreChartUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>[]
+        }
+        upsert: {
+          args: Prisma.PreChartUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PreChartPayload>
+        }
+        aggregate: {
+          args: Prisma.PreChartAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePreChart>
+        }
+        groupBy: {
+          args: Prisma.PreChartGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PreChartGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PreChartCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PreChartCountAggregateOutputType> | number
         }
       }
     }
@@ -4460,6 +4610,8 @@ export const ContactScalarFieldEnum = {
   notes: 'notes',
   profile: 'profile',
   preferences: 'preferences',
+  document: 'document',
+  birthDate: 'birthDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4660,6 +4812,7 @@ export const ServiceScalarFieldEnum = {
   gapMinutes: 'gapMinutes',
   requirements: 'requirements',
   internalNotes: 'internalNotes',
+  requiresDocument: 'requiresDocument',
   active: 'active',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -4763,6 +4916,31 @@ export const FaqItemScalarFieldEnum = {
 } as const
 
 export type FaqItemScalarFieldEnum = (typeof FaqItemScalarFieldEnum)[keyof typeof FaqItemScalarFieldEnum]
+
+
+export const CompanyConfigScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  status: 'status',
+  segment: 'segment',
+  description: 'description',
+  website: 'website',
+  email: 'email',
+  phone: 'phone',
+  address: 'address',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  aiGreeting: 'aiGreeting',
+  aiPresentation: 'aiPresentation',
+  humanTransferRules: 'humanTransferRules',
+  completedAt: 'completedAt',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyConfigScalarFieldEnum = (typeof CompanyConfigScalarFieldEnum)[keyof typeof CompanyConfigScalarFieldEnum]
 
 
 export const SupportFaqItemScalarFieldEnum = {
@@ -4951,6 +5129,8 @@ export const AppointmentScalarFieldEnum = {
   origin: 'origin',
   clientPhone: 'clientPhone',
   notes: 'notes',
+  clientReason: 'clientReason',
+  clientObservations: 'clientObservations',
   internalNotes: 'internalNotes',
   createdById: 'createdById',
   canceledAt: 'canceledAt',
@@ -4960,6 +5140,25 @@ export const AppointmentScalarFieldEnum = {
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+export const PreChartScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  appointmentId: 'appointmentId',
+  contactId: 'contactId',
+  serviceId: 'serviceId',
+  professionalId: 'professionalId',
+  clientName: 'clientName',
+  status: 'status',
+  missingFields: 'missingFields',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PreChartScalarFieldEnum = (typeof PreChartScalarFieldEnum)[keyof typeof PreChartScalarFieldEnum]
 
 
 export const NotificationScalarFieldEnum = {
@@ -5651,6 +5850,20 @@ export type ListEnumEvaluationInviteStatusFieldRefInput<$PrismaModel> = FieldRef
 
 
 /**
+ * Reference to a field of type 'CompanyConfigStatus'
+ */
+export type EnumCompanyConfigStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyConfigStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyConfigStatus[]'
+ */
+export type ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyConfigStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'FeedbackCategory'
  */
 export type EnumFeedbackCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackCategory'>
@@ -5759,6 +5972,20 @@ export type EnumAppointmentOriginFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'AppointmentOrigin[]'
  */
 export type ListEnumAppointmentOriginFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentOrigin[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PreChartStatus'
+ */
+export type EnumPreChartStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PreChartStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PreChartStatus[]'
+ */
+export type ListEnumPreChartStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PreChartStatus[]'>
     
 
 
@@ -6117,6 +6344,7 @@ export type GlobalOmitConfig = {
   evaluation?: Prisma.EvaluationOmit
   evaluationInvite?: Prisma.EvaluationInviteOmit
   faqItem?: Prisma.FaqItemOmit
+  companyConfig?: Prisma.CompanyConfigOmit
   supportFaqItem?: Prisma.SupportFaqItemOmit
   feedback?: Prisma.FeedbackOmit
   agentKnowledgeItem?: Prisma.AgentKnowledgeItemOmit
@@ -6129,6 +6357,7 @@ export type GlobalOmitConfig = {
   appointmentHistory?: Prisma.AppointmentHistoryOmit
   agendaSettings?: Prisma.AgendaSettingsOmit
   appointment?: Prisma.AppointmentOmit
+  preChart?: Prisma.PreChartOmit
   notification?: Prisma.NotificationOmit
   emailLog?: Prisma.EmailLogOmit
   emailVerificationToken?: Prisma.EmailVerificationTokenOmit

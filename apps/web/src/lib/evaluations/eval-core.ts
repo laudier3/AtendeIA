@@ -176,6 +176,57 @@ export async function findPendingPanelInvite(
   });
 }
 
+/** Estados que comprovam que o agendamento FOI confirmado de verdade
+ * (CONFIRMED nasce na reserva; os demais só existem depois dela). */
+const CONFIRMED_LIKE_STATUSES = ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'NO_SHOW'] as const;
+
+export type AiServiceEvaluationEligibility =
+  | { eligible: true }
+  | { eligible: false; reason: 'pending-appointment' | 'canceled-before-confirmation' };
+
+/**
+ * Elegibilidade da avaliação de ATENDIMENTO (AI_SERVICE) — o BACKEND é a
+ * fonte da verdade, nunca o prompt nem a conversa: a IA pode pedir
+ * request_evaluation, mas o estado PERSISTIDO do agendamento decide.
+ *
+ * Regras (spec de correção, out/2026):
+ * - QUALQUER agendamento PENDING vivo na conversa → recusa (aguardando
+ *   aprovação/confirmação externa — o atendimento não terminou);
+ * - sem agendamento nenhum → permitido (atendimento comum, dúvida
+ *   resolvida — o sistema de avaliação existente continua igual);
+ * - último agendamento CANCELLED → permitido SÓ quando algum agendamento
+ *   da conversa chegou a um estado confirmado (cancelamento DEPOIS de
+ *   confirmar = houve experiência real; cancelado ANTES da confirmação
+ *   nunca gera pedido);
+ * - último agendamento confirmado (ou posterior) → permitido.
+ */
+export async function getAiServiceEvaluationEligibility(
+  tenantId: string,
+  conversationId: string,
+): Promise<AiServiceEvaluationEligibility> {
+  const pending = await prisma.appointment.findFirst({
+    where: { tenantId, conversationId, status: 'PENDING' },
+    select: { id: true },
+  });
+  if (pending) return { eligible: false, reason: 'pending-appointment' };
+
+  const latest = await prisma.appointment.findFirst({
+    where: { tenantId, conversationId },
+    orderBy: { createdAt: 'desc' },
+    select: { status: true },
+  });
+  if (!latest) return { eligible: true };
+
+  if (latest.status === 'CANCELLED') {
+    const confirmed = await prisma.appointment.findFirst({
+      where: { tenantId, conversationId, status: { in: [...CONFIRMED_LIKE_STATUSES] } },
+      select: { id: true },
+    });
+    if (!confirmed) return { eligible: false, reason: 'canceled-before-confirmation' };
+  }
+  return { eligible: true };
+}
+
 /** Marca a pergunta como enviada (só quando ainda null — corrida segura). */
 export async function markInviteSent(inviteId: string): Promise<void> {
   await prisma.evaluationInvite.updateMany({

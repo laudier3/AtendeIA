@@ -4,8 +4,10 @@ import { ArrowLeft, Lock, Sparkles } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
 import { CompanyInfoForm } from '@/components/painel/company-info-form';
+import { CompanyIdentityForm } from '@/components/painel/company-setup/company-identity-form';
 import { getCompanyInfo } from '@/lib/ai/company-info-core';
 import { canManageTenant, requireTenantSession } from '@/lib/analytics';
+import { getCompanyConfigOverview } from '@/lib/company-config-core';
 
 export const metadata: Metadata = { title: 'Dados da empresa' };
 
@@ -15,11 +17,16 @@ export const metadata: Metadata = { title: 'Dados da empresa' };
  * get_working_hours) — consultadas em tempo real no atendimento do
  * WhatsApp e no chat de IA do painel. A permissão real é da server
  * action (revalidada no servidor); aqui o formulário só é exibido.
+ *
+ * Out/2026: a identidade da configuração obrigatória (segmento, contato,
+ * endereço — CompanyConfig) também é editável aqui, pelo MESMO form do
+ * modal (fonte única, sem duplicar cadastro).
  */
 export default async function EmpresaDadosPage() {
   const user = await requireTenantSession();
   const info = await getCompanyInfo(user.tenant.id);
   const canEdit = canManageTenant(user.tenant.role);
+  const configOverview = canEdit ? await getCompanyConfigOverview(user.tenant.id) : null;
 
   return (
     <div className="space-y-4">
@@ -62,6 +69,24 @@ export default async function EmpresaDadosPage() {
           )}
         </CardContent>
       </Card>
+
+      {configOverview && (
+        <Card className="border-border/60 bg-card/60">
+          <CardHeader>
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <Sparkles className="size-5" aria-hidden="true" />
+            </span>
+            <CardTitle className="text-lg">Identidade da empresa</CardTitle>
+            <CardDescription>
+              Segmento, contato e endereço usados pela IA e pelo modal de configuração. Editar aqui
+              desfaz a revisão (o assistente pede para concluir de novo).
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CompanyIdentityForm initial={configOverview.identity} />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { createCampaignSweepProcessor } from './campaign-sweep-processor';
 import { createEmailProcessor } from './email-processor';
 import { createEvaluationProcessor } from './evaluation-processor';
 import { createHealthPingProcessor } from './health-ping';
+import { createPreChartProcessor, notifyPreChartFailure } from './prechart-processor';
 import { createWhatsAppReplyProcessor } from './whatsapp-processor';
 
 /**
@@ -22,7 +23,10 @@ import { createWhatsAppReplyProcessor } from './whatsapp-processor';
  * - fila `whatsapp-campaign-sweep` (Fase 9): job recorrente de 60s que
  *   re-enfileira SCHEDULED vencidas sem job (rede de segurança);
  * - fila `evaluations` (Fase 13): pergunta de avaliação 1–5 ao cliente
- *   (BOOKING/SERVICE) respeitando a janela de 24h da Meta.
+ *   (BOOKING/SERVICE) respeitando a janela de 24h da Meta;
+ * - fila `precharts` (out/2026): criação idempotente do pré-prontuário do
+ *   agendamento confirmado da IA (retry/backoff; falha de negócio vira
+ *   skip, falha de infraestrutura notifica o sino PRECHART_ERROR).
  *
  * BullMQ 5.81.0 (pinned): no v6 `repeat` virou Job Scheduler — não
  * atualizar sem migrar a API.
@@ -141,6 +145,30 @@ evaluationWorker.on('failed', (job, err) => {
   );
 });
 
+const preChartQueue = new Queue(QUEUES.precharts, { connection });
+const preChartWorker = new Worker(QUEUES.precharts, createPreChartProcessor(), {
+  connection,
+  concurrency: 2,
+});
+
+preChartWorker.on('completed', (job, result) => {
+  const { preChartId, skipped } = result as { preChartId?: string; skipped?: string };
+  console.log(
+    skipped
+      ? `[prechart-worker] ${job.data.appointmentId} → skip (${skipped})`
+      : `[prechart-worker] ${job.data.appointmentId} → ${preChartId ?? '?'}`,
+  );
+});
+
+// `failed` = tentativas esgotadas: notifica o sino do painel (deduplicado).
+preChartWorker.on('failed', (job, err) => {
+  console.error(
+    `[prechart-worker] pré-prontuário ${job?.data.appointmentId ?? '?'} falhou (tentativa ${job?.attemptsMade ?? '?'}):`,
+    err,
+  );
+  if (job) void notifyPreChartFailure(job);
+});
+
 async function start(): Promise<void> {
   // Registro idempotente: mesmo jobId + repeat não duplica entre restarts.
   await healthQueue.add(
@@ -173,6 +201,7 @@ async function start(): Promise<void> {
     `[worker] fila "${QUEUES.whatsappCampaignSweep}" ativa — sweep de agendadas a cada 60s`,
   );
   console.log(`[worker] fila "${QUEUES.evaluations}" ativa — perguntas de avaliação (1–5)`);
+  console.log(`[worker] fila "${QUEUES.precharts}" ativa — pré-prontuários de agendamentos da IA`);
 }
 
 let shuttingDown = false;
@@ -187,6 +216,7 @@ function shutdown(signal: string): void {
     await campaignWorker.close();
     await campaignSweepWorker.close();
     await evaluationWorker.close();
+    await preChartWorker.close();
     await emailQueue.close();
     await emailDlq.close();
     await healthQueue.close();
@@ -194,6 +224,7 @@ function shutdown(signal: string): void {
     await campaignQueue.close();
     await campaignSweepQueue.close();
     await evaluationQueue.close();
+    await preChartQueue.close();
     connection.quit();
     process.exit(0);
   })();

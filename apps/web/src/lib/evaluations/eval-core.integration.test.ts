@@ -21,6 +21,7 @@ import {
   evaluationEditAllowed,
   findPendingRatingInvite,
   findUnsentInvites,
+  getAiServiceEvaluationEligibility,
   markInviteSent,
   recordEvaluationAnswer,
   saveEvaluationComment,
@@ -328,5 +329,78 @@ describe('comentário do cliente (nunca cria nota inventada)', () => {
         comment: 'Outro comentário.',
       }),
     ).toBe('already-commented');
+  });
+});
+
+describe('elegibilidade da avaliação de atendimento (backend decide pelo estado persistido)', () => {
+  // Cada agendamento ganha um slot próprio (o índice único parcial
+  // proíbe dois CONFIRMADOS no mesmo slot do mesmo tenant).
+  let startMinutes = 480;
+
+  async function freshConversation(): Promise<string> {
+    const conversation = await prisma.conversation.create({
+      data: { tenantId, contactId, status: 'OPEN' },
+    });
+    return conversation.id;
+  }
+
+  async function createAppointment(
+    conversationId: string,
+    status: 'CONFIRMED' | 'PENDING' | 'CANCELLED',
+  ): Promise<void> {
+    startMinutes += 30;
+    await prisma.appointment.create({
+      data: {
+        tenantId,
+        conversationId,
+        date: '2026-12-07',
+        startMinutes,
+        durationMinutes: 30,
+        status,
+      },
+    });
+  }
+
+  it('permite quando a conversa não tem agendamento (atendimento comum)', async () => {
+    const conversation = await freshConversation();
+    expect(await getAiServiceEvaluationEligibility(tenantId, conversation)).toEqual({
+      eligible: true,
+    });
+  });
+
+  it('recusa enquanto houver agendamento PENDING vivo (aguardando confirmação da empresa)', async () => {
+    const conversation = await freshConversation();
+    await createAppointment(conversation, 'CONFIRMED');
+    await createAppointment(conversation, 'PENDING');
+    expect(await getAiServiceEvaluationEligibility(tenantId, conversation)).toEqual({
+      eligible: false,
+      reason: 'pending-appointment',
+    });
+  });
+
+  it('permite com agendamento confirmado de verdade', async () => {
+    const conversation = await freshConversation();
+    await createAppointment(conversation, 'CONFIRMED');
+    expect(await getAiServiceEvaluationEligibility(tenantId, conversation)).toEqual({
+      eligible: true,
+    });
+  });
+
+  it('recusa quando o único agendamento foi cancelado ANTES de confirmar', async () => {
+    const conversation = await freshConversation();
+    await createAppointment(conversation, 'CANCELLED');
+    expect(await getAiServiceEvaluationEligibility(tenantId, conversation)).toEqual({
+      eligible: false,
+      reason: 'canceled-before-confirmation',
+    });
+  });
+
+  it('permite quando o cancelamento veio DEPOIS de uma confirmação real', async () => {
+    const conversation = await freshConversation();
+    await createAppointment(conversation, 'CONFIRMED');
+    await createAppointment(conversation, 'CANCELLED');
+    expect(await getAiServiceEvaluationEligibility(tenantId, conversation)).toEqual({
+      eligible: true,
+    });
   });
 });

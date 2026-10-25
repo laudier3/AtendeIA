@@ -742,6 +742,23 @@ export type EnumEvaluationInviteStatusWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumEvaluationInviteStatusFilter<$PrismaModel>
 }
 
+export type EnumCompanyConfigStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyConfigStatus | Prisma.EnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyConfigStatus[] | Prisma.ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyConfigStatus[] | Prisma.ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyConfigStatusFilter<$PrismaModel> | $Enums.CompanyConfigStatus
+}
+
+export type EnumCompanyConfigStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyConfigStatus | Prisma.EnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyConfigStatus[] | Prisma.ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyConfigStatus[] | Prisma.ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyConfigStatusWithAggregatesFilter<$PrismaModel> | $Enums.CompanyConfigStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyConfigStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyConfigStatusFilter<$PrismaModel>
+}
+
 export type EnumFeedbackCategoryFilter<$PrismaModel = never> = {
   equals?: $Enums.FeedbackCategory | Prisma.EnumFeedbackCategoryFieldRefInput<$PrismaModel>
   in?: $Enums.FeedbackCategory[] | Prisma.ListEnumFeedbackCategoryFieldRefInput<$PrismaModel>
@@ -876,6 +893,23 @@ export type EnumAppointmentOriginWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel>
+}
+
+export type EnumPreChartStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PreChartStatus | Prisma.EnumPreChartStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PreChartStatus[] | Prisma.ListEnumPreChartStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PreChartStatus[] | Prisma.ListEnumPreChartStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPreChartStatusFilter<$PrismaModel> | $Enums.PreChartStatus
+}
+
+export type EnumPreChartStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PreChartStatus | Prisma.EnumPreChartStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PreChartStatus[] | Prisma.ListEnumPreChartStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PreChartStatus[] | Prisma.ListEnumPreChartStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPreChartStatusWithAggregatesFilter<$PrismaModel> | $Enums.PreChartStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPreChartStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPreChartStatusFilter<$PrismaModel>
 }
 
 export type EnumNotificationKindFilter<$PrismaModel = never> = {
@@ -1788,6 +1822,23 @@ export type NestedEnumEvaluationInviteStatusWithAggregatesFilter<$PrismaModel = 
   _max?: Prisma.NestedEnumEvaluationInviteStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumCompanyConfigStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyConfigStatus | Prisma.EnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyConfigStatus[] | Prisma.ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyConfigStatus[] | Prisma.ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyConfigStatusFilter<$PrismaModel> | $Enums.CompanyConfigStatus
+}
+
+export type NestedEnumCompanyConfigStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyConfigStatus | Prisma.EnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyConfigStatus[] | Prisma.ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyConfigStatus[] | Prisma.ListEnumCompanyConfigStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyConfigStatusWithAggregatesFilter<$PrismaModel> | $Enums.CompanyConfigStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyConfigStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyConfigStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumFeedbackCategoryFilter<$PrismaModel = never> = {
   equals?: $Enums.FeedbackCategory | Prisma.EnumFeedbackCategoryFieldRefInput<$PrismaModel>
   in?: $Enums.FeedbackCategory[] | Prisma.ListEnumFeedbackCategoryFieldRefInput<$PrismaModel>
@@ -1922,6 +1973,23 @@ export type NestedEnumAppointmentOriginWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAppointmentOriginFilter<$PrismaModel>
+}
+
+export type NestedEnumPreChartStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PreChartStatus | Prisma.EnumPreChartStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PreChartStatus[] | Prisma.ListEnumPreChartStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PreChartStatus[] | Prisma.ListEnumPreChartStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPreChartStatusFilter<$PrismaModel> | $Enums.PreChartStatus
+}
+
+export type NestedEnumPreChartStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PreChartStatus | Prisma.EnumPreChartStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PreChartStatus[] | Prisma.ListEnumPreChartStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PreChartStatus[] | Prisma.ListEnumPreChartStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPreChartStatusWithAggregatesFilter<$PrismaModel> | $Enums.PreChartStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPreChartStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPreChartStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumNotificationKindFilter<$PrismaModel = never> = {

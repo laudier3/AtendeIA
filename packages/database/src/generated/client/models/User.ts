@@ -343,6 +343,8 @@ export type UserWhereInput = {
   appointmentHistory?: Prisma.AppointmentHistoryListRelationFilter
   agendaSettingsUpdates?: Prisma.AgendaSettingsListRelationFilter
   professionalAccesses?: Prisma.ProfessionalAccessListRelationFilter
+  companyConfigs?: Prisma.CompanyConfigListRelationFilter
+  preChartsReviewed?: Prisma.PreChartListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -390,6 +392,8 @@ export type UserOrderByWithRelationInput = {
   appointmentHistory?: Prisma.AppointmentHistoryOrderByRelationAggregateInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsOrderByRelationAggregateInput
   professionalAccesses?: Prisma.ProfessionalAccessOrderByRelationAggregateInput
+  companyConfigs?: Prisma.CompanyConfigOrderByRelationAggregateInput
+  preChartsReviewed?: Prisma.PreChartOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -440,6 +444,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   appointmentHistory?: Prisma.AppointmentHistoryListRelationFilter
   agendaSettingsUpdates?: Prisma.AgendaSettingsListRelationFilter
   professionalAccesses?: Prisma.ProfessionalAccessListRelationFilter
+  companyConfigs?: Prisma.CompanyConfigListRelationFilter
+  preChartsReviewed?: Prisma.PreChartListRelationFilter
 }, "id" | "email" | "googleId">
 
 export type UserOrderByWithAggregationInput = {
@@ -545,6 +551,8 @@ export type UserCreateInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -592,6 +600,8 @@ export type UserUncheckedCreateInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUpdateInput = {
@@ -639,6 +649,8 @@ export type UserUpdateInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -686,6 +698,8 @@ export type UserUncheckedUpdateInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -956,6 +970,22 @@ export type UserUpdateOneWithoutProfessionalAccessesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutProfessionalAccessesInput, Prisma.UserUpdateWithoutProfessionalAccessesInput>, Prisma.UserUncheckedUpdateWithoutProfessionalAccessesInput>
 }
 
+export type UserCreateNestedOneWithoutCompanyConfigsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCompanyConfigsInput, Prisma.UserUncheckedCreateWithoutCompanyConfigsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCompanyConfigsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCompanyConfigsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCompanyConfigsInput, Prisma.UserUncheckedCreateWithoutCompanyConfigsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCompanyConfigsInput
+  upsert?: Prisma.UserUpsertWithoutCompanyConfigsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCompanyConfigsInput, Prisma.UserUpdateWithoutCompanyConfigsInput>, Prisma.UserUncheckedUpdateWithoutCompanyConfigsInput>
+}
+
 export type UserCreateNestedOneWithoutFeedbacksInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbacksInput
@@ -1078,6 +1108,22 @@ export type UserUpdateOneWithoutCanceledAppointmentsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCanceledAppointmentsInput, Prisma.UserUpdateWithoutCanceledAppointmentsInput>, Prisma.UserUncheckedUpdateWithoutCanceledAppointmentsInput>
+}
+
+export type UserCreateNestedOneWithoutPreChartsReviewedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPreChartsReviewedInput, Prisma.UserUncheckedCreateWithoutPreChartsReviewedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPreChartsReviewedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutPreChartsReviewedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPreChartsReviewedInput, Prisma.UserUncheckedCreateWithoutPreChartsReviewedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPreChartsReviewedInput
+  upsert?: Prisma.UserUpsertWithoutPreChartsReviewedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPreChartsReviewedInput, Prisma.UserUpdateWithoutPreChartsReviewedInput>, Prisma.UserUncheckedUpdateWithoutPreChartsReviewedInput>
 }
 
 export type UserCreateNestedOneWithoutEmailLogsInput = {
@@ -1230,6 +1276,8 @@ export type UserCreateWithoutTenantsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutTenantsInput = {
@@ -1276,6 +1324,8 @@ export type UserUncheckedCreateWithoutTenantsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutTenantsInput = {
@@ -1338,6 +1388,8 @@ export type UserUpdateWithoutTenantsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTenantsInput = {
@@ -1384,6 +1436,8 @@ export type UserUncheckedUpdateWithoutTenantsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1430,6 +1484,8 @@ export type UserCreateWithoutSessionsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1476,6 +1532,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1538,6 +1596,8 @@ export type UserUpdateWithoutSessionsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1584,6 +1644,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -1630,6 +1692,8 @@ export type UserCreateWithoutAuditLogsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -1676,6 +1740,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -1738,6 +1804,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -1784,6 +1852,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutDeletedConversationsInput = {
@@ -1830,6 +1900,8 @@ export type UserCreateWithoutDeletedConversationsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutDeletedConversationsInput = {
@@ -1876,6 +1948,8 @@ export type UserUncheckedCreateWithoutDeletedConversationsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutDeletedConversationsInput = {
@@ -1938,6 +2012,8 @@ export type UserUpdateWithoutDeletedConversationsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeletedConversationsInput = {
@@ -1984,6 +2060,8 @@ export type UserUncheckedUpdateWithoutDeletedConversationsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutDeletedMessagesInput = {
@@ -2030,6 +2108,8 @@ export type UserCreateWithoutDeletedMessagesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutDeletedMessagesInput = {
@@ -2076,6 +2156,8 @@ export type UserUncheckedCreateWithoutDeletedMessagesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutDeletedMessagesInput = {
@@ -2138,6 +2220,8 @@ export type UserUpdateWithoutDeletedMessagesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeletedMessagesInput = {
@@ -2184,6 +2268,8 @@ export type UserUncheckedUpdateWithoutDeletedMessagesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutProfessionalAccessesInput = {
@@ -2230,6 +2316,8 @@ export type UserCreateWithoutProfessionalAccessesInput = {
   canceledAppointments?: Prisma.AppointmentCreateNestedManyWithoutCanceledByInput
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutProfessionalAccessesInput = {
@@ -2276,6 +2364,8 @@ export type UserUncheckedCreateWithoutProfessionalAccessesInput = {
   canceledAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCanceledByInput
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutProfessionalAccessesInput = {
@@ -2338,6 +2428,8 @@ export type UserUpdateWithoutProfessionalAccessesInput = {
   canceledAppointments?: Prisma.AppointmentUpdateManyWithoutCanceledByNestedInput
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfessionalAccessesInput = {
@@ -2384,6 +2476,216 @@ export type UserUncheckedUpdateWithoutProfessionalAccessesInput = {
   canceledAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCanceledByNestedInput
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutCompanyConfigsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  emailVerifiedAt?: Date | string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: string | null
+  documentType?: $Enums.DocumentType | null
+  document?: string | null
+  zipCode?: string | null
+  address?: string | null
+  addressNumber?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  globalRole?: $Enums.GlobalRole | null
+  blockedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenants?: Prisma.UserTenantCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutUserInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutUserInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutSenderInput
+  deletedMessages?: Prisma.MessageCreateNestedManyWithoutDeletedByInput
+  deletedConversations?: Prisma.ConversationCreateNestedManyWithoutDeletedByInput
+  affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
+  referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
+  processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
+  createdAppointments?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  canceledAppointments?: Prisma.AppointmentCreateNestedManyWithoutCanceledByInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
+  agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutCompanyConfigsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  emailVerifiedAt?: Date | string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: string | null
+  documentType?: $Enums.DocumentType | null
+  document?: string | null
+  zipCode?: string | null
+  address?: string | null
+  addressNumber?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  globalRole?: $Enums.GlobalRole | null
+  blockedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenants?: Prisma.UserTenantUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutUserInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutUserInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutSenderInput
+  deletedMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutDeletedByInput
+  deletedConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutDeletedByInput
+  affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
+  referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
+  processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
+  createdAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  canceledAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCanceledByInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutCompanyConfigsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCompanyConfigsInput, Prisma.UserUncheckedCreateWithoutCompanyConfigsInput>
+}
+
+export type UserUpsertWithoutCompanyConfigsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCompanyConfigsInput, Prisma.UserUncheckedUpdateWithoutCompanyConfigsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCompanyConfigsInput, Prisma.UserUncheckedCreateWithoutCompanyConfigsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCompanyConfigsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCompanyConfigsInput, Prisma.UserUncheckedUpdateWithoutCompanyConfigsInput>
+}
+
+export type UserUpdateWithoutCompanyConfigsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalRole?: Prisma.NullableEnumGlobalRoleFieldUpdateOperationsInput | $Enums.GlobalRole | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenants?: Prisma.UserTenantUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutUserNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutUserNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutSenderNestedInput
+  deletedMessages?: Prisma.MessageUpdateManyWithoutDeletedByNestedInput
+  deletedConversations?: Prisma.ConversationUpdateManyWithoutDeletedByNestedInput
+  affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
+  referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
+  processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
+  createdAppointments?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  canceledAppointments?: Prisma.AppointmentUpdateManyWithoutCanceledByNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
+  agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCompanyConfigsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalRole?: Prisma.NullableEnumGlobalRoleFieldUpdateOperationsInput | $Enums.GlobalRole | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenants?: Prisma.UserTenantUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutUserNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutSenderNestedInput
+  deletedMessages?: Prisma.MessageUncheckedUpdateManyWithoutDeletedByNestedInput
+  deletedConversations?: Prisma.ConversationUncheckedUpdateManyWithoutDeletedByNestedInput
+  affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
+  referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
+  processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
+  createdAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  canceledAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCanceledByNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutFeedbacksInput = {
@@ -2430,6 +2732,8 @@ export type UserCreateWithoutFeedbacksInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutFeedbacksInput = {
@@ -2476,6 +2780,8 @@ export type UserUncheckedCreateWithoutFeedbacksInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutFeedbacksInput = {
@@ -2527,6 +2833,8 @@ export type UserCreateWithoutFeedbackStatusChangesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutFeedbackStatusChangesInput = {
@@ -2573,6 +2881,8 @@ export type UserUncheckedCreateWithoutFeedbackStatusChangesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutFeedbackStatusChangesInput = {
@@ -2635,6 +2945,8 @@ export type UserUpdateWithoutFeedbacksInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFeedbacksInput = {
@@ -2681,6 +2993,8 @@ export type UserUncheckedUpdateWithoutFeedbacksInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUpsertWithoutFeedbackStatusChangesInput = {
@@ -2738,6 +3052,8 @@ export type UserUpdateWithoutFeedbackStatusChangesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFeedbackStatusChangesInput = {
@@ -2784,6 +3100,8 @@ export type UserUncheckedUpdateWithoutFeedbackStatusChangesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutAiChatConversationsInput = {
@@ -2830,6 +3148,8 @@ export type UserCreateWithoutAiChatConversationsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutAiChatConversationsInput = {
@@ -2876,6 +3196,8 @@ export type UserUncheckedCreateWithoutAiChatConversationsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutAiChatConversationsInput = {
@@ -2938,6 +3260,8 @@ export type UserUpdateWithoutAiChatConversationsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiChatConversationsInput = {
@@ -2984,6 +3308,8 @@ export type UserUncheckedUpdateWithoutAiChatConversationsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutAiUsagesInput = {
@@ -3030,6 +3356,8 @@ export type UserCreateWithoutAiUsagesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutAiUsagesInput = {
@@ -3076,6 +3404,8 @@ export type UserUncheckedCreateWithoutAiUsagesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutAiUsagesInput = {
@@ -3138,6 +3468,8 @@ export type UserUpdateWithoutAiUsagesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiUsagesInput = {
@@ -3184,6 +3516,8 @@ export type UserUncheckedUpdateWithoutAiUsagesInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutAppointmentHistoryInput = {
@@ -3230,6 +3564,8 @@ export type UserCreateWithoutAppointmentHistoryInput = {
   canceledAppointments?: Prisma.AppointmentCreateNestedManyWithoutCanceledByInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutAppointmentHistoryInput = {
@@ -3276,6 +3612,8 @@ export type UserUncheckedCreateWithoutAppointmentHistoryInput = {
   canceledAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCanceledByInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutAppointmentHistoryInput = {
@@ -3338,6 +3676,8 @@ export type UserUpdateWithoutAppointmentHistoryInput = {
   canceledAppointments?: Prisma.AppointmentUpdateManyWithoutCanceledByNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAppointmentHistoryInput = {
@@ -3384,6 +3724,8 @@ export type UserUncheckedUpdateWithoutAppointmentHistoryInput = {
   canceledAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCanceledByNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutAgendaSettingsUpdatesInput = {
@@ -3430,6 +3772,8 @@ export type UserCreateWithoutAgendaSettingsUpdatesInput = {
   canceledAppointments?: Prisma.AppointmentCreateNestedManyWithoutCanceledByInput
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutAgendaSettingsUpdatesInput = {
@@ -3476,6 +3820,8 @@ export type UserUncheckedCreateWithoutAgendaSettingsUpdatesInput = {
   canceledAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCanceledByInput
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutAgendaSettingsUpdatesInput = {
@@ -3538,6 +3884,8 @@ export type UserUpdateWithoutAgendaSettingsUpdatesInput = {
   canceledAppointments?: Prisma.AppointmentUpdateManyWithoutCanceledByNestedInput
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgendaSettingsUpdatesInput = {
@@ -3584,6 +3932,8 @@ export type UserUncheckedUpdateWithoutAgendaSettingsUpdatesInput = {
   canceledAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCanceledByNestedInput
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutCreatedAppointmentsInput = {
@@ -3630,6 +3980,8 @@ export type UserCreateWithoutCreatedAppointmentsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedAppointmentsInput = {
@@ -3676,6 +4028,8 @@ export type UserUncheckedCreateWithoutCreatedAppointmentsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedAppointmentsInput = {
@@ -3727,6 +4081,8 @@ export type UserCreateWithoutCanceledAppointmentsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutCanceledAppointmentsInput = {
@@ -3773,6 +4129,8 @@ export type UserUncheckedCreateWithoutCanceledAppointmentsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutCanceledAppointmentsInput = {
@@ -3835,6 +4193,8 @@ export type UserUpdateWithoutCreatedAppointmentsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedAppointmentsInput = {
@@ -3881,6 +4241,8 @@ export type UserUncheckedUpdateWithoutCreatedAppointmentsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUpsertWithoutCanceledAppointmentsInput = {
@@ -3938,6 +4300,8 @@ export type UserUpdateWithoutCanceledAppointmentsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCanceledAppointmentsInput = {
@@ -3984,6 +4348,216 @@ export type UserUncheckedUpdateWithoutCanceledAppointmentsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutPreChartsReviewedInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  emailVerifiedAt?: Date | string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: string | null
+  documentType?: $Enums.DocumentType | null
+  document?: string | null
+  zipCode?: string | null
+  address?: string | null
+  addressNumber?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  globalRole?: $Enums.GlobalRole | null
+  blockedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenants?: Prisma.UserTenantCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutUserInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutUserInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutSenderInput
+  deletedMessages?: Prisma.MessageCreateNestedManyWithoutDeletedByInput
+  deletedConversations?: Prisma.ConversationCreateNestedManyWithoutDeletedByInput
+  affiliate?: Prisma.AffiliateCreateNestedOneWithoutUserInput
+  referredBy?: Prisma.ReferralCreateNestedOneWithoutReferredUserInput
+  processedPayouts?: Prisma.AffiliatePayoutCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackCreateNestedManyWithoutLastStatusChangedByInput
+  createdAppointments?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  canceledAppointments?: Prisma.AppointmentCreateNestedManyWithoutCanceledByInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
+  agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutPreChartsReviewedInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  emailVerifiedAt?: Date | string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: string | null
+  documentType?: $Enums.DocumentType | null
+  document?: string | null
+  zipCode?: string | null
+  address?: string | null
+  addressNumber?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  globalRole?: $Enums.GlobalRole | null
+  blockedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenants?: Prisma.UserTenantUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutUserInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutUserInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutSenderInput
+  deletedMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutDeletedByInput
+  deletedConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutDeletedByInput
+  affiliate?: Prisma.AffiliateUncheckedCreateNestedOneWithoutUserInput
+  referredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredUserInput
+  processedPayouts?: Prisma.AffiliatePayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedCreateNestedManyWithoutLastStatusChangedByInput
+  createdAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  canceledAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCanceledByInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutPreChartsReviewedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPreChartsReviewedInput, Prisma.UserUncheckedCreateWithoutPreChartsReviewedInput>
+}
+
+export type UserUpsertWithoutPreChartsReviewedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPreChartsReviewedInput, Prisma.UserUncheckedUpdateWithoutPreChartsReviewedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPreChartsReviewedInput, Prisma.UserUncheckedCreateWithoutPreChartsReviewedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPreChartsReviewedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPreChartsReviewedInput, Prisma.UserUncheckedUpdateWithoutPreChartsReviewedInput>
+}
+
+export type UserUpdateWithoutPreChartsReviewedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalRole?: Prisma.NullableEnumGlobalRoleFieldUpdateOperationsInput | $Enums.GlobalRole | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenants?: Prisma.UserTenantUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutUserNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutUserNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutSenderNestedInput
+  deletedMessages?: Prisma.MessageUpdateManyWithoutDeletedByNestedInput
+  deletedConversations?: Prisma.ConversationUpdateManyWithoutDeletedByNestedInput
+  affiliate?: Prisma.AffiliateUpdateOneWithoutUserNestedInput
+  referredBy?: Prisma.ReferralUpdateOneWithoutReferredUserNestedInput
+  processedPayouts?: Prisma.AffiliatePayoutUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUpdateManyWithoutLastStatusChangedByNestedInput
+  createdAppointments?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  canceledAppointments?: Prisma.AppointmentUpdateManyWithoutCanceledByNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
+  agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPreChartsReviewedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalRole?: Prisma.NullableEnumGlobalRoleFieldUpdateOperationsInput | $Enums.GlobalRole | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenants?: Prisma.UserTenantUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutUserNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutSenderNestedInput
+  deletedMessages?: Prisma.MessageUncheckedUpdateManyWithoutDeletedByNestedInput
+  deletedConversations?: Prisma.ConversationUncheckedUpdateManyWithoutDeletedByNestedInput
+  affiliate?: Prisma.AffiliateUncheckedUpdateOneWithoutUserNestedInput
+  referredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredUserNestedInput
+  processedPayouts?: Prisma.AffiliatePayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackStatusChanges?: Prisma.FeedbackUncheckedUpdateManyWithoutLastStatusChangedByNestedInput
+  createdAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  canceledAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCanceledByNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutEmailLogsInput = {
@@ -4030,6 +4604,8 @@ export type UserCreateWithoutEmailLogsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutEmailLogsInput = {
@@ -4076,6 +4652,8 @@ export type UserUncheckedCreateWithoutEmailLogsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutEmailLogsInput = {
@@ -4138,6 +4716,8 @@ export type UserUpdateWithoutEmailLogsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailLogsInput = {
@@ -4184,6 +4764,8 @@ export type UserUncheckedUpdateWithoutEmailLogsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutEmailVerificationTokensInput = {
@@ -4230,6 +4812,8 @@ export type UserCreateWithoutEmailVerificationTokensInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
@@ -4276,6 +4860,8 @@ export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
@@ -4338,6 +4924,8 @@ export type UserUpdateWithoutEmailVerificationTokensInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
@@ -4384,6 +4972,8 @@ export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -4430,6 +5020,8 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -4476,6 +5068,8 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -4538,6 +5132,8 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -4584,6 +5180,8 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutCampaignsInput = {
@@ -4630,6 +5228,8 @@ export type UserCreateWithoutCampaignsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutCampaignsInput = {
@@ -4676,6 +5276,8 @@ export type UserUncheckedCreateWithoutCampaignsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutCampaignsInput = {
@@ -4738,6 +5340,8 @@ export type UserUpdateWithoutCampaignsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCampaignsInput = {
@@ -4784,6 +5388,8 @@ export type UserUncheckedUpdateWithoutCampaignsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutAffiliateInput = {
@@ -4830,6 +5436,8 @@ export type UserCreateWithoutAffiliateInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutAffiliateInput = {
@@ -4876,6 +5484,8 @@ export type UserUncheckedCreateWithoutAffiliateInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutAffiliateInput = {
@@ -4938,6 +5548,8 @@ export type UserUpdateWithoutAffiliateInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAffiliateInput = {
@@ -4984,6 +5596,8 @@ export type UserUncheckedUpdateWithoutAffiliateInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutReferredByInput = {
@@ -5030,6 +5644,8 @@ export type UserCreateWithoutReferredByInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutReferredByInput = {
@@ -5076,6 +5692,8 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutReferredByInput = {
@@ -5138,6 +5756,8 @@ export type UserUpdateWithoutReferredByInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReferredByInput = {
@@ -5184,6 +5804,8 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutProcessedPayoutsInput = {
@@ -5230,6 +5852,8 @@ export type UserCreateWithoutProcessedPayoutsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutProcessedPayoutsInput = {
@@ -5276,6 +5900,8 @@ export type UserUncheckedCreateWithoutProcessedPayoutsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutActorUserInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedCreateNestedManyWithoutUpdatedByInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutUserInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedCreateNestedManyWithoutUpdatedByInput
+  preChartsReviewed?: Prisma.PreChartUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutProcessedPayoutsInput = {
@@ -5338,6 +5964,8 @@ export type UserUpdateWithoutProcessedPayoutsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProcessedPayoutsInput = {
@@ -5384,6 +6012,8 @@ export type UserUncheckedUpdateWithoutProcessedPayoutsInput = {
   appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutActorUserNestedInput
   agendaSettingsUpdates?: Prisma.AgendaSettingsUncheckedUpdateManyWithoutUpdatedByNestedInput
   professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutUserNestedInput
+  companyConfigs?: Prisma.CompanyConfigUncheckedUpdateManyWithoutUpdatedByNestedInput
+  preChartsReviewed?: Prisma.PreChartUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 
@@ -5411,6 +6041,8 @@ export type UserCountOutputType = {
   appointmentHistory: number
   agendaSettingsUpdates: number
   professionalAccesses: number
+  companyConfigs: number
+  preChartsReviewed: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5433,6 +6065,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   appointmentHistory?: boolean | UserCountOutputTypeCountAppointmentHistoryArgs
   agendaSettingsUpdates?: boolean | UserCountOutputTypeCountAgendaSettingsUpdatesArgs
   professionalAccesses?: boolean | UserCountOutputTypeCountProfessionalAccessesArgs
+  companyConfigs?: boolean | UserCountOutputTypeCountCompanyConfigsArgs
+  preChartsReviewed?: boolean | UserCountOutputTypeCountPreChartsReviewedArgs
 }
 
 /**
@@ -5578,6 +6212,20 @@ export type UserCountOutputTypeCountProfessionalAccessesArgs<ExtArgs extends run
   where?: Prisma.ProfessionalAccessWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCompanyConfigsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyConfigWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPreChartsReviewedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PreChartWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5624,6 +6272,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   appointmentHistory?: boolean | Prisma.User$appointmentHistoryArgs<ExtArgs>
   agendaSettingsUpdates?: boolean | Prisma.User$agendaSettingsUpdatesArgs<ExtArgs>
   professionalAccesses?: boolean | Prisma.User$professionalAccessesArgs<ExtArgs>
+  companyConfigs?: boolean | Prisma.User$companyConfigsArgs<ExtArgs>
+  preChartsReviewed?: boolean | Prisma.User$preChartsReviewedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -5728,6 +6378,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   appointmentHistory?: boolean | Prisma.User$appointmentHistoryArgs<ExtArgs>
   agendaSettingsUpdates?: boolean | Prisma.User$agendaSettingsUpdatesArgs<ExtArgs>
   professionalAccesses?: boolean | Prisma.User$professionalAccessesArgs<ExtArgs>
+  companyConfigs?: boolean | Prisma.User$companyConfigsArgs<ExtArgs>
+  preChartsReviewed?: boolean | Prisma.User$preChartsReviewedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -5760,6 +6412,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     appointmentHistory: Prisma.$AppointmentHistoryPayload<ExtArgs>[]
     agendaSettingsUpdates: Prisma.$AgendaSettingsPayload<ExtArgs>[]
     professionalAccesses: Prisma.$ProfessionalAccessPayload<ExtArgs>[]
+    companyConfigs: Prisma.$CompanyConfigPayload<ExtArgs>[]
+    preChartsReviewed: Prisma.$PreChartPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6231,6 +6885,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   appointmentHistory<T extends Prisma.User$appointmentHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$appointmentHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   agendaSettingsUpdates<T extends Prisma.User$agendaSettingsUpdatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$agendaSettingsUpdatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgendaSettingsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   professionalAccesses<T extends Prisma.User$professionalAccessesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$professionalAccessesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfessionalAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  companyConfigs<T extends Prisma.User$companyConfigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$companyConfigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyConfigPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  preChartsReviewed<T extends Prisma.User$preChartsReviewedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$preChartsReviewedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreChartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7167,6 +7823,54 @@ export type User$professionalAccessesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.ProfessionalAccessScalarFieldEnum | Prisma.ProfessionalAccessScalarFieldEnum[]
+}
+
+/**
+ * User.companyConfigs
+ */
+export type User$companyConfigsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyConfig
+   */
+  select?: Prisma.CompanyConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyConfig
+   */
+  omit?: Prisma.CompanyConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyConfigInclude<ExtArgs> | null
+  where?: Prisma.CompanyConfigWhereInput
+  orderBy?: Prisma.CompanyConfigOrderByWithRelationInput | Prisma.CompanyConfigOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyConfigWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyConfigScalarFieldEnum | Prisma.CompanyConfigScalarFieldEnum[]
+}
+
+/**
+ * User.preChartsReviewed
+ */
+export type User$preChartsReviewedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PreChart
+   */
+  select?: Prisma.PreChartSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PreChart
+   */
+  omit?: Prisma.PreChartOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PreChartInclude<ExtArgs> | null
+  where?: Prisma.PreChartWhereInput
+  orderBy?: Prisma.PreChartOrderByWithRelationInput | Prisma.PreChartOrderByWithRelationInput[]
+  cursor?: Prisma.PreChartWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PreChartScalarFieldEnum | Prisma.PreChartScalarFieldEnum[]
 }
 
 /**

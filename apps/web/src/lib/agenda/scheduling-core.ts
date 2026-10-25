@@ -17,6 +17,8 @@
 
 import { prisma, Prisma } from '@smartatende/database';
 
+import { requestBookingEvaluationForAppointment } from '@/lib/evaluations/eval-request';
+import { ensurePreChartForConfirmedAppointment } from '@/lib/agenda/prechart-queue';
 import { publishConversationEvent } from '@/lib/whatsapp/realtime';
 
 export const BRAZIL_TIME_ZONE = 'America/Sao_Paulo';
@@ -851,6 +853,11 @@ export type BookAppointmentInput = {
   clientPhone?: string;
   /** Observações internas (nunca vão para a IA/cliente). */
   internalNotes?: string;
+  /** Motivo do atendimento coletado pela IA (pré-prontuário — fonte única
+   * junto com clientObservations, nunca duplicado no PreChart). */
+  clientReason?: string;
+  /** Observações iniciais do cliente coletadas pela IA (pré-prontuário). */
+  clientObservations?: string;
   /** Origem da reserva (default PANEL). */
   origin?: 'AI' | 'PANEL' | 'INTEGRATION';
   /** Status inicial (default: CONFIRMED; a IA vira PENDING quando a
@@ -1183,6 +1190,10 @@ export async function bookAppointment(
           ...(input.clientName && !input.contactId ? { notes: input.clientName } : {}),
           ...(input.clientPhone && !input.contactId ? { clientPhone: input.clientPhone } : {}),
           ...(input.internalNotes?.trim() ? { internalNotes: input.internalNotes.trim() } : {}),
+          ...(input.clientReason?.trim() ? { clientReason: input.clientReason.trim() } : {}),
+          ...(input.clientObservations?.trim()
+            ? { clientObservations: input.clientObservations.trim() }
+            : {}),
           ...(input.createdById ? { createdById: input.createdById } : {}),
           history: {
             create: {
@@ -1215,6 +1226,18 @@ export async function bookAppointment(
     professionalName,
     ...(input.conversationId ? { conversationId: input.conversationId } : {}),
   });
+
+  // Pré-prontuário automático (spec out/2026): nasce SÓ quando o backend
+  // confirma o agendamento da IA de verdade — CONFIRMADO direto na reserva
+  // (o PENDING espera a transição de confirmação abaixo). Melhor esforço:
+  // falha NUNCA derruba a reserva (o retry/notificação ficam na fila).
+  if (origin === 'AI' && status === 'CONFIRMED') {
+    try {
+      await ensurePreChartForConfirmedAppointment(tenantId, appointmentId);
+    } catch (error) {
+      console.warn('[agenda] falha no hook de pré-prontuário:', error);
+    }
+  }
   return { ok: true, appointmentId, date: input.date, time: input.time };
 }
 
@@ -1494,6 +1517,25 @@ export async function updateAppointmentStatus(
       },
     },
   });
+
+  // Confirmação REAL da empresa (PENDING→CONFIRMED): o convite BOOKING da
+  // avaliação nasce AQUI — nunca antes. Idempotente (dedupe appt:<id>:booking)
+  // e melhor esforço: falha não afeta a transição nem duplica o convite.
+  if (status === 'CONFIRMED' && existing.status === 'PENDING') {
+    try {
+      await requestBookingEvaluationForAppointment(tenantId, appointmentId);
+    } catch (error) {
+      console.warn('[agenda] falha ao solicitar avaliação pós-confirmação:', error);
+    }
+    // Pré-prontuário do agendamento da IA também nasce na confirmação REAL
+    // (a reserva pendente não cria nada — o hook re-lê o agendamento e
+    // devolve silenciosamente para origens manuais). Melhor esforço.
+    try {
+      await ensurePreChartForConfirmedAppointment(tenantId, appointmentId);
+    } catch (error) {
+      console.warn('[agenda] falha no hook de pré-prontuário:', error);
+    }
+  }
   try {
     await prisma.auditLog.create({
       data: {

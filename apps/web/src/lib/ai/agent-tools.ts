@@ -6,6 +6,7 @@
 // estrutural). Auditoria por execução sem argumentos/resultados (PII).
 
 import { prisma } from '@smartatende/database';
+import { isValidCpf, onlyDigits } from '@smartatende/validation';
 
 import {
   bookAppointment,
@@ -24,8 +25,16 @@ import {
 } from '@/lib/agenda/scheduling-core';
 import { listProfessionals, resolveProfessionalByName } from '@/lib/agenda/professionals';
 import { resolveServiceByName } from '@/lib/agenda/services';
-import { createEvaluationInvite, saveEvaluationComment } from '@/lib/evaluations/eval-core';
-import { requestEvaluation } from '@/lib/evaluations/eval-request';
+import { getCompanyProfile } from '@/lib/company-config-core';
+import {
+  createEvaluationInvite,
+  getAiServiceEvaluationEligibility,
+  saveEvaluationComment,
+} from '@/lib/evaluations/eval-core';
+import {
+  requestEvaluation,
+  requestBookingEvaluationForAppointment,
+} from '@/lib/evaluations/eval-request';
 import type { ChatToolDefinition } from '@/lib/ai/provider';
 
 const MAX_FAQ_RESULTS = 10;
@@ -146,7 +155,7 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
     function: {
       name: 'book_appointment',
       description:
-        'Marca um horário na agenda da empresa. Chame SOMENTE depois de o cliente confirmar explicitamente a data e o horário. Se a reserva falhar, reofereça ao cliente um dos horarios_disponiveis retornados. Se a empresa atende por profissionais e o cliente escolheu um, informe o nome em professional.',
+        'Marca um horário na agenda da empresa. Chame SOMENTE depois de o cliente confirmar explicitamente a data e o horário. Se a reserva falhar, reofereça ao cliente um dos horarios_disponiveis retornados. Se a empresa atende por profissionais e o cliente escolheu um, informe o nome em professional. Para o pré-prontuário, informe motivo/observacoes SOMENTE com o que o cliente REALMENTE disse (nunca invente) e cpf SOMENTE se o cliente forneceu E o serviço exige documento.',
       parameters: {
         type: 'object',
         properties: {
@@ -163,6 +172,21 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
           professional: {
             type: 'string',
             description: 'Nome do profissional que vai atender (use list_professionals antes).',
+          },
+          motivo: {
+            type: 'string',
+            description:
+              'Motivo do atendimento (pré-prontuário). Só o que o cliente realmente disse — nunca invente.',
+          },
+          observacoes: {
+            type: 'string',
+            description:
+              'Observações iniciais do cliente (pré-prontuário). Só o que o cliente realmente disse — nunca invente.',
+          },
+          cpf: {
+            type: 'string',
+            description:
+              'CPF do cliente (dígitos ou máscara). Informe SOMENTE se o cliente forneceu E o serviço exige documento — nunca invente.',
           },
         },
         required: ['date', 'time'],
@@ -261,7 +285,7 @@ export const ALL_AGENT_TOOL_DEFINITIONS: ChatToolDefinition[] = [
     function: {
       name: 'request_evaluation',
       description:
-        'Registra o pedido de avaliação do atendimento (nota de 1 a 5) ao final de um atendimento concluído — após resolver a dúvida do cliente, concluir um agendamento ou quando o cliente se despede. O sistema envia a pergunta de nota automaticamente: NÃO escreva a pergunta na sua resposta, apenas continue a conversa naturalmente. Se retornar "já registrado", não registre de novo.',
+        'Registra o pedido de avaliação do atendimento (nota de 1 a 5) ao final de um atendimento REALMENTE concluído — dúvida resolvida sem agendamento envolvido, agendamento CONFIRMADO pelo sistema, ou cliente se despedindo satisfeito. O sistema valida no backend o estado real do agendamento: pedido com agendamento pendente de confirmação, falho ou cancelado antes de confirmar é RECUSADO. O sistema envia a pergunta de nota automaticamente: NÃO escreva a pergunta na sua resposta, apenas continue a conversa naturalmente. Se a ferramenta recusar ou avisar "já registrado", não pergunte a nota por conta própria.',
       parameters: { type: 'object', properties: {}, additionalProperties: false },
     },
   },
@@ -323,12 +347,19 @@ export function sanitizeToolArgs(
     const service = typeof args['service'] === 'string' ? args['service'].trim().slice(0, 120) : '';
     const professional =
       typeof args['professional'] === 'string' ? args['professional'].trim().slice(0, 120) : '';
+    const motivo = typeof args['motivo'] === 'string' ? args['motivo'].trim().slice(0, 500) : '';
+    const observacoes =
+      typeof args['observacoes'] === 'string' ? args['observacoes'].trim().slice(0, 500) : '';
+    const cpf = typeof args['cpf'] === 'string' ? args['cpf'].trim().slice(0, 20) : '';
     const result: Record<string, unknown> = {};
     if (date) result['date'] = date;
     if (time) result['time'] = time;
     if (clientName) result['client_name'] = clientName;
     if (service) result['service'] = service;
     if (professional) result['professional'] = professional;
+    if (motivo) result['motivo'] = motivo;
+    if (observacoes) result['observacoes'] = observacoes;
+    if (cpf) result['cpf'] = cpf;
     return result;
   }
   if (name === 'cancel_appointment' || name === 'get_appointment_details') {
@@ -474,7 +505,7 @@ async function runGetWorkingHours(tenantId: string): Promise<ToolResult> {
 }
 
 async function runGetBusinessInfo(tenantId: string): Promise<ToolResult> {
-  const [rules, info, tenant] = await Promise.all([
+  const [rules, info, tenant, profile] = await Promise.all([
     prisma.agentKnowledgeItem.findMany({
       where: { tenantId, active: true, kind: { in: ['POLICY', 'RULE'] } },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
@@ -486,6 +517,9 @@ async function runGetBusinessInfo(tenantId: string): Promise<ToolResult> {
       select: { title: true, content: true },
     }),
     prisma.tenant.findUnique({ where: { id: tenantId }, select: { workingHours: true } }),
+    // Configuração obrigatória da empresa (out/2026): mesma fonte de
+    // verdade do prompt — identidade cadastrada chega à tool também.
+    getCompanyProfile(tenantId).catch(() => null),
   ]);
 
   return {
@@ -499,6 +533,19 @@ async function runGetBusinessInfo(tenantId: string): Promise<ToolResult> {
         conteudo: truncateResponse(item.content),
       })),
       horario: tenant?.workingHours ?? null,
+      empresa: profile
+        ? {
+            segmento: profile.segment,
+            descricao: profile.description,
+            site: profile.website,
+            email: profile.email,
+            telefone: profile.phone,
+            endereco: profile.address,
+            cidade: profile.city,
+            estado: profile.state,
+            pais: profile.country,
+          }
+        : null,
     }),
   };
 }
@@ -698,6 +745,9 @@ async function runBookAppointment(
     client_name?: string;
     service?: string;
     professional?: string;
+    motivo?: string;
+    observacoes?: string;
+    cpf?: string;
   },
 ): Promise<ToolResult> {
   if (!args.date || !args.time) {
@@ -718,6 +768,7 @@ async function runBookAppointment(
   let serviceId: string | undefined;
   let serviceName: string | undefined;
   let serviceDuration: number | undefined;
+  let serviceRequiresDocument = false;
   if (args.service) {
     const service = await resolveServiceByName(tenantId, args.service);
     if (!service) {
@@ -730,13 +781,14 @@ async function runBookAppointment(
     }
     serviceId = service.id;
     serviceName = service.name;
-    const duration = await prisma.service.findUnique({
+    const details = await prisma.service.findUnique({
       where: { id: service.id },
-      select: { durationMinutes: true },
+      select: { durationMinutes: true, requiresDocument: true },
     });
-    if (duration?.durationMinutes !== null && duration?.durationMinutes !== undefined) {
-      serviceDuration = duration.durationMinutes;
+    if (details?.durationMinutes !== null && details?.durationMinutes !== undefined) {
+      serviceDuration = details.durationMinutes;
     }
+    serviceRequiresDocument = details?.requiresDocument ?? false;
   } else {
     const bookableCount = await prisma.service.count({
       where: { tenantId, active: true, kind: { in: ['SERVICE', 'BOTH'] } },
@@ -841,6 +893,60 @@ async function runBookAppointment(
     }
   }
 
+  // ─── Pré-prontuário: CPF e nome do contato (LGPD/minimização) ─────────
+  // O CPF vive SÓ em Contact.document (dígitos, fonte única) e entra APENAS
+  // quando o serviço exige documento E o cliente forneceu um CPF VÁLIDO
+  // (dígitos verificadores — isValidCpf) E o contato ainda não tem.
+  // Inválido: NADA é salvo, a reserva SEGUE e o modelo avisa o cliente
+  // (a empresa coleta depois pelo painel). Sem contato vinculado o CPF
+  // não tem onde morar — ignorado (o painel vincula o contato e coleta).
+  let cpfProblem: string | null = null;
+  const rawCpf = args.cpf?.trim() ?? '';
+  if (rawCpf) {
+    const digits = onlyDigits(rawCpf);
+    if (serviceRequiresDocument && ctx.contactId) {
+      if (isValidCpf(digits)) {
+        try {
+          const contact = await prisma.contact.findFirst({
+            where: { id: ctx.contactId, tenantId },
+            select: { document: true },
+          });
+          // Nunca sobrescreve documento existente (índice único por tenant
+          // + dado já coletado é a fonte da verdade).
+          if (contact && !contact.document) {
+            await prisma.contact.update({
+              where: { id: ctx.contactId },
+              data: { document: digits },
+            });
+          }
+        } catch (error) {
+          console.warn('[ai] falha ao salvar CPF do contato:', error);
+        }
+      } else {
+        cpfProblem =
+          'o CPF informado não é válido — avise o cliente para conferir (a empresa coletará depois)';
+      }
+    }
+  }
+
+  // Nome mais completo informado NESTA conversa atualiza o contato (o nome
+  // curto nunca regride — ex.: a IA pediu e o cliente disse o nome todo).
+  const fullName = args.client_name?.trim() ?? '';
+  if (
+    ctx.contactId &&
+    fullName.includes(' ') &&
+    (!ctx.contactName || fullName.length > ctx.contactName.length)
+  ) {
+    try {
+      await prisma.contact.update({
+        where: { id: ctx.contactId },
+        data: { name: fullName.slice(0, 120) },
+      });
+    } catch (error) {
+      console.warn('[ai] falha ao atualizar nome do contato:', error);
+    }
+  }
+
   const clientName = ctx.contactName ?? args.client_name;
   const serviceLabel = serviceName ?? args.service;
   const result = await bookAppointment(tenantId, {
@@ -853,6 +959,10 @@ async function runBookAppointment(
     ...(professionalId ? { professionalId } : {}),
     ...(clientName ? { clientName } : {}),
     ...(serviceLabel ? { serviceName: serviceLabel } : {}),
+    // Motivo/observações do pré-prontuário: só o que a IA coletou de fato
+    // (a fonte única é o Appointment — o PreChart não duplica o texto).
+    ...(args.motivo?.trim() ? { clientReason: args.motivo.trim() } : {}),
+    ...(args.observacoes?.trim() ? { clientObservations: args.observacoes.trim() } : {}),
   });
 
   if (!result.ok) {
@@ -865,25 +975,22 @@ async function runBookAppointment(
         sucesso: false,
         erro: result.error,
         horarios_disponiveis: horarios,
+        // O agendamento NÃO existe — pedido de avaliação aqui é prematuro.
+        nao_solicite_avaliacao: true,
       }),
     };
   }
 
   // Avaliação pós-agendamento (se a empresa configurou): convite BOOKING
   // idempotente (appt:<id>:booking) — o worker pergunta a nota 1–5 na
-  // janela da Meta. Melhor esforço: falha aqui não afeta o agendamento.
-  if (ctx.conversationId) {
+  // janela da Meta. SÓ quando o agendamento NASCEU confirmado: com
+  // requireClientConfirmation o agendamento nasce PENDING e o convite é
+  // criado na transição PENDING→CONFIRMED (updateAppointmentStatus) —
+  // nunca antes da confirmação real. Melhor esforço: falha aqui não
+  // afeta o agendamento.
+  if (ctx.conversationId && !settings.requireClientConfirmation) {
     try {
-      await requestEvaluation({
-        tenantId,
-        type: 'BOOKING',
-        channel: 'WHATSAPP',
-        conversationId: ctx.conversationId,
-        appointmentId: result.appointmentId,
-        contactId: ctx.contactId ?? null,
-        professionalId: professionalId ?? null,
-        serviceId: serviceId ?? null,
-      });
+      await requestBookingEvaluationForAppointment(tenantId, result.appointmentId);
     } catch (error) {
       console.warn('[ai] falha ao solicitar avaliação pós-agendamento:', error);
     }
@@ -899,6 +1006,10 @@ async function runBookAppointment(
         horario: result.time,
         status: 'PENDENTE',
         mensagem: `Horário ${result.time} do dia ${formatBrazilDate(result.date)} solicitado. A empresa ainda vai confirmar o agendamento.`,
+        // Agendamento ainda NÃO confirmado pelo backend — avaliação fica
+        // para depois da confirmação (o sistema valida sozinho).
+        nao_solicite_avaliacao: true,
+        ...(cpfProblem ? { cpf: cpfProblem } : {}),
       }),
     };
   }
@@ -909,15 +1020,25 @@ async function runBookAppointment(
       horario: result.time,
       status: 'CONFIRMADO',
       mensagem: `Horário ${result.time} do dia ${formatBrazilDate(result.date)} confirmado.`,
+      // A IA NUNCA confirma o pré-prontuário: só o backend sabe se ele foi
+      // criado (a criação é idempotente e acontece junto da confirmação).
+      nao_confirme_pre_prontuario: true,
+      ...(cpfProblem ? { cpf: cpfProblem } : {}),
     }),
   };
 }
 
-/** Solicita a avaliação de ATENDIMENTO (AI_SERVICE) ao fim de um
- * atendimento concluído: cria o convite idempotente (conv:<id>:ai) e o
- * reply-core envia a pergunta de nota LOGO DEPOIS da resposta da IA —
- * o modelo só avisa que o pedido foi registrado. Sem conversa vinculada
- * (chat do painel) a pergunta não pode ser entregue → não perguntar. */
+/**
+ * Solicita a avaliação de ATENDIMENTO (AI_SERVICE) ao fim de um
+ * atendimento concluído. O BACKEND valida o estado REAL do agendamento
+ * antes de aceitar (fonte da verdade — nunca a conversa): agendamento
+ * PENDENTE de confirmação ou cancelado antes de confirmar recusa o
+ * pedido e o modelo continua ajudando sem perguntar nota. Aceito, cria o
+ * convite idempotente (conv:<id>:ai) e o reply-core envia a pergunta de
+ * nota LOGO DEPOIS da resposta da IA — o modelo só avisa que o pedido
+ * foi registrado. Sem conversa vinculada (chat do painel) a pergunta não
+ * pode ser entregue → não perguntar.
+ */
 async function runRequestEvaluation(tenantId: string, ctx: AgentToolContext): Promise<ToolResult> {
   if (!ctx.conversationId) {
     return {
@@ -927,6 +1048,23 @@ async function runRequestEvaluation(tenantId: string, ctx: AgentToolContext): Pr
       }),
     };
   }
+
+  // Gate de elegibilidade no BACKEND: o estado persistido do agendamento
+  // decide — pedido prematuro (pendente/cancelado antes de confirmar) é
+  // recusado com instrução clara para o modelo continuar o atendimento.
+  const eligibility = await getAiServiceEvaluationEligibility(tenantId, ctx.conversationId);
+  if (!eligibility.eligible) {
+    return {
+      json: JSON.stringify({
+        sucesso: false,
+        mensagem:
+          eligibility.reason === 'pending-appointment'
+            ? 'Há um agendamento desta conversa AINDA PENDENTE de confirmação pela empresa — NÃO peça avaliação agora. Continue ajudando o cliente normalmente.'
+            : 'O agendamento desta conversa foi cancelado ANTES de ser confirmado — NÃO peça avaliação. Continue ajudando o cliente normalmente.',
+      }),
+    };
+  }
+
   const invite = await createEvaluationInvite({
     tenantId,
     type: 'AI_SERVICE',
@@ -1318,6 +1456,11 @@ export async function executeAgentTool(
             ...(typeof sanitized['professional'] === 'string'
               ? { professional: sanitized['professional'] }
               : {}),
+            ...(typeof sanitized['motivo'] === 'string' ? { motivo: sanitized['motivo'] } : {}),
+            ...(typeof sanitized['observacoes'] === 'string'
+              ? { observacoes: sanitized['observacoes'] }
+              : {}),
+            ...(typeof sanitized['cpf'] === 'string' ? { cpf: sanitized['cpf'] } : {}),
           })
         ).json;
         break;

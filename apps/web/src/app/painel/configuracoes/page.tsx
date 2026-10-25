@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Building2, Lock, Sparkles, UserRound } from 'lucide-react';
+import { Building2, Lock, Settings2, Sparkles, UserRound } from 'lucide-react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
 import { Banner } from '@/components/auth/fields';
+import { OpenCompanySetupButton } from '@/components/painel/company-setup/open-company-setup-button';
 import { ProfileForm } from '@/components/painel/profile-form';
 import { SubscriptionCancelControl } from '@/components/painel/subscription-cancel-control';
 import { TenantNameForm } from '@/components/painel/tenant-name-form';
@@ -14,6 +15,10 @@ import { formatPrice } from '@/lib/format';
 import { googleOAuthCredentials } from '@/lib/auth/google';
 import { getProfileView } from '@/lib/profile-core';
 import { getBillingOverview, ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/subscription';
+import {
+  getEffectiveCompanyConfigStatus,
+  type CompanyConfigStatusKey,
+} from '@/lib/company-config-core';
 
 export const metadata: Metadata = { title: 'Configurações' };
 
@@ -58,6 +63,30 @@ const GOOGLE_LINK_TEXTS: Record<
   },
 };
 
+const COMPANY_SETUP_STATUS: Record<
+  CompanyConfigStatusKey,
+  { label: string; variant: 'default' | 'outline' | 'secondary'; description: string }
+> = {
+  NOT_CONFIGURED: {
+    label: 'Não configurada',
+    variant: 'default',
+    description:
+      'Sua empresa ainda não passou pela configuração guiada — a IA não conhece o segmento nem o contato da empresa.',
+  },
+  INCOMPLETE: {
+    label: 'Incompleta',
+    variant: 'outline',
+    description:
+      'Faltam dados obrigatórios para a IA atender com qualidade. O assistente reabre de 5 em 5 minutos até concluir.',
+  },
+  COMPLETE: {
+    label: 'Completa',
+    variant: 'secondary',
+    description:
+      'Identidade, IA, catálogo, agenda e FAQ validados — a IA já usa esses dados no atendimento.',
+  },
+};
+
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
@@ -83,6 +112,8 @@ export default async function ConfiguracoesPage({
   const overview = await getBillingOverview(user.tenant.id);
   const profile = await getProfileView(user.id);
   const canEdit = canManageTenant(user.tenant.role);
+  // Status da configuração obrigatória (efetivo, calculado no SERVIDOR).
+  const companySetupStatus = canEdit ? await getEffectiveCompanyConfigStatus(user.tenant.id) : null;
 
   const params = await searchParams;
   const googleBanner = params.google ? GOOGLE_LINK_TEXTS[params.google] : undefined;
@@ -127,6 +158,35 @@ export default async function ConfiguracoesPage({
             )}
           </CardContent>
         </Card>
+
+        {canEdit && companySetupStatus && (
+          <Card className="border-border/60 bg-card/60 lg:col-span-2">
+            <CardHeader>
+              <div className="flex w-full flex-wrap items-center justify-between gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                  <Settings2 className="size-5" aria-hidden="true" />
+                </span>
+                <Badge variant={COMPANY_SETUP_STATUS[companySetupStatus].variant}>
+                  {COMPANY_SETUP_STATUS[companySetupStatus].label}
+                </Badge>
+              </div>
+              <CardTitle className="text-lg">Configuração da empresa</CardTitle>
+              <CardDescription>
+                {COMPANY_SETUP_STATUS[companySetupStatus].description}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-wrap items-center gap-3">
+              <OpenCompanySetupButton />
+              <Link
+                href="/painel/configuracoes/empresa"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary outline-none underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <Sparkles className="size-4" aria-hidden="true" />
+                Identidade e dados da empresa
+              </Link>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="border-border/60 bg-card/60 lg:col-span-2">
           <CardHeader>

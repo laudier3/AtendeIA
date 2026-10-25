@@ -4,10 +4,13 @@ import type { ReactNode } from 'react';
 
 import { PlansModal } from '@/components/painel/plans-modal';
 import { RatingPromptDialog } from '@/components/painel/rating-dialog';
+import { CompanySetupProvider } from '@/components/painel/company-setup/company-setup-provider';
 import { PainelShell } from '@/components/painel/shell';
 import { FeedbackDialog } from '@/components/shared/feedback-dialog';
 import { SupportChatWidget } from '@/components/shared/support-chat-widget';
+import { getOrCreateDefaultAgent } from '@/lib/ai/agent-store';
 import { canManageTenant, getUnreadConversations, requireTenantSession } from '@/lib/analytics';
+import { getCompanyConfigOverview } from '@/lib/company-config-core';
 import { getUnreadNotifications } from '@/lib/notifications-core';
 import { isPlansModalDismissed } from '@/lib/plan-modal';
 import { getRatingPromptStatus } from '@/lib/rating/rating-core';
@@ -51,17 +54,58 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   // nunca mais; "Agora não", só amanhã. Decidido por request, no servidor.
   const showRatingPrompt = (await getRatingPromptStatus(user.id)) === 'show' && !showPlansModal;
 
+  // Configuração obrigatória da empresa (out/2026): só quem gerencia o
+  // tenant. O overview (status EFETIVO + requisitos + contagens) é decidido
+  // no SERVIDOR a cada request — o modal do client só apresenta. Não abre
+  // junto com o modal de planos (evita dois modais empilhados); o timer de
+  // 5 min do provider cuida da reabertura.
+  const canManage = canManageTenant(user.tenant.role);
+  const companyOverview = canManage ? await getCompanyConfigOverview(user.tenant.id) : null;
+  const companyAgent = canManage
+    ? await getOrCreateDefaultAgent(user.tenant.id, user.tenant.name)
+    : null;
+
   return (
     <>
-      <PainelShell user={user} unread={unread} appNotifications={appNotifications}>
-        {children}
-      </PainelShell>
-      {showPlansModal && plans.length > 0 && (
-        <PlansModal
-          plans={plans}
-          canSubscribe={canManageTenant(user.tenant.role)}
-          tenantName={user.tenant.name}
-        />
+      {companyOverview && companyAgent ? (
+        <CompanySetupProvider
+          initialStatus={companyOverview.status}
+          initialOverview={companyOverview}
+          agent={{
+            name: companyAgent.name,
+            personality: companyAgent.personality,
+            tone: companyAgent.tone,
+            language: companyAgent.language,
+            objective: companyAgent.objective,
+            useEmojis: companyAgent.useEmojis,
+            responseLength: companyAgent.responseLength as 'curto' | 'medio' | 'longo',
+          }}
+          autoOpen={!showPlansModal}
+        >
+          <PainelShell user={user} unread={unread} appNotifications={appNotifications}>
+            {children}
+          </PainelShell>
+          {showPlansModal && plans.length > 0 && (
+            <PlansModal
+              plans={plans}
+              canSubscribe={canManageTenant(user.tenant.role)}
+              tenantName={user.tenant.name}
+            />
+          )}
+        </CompanySetupProvider>
+      ) : (
+        <>
+          <PainelShell user={user} unread={unread} appNotifications={appNotifications}>
+            {children}
+          </PainelShell>
+          {showPlansModal && plans.length > 0 && (
+            <PlansModal
+              plans={plans}
+              canSubscribe={canManageTenant(user.tenant.role)}
+              tenantName={user.tenant.name}
+            />
+          )}
+        </>
       )}
       {/* Chat de suporte do SaaS — todos os usuários do painel (sem gate de
        * assinatura); FAQ ativa vem do banco a cada request (editor /admin/faq).

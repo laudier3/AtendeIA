@@ -15,6 +15,7 @@ import { prisma } from '@smartatende/database';
 import { resolveTenantCommand } from '@/lib/ai/agent-commands';
 import { buildAgentToolSet, executeAgentTool, hasAgentKnowledge } from '@/lib/ai/agent-tools';
 import { DEFAULT_NOT_FOUND_TEXT } from '@/lib/ai/commands';
+import { upsertCompanyIdentity } from '@/lib/company-config-core';
 import { saveAgendaSettings } from '@/lib/agenda/scheduling-core';
 
 const runId = randomUUID().slice(0, 8);
@@ -321,5 +322,73 @@ describe('gates de cancelamento/remarcação pela IA (configurações da agenda)
     ) as { sucesso: boolean; erro: string };
     expect(result.sucesso).toBe(false);
     expect(result.erro).toContain('não há agendamento');
+  });
+});
+
+describe('get_business_info com o perfil da empresa (configuração obrigatória)', () => {
+  it('empresa configurada → identidade persistida chega na tool; sem config → null', async () => {
+    // Ids dos tenants do seed (mesmo padrão do beforeAll deste arquivo).
+    const tenantAId = (
+      await prisma.tenant.findUniqueOrThrow({ where: { slug: `tools-a-${runId}` } })
+    ).id;
+    const tenantBId = (
+      await prisma.tenant.findUniqueOrThrow({ where: { slug: `tools-b-${runId}` } })
+    ).id;
+
+    // Tenant A ainda NÃO tem CompanyConfig → campo empresa = null.
+    const before = JSON.parse(await executeAgentTool(tenantAId, 'get_business_info', {})) as {
+      empresa: unknown;
+    };
+    expect(before.empresa).toBeNull();
+
+    const actor = await prisma.user.create({
+      data: { email: `tools-config-${runId}@example.com`, name: 'Gerente Tools' },
+    });
+    try {
+      await upsertCompanyIdentity(tenantAId, actor.id, {
+        segment: 'Beleza',
+        description: 'Salão completo.',
+        website: 'https://salao.example.com',
+        email: null,
+        phone: '(11) 98888-7777',
+        address: 'Av. Paulista, 1000',
+        city: 'São Paulo',
+        state: 'SP',
+        country: 'Brasil',
+      });
+
+      const after = JSON.parse(await executeAgentTool(tenantAId, 'get_business_info', {})) as {
+        empresa: {
+          segmento: string | null;
+          descricao: string | null;
+          site: string | null;
+          email: string | null;
+          telefone: string | null;
+          endereco: string | null;
+          cidade: string | null;
+          estado: string | null;
+          pais: string | null;
+        } | null;
+      };
+      expect(after.empresa).toEqual({
+        segmento: 'Beleza',
+        descricao: 'Salão completo.',
+        site: 'https://salao.example.com',
+        email: null,
+        telefone: '(11) 98888-7777',
+        endereco: 'Av. Paulista, 1000',
+        cidade: 'São Paulo',
+        estado: 'SP',
+        pais: 'Brasil',
+      });
+    } finally {
+      await prisma.user.deleteMany({ where: { id: actor.id } });
+    }
+
+    // Isolamento: o tenant B não vê o perfil do A.
+    const b = JSON.parse(await executeAgentTool(tenantBId, 'get_business_info', {})) as {
+      empresa: unknown;
+    };
+    expect(b.empresa).toBeNull();
   });
 });

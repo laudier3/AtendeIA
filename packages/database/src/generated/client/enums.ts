@@ -204,7 +204,8 @@ export type AiChatRole = (typeof AiChatRole)[keyof typeof AiChatRole]
 
 export const NotificationKind = {
   APPOINTMENT_BOOKED: 'APPOINTMENT_BOOKED',
-  PROFESSIONAL_REQUEST: 'PROFESSIONAL_REQUEST'
+  PROFESSIONAL_REQUEST: 'PROFESSIONAL_REQUEST',
+  PRECHART_ERROR: 'PRECHART_ERROR'
 } as const
 
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
@@ -406,3 +407,21 @@ export const ProfessionalAccessStatus = {
 } as const
 
 export type ProfessionalAccessStatus = (typeof ProfessionalAccessStatus)[keyof typeof ProfessionalAccessStatus]
+
+
+export const CompanyConfigStatus = {
+  NOT_CONFIGURED: 'NOT_CONFIGURED',
+  INCOMPLETE: 'INCOMPLETE',
+  COMPLETE: 'COMPLETE'
+} as const
+
+export type CompanyConfigStatus = (typeof CompanyConfigStatus)[keyof typeof CompanyConfigStatus]
+
+
+export const PreChartStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED'
+} as const
+
+export type PreChartStatus = (typeof PreChartStatus)[keyof typeof PreChartStatus]

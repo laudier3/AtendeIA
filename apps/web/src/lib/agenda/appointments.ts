@@ -17,6 +17,8 @@ import {
   weekdayOfDate,
   type AppointmentStatusKey,
 } from './scheduling-core';
+import { getPreChartView, type PreChartView } from './prechart-core';
+import type { PreChartStatusKey } from './prechart-shared';
 
 export type AppointmentListRow = {
   id: string;
@@ -35,6 +37,10 @@ export type AppointmentListRow = {
   /** Foto do profissional vinculado (link ou upload) — fallback = iniciais. */
   professionalAvatarUrl: string | null;
   internalNotes: string | null;
+  /** Indicador do pré-prontuário (spec out/2026): NONE = sem pré-prontuário
+   * (manual/sem confirmação), status real quando existe, ERROR quando a
+   * criação automática falhou (notificação PRECHART_ERROR). */
+  preChartStatus: 'NONE' | PreChartStatusKey | 'ERROR';
   createdAt: Date;
 };
 
@@ -70,6 +76,8 @@ const LIST_SELECT = {
   contact: { select: { name: true, phone: true } },
   service: { select: { name: true } },
   professional: { select: { name: true, avatarUrl: true } },
+  preChart: { select: { status: true } },
+  notifications: { where: { kind: 'PRECHART_ERROR' }, select: { id: true }, take: 1 },
 } as const;
 
 function toListRow(row: PrismaLikeAppointmentRow): AppointmentListRow {
@@ -88,6 +96,11 @@ function toListRow(row: PrismaLikeAppointmentRow): AppointmentListRow {
     professionalName: row.professional?.name ?? null,
     professionalAvatarUrl: row.professional?.avatarUrl ?? null,
     internalNotes: row.internalNotes,
+    preChartStatus: row.preChart
+      ? row.preChart.status
+      : row.notifications.length > 0
+        ? 'ERROR'
+        : 'NONE',
     createdAt: row.createdAt,
   };
 }
@@ -106,6 +119,8 @@ type PrismaLikeAppointmentRow = {
   contact: { name: string | null; phone: string | null } | null;
   service: { name: string } | null;
   professional: { name: string; avatarUrl: string | null } | null;
+  preChart: { status: PreChartStatusKey } | null;
+  notifications: { id: string }[];
 };
 
 /**
@@ -211,6 +226,9 @@ export type AppointmentDetailView = {
   /** Histórico de mudanças (mais recente primeiro) — registra QUEM
    * mudou O QUÊ e quando (origem IA/painel). */
   history: AppointmentHistoryView[];
+  /** Pré-prontuário vinculado (spec out/2026) — null quando não existe
+   * (manual ou ainda sem confirmação). */
+  preChart: PreChartView | null;
 };
 
 /** Detalhe do agendamento com histórico de mudanças (escopo tenant). */
@@ -245,6 +263,8 @@ export async function getAppointmentDetail(
     },
   });
   if (!row) return null;
+  // Pré-prontuário (mesmo escopo tenant — a view revalida o vínculo).
+  const preChart = await getPreChartView(tenantId, appointmentId);
   return {
     id: row.id,
     date: row.date,
@@ -281,6 +301,7 @@ export async function getAppointmentDetail(
       actorUserName: entry.actorUser?.name ?? null,
       createdAt: entry.createdAt,
     })),
+    preChart,
   };
 }
 

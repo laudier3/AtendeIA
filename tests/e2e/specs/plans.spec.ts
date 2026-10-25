@@ -189,6 +189,14 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
   await page.reload();
   await expect(page.getByText('Ative um plano para continuar')).toHaveCount(0);
 
+  // A configuração obrigatória da empresa abre em seguida (tenant novo,
+  // nada configurado — a abertura é o comportamento mandatório da spec).
+  // Fechar NUNCA marca como completo (só o backend valida+persiste) e o
+  // timestamp de fechamento garante a cadência de 5 minutos: o modal não
+  // reabre nas navegações seguintes deste teste.
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar configuração' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
   // Seção de planos mostra estado honesto e botões de assinar reais.
   await expect(page.getByText('Sem assinatura ativa')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Assinar Starter' })).toBeVisible();

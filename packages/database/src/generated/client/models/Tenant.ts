@@ -241,6 +241,8 @@ export type TenantWhereInput = {
   sites?: Prisma.SiteListRelationFilter
   referrals?: Prisma.ReferralListRelationFilter
   feedbacks?: Prisma.FeedbackListRelationFilter
+  companyConfig?: Prisma.XOR<Prisma.CompanyConfigNullableScalarRelationFilter, Prisma.CompanyConfigWhereInput> | null
+  preCharts?: Prisma.PreChartListRelationFilter
 }
 
 export type TenantOrderByWithRelationInput = {
@@ -287,6 +289,8 @@ export type TenantOrderByWithRelationInput = {
   sites?: Prisma.SiteOrderByRelationAggregateInput
   referrals?: Prisma.ReferralOrderByRelationAggregateInput
   feedbacks?: Prisma.FeedbackOrderByRelationAggregateInput
+  companyConfig?: Prisma.CompanyConfigOrderByWithRelationInput
+  preCharts?: Prisma.PreChartOrderByRelationAggregateInput
 }
 
 export type TenantWhereUniqueInput = Prisma.AtLeast<{
@@ -336,6 +340,8 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   sites?: Prisma.SiteListRelationFilter
   referrals?: Prisma.ReferralListRelationFilter
   feedbacks?: Prisma.FeedbackListRelationFilter
+  companyConfig?: Prisma.XOR<Prisma.CompanyConfigNullableScalarRelationFilter, Prisma.CompanyConfigWhereInput> | null
+  preCharts?: Prisma.PreChartListRelationFilter
 }, "id" | "slug">
 
 export type TenantOrderByWithAggregationInput = {
@@ -409,6 +415,8 @@ export type TenantCreateInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateInput = {
@@ -454,6 +462,8 @@ export type TenantUncheckedCreateInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUpdateInput = {
@@ -499,6 +509,8 @@ export type TenantUpdateInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateInput = {
@@ -544,6 +556,8 @@ export type TenantUncheckedUpdateInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyInput = {
@@ -925,6 +939,20 @@ export type TenantUpdateOneRequiredWithoutFaqItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutFaqItemsInput, Prisma.TenantUpdateWithoutFaqItemsInput>, Prisma.TenantUncheckedUpdateWithoutFaqItemsInput>
 }
 
+export type TenantCreateNestedOneWithoutCompanyConfigInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCompanyConfigInput, Prisma.TenantUncheckedCreateWithoutCompanyConfigInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCompanyConfigInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutCompanyConfigNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCompanyConfigInput, Prisma.TenantUncheckedCreateWithoutCompanyConfigInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCompanyConfigInput
+  upsert?: Prisma.TenantUpsertWithoutCompanyConfigInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutCompanyConfigInput, Prisma.TenantUpdateWithoutCompanyConfigInput>, Prisma.TenantUncheckedUpdateWithoutCompanyConfigInput>
+}
+
 export type TenantCreateNestedOneWithoutFeedbacksInput = {
   create?: Prisma.XOR<Prisma.TenantCreateWithoutFeedbacksInput, Prisma.TenantUncheckedCreateWithoutFeedbacksInput>
   connectOrCreate?: Prisma.TenantCreateOrConnectWithoutFeedbacksInput
@@ -1065,6 +1093,20 @@ export type TenantUpdateOneRequiredWithoutAppointmentsNestedInput = {
   upsert?: Prisma.TenantUpsertWithoutAppointmentsInput
   connect?: Prisma.TenantWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAppointmentsInput, Prisma.TenantUpdateWithoutAppointmentsInput>, Prisma.TenantUncheckedUpdateWithoutAppointmentsInput>
+}
+
+export type TenantCreateNestedOneWithoutPreChartsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutPreChartsInput, Prisma.TenantUncheckedCreateWithoutPreChartsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutPreChartsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutPreChartsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutPreChartsInput, Prisma.TenantUncheckedCreateWithoutPreChartsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutPreChartsInput
+  upsert?: Prisma.TenantUpsertWithoutPreChartsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutPreChartsInput, Prisma.TenantUpdateWithoutPreChartsInput>, Prisma.TenantUncheckedUpdateWithoutPreChartsInput>
 }
 
 export type TenantCreateNestedOneWithoutNotificationsInput = {
@@ -1211,6 +1253,8 @@ export type TenantCreateWithoutPlanInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPlanInput = {
@@ -1255,6 +1299,8 @@ export type TenantUncheckedCreateWithoutPlanInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPlanInput = {
@@ -1339,6 +1385,8 @@ export type TenantCreateWithoutUsersInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutUsersInput = {
@@ -1383,6 +1431,8 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutUsersInput = {
@@ -1443,6 +1493,8 @@ export type TenantUpdateWithoutUsersInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutUsersInput = {
@@ -1487,6 +1539,8 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAuditLogsInput = {
@@ -1531,6 +1585,8 @@ export type TenantCreateWithoutAuditLogsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAuditLogsInput = {
@@ -1575,6 +1631,8 @@ export type TenantUncheckedCreateWithoutAuditLogsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAuditLogsInput = {
@@ -1635,6 +1693,8 @@ export type TenantUpdateWithoutAuditLogsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAuditLogsInput = {
@@ -1679,6 +1739,8 @@ export type TenantUncheckedUpdateWithoutAuditLogsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutContactsInput = {
@@ -1723,6 +1785,8 @@ export type TenantCreateWithoutContactsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutContactsInput = {
@@ -1767,6 +1831,8 @@ export type TenantUncheckedCreateWithoutContactsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutContactsInput = {
@@ -1827,6 +1893,8 @@ export type TenantUpdateWithoutContactsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutContactsInput = {
@@ -1871,6 +1939,8 @@ export type TenantUncheckedUpdateWithoutContactsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutConversationsInput = {
@@ -1915,6 +1985,8 @@ export type TenantCreateWithoutConversationsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutConversationsInput = {
@@ -1959,6 +2031,8 @@ export type TenantUncheckedCreateWithoutConversationsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutConversationsInput = {
@@ -2019,6 +2093,8 @@ export type TenantUpdateWithoutConversationsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutConversationsInput = {
@@ -2063,6 +2139,8 @@ export type TenantUncheckedUpdateWithoutConversationsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutPaymentsInput = {
@@ -2107,6 +2185,8 @@ export type TenantCreateWithoutPaymentsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPaymentsInput = {
@@ -2151,6 +2231,8 @@ export type TenantUncheckedCreateWithoutPaymentsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPaymentsInput = {
@@ -2211,6 +2293,8 @@ export type TenantUpdateWithoutPaymentsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPaymentsInput = {
@@ -2255,6 +2339,8 @@ export type TenantUncheckedUpdateWithoutPaymentsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutSubscriptionInput = {
@@ -2299,6 +2385,8 @@ export type TenantCreateWithoutSubscriptionInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSubscriptionInput = {
@@ -2343,6 +2431,8 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSubscriptionInput = {
@@ -2403,6 +2493,8 @@ export type TenantUpdateWithoutSubscriptionInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSubscriptionInput = {
@@ -2447,6 +2539,8 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutWhatsappConnectionsInput = {
@@ -2491,6 +2585,8 @@ export type TenantCreateWithoutWhatsappConnectionsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
@@ -2535,6 +2631,8 @@ export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutWhatsappConnectionsInput = {
@@ -2595,6 +2693,8 @@ export type TenantUpdateWithoutWhatsappConnectionsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
@@ -2639,6 +2739,8 @@ export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEvolutionInstancesInput = {
@@ -2683,6 +2785,8 @@ export type TenantCreateWithoutEvolutionInstancesInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
@@ -2727,6 +2831,8 @@ export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEvolutionInstancesInput = {
@@ -2787,6 +2893,8 @@ export type TenantUpdateWithoutEvolutionInstancesInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
@@ -2831,6 +2939,8 @@ export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiAgentsInput = {
@@ -2875,6 +2985,8 @@ export type TenantCreateWithoutAiAgentsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiAgentsInput = {
@@ -2919,6 +3031,8 @@ export type TenantUncheckedCreateWithoutAiAgentsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiAgentsInput = {
@@ -2979,6 +3093,8 @@ export type TenantUpdateWithoutAiAgentsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiAgentsInput = {
@@ -3023,6 +3139,8 @@ export type TenantUncheckedUpdateWithoutAiAgentsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAgentCommandsInput = {
@@ -3067,6 +3185,8 @@ export type TenantCreateWithoutAgentCommandsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAgentCommandsInput = {
@@ -3111,6 +3231,8 @@ export type TenantUncheckedCreateWithoutAgentCommandsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAgentCommandsInput = {
@@ -3171,6 +3293,8 @@ export type TenantUpdateWithoutAgentCommandsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
@@ -3215,6 +3339,8 @@ export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalsInput = {
@@ -3259,6 +3385,8 @@ export type TenantCreateWithoutProfessionalsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalsInput = {
@@ -3303,6 +3431,8 @@ export type TenantUncheckedCreateWithoutProfessionalsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalsInput = {
@@ -3363,6 +3493,8 @@ export type TenantUpdateWithoutProfessionalsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalsInput = {
@@ -3407,6 +3539,8 @@ export type TenantUncheckedUpdateWithoutProfessionalsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutServicesInput = {
@@ -3451,6 +3585,8 @@ export type TenantCreateWithoutServicesInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutServicesInput = {
@@ -3495,6 +3631,8 @@ export type TenantUncheckedCreateWithoutServicesInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutServicesInput = {
@@ -3555,6 +3693,8 @@ export type TenantUpdateWithoutServicesInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutServicesInput = {
@@ -3599,6 +3739,8 @@ export type TenantUncheckedUpdateWithoutServicesInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalLinksInput = {
@@ -3643,6 +3785,8 @@ export type TenantCreateWithoutProfessionalLinksInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalLinksInput = {
@@ -3687,6 +3831,8 @@ export type TenantUncheckedCreateWithoutProfessionalLinksInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalLinksInput = {
@@ -3747,6 +3893,8 @@ export type TenantUpdateWithoutProfessionalLinksInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalLinksInput = {
@@ -3791,6 +3939,8 @@ export type TenantUncheckedUpdateWithoutProfessionalLinksInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalAccessesInput = {
@@ -3835,6 +3985,8 @@ export type TenantCreateWithoutProfessionalAccessesInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalAccessesInput = {
@@ -3879,6 +4031,8 @@ export type TenantUncheckedCreateWithoutProfessionalAccessesInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalAccessesInput = {
@@ -3939,6 +4093,8 @@ export type TenantUpdateWithoutProfessionalAccessesInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalAccessesInput = {
@@ -3983,6 +4139,8 @@ export type TenantUncheckedUpdateWithoutProfessionalAccessesInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEvaluationsInput = {
@@ -4027,6 +4185,8 @@ export type TenantCreateWithoutEvaluationsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEvaluationsInput = {
@@ -4071,6 +4231,8 @@ export type TenantUncheckedCreateWithoutEvaluationsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEvaluationsInput = {
@@ -4131,6 +4293,8 @@ export type TenantUpdateWithoutEvaluationsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEvaluationsInput = {
@@ -4175,6 +4339,8 @@ export type TenantUncheckedUpdateWithoutEvaluationsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEvaluationInvitesInput = {
@@ -4219,6 +4385,8 @@ export type TenantCreateWithoutEvaluationInvitesInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEvaluationInvitesInput = {
@@ -4263,6 +4431,8 @@ export type TenantUncheckedCreateWithoutEvaluationInvitesInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEvaluationInvitesInput = {
@@ -4323,6 +4493,8 @@ export type TenantUpdateWithoutEvaluationInvitesInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEvaluationInvitesInput = {
@@ -4367,6 +4539,8 @@ export type TenantUncheckedUpdateWithoutEvaluationInvitesInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutFaqItemsInput = {
@@ -4411,6 +4585,8 @@ export type TenantCreateWithoutFaqItemsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutFaqItemsInput = {
@@ -4455,6 +4631,8 @@ export type TenantUncheckedCreateWithoutFaqItemsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutFaqItemsInput = {
@@ -4515,6 +4693,8 @@ export type TenantUpdateWithoutFaqItemsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutFaqItemsInput = {
@@ -4559,6 +4739,208 @@ export type TenantUncheckedUpdateWithoutFaqItemsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutCompanyConfigInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutCompanyConfigInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutCompanyConfigInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCompanyConfigInput, Prisma.TenantUncheckedCreateWithoutCompanyConfigInput>
+}
+
+export type TenantUpsertWithoutCompanyConfigInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutCompanyConfigInput, Prisma.TenantUncheckedUpdateWithoutCompanyConfigInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCompanyConfigInput, Prisma.TenantUncheckedCreateWithoutCompanyConfigInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutCompanyConfigInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutCompanyConfigInput, Prisma.TenantUncheckedUpdateWithoutCompanyConfigInput>
+}
+
+export type TenantUpdateWithoutCompanyConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutCompanyConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutFeedbacksInput = {
@@ -4603,6 +4985,8 @@ export type TenantCreateWithoutFeedbacksInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutFeedbacksInput = {
@@ -4647,6 +5031,8 @@ export type TenantUncheckedCreateWithoutFeedbacksInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutFeedbacksInput = {
@@ -4707,6 +5093,8 @@ export type TenantUpdateWithoutFeedbacksInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutFeedbacksInput = {
@@ -4751,6 +5139,8 @@ export type TenantUncheckedUpdateWithoutFeedbacksInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAgentKnowledgeItemsInput = {
@@ -4795,6 +5185,8 @@ export type TenantCreateWithoutAgentKnowledgeItemsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
@@ -4839,6 +5231,8 @@ export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAgentKnowledgeItemsInput = {
@@ -4899,6 +5293,8 @@ export type TenantUpdateWithoutAgentKnowledgeItemsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
@@ -4943,6 +5339,8 @@ export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiChatConversationsInput = {
@@ -4987,6 +5385,8 @@ export type TenantCreateWithoutAiChatConversationsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
@@ -5031,6 +5431,8 @@ export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiChatConversationsInput = {
@@ -5091,6 +5493,8 @@ export type TenantUpdateWithoutAiChatConversationsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
@@ -5135,6 +5539,8 @@ export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiUsagesInput = {
@@ -5179,6 +5585,8 @@ export type TenantCreateWithoutAiUsagesInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiUsagesInput = {
@@ -5223,6 +5631,8 @@ export type TenantUncheckedCreateWithoutAiUsagesInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiUsagesInput = {
@@ -5283,6 +5693,8 @@ export type TenantUpdateWithoutAiUsagesInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiUsagesInput = {
@@ -5327,6 +5739,8 @@ export type TenantUncheckedUpdateWithoutAiUsagesInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAvailabilityWindowsInput = {
@@ -5371,6 +5785,8 @@ export type TenantCreateWithoutAvailabilityWindowsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
@@ -5415,6 +5831,8 @@ export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAvailabilityWindowsInput = {
@@ -5475,6 +5893,8 @@ export type TenantUpdateWithoutAvailabilityWindowsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
@@ -5519,6 +5939,8 @@ export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalBlocksInput = {
@@ -5563,6 +5985,8 @@ export type TenantCreateWithoutProfessionalBlocksInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalBlocksInput = {
@@ -5607,6 +6031,8 @@ export type TenantUncheckedCreateWithoutProfessionalBlocksInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalBlocksInput = {
@@ -5667,6 +6093,8 @@ export type TenantUpdateWithoutProfessionalBlocksInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalBlocksInput = {
@@ -5711,6 +6139,8 @@ export type TenantUncheckedUpdateWithoutProfessionalBlocksInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutTenantBlocksInput = {
@@ -5755,6 +6185,8 @@ export type TenantCreateWithoutTenantBlocksInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutTenantBlocksInput = {
@@ -5799,6 +6231,8 @@ export type TenantUncheckedCreateWithoutTenantBlocksInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutTenantBlocksInput = {
@@ -5859,6 +6293,8 @@ export type TenantUpdateWithoutTenantBlocksInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutTenantBlocksInput = {
@@ -5903,6 +6339,8 @@ export type TenantUncheckedUpdateWithoutTenantBlocksInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAppointmentHistoryInput = {
@@ -5947,6 +6385,8 @@ export type TenantCreateWithoutAppointmentHistoryInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAppointmentHistoryInput = {
@@ -5991,6 +6431,8 @@ export type TenantUncheckedCreateWithoutAppointmentHistoryInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAppointmentHistoryInput = {
@@ -6051,6 +6493,8 @@ export type TenantUpdateWithoutAppointmentHistoryInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAppointmentHistoryInput = {
@@ -6095,6 +6539,8 @@ export type TenantUncheckedUpdateWithoutAppointmentHistoryInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAgendaSettingsInput = {
@@ -6139,6 +6585,8 @@ export type TenantCreateWithoutAgendaSettingsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAgendaSettingsInput = {
@@ -6183,6 +6631,8 @@ export type TenantUncheckedCreateWithoutAgendaSettingsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAgendaSettingsInput = {
@@ -6243,6 +6693,8 @@ export type TenantUpdateWithoutAgendaSettingsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAgendaSettingsInput = {
@@ -6287,6 +6739,8 @@ export type TenantUncheckedUpdateWithoutAgendaSettingsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAppointmentsInput = {
@@ -6331,6 +6785,8 @@ export type TenantCreateWithoutAppointmentsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAppointmentsInput = {
@@ -6375,6 +6831,8 @@ export type TenantUncheckedCreateWithoutAppointmentsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAppointmentsInput = {
@@ -6435,6 +6893,8 @@ export type TenantUpdateWithoutAppointmentsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAppointmentsInput = {
@@ -6479,6 +6939,208 @@ export type TenantUncheckedUpdateWithoutAppointmentsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutPreChartsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutPreChartsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutPreChartsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutPreChartsInput, Prisma.TenantUncheckedCreateWithoutPreChartsInput>
+}
+
+export type TenantUpsertWithoutPreChartsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutPreChartsInput, Prisma.TenantUncheckedUpdateWithoutPreChartsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutPreChartsInput, Prisma.TenantUncheckedCreateWithoutPreChartsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutPreChartsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutPreChartsInput, Prisma.TenantUncheckedUpdateWithoutPreChartsInput>
+}
+
+export type TenantUpdateWithoutPreChartsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutPreChartsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutNotificationsInput = {
@@ -6523,6 +7185,8 @@ export type TenantCreateWithoutNotificationsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutNotificationsInput = {
@@ -6567,6 +7231,8 @@ export type TenantUncheckedCreateWithoutNotificationsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutNotificationsInput = {
@@ -6627,6 +7293,8 @@ export type TenantUpdateWithoutNotificationsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutNotificationsInput = {
@@ -6671,6 +7339,8 @@ export type TenantUncheckedUpdateWithoutNotificationsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEmailLogsInput = {
@@ -6715,6 +7385,8 @@ export type TenantCreateWithoutEmailLogsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEmailLogsInput = {
@@ -6759,6 +7431,8 @@ export type TenantUncheckedCreateWithoutEmailLogsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEmailLogsInput = {
@@ -6819,6 +7493,8 @@ export type TenantUpdateWithoutEmailLogsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEmailLogsInput = {
@@ -6863,6 +7539,8 @@ export type TenantUncheckedUpdateWithoutEmailLogsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutCampaignsInput = {
@@ -6907,6 +7585,8 @@ export type TenantCreateWithoutCampaignsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutCampaignsInput = {
@@ -6951,6 +7631,8 @@ export type TenantUncheckedCreateWithoutCampaignsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutCampaignsInput = {
@@ -7011,6 +7693,8 @@ export type TenantUpdateWithoutCampaignsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutCampaignsInput = {
@@ -7055,6 +7739,8 @@ export type TenantUncheckedUpdateWithoutCampaignsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutMarketingOptOutsInput = {
@@ -7099,6 +7785,8 @@ export type TenantCreateWithoutMarketingOptOutsInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
@@ -7143,6 +7831,8 @@ export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutMarketingOptOutsInput = {
@@ -7203,6 +7893,8 @@ export type TenantUpdateWithoutMarketingOptOutsInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
@@ -7247,6 +7939,8 @@ export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEmailUsagesInput = {
@@ -7291,6 +7985,8 @@ export type TenantCreateWithoutEmailUsagesInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEmailUsagesInput = {
@@ -7335,6 +8031,8 @@ export type TenantUncheckedCreateWithoutEmailUsagesInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEmailUsagesInput = {
@@ -7395,6 +8093,8 @@ export type TenantUpdateWithoutEmailUsagesInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
@@ -7439,6 +8139,8 @@ export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutSitesInput = {
@@ -7483,6 +8185,8 @@ export type TenantCreateWithoutSitesInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSitesInput = {
@@ -7527,6 +8231,8 @@ export type TenantUncheckedCreateWithoutSitesInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSitesInput = {
@@ -7587,6 +8293,8 @@ export type TenantUpdateWithoutSitesInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSitesInput = {
@@ -7631,6 +8339,8 @@ export type TenantUncheckedUpdateWithoutSitesInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutReferralsInput = {
@@ -7675,6 +8385,8 @@ export type TenantCreateWithoutReferralsInput = {
   emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutReferralsInput = {
@@ -7719,6 +8431,8 @@ export type TenantUncheckedCreateWithoutReferralsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutReferralsInput = {
@@ -7779,6 +8493,8 @@ export type TenantUpdateWithoutReferralsInput = {
   emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutReferralsInput = {
@@ -7823,6 +8539,8 @@ export type TenantUncheckedUpdateWithoutReferralsInput = {
   emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyPlanInput = {
@@ -7877,6 +8595,8 @@ export type TenantUpdateWithoutPlanInput = {
   sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPlanInput = {
@@ -7921,6 +8641,8 @@ export type TenantUncheckedUpdateWithoutPlanInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateManyWithoutPlanInput = {
@@ -7971,6 +8693,7 @@ export type TenantCountOutputType = {
   sites: number
   referrals: number
   feedbacks: number
+  preCharts: number
 }
 
 export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8006,6 +8729,7 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   sites?: boolean | TenantCountOutputTypeCountSitesArgs
   referrals?: boolean | TenantCountOutputTypeCountReferralsArgs
   feedbacks?: boolean | TenantCountOutputTypeCountFeedbacksArgs
+  preCharts?: boolean | TenantCountOutputTypeCountPreChartsArgs
 }
 
 /**
@@ -8242,6 +8966,13 @@ export type TenantCountOutputTypeCountFeedbacksArgs<ExtArgs extends runtime.Type
   where?: Prisma.FeedbackWhereInput
 }
 
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountPreChartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PreChartWhereInput
+}
+
 
 export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -8287,6 +9018,8 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   sites?: boolean | Prisma.Tenant$sitesArgs<ExtArgs>
   referrals?: boolean | Prisma.Tenant$referralsArgs<ExtArgs>
   feedbacks?: boolean | Prisma.Tenant$feedbacksArgs<ExtArgs>
+  companyConfig?: boolean | Prisma.Tenant$companyConfigArgs<ExtArgs>
+  preCharts?: boolean | Prisma.Tenant$preChartsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
@@ -8362,6 +9095,8 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sites?: boolean | Prisma.Tenant$sitesArgs<ExtArgs>
   referrals?: boolean | Prisma.Tenant$referralsArgs<ExtArgs>
   feedbacks?: boolean | Prisma.Tenant$feedbacksArgs<ExtArgs>
+  companyConfig?: boolean | Prisma.Tenant$companyConfigArgs<ExtArgs>
+  preCharts?: boolean | Prisma.Tenant$preChartsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8409,6 +9144,8 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     sites: Prisma.$SitePayload<ExtArgs>[]
     referrals: Prisma.$ReferralPayload<ExtArgs>[]
     feedbacks: Prisma.$FeedbackPayload<ExtArgs>[]
+    companyConfig: Prisma.$CompanyConfigPayload<ExtArgs> | null
+    preCharts: Prisma.$PreChartPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -8856,6 +9593,8 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   sites<T extends Prisma.Tenant$sitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$sitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   referrals<T extends Prisma.Tenant$referralsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$referralsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   feedbacks<T extends Prisma.Tenant$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  companyConfig<T extends Prisma.Tenant$companyConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$companyConfigArgs<ExtArgs>>): Prisma.Prisma__CompanyConfigClient<runtime.Types.Result.GetResult<Prisma.$CompanyConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  preCharts<T extends Prisma.Tenant$preChartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$preChartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreChartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10097,6 +10836,49 @@ export type Tenant$feedbacksArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.FeedbackScalarFieldEnum | Prisma.FeedbackScalarFieldEnum[]
+}
+
+/**
+ * Tenant.companyConfig
+ */
+export type Tenant$companyConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyConfig
+   */
+  select?: Prisma.CompanyConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyConfig
+   */
+  omit?: Prisma.CompanyConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyConfigInclude<ExtArgs> | null
+  where?: Prisma.CompanyConfigWhereInput
+}
+
+/**
+ * Tenant.preCharts
+ */
+export type Tenant$preChartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PreChart
+   */
+  select?: Prisma.PreChartSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PreChart
+   */
+  omit?: Prisma.PreChartOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PreChartInclude<ExtArgs> | null
+  where?: Prisma.PreChartWhereInput
+  orderBy?: Prisma.PreChartOrderByWithRelationInput | Prisma.PreChartOrderByWithRelationInput[]
+  cursor?: Prisma.PreChartWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PreChartScalarFieldEnum | Prisma.PreChartScalarFieldEnum[]
 }
 
 /**

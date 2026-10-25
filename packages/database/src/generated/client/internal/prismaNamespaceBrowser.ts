@@ -74,6 +74,7 @@ export const ModelName = {
   Evaluation: 'Evaluation',
   EvaluationInvite: 'EvaluationInvite',
   FaqItem: 'FaqItem',
+  CompanyConfig: 'CompanyConfig',
   SupportFaqItem: 'SupportFaqItem',
   Feedback: 'Feedback',
   AgentKnowledgeItem: 'AgentKnowledgeItem',
@@ -86,6 +87,7 @@ export const ModelName = {
   AppointmentHistory: 'AppointmentHistory',
   AgendaSettings: 'AgendaSettings',
   Appointment: 'Appointment',
+  PreChart: 'PreChart',
   Notification: 'Notification',
   EmailLog: 'EmailLog',
   EmailVerificationToken: 'EmailVerificationToken',
@@ -226,6 +228,8 @@ export const ContactScalarFieldEnum = {
   notes: 'notes',
   profile: 'profile',
   preferences: 'preferences',
+  document: 'document',
+  birthDate: 'birthDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -426,6 +430,7 @@ export const ServiceScalarFieldEnum = {
   gapMinutes: 'gapMinutes',
   requirements: 'requirements',
   internalNotes: 'internalNotes',
+  requiresDocument: 'requiresDocument',
   active: 'active',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -529,6 +534,31 @@ export const FaqItemScalarFieldEnum = {
 } as const
 
 export type FaqItemScalarFieldEnum = (typeof FaqItemScalarFieldEnum)[keyof typeof FaqItemScalarFieldEnum]
+
+
+export const CompanyConfigScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  status: 'status',
+  segment: 'segment',
+  description: 'description',
+  website: 'website',
+  email: 'email',
+  phone: 'phone',
+  address: 'address',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  aiGreeting: 'aiGreeting',
+  aiPresentation: 'aiPresentation',
+  humanTransferRules: 'humanTransferRules',
+  completedAt: 'completedAt',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyConfigScalarFieldEnum = (typeof CompanyConfigScalarFieldEnum)[keyof typeof CompanyConfigScalarFieldEnum]
 
 
 export const SupportFaqItemScalarFieldEnum = {
@@ -717,6 +747,8 @@ export const AppointmentScalarFieldEnum = {
   origin: 'origin',
   clientPhone: 'clientPhone',
   notes: 'notes',
+  clientReason: 'clientReason',
+  clientObservations: 'clientObservations',
   internalNotes: 'internalNotes',
   createdById: 'createdById',
   canceledAt: 'canceledAt',
@@ -726,6 +758,25 @@ export const AppointmentScalarFieldEnum = {
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+export const PreChartScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  appointmentId: 'appointmentId',
+  contactId: 'contactId',
+  serviceId: 'serviceId',
+  professionalId: 'professionalId',
+  clientName: 'clientName',
+  status: 'status',
+  missingFields: 'missingFields',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PreChartScalarFieldEnum = (typeof PreChartScalarFieldEnum)[keyof typeof PreChartScalarFieldEnum]
 
 
 export const NotificationScalarFieldEnum = {

@@ -180,6 +180,13 @@ export type EvaluationInvite = Prisma.EvaluationInviteModel
  */
 export type FaqItem = Prisma.FaqItemModel
 /**
+ * Model CompanyConfig
+ * Configuração obrigatória da empresa (out/2026). UMA linha por tenant
+ * (upsert pelas server actions) — fonte de verdade do modal e dos dados
+ * que a IA usa (segmento, saudação, apresentação, regras de humano).
+ */
+export type CompanyConfig = Prisma.CompanyConfigModel
+/**
  * Model SupportFaqItem
  * Pergunta frequente do SUPORTE DO SAAS (chat de tira-dúvidas dos clientes
  * da smartatende). Modelo GLOBAL de propósito (sem tenantId): é a FAQ do
@@ -273,6 +280,17 @@ export type AgendaSettings = Prisma.AgendaSettingsModel
  * linha; o AuditLog guarda o rastro de auditoria.
  */
 export type Appointment = Prisma.AppointmentModel
+/**
+ * Model PreChart
+ * Pré-prontuário automático do agendamento da IA (out/2026) — 1:1 com o
+ * agendamento (appointmentId @unique: idempotente por chave natural;
+ * replay/retry nunca duplica). LGPD: NÃO guarda CPF (vive só em
+ * Contact.document) — clientName é snapshot (o contato pode ser
+ * desvinculado depois); motivo/observações vivem no Appointment (fonte
+ * única). missingFields lista o que falta para sair de DRAFT
+ * (contato | nome | cpf) e é recalculado a partir do estado PERSISTIDO.
+ */
+export type PreChart = Prisma.PreChartModel
 /**
  * Model Notification
  * Notificação do sino do painel que NÃO é conversa (hoje: agendamento feito

@@ -13,6 +13,7 @@ import {
   type ConversationStatusKey,
 } from '@/components/painel/labels';
 import { ConversationFeed } from '@/components/painel/conversation-feed';
+import { ContactHeaderCard } from '@/components/painel/conversas/contact-header-card';
 import { DeleteConversationButton } from '@/components/painel/delete-conversation-button';
 import { HumanComposer } from '@/components/painel/human-composer';
 import { PanelRatingWidget } from '@/components/painel/panel-rating-widget';
@@ -71,15 +72,16 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
 
       {/* Cabeçalho do contato — STICKY abaixo do header do painel (top-16 =
           64px): ao rolar a conversa, o operador sempre vê com quem fala.
-          Fundo quase sólido + blur para as mensagens não vazarem por trás. */}
-      <section
-        aria-label="Contato da conversa"
-        className="sticky top-16 z-30 flex flex-wrap items-center gap-4 rounded-2xl border border-border/60 bg-card/95 px-5 py-4 backdrop-blur-xl"
-      >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/12 text-base font-semibold text-primary ring-1 ring-primary/20">
-          <span aria-hidden="true">{initialsOf(conversation.contact.name)}</span>
-        </span>
-        <span className="min-w-0 flex-1">
+          Fundo quase sólido + blur para as mensagens não vazarem por trás.
+          No MOBILE colapsa em avatar + nome + ícone (ContactHeaderCard):
+          tocar expande telefone/nota/ações, dando espaço à thread. */}
+      <ContactHeaderCard
+        avatar={
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-sm font-semibold text-primary ring-1 ring-primary/20 sm:size-12 sm:text-base">
+            <span aria-hidden="true">{initialsOf(conversation.contact.name)}</span>
+          </span>
+        }
+        title={
           <span className="flex flex-wrap items-center gap-2">
             <h2 className="truncate text-lg font-semibold tracking-tight">
               {conversation.contact.name}
@@ -89,7 +91,9 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
             </Badge>
             <Badge variant="ghost">{CONTACT_TYPE_LABELS[contactType]}</Badge>
           </span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        }
+        meta={
+          <>
             {conversation.contact.phone && (
               <span className="inline-flex items-center gap-1.5">
                 <Phone className="size-3.5" aria-hidden="true" />
@@ -97,29 +101,41 @@ export default async function ConversaDetalhePage({ params }: { params: Promise<
               </span>
             )}
             <span>Iniciada em {formatDateTime(conversation.createdAt)}</span>
-          </span>
-        </span>
-        {rating !== null && (
-          <span
-            className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary ring-1 ring-primary/20"
-            aria-label={`Avaliação do cliente: ${rating} de 5`}
-          >
-            <span className="flex" aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((value) =>
-                value <= rating ? (
-                  <Star key={value} className="size-4 fill-current" />
-                ) : (
-                  <StarOff key={value} className="size-4 opacity-40" />
-                ),
-              )}
-            </span>
-            {rating}/5
-          </span>
-        )}
-        {status === 'HUMAN_ACTIVE' && <ResumeHumanActiveButton conversationId={conversation.id} />}
-        {status !== 'RESOLVED' && <ResolveConversationButton conversationId={conversation.id} />}
-        <DeleteConversationButton conversationId={conversation.id} variant="page" redirectToList />
-      </section>
+          </>
+        }
+        aside={
+          <>
+            {rating !== null && (
+              <span
+                className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary ring-1 ring-primary/20"
+                aria-label={`Avaliação do cliente: ${rating} de 5`}
+              >
+                <span className="flex" aria-hidden="true">
+                  {[1, 2, 3, 4, 5].map((value) =>
+                    value <= rating ? (
+                      <Star key={value} className="size-4 fill-current" />
+                    ) : (
+                      <StarOff key={value} className="size-4 opacity-40" />
+                    ),
+                  )}
+                </span>
+                {rating}/5
+              </span>
+            )}
+            {status === 'HUMAN_ACTIVE' && (
+              <ResumeHumanActiveButton conversationId={conversation.id} />
+            )}
+            {status !== 'RESOLVED' && (
+              <ResolveConversationButton conversationId={conversation.id} />
+            )}
+            <DeleteConversationButton
+              conversationId={conversation.id}
+              variant="page"
+              redirectToList
+            />
+          </>
+        }
+      />
 
       {/* Thread de mensagens — polling de 3s (ConversationFeed) */}
       <section

@@ -182,6 +182,7 @@ enum AiChatRole {
 enum NotificationKind {
   APPOINTMENT_BOOKED // a IA marcou um horário com um cliente
   PROFESSIONAL_REQUEST // profissional solicitou bloqueio/alteração de agenda
+  PRECHART_ERROR // falha ao criar o pré-prontuário de um agendamento da IA
 }
 
 /// Status de um agendamento (módulo Agenda profissional). PENDING nasce
@@ -342,6 +343,8 @@ model Tenant {
   sites               Site[]
   referrals           Referral[]
   feedbacks           Feedback[]
+  companyConfig       CompanyConfig?
+  preCharts           PreChart[]
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
@@ -427,6 +430,8 @@ model User {
   appointmentHistory      AppointmentHistory[]     @relation("AppointmentHistoryActor")
   agendaSettingsUpdates   AgendaSettings[]         @relation("AgendaSettingsUpdatedBy")
   professionalAccesses    ProfessionalAccess[]
+  companyConfigs          CompanyConfig[]
+  preChartsReviewed       PreChart[]               @relation("PreChartReviewedBy")
   createdAt               DateTime                 @default(now())
   updatedAt               DateTime                 @updatedAt
 }
@@ -500,9 +505,17 @@ model Contact {
   /// dislikes[], priceMin?, priceMax?, updatedAt } — ler SEMPRE com parser
   /// defensivo (conteúdo originado do usuário, não confiável).
   preferences        Json?
+  /// CPF do cliente SÓ com dígitos, sem máscara (LGPD: fonte única do
+  /// documento do contato — o pré-prontuário NUNCA duplica este dado).
+  /// Coletado apenas quando o serviço exige (Service.requiresDocument);
+  /// unicidade por tenant garantida por índice parcial (migração).
+  document          String?
+  /// Data de nascimento do cliente (pré-prontuário).
+  birthDate         DateTime?
   conversations      Conversation[]
   payments           Payment[]
   appointments       Appointment[]
+  preCharts          PreChart[]
   evaluations        Evaluation[]
   evaluationInvites  EvaluationInvite[]
   campaignRecipients CampaignRecipient[]
@@ -872,6 +885,7 @@ model Professional {
   windows      AvailabilityWindow[]
   blocks       ProfessionalBlock[]
   appointments Appointment[]
+  preCharts    PreChart[]
   evaluations  Evaluation[]
   evaluationInvites EvaluationInvite[]
   createdAt    DateTime             @default(now())
@@ -907,10 +921,15 @@ model Service {
   /// Requisitos/orientações fornecidos pela empresa (exibidos à IA/cliente).
   requirements    String?
   /// Observações internas (nunca aparecem para o cliente/IA).
-  internalNotes   String?
+  internalNotes String?
+  /// O serviço exige documento (CPF) do cliente? Quando true, o
+  /// pré-prontuário do agendamento nasce DRAFT até o CPF existir no
+  /// contato (e a IA pede o documento na conversa).
+  requiresDocument Boolean       @default(false)
   active          Boolean       @default(true)
   sortOrder       Int           @default(0)
   appointments    Appointment[]
+  preCharts       PreChart[]
   professionalLinks ProfessionalService[]
   evaluations     Evaluation[]
   evaluationInvites EvaluationInvite[]
@@ -1072,6 +1091,50 @@ model FaqItem {
   updatedAt DateTime @updatedAt
 
   @@index([tenantId, active])
+}
+
+/// Status da configuração obrigatória da empresa (out/2026): o modal de
+/// configuração persiste o status AQUI — fechar nunca marca COMPLETE; só a
+/// revisão final (validade no backend) marca. Editar depois de concluir
+/// degrada para INCOMPLETE (completedAt anulado) até nova revisão.
+enum CompanyConfigStatus {
+  NOT_CONFIGURED
+  INCOMPLETE
+  COMPLETE
+}
+
+/// Configuração obrigatória da empresa (out/2026). UMA linha por tenant
+/// (upsert pelas server actions) — fonte de verdade do modal e dos dados
+/// que a IA usa (segmento, saudação, apresentação, regras de humano).
+model CompanyConfig {
+  id          String              @id @default(uuid()) @db.Uuid
+  tenantId    String              @unique @db.Uuid
+  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  status      CompanyConfigStatus @default(NOT_CONFIGURED)
+  /// Segmento do negócio (ex.: "Odontologia", "Beleza") — obrigatório para
+  /// o status COMPLETE (validado no backend).
+  segment     String?
+  description String?
+  website     String?
+  email       String?
+  phone       String?
+  address     String?
+  city        String?
+  state       String?
+  country     String?
+  /// Saudação que a IA usa ao iniciar o atendimento (ex.: "Olá! …").
+  aiGreeting  String?
+  /// Apresentação da empresa (o que a IA deve saber/dizer sobre o negócio).
+  aiPresentation String?
+  /// Regras de encaminhamento para atendente humano.
+  humanTransferRules String?
+  completedAt DateTime?
+  updatedById String?              @db.Uuid
+  updatedBy   User?                @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@index([status])
 }
 
 /// Pergunta frequente do SUPORTE DO SAAS (chat de tira-dúvidas dos clientes
@@ -1355,8 +1418,16 @@ model Appointment {
   clientPhone     String?
   /// Nome do cliente/serviço em texto livre para exibição.
   notes          String?
+  /// Motivo do atendimento (pré-prontuário) — coletado pela IA com o
+  /// cliente. Fonte única junto com clientObservations: o PreChart não
+  /// duplica estes textos.
+  clientReason       String?
+  /// Observações iniciais do cliente (pré-prontuário).
+  clientObservations String?
   /// Observações INTERNAS do atendimento (nunca exibidas à IA/cliente).
   internalNotes  String?
+  /// Pré-prontuário 1:1 deste agendamento (só para agendamentos da IA).
+  preChart        PreChart?
   createdById    String?        @db.Uuid
   createdBy      User?          @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   canceledAt     DateTime?
@@ -1373,6 +1444,52 @@ model Appointment {
   @@index([tenantId, date])
   @@index([tenantId, date, professionalId])
   @@index([tenantId, status, date])
+}
+
+/// Status do pré-prontuário (out/2026). Nasce com o agendamento da IA
+/// confirmado de verdade: DRAFT quando falta dado obrigatório
+/// (missingFields), PENDING_REVIEW quando está completo, REVIEWED depois
+/// da revisão humana. REVIEWED nunca regride por dados — revisão é ato
+/// humano registrado com QUEM e quando.
+enum PreChartStatus {
+  DRAFT // criado, aguardando dados obrigatórios (missingFields)
+  PENDING_REVIEW // dados completos, aguardando revisão humana
+  REVIEWED // revisado (reviewedById/At)
+}
+
+/// Pré-prontuário automático do agendamento da IA (out/2026) — 1:1 com o
+/// agendamento (appointmentId @unique: idempotente por chave natural;
+/// replay/retry nunca duplica). LGPD: NÃO guarda CPF (vive só em
+/// Contact.document) — clientName é snapshot (o contato pode ser
+/// desvinculado depois); motivo/observações vivem no Appointment (fonte
+/// única). missingFields lista o que falta para sair de DRAFT
+/// (contato | nome | cpf) e é recalculado a partir do estado PERSISTIDO.
+model PreChart {
+  id             String         @id @default(uuid()) @db.Uuid
+  tenantId       String         @db.Uuid
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  appointmentId  String         @unique @db.Uuid
+  appointment    Appointment    @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  contactId      String?        @db.Uuid
+  contact        Contact?       @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  serviceId      String?        @db.Uuid
+  service        Service?       @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  professionalId String?        @db.Uuid
+  professional   Professional?  @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+  /// Nome do cliente na criação (snapshot — não acompanha o contato).
+  clientName     String
+  status         PreChartStatus @default(DRAFT)
+  /// Campos obrigatórios pendentes (contato | nome | cpf), decididos pelo
+  /// estado persistido — nunca pela conversa.
+  missingFields  Json?
+  reviewedById   String?        @db.Uuid
+  reviewedBy     User?          @relation("PreChartReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([tenantId, status])
+  @@index([contactId])
 }
 
 /// Notificação do sino do painel que NÃO é conversa (hoje: agendamento feito

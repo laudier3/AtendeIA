@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@smartatende/ui';
 import type { AppointmentDetailView } from '@/lib/agenda/appointments';
 import { formatBrazilDate, minutesToTimeLabel } from '@/lib/agenda/date-time';
+import { PreChartSection } from '@/components/painel/agenda/prechart-section';
 import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
 import { ORIGIN_LABELS, STATUS_LABELS, StatusBadge } from '@/components/painel/agenda/status';
 
@@ -417,6 +418,16 @@ export function AppointmentDetailPanel({
                   {message}
                 </p>
               ) : null}
+
+              {/* Pré-prontuário (spec out/2026): criado pelo backend quando
+                  a IA marca um horário CONFIRMADO — status, dados pendentes,
+                  motivo/observações e revisão humana (com auditoria). */}
+              <PreChartSection
+                appointmentId={detail.id}
+                preChart={detail.preChart}
+                canEdit={canEdit}
+                onChanged={() => setRefreshKey((key) => key + 1)}
+              />
 
               {/* Histórico: quem mudou o quê, com origem (IA/painel). */}
               <div>

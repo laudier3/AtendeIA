@@ -9,7 +9,11 @@
 
 import type { AiChatProvider, ChatMessage } from '@/lib/ai/provider';
 import { getAiProvider } from '@/lib/ai/provider';
-import { buildAgentSystemPrompt, type AgentPromptInput } from '@/lib/ai/prompt';
+import {
+  buildAgentSystemPrompt,
+  type AgentPromptInput,
+  type CompanyProfile,
+} from '@/lib/ai/prompt';
 import { generateAgentFallbackReply } from '@/lib/ai/fallback';
 import type { AgentToolSet } from '@/lib/ai/agent-tools';
 
@@ -33,6 +37,10 @@ export interface AgentTurnInput {
    * instrução dura de não improvisar informação da empresa (o caller
    * computa via hasAgentKnowledge e passa !hasKnowledge). */
   companyDataUnavailable?: boolean;
+  /** Perfil da empresa da configuração obrigatória (segmento, contato,
+   * saudação, apresentação, regras de humano) — injetado como INFORMAÇÃO.
+   * O caller busca no banco (melhor esforço) e passa quando existe. */
+  companyProfile?: CompanyProfile | null;
   /** System prompt pronto para substituir o montado por buildAgentSystemPrompt
    * (ex.: chat de SUPORTE do SaaS, que não usa agente de tenant). Quando
    * presente, agente/tenantName/opções servem só para o fallback. */
@@ -98,6 +106,7 @@ export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResu
     memoryBlock,
     handoff: handoffEnabled,
     companyDataUnavailable,
+    companyProfile,
     systemPromptOverride,
   } = input;
   const systemPrompt =
@@ -107,6 +116,7 @@ export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResu
       ...(tools ? { toolsEnabled: true } : {}),
       ...(handoffEnabled ? { handoffEnabled: true } : {}),
       ...(companyDataUnavailable ? { companyDataUnavailable: true } : {}),
+      ...(companyProfile ? { companyProfile } : {}),
     });
   const lastUserMessage = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
 
