@@ -25,6 +25,18 @@ export type CompanyAiExtrasInput = {
   humanTransferRules: string | null;
 };
 
+/** Títulos FIXOS dos itens INFO do formulário "Dados da empresa para a
+ * IA". Desde a sincronização (out/2026) só 'Formas de pagamento' e
+ * 'Contato' vivem como itens INFO: 'Sobre a empresa' e 'Endereço' têm o
+ * CompanyConfig como fonte canônica (description/address) — os títulos
+ * permanecem aqui para a tool excluir o legado e a migração desligá-lo. */
+export const COMPANY_INFO_TITLES = {
+  about: 'Sobre a empresa',
+  address: 'Endereço',
+  paymentMethods: 'Formas de pagamento',
+  contact: 'Contato',
+} as const;
+
 /** Requisitos para o status COMPLETE — validados SÓ no backend. */
 export type CompanyConfigRequirements = {
   segment: boolean;

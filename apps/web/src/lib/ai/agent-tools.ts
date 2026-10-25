@@ -26,6 +26,7 @@ import {
 import { listProfessionals, resolveProfessionalByName } from '@/lib/agenda/professionals';
 import { resolveServiceByName } from '@/lib/agenda/services';
 import { getCompanyProfile } from '@/lib/company-config-core';
+import { COMPANY_INFO_TITLES } from '@/lib/company-config-shared';
 import {
   createEvaluationInvite,
   getAiServiceEvaluationEligibility,
@@ -512,7 +513,16 @@ async function runGetBusinessInfo(tenantId: string): Promise<ToolResult> {
       select: { title: true, content: true },
     }),
     prisma.agentKnowledgeItem.findMany({
-      where: { tenantId, active: true, kind: 'INFO' },
+      // Sincronização (out/2026): 'Sobre a empresa' e 'Endereço' têm o
+      // CompanyConfig como fonte canônica — chegam via `empresa`
+      // (descricao/endereco). O item INFO legado fica FORA para a IA nunca
+      // ler dado divergente (a migração de sincronização o desliga).
+      where: {
+        tenantId,
+        active: true,
+        kind: 'INFO',
+        title: { notIn: [COMPANY_INFO_TITLES.about, COMPANY_INFO_TITLES.address] },
+      },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
       select: { title: true, content: true },
     }),

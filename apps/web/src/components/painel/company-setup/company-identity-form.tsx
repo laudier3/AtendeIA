@@ -133,7 +133,7 @@ export function CompanyIdentityForm({
             name="description"
             defaultValue={value('description')}
             rows={3}
-            maxLength={1000}
+            maxLength={2000}
             placeholder="O que a empresa faz, diferenciais, história…"
             className={TEXTAREA_CLASS}
           />
@@ -177,7 +177,7 @@ export function CompanyIdentityForm({
           name="address"
           placeholder="Rua, número, bairro…"
           defaultValue={value('address')}
-          maxLength={200}
+          maxLength={300}
           errors={state.errors?.address}
         />
         <SmallField

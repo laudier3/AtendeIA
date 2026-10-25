@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, Lock, Sparkles } from 'lucide-react';
+import { ArrowLeft, Bot, Lock, Sparkles } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@smartatende/ui';
 import { CompanyInfoForm } from '@/components/painel/company-info-form';
+import { CompanyAiExtrasForm } from '@/components/painel/company-setup/company-ai-extras';
 import { CompanyIdentityForm } from '@/components/painel/company-setup/company-identity-form';
 import { getCompanyInfo } from '@/lib/ai/company-info-core';
 import { canManageTenant, requireTenantSession } from '@/lib/analytics';
@@ -18,9 +19,11 @@ export const metadata: Metadata = { title: 'Dados da empresa' };
  * WhatsApp e no chat de IA do painel. A permissão real é da server
  * action (revalidada no servidor); aqui o formulário só é exibido.
  *
- * Out/2026: a identidade da configuração obrigatória (segmento, contato,
- * endereço — CompanyConfig) também é editável aqui, pelo MESMO form do
- * modal (fonte única, sem duplicar cadastro).
+ * Out/2026 (sincronização com o modal): 'Sobre a empresa'/'Endereço' do
+ * form e a descrição/endereço da identidade são OS MESMOS campos
+ * (CompanyConfig é a fonte única) — editar em um lugar reflete no outro.
+ * Saudação/apresentação/regras de humano também são editáveis aqui, pela
+ * MESMA fonte do passo 2 do modal.
  */
 export default async function EmpresaDadosPage() {
   const user = await requireTenantSession();
@@ -56,7 +59,8 @@ export default async function EmpresaDadosPage() {
           <CardTitle className="text-lg">Informações da empresa</CardTitle>
           <CardDescription>
             O que a IA deve saber para responder corretamente: apresentação, endereço, contato,
-            horários, pagamento e serviços.
+            horários e pagamento. “Sobre a empresa” e “Endereço” são os MESMOS campos da identidade
+            abaixo — sempre sincronizados.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -78,12 +82,31 @@ export default async function EmpresaDadosPage() {
             </span>
             <CardTitle className="text-lg">Identidade da empresa</CardTitle>
             <CardDescription>
-              Segmento, contato e endereço usados pela IA e pelo modal de configuração. Editar aqui
-              desfaz a revisão (o assistente pede para concluir de novo).
+              Segmento, contato e endereço usados pela IA e pelo modal de configuração — o form
+              acima e o modal leem os MESMOS campos. Editar aqui desfaz a revisão (o assistente pede
+              para concluir de novo).
             </CardDescription>
           </CardHeader>
           <CardContent>
             <CompanyIdentityForm initial={configOverview.identity} />
+          </CardContent>
+        </Card>
+      )}
+
+      {configOverview && (
+        <Card className="border-border/60 bg-card/60">
+          <CardHeader>
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <Bot className="size-5" aria-hidden="true" />
+            </span>
+            <CardTitle className="text-lg">Saudação e apresentação da IA</CardTitle>
+            <CardDescription>
+              Mesmos campos do passo “IA” do modal de configuração — a IA usa na primeira mensagem,
+              ao apresentar a empresa e ao encaminhar para humano. Editar aqui desfaz a revisão.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CompanyAiExtrasForm initial={configOverview.ai} />
           </CardContent>
         </Card>
       )}

@@ -12,11 +12,12 @@
 //   requisitos; requisito quebrado depois (ex.: FAQ apagada) degrada o
 //   status EFETIVO para INCOMPLETE até nova revisão.
 
-import { prisma } from '@smartatende/database';
+import { prisma, Prisma } from '@smartatende/database';
 
 import type { CompanyProfile } from '@/lib/ai/prompt';
 import {
   COMPANY_CONFIG_REQUIREMENT_LABELS,
+  COMPANY_INFO_TITLES,
   type CompanyAiExtrasInput,
   type CompanyConfigOverview,
   type CompanyConfigRequirements,
@@ -162,14 +163,69 @@ export async function getCompanyConfigOverview(tenantId: string): Promise<Compan
 }
 
 /** Passo 1: grava a identidade. Qualquer edição degrada para INCOMPLETE
- * (revisão anulada) — o cliente só vê COMPLETE após concluir de novo. */
+ * (revisão anulada) — o cliente só vê COMPLETE após concluir de novo.
+ * Sincronização (out/2026): com e-mail/telefone preenchidos, semeia o
+ * item INFO 'Contato' do formulário de dados da empresa — SÓ quando o
+ * item ainda não existe (one-way: nunca sobrescreve conteúdo manual). */
 export async function upsertCompanyIdentity(
   tenantId: string,
   userId: string,
   input: CompanyIdentityInput,
 ): Promise<void> {
   const data = { ...input, status: 'INCOMPLETE' as const, completedAt: null, updatedById: userId };
-  await prisma.companyConfig.upsert({
+  await prisma.$transaction(async (tx) => {
+    await tx.companyConfig.upsert({
+      where: { tenantId },
+      create: { tenantId, ...data },
+      update: data,
+    });
+
+    const contactParts = [
+      input.email ? `E-mail: ${input.email}` : null,
+      input.phone ? `Telefone: ${input.phone}` : null,
+    ].filter((part): part is string => part !== null);
+    if (contactParts.length === 0) return;
+
+    const existing = await tx.agentKnowledgeItem.findFirst({
+      where: { tenantId, kind: 'INFO', title: COMPANY_INFO_TITLES.contact },
+      select: { id: true },
+    });
+    if (!existing) {
+      await tx.agentKnowledgeItem.create({
+        data: {
+          tenantId,
+          kind: 'INFO',
+          title: COMPANY_INFO_TITLES.contact,
+          content: contactParts.join(' · '),
+          sortOrder: 0,
+        },
+      });
+    }
+  });
+}
+
+/**
+ * Sincronização com o formulário "Dados da empresa para a IA" (out/2026):
+ * grava SÓ description/address (os campos 'Sobre a empresa'/'Endereço' do
+ * form) — mesmo contrato da identidade: edição degrada para INCOMPLETE e
+ * anula a revisão; campo vazio limpa (NULL). O `db` opcional compõe
+ * transações maiores (saveCompanyInfo). Os demais campos da identidade
+ * NUNCA são tocados.
+ */
+export async function upsertCompanyIdentityPartial(
+  tenantId: string,
+  userId: string | null,
+  patch: Pick<CompanyIdentityInput, 'description' | 'address'>,
+  db: Prisma.TransactionClient | typeof prisma = prisma,
+): Promise<void> {
+  const data = {
+    description: patch.description,
+    address: patch.address,
+    status: 'INCOMPLETE' as const,
+    completedAt: null,
+    updatedById: userId,
+  };
+  await db.companyConfig.upsert({
     where: { tenantId },
     create: { tenantId, ...data },
     update: data,

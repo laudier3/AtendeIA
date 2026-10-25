@@ -28,6 +28,7 @@ import {
   type CompanyConfigOverview,
 } from '@/lib/company-config-shared';
 import { CompanyIdentityForm } from './company-identity-form';
+import { CompanyAiExtrasFields } from './company-ai-extras';
 
 const TEXTAREA_CLASS =
   'w-full resize-y rounded-lg border border-border bg-input/40 px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-3 focus:ring-ring/30';
@@ -472,38 +473,9 @@ export function CompanySetupModal({
                           Usar emojis com moderação
                         </label>
                       </div>
-                      <StepTextarea
-                        id="cc-ai-greeting"
-                        label="Saudação da IA (início do atendimento)"
-                        name="aiGreeting"
-                        defaultValue={overview.ai.aiGreeting ?? ''}
-                        rows={2}
-                        maxLength={500}
-                        placeholder='Ex.: "Olá! Bem-vindo à Clínica Vida. Como posso ajudar?"'
-                        errors={aiState.errors?.aiGreeting}
-                      />
-                      <StepTextarea
-                        id="cc-ai-presentation"
-                        label="Apresentação da empresa"
-                        name="aiPresentation"
-                        defaultValue={overview.ai.aiPresentation ?? ''}
-                        rows={3}
-                        maxLength={2000}
-                        placeholder="O que a IA deve dizer ao descrever a empresa…"
-                        errors={aiState.errors?.aiPresentation}
-                      />
-                      <div className="sm:col-span-2">
-                        <StepTextarea
-                          id="cc-ai-handoff"
-                          label="Regras de encaminhamento para humano"
-                          name="humanTransferRules"
-                          defaultValue={overview.ai.humanTransferRules ?? ''}
-                          rows={2}
-                          maxLength={2000}
-                          placeholder='Ex.: "Encaminhe reclamações, pedidos de cancelamento e urgências."'
-                          errors={aiState.errors?.humanTransferRules}
-                        />
-                      </div>
+                      {/* Saudação/apresentação/regras: campos compartilhados
+                          com a página Dados da empresa (mesma fonte). */}
+                      <CompanyAiExtrasFields defaults={overview.ai} errors={aiState.errors} />
                     </div>
                     <button
                       type="submit"

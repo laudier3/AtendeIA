@@ -20,7 +20,9 @@ import {
   getEffectiveCompanyConfigStatus,
   upsertCompanyAiExtras,
   upsertCompanyIdentity,
+  upsertCompanyIdentityPartial,
 } from '@/lib/company-config-core';
+import { COMPANY_INFO_TITLES } from '@/lib/company-config-shared';
 
 const runId = randomUUID().slice(0, 8);
 
@@ -188,5 +190,77 @@ describe('perfil da empresa para a IA (getCompanyProfile)', () => {
     const main = await getCompanyProfile(tenantId);
     expect(main?.segment).toBe('Odontologia');
     expect(main?.aiGreeting).toBe('Olá! Como posso ajudar?');
+  });
+});
+
+describe('sincronização com o formulário de dados da empresa (out/2026)', () => {
+  it('upsertCompanyIdentityPartial grava SÓ description/address e degrada COMPLETE → INCOMPLETE', async () => {
+    const tenant = await createTenant('config-partial');
+    await upsertCompanyIdentity(tenant, userId, IDENTITY);
+    await seedService(tenant);
+    await seedWindow(tenant);
+    await seedFaq(tenant);
+    expect(await completeCompanyConfig(tenant, userId)).toEqual({ ok: true });
+    expect(await getEffectiveCompanyConfigStatus(tenant)).toBe('COMPLETE');
+
+    await upsertCompanyIdentityPartial(tenant, userId, {
+      description: 'Novo sobre.',
+      address: null,
+    });
+
+    const row = await prisma.companyConfig.findUniqueOrThrow({ where: { tenantId: tenant } });
+    expect(row.description).toBe('Novo sobre.');
+    expect(row.address).toBeNull();
+    // Demais campos da identidade INTACTOS — o partial nunca os toca.
+    expect(row.segment).toBe(IDENTITY.segment);
+    expect(row.phone).toBe(IDENTITY.phone);
+    expect(row.status).toBe('INCOMPLETE');
+    expect(row.completedAt).toBeNull();
+    expect(await getEffectiveCompanyConfigStatus(tenant)).toBe('INCOMPLETE');
+  });
+
+  it('upsertCompanyIdentityPartial cria a linha quando o tenant nunca configurou', async () => {
+    const tenant = await createTenant('config-partial-fresh');
+    await upsertCompanyIdentityPartial(tenant, null, {
+      description: 'Só o form de dados da empresa.',
+      address: 'Rua X, 1',
+    });
+
+    const row = await prisma.companyConfig.findUniqueOrThrow({ where: { tenantId: tenant } });
+    expect(row?.description).toBe('Só o form de dados da empresa.');
+    expect(row?.status).toBe('INCOMPLETE');
+    expect(row?.segment).toBeNull();
+  });
+
+  it('upsertCompanyIdentity semeia o INFO Contato uma vez só (one-way)', async () => {
+    const tenant = await createTenant('config-contact');
+    await upsertCompanyIdentity(tenant, userId, IDENTITY); // email + phone
+
+    const seeded = await prisma.agentKnowledgeItem.findFirstOrThrow({
+      where: { tenantId: tenant, kind: 'INFO', title: COMPANY_INFO_TITLES.contact },
+    });
+    expect(seeded.content).toBe('E-mail: contato@clinica.example.com · Telefone: (11) 99999-8888');
+
+    // Regravar a identidade com outros dados NUNCA sobrescreve o item —
+    // conteúdo do formulário de dados da empresa é do usuário.
+    await upsertCompanyIdentity(tenant, userId, {
+      ...IDENTITY,
+      email: 'novo@clinica.example.com',
+      phone: null,
+    });
+    const after = await prisma.agentKnowledgeItem.findFirstOrThrow({
+      where: { tenantId: tenant, kind: 'INFO', title: COMPANY_INFO_TITLES.contact },
+    });
+    expect(after.content).toBe('E-mail: contato@clinica.example.com · Telefone: (11) 99999-8888');
+  });
+
+  it('sem e-mail/telefone, o seed de contato não cria item', async () => {
+    const tenant = await createTenant('config-contact-empty');
+    await upsertCompanyIdentity(tenant, userId, { ...IDENTITY, email: null, phone: null });
+    expect(
+      await prisma.agentKnowledgeItem.count({
+        where: { tenantId: tenant, kind: 'INFO', title: COMPANY_INFO_TITLES.contact },
+      }),
+    ).toBe(0);
   });
 });

@@ -1,6 +1,10 @@
 /**
- * Dados da empresa para a IA (Fase 6): banco REAL (Postgres do compose),
- * sem rede. O formulário alimenta os AgentKnowledgeItem INFO por título
+ * Dados da empresa para a IA (Fase 6 + sincronização out/2026): banco REAL
+ * (Postgres do compose), sem rede. Sincronização: 'Sobre a empresa' e
+ * 'Endereço' do formulário são OS MESMOS campos do modal de configuração —
+ * CompanyConfig.description/address é a fonte canônica (editar degrada a
+ * revisão para INCOMPLETE; vazio limpa, não desativa INFO). Só 'Formas de
+ * pagamento' e 'Contato' continuam como AgentKnowledgeItem INFO por título
  * fixo (upsert idempotente — nunca duplica) e o Tenant.workingHours.
  * Campos vazios desativam sem apagar; itens INFO de outras origens nunca
  * são tocados. Desde a Fase 12 o formulário NÃO toca em Service (o
@@ -13,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { prisma } from '@smartatende/database';
+import { upsertCompanyIdentity } from '@/lib/company-config-core';
 import { COMPANY_INFO_TITLES, getCompanyInfo, saveCompanyInfo } from '@/lib/ai/company-info-core';
 
 const runId = randomUUID().slice(0, 8);
@@ -48,16 +53,25 @@ async function infoItems() {
   });
 }
 
-describe('saveCompanyInfo + getCompanyInfo', () => {
-  it('cria os 4 itens INFO por título fixo e horários', async () => {
+async function configRow() {
+  return prisma.companyConfig.findUnique({ where: { tenantId } });
+}
+
+describe('saveCompanyInfo + getCompanyInfo (sincronizado com CompanyConfig)', () => {
+  it('about/address gravam no CompanyConfig (INCOMPLETE) e pagamento/contato viram INFO', async () => {
     await saveCompanyInfo(tenantId, FULL_INPUT);
 
-    const items = await infoItems();
-    const info = items.filter((item) => item.kind === 'INFO');
-    expect(info).toHaveLength(4);
+    // CompanyConfig é a fonte canônica de 'Sobre a empresa'/'Endereço' —
+    // a MESMA linha do modal de configuração (edição degrada a revisão).
+    const row = await configRow();
+    expect(row?.description).toBe(FULL_INPUT.about);
+    expect(row?.address).toBe(FULL_INPUT.address);
+    expect(row?.status).toBe('INCOMPLETE');
+
+    // Só os 2 títulos restantes vivem como INFO.
+    const info = (await infoItems()).filter((item) => item.kind === 'INFO');
+    expect(info).toHaveLength(2);
     const byTitle = new Map(info.map((item) => [item.title, item]));
-    expect(byTitle.get(COMPANY_INFO_TITLES.about)?.content).toBe(FULL_INPUT.about);
-    expect(byTitle.get(COMPANY_INFO_TITLES.address)?.content).toBe(FULL_INPUT.address);
     expect(byTitle.get(COMPANY_INFO_TITLES.paymentMethods)?.content).toBe(
       FULL_INPUT.paymentMethods,
     );
@@ -71,17 +85,17 @@ describe('saveCompanyInfo + getCompanyInfo', () => {
     expect(tenant.workingHours).toBe(FULL_INPUT.workingHours);
   });
 
-  it('re-gravar é upsert por título (nunca duplica) e troca o conteúdo', async () => {
+  it('re-gravar troca o conteúdo (upsert — nunca duplica) e mantém INCOMPLETE', async () => {
     await saveCompanyInfo(tenantId, {
       ...FULL_INPUT,
       about: '  Novo sobre com espaços nas bordas.  ',
     });
 
+    const row = await configRow();
+    expect(row?.description).toBe('Novo sobre com espaços nas bordas.');
+
     const info = (await infoItems()).filter((item) => item.kind === 'INFO');
-    expect(info).toHaveLength(4);
-    expect(info.find((item) => item.title === COMPANY_INFO_TITLES.about)?.content).toBe(
-      'Novo sobre com espaços nas bordas.',
-    );
+    expect(info).toHaveLength(2);
   });
 
   it('workingHours vazio vira null no Tenant (gate das tools desliga)', async () => {
@@ -119,20 +133,72 @@ describe('saveCompanyInfo + getCompanyInfo', () => {
     expect(await prisma.professional.count({ where: { id: professional.id } })).toBe(1);
   });
 
-  it('campo vazio desativa SEM apagar; re-salvar reativa o mesmo item', async () => {
-    await saveCompanyInfo(tenantId, { ...FULL_INPUT, address: '' });
+  it('about/address vazios viram NULL no CompanyConfig (sem desativar INFO)', async () => {
+    await saveCompanyInfo(tenantId, { ...FULL_INPUT, about: '', address: '   ' });
+
+    const row = await configRow();
+    expect(row?.description).toBeNull();
+    expect(row?.address).toBeNull();
+
+    // Pagamento/contato seguem intactos e ativos.
+    const info = (await infoItems()).filter((item) => item.kind === 'INFO');
+    expect(info).toHaveLength(2);
+    expect(info.every((item) => item.active)).toBe(true);
+
+    await saveCompanyInfo(tenantId, FULL_INPUT);
+    expect((await configRow())?.description).toBe(FULL_INPUT.about);
+  });
+
+  it('campo INFO vazio desativa SEM apagar; re-salvar reativa o mesmo item', async () => {
+    await saveCompanyInfo(tenantId, { ...FULL_INPUT, paymentMethods: '' });
 
     const disabled = await prisma.agentKnowledgeItem.findFirstOrThrow({
-      where: { tenantId, kind: 'INFO', title: COMPANY_INFO_TITLES.address },
+      where: { tenantId, kind: 'INFO', title: COMPANY_INFO_TITLES.paymentMethods },
     });
     expect(disabled.active).toBe(false);
-    expect(disabled.content).toBe(FULL_INPUT.address); // conteúdo preservado
+    expect(disabled.content).toBe(FULL_INPUT.paymentMethods); // conteúdo preservado
 
     await saveCompanyInfo(tenantId, FULL_INPUT);
     const reactivated = await prisma.agentKnowledgeItem.findFirstOrThrow({
-      where: { tenantId, kind: 'INFO', title: COMPANY_INFO_TITLES.address },
+      where: { tenantId, kind: 'INFO', title: COMPANY_INFO_TITLES.paymentMethods },
     });
     expect(reactivated.active).toBe(true);
+  });
+
+  it('itens INFO legados (Sobre a empresa/Endereço) não são lidos nem tocados', async () => {
+    // Conteúdo legado pré-sincronização: fica de fora do form (a fonte é o
+    // CompanyConfig) e o save NÃO o altera (a migração o desliga em prod).
+    await prisma.agentKnowledgeItem.createMany({
+      data: [
+        {
+          tenantId,
+          kind: 'INFO',
+          title: COMPANY_INFO_TITLES.about,
+          content: 'Legado sobre a empresa.',
+          active: true,
+        },
+        {
+          tenantId,
+          kind: 'INFO',
+          title: COMPANY_INFO_TITLES.address,
+          content: 'Legado endereço.',
+          active: true,
+        },
+      ],
+    });
+
+    await saveCompanyInfo(tenantId, FULL_INPUT);
+
+    const legacyAbout = await prisma.agentKnowledgeItem.findFirstOrThrow({
+      where: { tenantId, kind: 'INFO', title: COMPANY_INFO_TITLES.about },
+    });
+    expect(legacyAbout.content).toBe('Legado sobre a empresa.');
+    expect(legacyAbout.active).toBe(true);
+
+    // getCompanyInfo devolve o valor do CompanyConfig, NUNCA o legado.
+    const info = await getCompanyInfo(tenantId);
+    expect(info.about).toBe(FULL_INPUT.about);
+    expect(info.address).toBe(FULL_INPUT.address);
   });
 
   it('itens INFO de OUTRAS origens nunca são tocados', async () => {
@@ -174,5 +240,30 @@ describe('saveCompanyInfo + getCompanyInfo', () => {
       paymentMethods: FULL_INPUT.paymentMethods,
       contact: FULL_INPUT.contact,
     });
+  });
+
+  it('sincronização com o modal: identidade salva lá alimenta o formulário aqui', async () => {
+    const user = await prisma.user.create({
+      data: { email: `company-sync-${runId}@example.com`, name: 'Dono Sync' },
+    });
+    try {
+      await upsertCompanyIdentity(tenantId, user.id, {
+        segment: 'Odontologia',
+        description: 'Descrição vinda do modal.',
+        website: null,
+        email: 'contato@clinica.example.com',
+        phone: null,
+        address: 'Endereço vindo do modal, 456',
+        city: 'São Paulo',
+        state: 'SP',
+        country: 'Brasil',
+      });
+
+      const info = await getCompanyInfo(tenantId);
+      expect(info.about).toBe('Descrição vinda do modal.');
+      expect(info.address).toBe('Endereço vindo do modal, 456');
+    } finally {
+      await prisma.user.deleteMany({ where: { id: user.id } });
+    }
   });
 });

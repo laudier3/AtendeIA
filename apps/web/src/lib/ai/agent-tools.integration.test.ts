@@ -83,6 +83,13 @@ beforeAll(async () => {
           content: 'Rua das Flores, 123.',
           sortOrder: 3,
         },
+        {
+          tenantId: a.id,
+          kind: 'INFO',
+          title: 'Diferencial',
+          content: 'Atendimento em domicílio.',
+          sortOrder: 4,
+        },
       ],
     }),
     prisma.agentCommand.create({
@@ -178,7 +185,10 @@ describe('executeAgentTool (banco real, isolamento por tenant)', () => {
     };
     expect(json.regras.map((r) => r.titulo)).toEqual(['Política de troca', 'Atraso']);
     expect(json.regras[0]?.conteudo).toBe('Troca em até 7 dias.');
-    expect(json.informacoes.map((i) => i.titulo)).toEqual(['Endereço']);
+    // Sincronização (out/2026): os títulos legados 'Sobre a empresa' e
+    // 'Endereço' NÃO vêm mais como informacoes — a fonte canônica é o
+    // CompanyConfig (campo `empresa`). Outros INFO continuam passando.
+    expect(json.informacoes.map((i) => i.titulo)).toEqual(['Diferencial']);
     expect(json.horario).toBe('Seg a Sex, 9h às 18h');
   });
 

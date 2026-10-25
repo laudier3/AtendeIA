@@ -42,7 +42,10 @@ const identitySchema = z.object({
     .trim()
     .min(2, 'Informe o segmento (mín. 2 caracteres).')
     .max(80, 'Segmento muito longo.'),
-  description: z.string().trim().max(1000, 'Descrição muito longa.').optional().or(z.literal('')),
+  // Limites alinhados com o companyInfoSchema (sincronização out/2026):
+  // description/address são os MESMOS campos do form "Sobre a empresa"/
+  // "Endereço" — o teto maior prevalece para nunca rejeitar dado válido.
+  description: z.string().trim().max(2000, 'Descrição muito longa.').optional().or(z.literal('')),
   website: z.string().trim().max(200, 'Site muito longo.').optional().or(z.literal('')),
   email: z
     .union([
@@ -51,7 +54,7 @@ const identitySchema = z.object({
     ])
     .optional(),
   phone: z.string().trim().max(30, 'Telefone muito longo.').optional().or(z.literal('')),
-  address: z.string().trim().max(200, 'Endereço muito longo.').optional().or(z.literal('')),
+  address: z.string().trim().max(300, 'Endereço muito longo.').optional().or(z.literal('')),
   city: z.string().trim().max(80, 'Cidade muito longa.').optional().or(z.literal('')),
   state: z.string().trim().max(50, 'Estado muito longo.').optional().or(z.literal('')),
   country: z.string().trim().max(50, 'País muito longo.').optional().or(z.literal('')),
@@ -90,6 +93,24 @@ function emptyToNull(value: string): string | null {
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
 }
+
+/** Só os 3 extras da IA — card da página Dados da empresa (mesmos limites
+ * do aiSchema do passo 2 do modal). */
+const aiExtrasSchema = z.object({
+  aiGreeting: z.string().trim().max(500, 'Saudação muito longa.').optional().or(z.literal('')),
+  aiPresentation: z
+    .string()
+    .trim()
+    .max(2000, 'Apresentação muito longa.')
+    .optional()
+    .or(z.literal('')),
+  humanTransferRules: z
+    .string()
+    .trim()
+    .max(2000, 'Regras muito longas.')
+    .optional()
+    .or(z.literal('')),
+});
 
 async function auditConfigUpdate(userId: string, tenantId: string, step: string): Promise<void> {
   try {
@@ -204,6 +225,47 @@ export async function saveCompanyAiAction(
   return {
     ok: true,
     message: 'Comportamento da IA salvo.',
+    overview: await getCompanyConfigOverview(user.tenant.id),
+  };
+}
+
+/** Saudação/apresentação/regras de humano da IA — card da página Dados da
+ * empresa (sincronização out/2026): MESMA fonte do passo 2 do modal
+ * (CompanyConfig). Editar degrada a revisão para INCOMPLETE. */
+export async function saveCompanyAiExtrasAction(
+  _prevState: CompanyConfigState,
+  formData: FormData,
+): Promise<CompanyConfigState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (!canManageTenant(user.tenant.role)) {
+    return { message: 'Seu perfil não tem permissão para alterar configurações.' };
+  }
+
+  const parsed = aiExtrasSchema.safeParse({
+    aiGreeting: formData.get('aiGreeting'),
+    aiPresentation: formData.get('aiPresentation'),
+    humanTransferRules: formData.get('humanTransferRules'),
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  try {
+    await upsertCompanyAiExtras(user.tenant.id, user.id, {
+      aiGreeting: emptyToNull(parsed.data.aiGreeting ?? ''),
+      aiPresentation: emptyToNull(parsed.data.aiPresentation ?? ''),
+      humanTransferRules: emptyToNull(parsed.data.humanTransferRules ?? ''),
+    });
+  } catch (error) {
+    console.error('[painel] falha ao salvar saudação/apresentação da IA:', error);
+    return { ok: false, message: GENERIC_SAVE_ERROR };
+  }
+
+  await auditConfigUpdate(user.id, user.tenant.id, 'ia-extras');
+  revalidatePath('/painel/configuracoes/empresa');
+  revalidatePath('/painel/configuracoes');
+  return {
+    ok: true,
+    message: 'Saudação e apresentação salvas. A IA já usa no atendimento.',
     overview: await getCompanyConfigOverview(user.tenant.id),
   };
 }

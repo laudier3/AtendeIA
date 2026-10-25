@@ -13,7 +13,9 @@ import { getCurrentUser } from '@/lib/auth';
  * revalidada no SERVIDOR e o tenant vem da sessão — o client nunca
  * informa escopo (spec: nunca confiar no frontend para autorização).
  * Serviços NÃO são salvos aqui desde a Fase 12: o catálogo central
- * (/painel/agenda/servicos) é a fonte da verdade.
+ * (/painel/agenda/servicos) é a fonte da verdade. Sincronização
+ * (out/2026): sobre/endereço gravam no CompanyConfig — mesma fonte do
+ * modal de configuração.
  */
 
 export type CompanyInfoState = {
@@ -53,13 +55,17 @@ export async function saveCompanyInfoAction(
   }
 
   try {
-    await saveCompanyInfo(user.tenant.id, {
-      about: parsed.data.about,
-      address: parsed.data.address,
-      workingHours: parsed.data.workingHours,
-      paymentMethods: parsed.data.paymentMethods,
-      contact: parsed.data.contact,
-    });
+    await saveCompanyInfo(
+      user.tenant.id,
+      {
+        about: parsed.data.about,
+        address: parsed.data.address,
+        workingHours: parsed.data.workingHours,
+        paymentMethods: parsed.data.paymentMethods,
+        contact: parsed.data.contact,
+      },
+      user.id,
+    );
     await prisma.auditLog.create({
       data: { action: 'company_info.update', userId: user.id, tenantId: user.tenant.id },
     });
@@ -69,6 +75,9 @@ export async function saveCompanyInfoAction(
   }
 
   revalidatePath('/painel/configuracoes/empresa');
+  // Sobre/endereço gravam em CompanyConfig (INCOMPLETE) — o card de status
+  // da configuração em /painel/configuracoes também precisa re-renderizar.
+  revalidatePath('/painel/configuracoes');
   revalidatePath('/painel/ia');
   return { ok: true, message: 'Dados salvos. A IA já usa essas informações no atendimento.' };
 }
