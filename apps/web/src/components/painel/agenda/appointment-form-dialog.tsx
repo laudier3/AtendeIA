@@ -207,7 +207,7 @@ export function AppointmentFormDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[min(92vw,40rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border/70 bg-background p-6 shadow-2xl outline-none">
+        <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[min(92vw,40rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border/70 bg-background p-4 shadow-2xl outline-none sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-lg font-bold tracking-tight">
@@ -229,7 +229,7 @@ export function AppointmentFormDialog({
             {/* Cliente: existente (CRM) ou novo */}
             <div className="space-y-2 rounded-xl border border-border/60 p-3">
               <span className="text-xs font-medium text-muted-foreground">Cliente</span>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   placeholder="Buscar por nome ou telefone…"
@@ -242,7 +242,7 @@ export function AppointmentFormDialog({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-10 shrink-0"
+                  className="h-10 w-full shrink-0 sm:w-auto"
                   onClick={() => setNewClient((current) => !current)}
                 >
                   <UserPlus className="size-4" data-icon="inline-start" aria-hidden="true" />

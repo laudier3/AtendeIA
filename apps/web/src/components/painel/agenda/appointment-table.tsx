@@ -238,8 +238,11 @@ export function AppointmentTable({
           <p className="text-sm text-muted-foreground">
             {data ? `${data.total} agendamento${data.total === 1 ? '' : 's'}` : 'Carregando…'}
           </p>
-          <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          {/* Mobile: linha própria em coluna — o select não pode estourar a
+              largura da página (opção longa dimensionava a página em 432px
+              e deslocava o dialog de novo agendamento). */}
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <label className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground sm:flex-none">
               Ordenar
               <select
                 value={sort}
@@ -247,7 +250,7 @@ export function AppointmentTable({
                   setPage(1);
                   setSort(event.target.value as 'dateAsc' | 'dateDesc');
                 }}
-                className={`${INPUT_CLASS} h-8`}
+                className={`${INPUT_CLASS} h-8 min-w-0 w-full sm:w-auto`}
               >
                 <option value="dateAsc">Data: mais antigos primeiro</option>
                 <option value="dateDesc">Data: mais recentes primeiro</option>
