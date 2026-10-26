@@ -278,7 +278,7 @@ export function CompanySetupModal({
                 <Dialog.Description className="mt-1 text-sm text-muted-foreground">
                   {completedThisSession
                     ? 'A IA já usa esses dados no atendimento.'
-                    : 'Essas informações alimentam a IA de atendimento. Você pode fechar e continuar depois — o assistente reabre até concluir.'}
+                    : 'Essas informações alimentam a IA de atendimento. Você pode fechar e continuar depois — o modal só abre sozinho enquanto a empresa não tiver nenhum dado salvo.'}
                 </Dialog.Description>
               </div>
               <Dialog.Close

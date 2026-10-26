@@ -58,7 +58,8 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   // tenant. O overview (status EFETIVO + requisitos + contagens) é decidido
   // no SERVIDOR a cada request — o modal do client só apresenta. Não abre
   // junto com o modal de planos (evita dois modais empilhados); o timer de
-  // 5 min do provider cuida da reabertura.
+  // 5 min do provider cuida da reabertura enquanto a empresa não tem
+  // nenhum dado salvo (depois disso só abre manualmente).
   const canManage = canManageTenant(user.tenant.role);
   const companyOverview = canManage ? await getCompanyConfigOverview(user.tenant.id) : null;
   const companyAgent = canManage

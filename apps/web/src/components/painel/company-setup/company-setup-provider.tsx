@@ -14,8 +14,10 @@ import { checkCompanyConfigStatusAction } from '@/app/actions/company-config';
 import type { CompanyConfigOverview } from '@/lib/company-config-shared';
 import { CompanySetupModal, type CompanyAgentDefaults } from './company-setup-modal';
 
-/** Reabertura do modal enquanto a configuração estiver incompleta —
- * 300000 ms EXATOS (5 minutos), contados a partir do fechamento. */
+/** Reabertura do modal enquanto a empresa NÃO tiver NENHUM dado salvo
+ * (NOT_CONFIGURED) — 300000 ms EXATOS (5 minutos), contados a partir do
+ * fechamento. Com qualquer dado salvo (INCOMPLETE/COMPLETE) o modal não
+ * abre mais sozinho — só manualmente, pelas Configurações. */
 export const COMPANY_SETUP_REOPEN_MS = 300000;
 
 /**
@@ -46,10 +48,11 @@ function writeLastCloseAt(): void {
   }
 }
 
-/** Deve abrir ao montar? Sim quando a configuração está incompleta E
- * nunca fechou ou o fechamento tem 300000 ms ou mais. */
+/** Deve abrir ao montar? Sim quando a empresa NÃO tem nenhum dado salvo
+ * (NOT_CONFIGURED) E nunca fechou ou o fechamento tem 300000 ms ou mais.
+ * Com qualquer dado já salvo (INCOMPLETE/COMPLETE) NUNCA abre sozinho. */
 function shouldAutoOpen(status: CompanyConfigOverview['status'], autoOpen: boolean): boolean {
-  if (!autoOpen || status === 'COMPLETE') return false;
+  if (!autoOpen || status !== 'NOT_CONFIGURED') return false;
   const lastClose = readLastCloseAt();
   if (lastClose === null) return true;
   return Date.now() - lastClose >= COMPANY_SETUP_REOPEN_MS;
@@ -72,12 +75,14 @@ export function useCompanySetup(): CompanySetupContextValue {
 
 /**
  * Monta o modal de configuração obrigatória UMA única vez por sessão do
- * painel (layout persistente) e controla a reabertura de 5 em 5 minutos.
- * Fonte de verdade: SEMPRE o servidor (overview inicial + re-checagem da
- * action) — o browser não guarda estado. Um único timer por fechamento
- * (ref + cleanup do effect: sem timers nem modais duplicados), válido
- * através de navegação/reload/sessão porque o layout re-monta e o servidor
- * redecide a cada request.
+ * painel (layout persistente). Abre sozinho SÓ enquanto a empresa não tem
+ * nenhum dado salvo (NOT_CONFIGURED), com reabertura de 5 em 5 minutos;
+ * depois de qualquer salvamento (INCOMPLETE/COMPLETE) só abre manualmente
+ * pelas Configurações. Fonte de verdade: SEMPRE o servidor (overview
+ * inicial + re-checagem da action) — o browser não guarda estado. Um
+ * único timer por fechamento (ref + cleanup do effect: sem timers nem
+ * modais duplicados), válido através de navegação/reload/sessão porque o
+ * layout re-monta e o servidor redecide a cada request.
  */
 export function CompanySetupProvider({
   initialStatus,
@@ -89,8 +94,8 @@ export function CompanySetupProvider({
   initialStatus: CompanyConfigOverview['status'];
   initialOverview: CompanyConfigOverview;
   agent: CompanyAgentDefaults;
-  /** true = abre já ao montar (configuração incompleta e sem o modal de
-   * planos na frente — o layout decide no servidor). */
+  /** true = abre já ao montar (empresa sem nenhum dado salvo e sem o
+   * modal de planos na frente — o layout decide no servidor). */
   autoOpen: boolean;
   children: ReactNode;
 }) {
@@ -104,12 +109,12 @@ export function CompanySetupProvider({
   // Reabertura de 5 em 5 minutos (300000 ms EXATOS a partir do último
   // fechamento): um timer por fechamento, com o delay = tempo RESTANTE —
   // reloads/navegações no meio não atrasam a cadência. Armado quando o
-  // modal está FECHADO, já houve um fechamento registrado e a configuração
-  // não está COMPLETA; desarmado ao abrir/concluir/desmontar. A
-  // re-checagem é SEMPRE no backend (checkCompanyConfigStatusAction) — o
-  // browser não decide o status.
+  // modal está FECHADO, já houve um fechamento registrado e a empresa NÃO
+  // tem nenhum dado salvo (NOT_CONFIGURED); desarmado ao abrir/salvar/
+  // desmontar. A re-checagem é SEMPRE no backend
+  // (checkCompanyConfigStatusAction) — o browser não decide o status.
   useEffect(() => {
-    if (open || statusRef.current === 'COMPLETE') return;
+    if (open || statusRef.current !== 'NOT_CONFIGURED') return;
     const lastClose = readLastCloseAt();
     // Sem fechamento registrado, a abertura é decidida na montagem
     // (shouldAutoOpen) — nada a reagendar aqui.
@@ -118,7 +123,7 @@ export function CompanySetupProvider({
       () => {
         void checkCompanyConfigStatusAction()
           .then((fresh) => {
-            if (fresh.status !== 'COMPLETE') setOpen(true);
+            if (fresh.status === 'NOT_CONFIGURED') setOpen(true);
           })
           .catch(() => {
             // Falha de rede/action: não abrir agora é inofensivo — o próximo
