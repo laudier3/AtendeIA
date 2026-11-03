@@ -135,6 +135,19 @@ enum PaymentStatus {
   REFUNDED
 }
 
+/// Estado financeiro de UMA fatura/competência da Stripe (anti cobrança
+/// duplicada). Transições monotônicas: PAID só sai para REFUNDED, e um
+/// evento de falha NUNCA regride uma fatura quitada (webhooks fora de
+/// ordem são ignorados com base no estado persistido, não na chegada).
+enum BillingInvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+  REFUNDED
+}
+
 /// Status da assinatura do tenant. O valor real vem do webhook do Stripe
 /// (spec §13: nunca confiar no retorno do frontend). `trialing` é mapeado
 /// para ACTIVE e `paused` para PAST_DUE no sync.
@@ -298,55 +311,56 @@ enum CampaignRecipientStatus {
 
 /// Empresa (tenant). Todo dado de negócio referencia um tenant.
 model Tenant {
-  id                  String               @id @default(uuid()) @db.Uuid
-  slug                String               @unique
-  name                String
+  id                   String                @id @default(uuid()) @db.Uuid
+  slug                 String                @unique
+  name                 String
   /// Número do WhatsApp da empresa (E.164, ex.: +5511999998888) que irá
   /// responder e receber as conversas. Opcional — a Fase 4 consome.
-  whatsappNumber      String?
+  whatsappNumber       String?
   /// Horário de atendimento (ex.: "Seg a Sex 8h–18h, Sáb 8h–12h") — texto
   /// livre da empresa, consumido pela tool get_working_hours da IA.
-  workingHours        String?
-  planId              String               @db.Uuid
-  plan                Plan                 @relation(fields: [planId], references: [id])
-  users               UserTenant[]
-  auditLogs           AuditLog[]
-  contacts            Contact[]
-  conversations       Conversation[]
-  payments            Payment[]
-  subscription        Subscription?
-  whatsappConnections WhatsAppConnection[]
-  evolutionInstances  EvolutionInstance[]
-  aiAgents            AIAgent[]
-  agentCommands       AgentCommand[]
-  services            Service[]
-  professionalLinks   ProfessionalService[]
-  professionals       Professional[]
+  workingHours         String?
+  planId               String                @db.Uuid
+  plan                 Plan                  @relation(fields: [planId], references: [id])
+  users                UserTenant[]
+  auditLogs            AuditLog[]
+  contacts             Contact[]
+  conversations        Conversation[]
+  payments             Payment[]
+  billingInvoices      BillingInvoice[]
+  subscription         Subscription?
+  whatsappConnections  WhatsAppConnection[]
+  evolutionInstances   EvolutionInstance[]
+  aiAgents             AIAgent[]
+  agentCommands        AgentCommand[]
+  services             Service[]
+  professionalLinks    ProfessionalService[]
+  professionals        Professional[]
   professionalAccesses ProfessionalAccess[]
-  professionalBlocks  ProfessionalBlock[]
-  tenantBlocks        TenantBlock[]
-  appointmentHistory  AppointmentHistory[]
-  evaluations         Evaluation[]
-  evaluationInvites   EvaluationInvite[]
-  agendaSettings      AgendaSettings?
-  faqItems            FaqItem[]
-  agentKnowledgeItems AgentKnowledgeItem[]
-  aiChatConversations AiChatConversation[]
-  aiUsages            AIUsage[]
-  availabilityWindows AvailabilityWindow[]
-  appointments        Appointment[]
-  notifications       Notification[]
-  emailLogs           EmailLog[]
-  campaigns           Campaign[]
-  marketingOptOuts    MarketingOptOut[]
-  emailUsages         EmailUsage[]
-  sites               Site[]
-  referrals           Referral[]
-  feedbacks           Feedback[]
-  companyConfig       CompanyConfig?
-  preCharts           PreChart[]
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
+  professionalBlocks   ProfessionalBlock[]
+  tenantBlocks         TenantBlock[]
+  appointmentHistory   AppointmentHistory[]
+  evaluations          Evaluation[]
+  evaluationInvites    EvaluationInvite[]
+  agendaSettings       AgendaSettings?
+  faqItems             FaqItem[]
+  agentKnowledgeItems  AgentKnowledgeItem[]
+  aiChatConversations  AiChatConversation[]
+  aiUsages             AIUsage[]
+  availabilityWindows  AvailabilityWindow[]
+  appointments         Appointment[]
+  notifications        Notification[]
+  emailLogs            EmailLog[]
+  campaigns            Campaign[]
+  marketingOptOuts     MarketingOptOut[]
+  emailUsages          EmailUsage[]
+  sites                Site[]
+  referrals            Referral[]
+  feedbacks            Feedback[]
+  companyConfig        CompanyConfig?
+  preCharts            PreChart[]
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
   @@index([planId])
 }
@@ -509,9 +523,9 @@ model Contact {
   /// documento do contato — o pré-prontuário NUNCA duplica este dado).
   /// Coletado apenas quando o serviço exige (Service.requiresDocument);
   /// unicidade por tenant garantida por índice parcial (migração).
-  document          String?
+  document           String?
   /// Data de nascimento do cliente (pré-prontuário).
-  birthDate         DateTime?
+  birthDate          DateTime?
   conversations      Conversation[]
   payments           Payment[]
   appointments       Appointment[]
@@ -621,6 +635,47 @@ model Payment {
 
   @@index([tenantId, paidAt])
   @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+}
+
+/// Fatura/competência de assinatura (Stripe) — espelho 1:1 da fatura real,
+/// sincronizada por webhook e por leitura (auto-cura). É a fonte de verdade
+/// anti duplicidade: antes de QUALQUER tentativa de cobrança o backend
+/// consulta o estado da competência AQUI (e confirma na Stripe). A
+/// unicidade `(tenantId, periodStart)` identifica inequivocamente a
+/// competência — uma mensalidade não gera duas linhas, e uma linha quitada
+/// não volta a aceitar cobrança (transições monotônicas em invoice-core).
+model BillingInvoice {
+  id                   String               @id @default(uuid()) @db.Uuid
+  tenantId             String               @db.Uuid
+  tenant               Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  stripeInvoiceId      String               @unique
+  stripeSubscriptionId String?
+  /// Competência da mensalidade (início do período cobrado).
+  periodStart          DateTime?
+  periodEnd            DateTime?
+  /// Emissão da fatura na Stripe (invoice.created).
+  issuedAt             DateTime?
+  amountDueCents       Int
+  currency             String               @default("BRL")
+  status               BillingInvoiceStatus @default(OPEN)
+  /// Vencimento da fatura na Stripe (null = fatura sem due date).
+  dueDate              DateTime?
+  /// Confirmação REAL do pagamento (invoice.paid na Stripe).
+  paidAt               DateTime?
+  /// Estorno/chargeback confirmado na Stripe (charge.refunded/dispute).
+  refundedAt           DateTime?
+  /// Lease anti-concorrência de tentativas de cobrança: enquanto válido,
+  /// nenhuma nova cobrança desta fatura é iniciada (CAS em updateMany).
+  chargeLeaseUntil     DateTime?
+  /// Nº de tentativas iniciadas (compõe a chave de idempotência Stripe).
+  attemptCount         Int                  @default(0)
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  @@unique([tenantId, periodStart])
+  @@index([tenantId, status])
+  @@index([tenantId, periodEnd])
   @@index([tenantId, createdAt])
 }
 
@@ -855,41 +910,41 @@ enum ProfessionalAccessStatus {
 }
 
 model Professional {
-  id           String               @id @default(uuid()) @db.Uuid
-  tenantId     String               @db.Uuid
-  tenant       Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  name         String
-  role         String?
+  id                     String                @id @default(uuid()) @db.Uuid
+  tenantId               String                @db.Uuid
+  tenant                 Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name                   String
+  role                   String?
   /// Foto/avatar do profissional. Null = avatar com iniciais.
   /// URL externa (https) quando avatarType=URL; caminho interno
   /// /uploads/professionals/… quando avatarType=UPLOAD.
-  avatarUrl    String?
+  avatarUrl              String?
   /// Origem da foto (URL externa ou upload). Null = sem foto.
   /// Linhas legadas (só avatarUrl) são lidas como URL.
-  avatarType   AvatarType?
+  avatarType             AvatarType?
   /// Especialidade/função em texto livre (complementa o cargo).
-  description  String?
-  phone        String?
-  email        String?
+  description            String?
+  phone                  String?
+  email                  String?
   /// Duração padrão dos atendimentos deste profissional (min, múltiplo de
   /// 30). Null = vale a configuração da agenda (default 30).
   defaultDurationMinutes Int?
   /// Intervalo entre atendimentos deste profissional (min). Null = vale a
   /// configuração da agenda (default 0).
-  gapMinutes   Int?
+  gapMinutes             Int?
   /// Observações internas (nunca aparecem para o cliente/IA).
-  internalNotes String?
-  active       Boolean              @default(true)
-  serviceLinks ProfessionalService[]
-  access       ProfessionalAccess?
-  windows      AvailabilityWindow[]
-  blocks       ProfessionalBlock[]
-  appointments Appointment[]
-  preCharts    PreChart[]
-  evaluations  Evaluation[]
-  evaluationInvites EvaluationInvite[]
-  createdAt    DateTime             @default(now())
-  updatedAt    DateTime             @updatedAt
+  internalNotes          String?
+  active                 Boolean               @default(true)
+  serviceLinks           ProfessionalService[]
+  access                 ProfessionalAccess?
+  windows                AvailabilityWindow[]
+  blocks                 ProfessionalBlock[]
+  appointments           Appointment[]
+  preCharts              PreChart[]
+  evaluations            Evaluation[]
+  evaluationInvites      EvaluationInvite[]
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
 
   @@unique([tenantId, name])
   @@index([tenantId, active])
@@ -901,40 +956,40 @@ model Professional {
 /// organização SUGERIDA pela empresa — nada é imposto pelo sistema.
 /// kind controla se o item pode virar agendamento (PRODUCT não pode).
 model Service {
-  id              String        @id @default(uuid()) @db.Uuid
-  tenantId        String        @db.Uuid
-  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  name            String
-  description     String?
+  id                String                @id @default(uuid()) @db.Uuid
+  tenantId          String                @db.Uuid
+  tenant            Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
   /// Categoria de organização (ex.: "Consultas", "Cortes", "Suporte").
-  category        String?
+  category          String?
   /// Segmento do negócio (ex.: "Odontologia", "Beleza", "E-commerce").
-  segment         String?
+  segment           String?
   /// Serviço agendável, produto ou ambos (a EMPRESA escolhe).
-  kind            ServiceKind   @default(SERVICE)
+  kind              ServiceKind           @default(SERVICE)
   /// Modalidade do atendimento.
-  modality        ServiceModality @default(IN_PERSON)
-  priceCents      Int? // preço em centavos; null = "sob consulta"
-  durationMinutes Int? // duração típica; null = não informada
+  modality          ServiceModality       @default(IN_PERSON)
+  priceCents        Int? // preço em centavos; null = "sob consulta"
+  durationMinutes   Int? // duração típica; null = não informada
   /// Intervalo necessário após o atendimento (min).
-  gapMinutes      Int?
+  gapMinutes        Int?
   /// Requisitos/orientações fornecidos pela empresa (exibidos à IA/cliente).
-  requirements    String?
+  requirements      String?
   /// Observações internas (nunca aparecem para o cliente/IA).
-  internalNotes String?
+  internalNotes     String?
   /// O serviço exige documento (CPF) do cliente? Quando true, o
   /// pré-prontuário do agendamento nasce DRAFT até o CPF existir no
   /// contato (e a IA pede o documento na conversa).
-  requiresDocument Boolean       @default(false)
-  active          Boolean       @default(true)
-  sortOrder       Int           @default(0)
-  appointments    Appointment[]
-  preCharts       PreChart[]
+  requiresDocument  Boolean               @default(false)
+  active            Boolean               @default(true)
+  sortOrder         Int                   @default(0)
+  appointments      Appointment[]
+  preCharts         PreChart[]
   professionalLinks ProfessionalService[]
-  evaluations     Evaluation[]
+  evaluations       Evaluation[]
   evaluationInvites EvaluationInvite[]
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
 
   @@index([tenantId, active])
   @@index([tenantId, category])
@@ -949,13 +1004,13 @@ model Service {
 /// Vínculo INACTIVE ou available=false tira a elegibilidade sem apagar
 /// o histórico.
 model ProfessionalService {
-  id              String                   @id @default(uuid()) @db.Uuid
-  tenantId        String                   @db.Uuid
-  tenant          Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  professionalId  String                   @db.Uuid
-  professional    Professional             @relation(fields: [professionalId], references: [id], onDelete: Cascade)
-  serviceId       String                   @db.Uuid
-  service         Service                  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  id              String                    @id @default(uuid()) @db.Uuid
+  tenantId        String                    @db.Uuid
+  tenant          Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  professionalId  String                    @db.Uuid
+  professional    Professional              @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  serviceId       String                    @db.Uuid
+  service         Service                   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
   /// Duração específica DESTE profissional para ESTE procedimento (min).
   durationMinutes Int?
   /// Intervalo específico após este atendimento (min).
@@ -963,12 +1018,12 @@ model ProfessionalService {
   /// Preço específico do profissional, quando autorizado pela empresa.
   priceCents      Int?
   /// Disponibilidade para realizar o procedimento.
-  available       Boolean                  @default(true)
+  available       Boolean                   @default(true)
   /// Observações internas da associação.
   notes           String?
   status          ProfessionalServiceStatus @default(ACTIVE)
-  createdAt       DateTime                 @default(now())
-  updatedAt       DateTime                 @updatedAt
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
 
   @@unique([professionalId, serviceId])
   @@index([tenantId, professionalId, status])
@@ -980,29 +1035,29 @@ model ProfessionalService {
 /// (por e-mail do usuário existente ou convite por token hash-only).
 /// `professionalId @unique` = no máximo UM acesso por profissional.
 model ProfessionalAccess {
-  id              String                   @id @default(uuid()) @db.Uuid
-  tenantId        String                   @db.Uuid
-  tenant          Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  professionalId  String                   @unique @db.Uuid
-  professional    Professional             @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  id                String                   @id @default(uuid()) @db.Uuid
+  tenantId          String                   @db.Uuid
+  tenant            Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  professionalId    String                   @unique @db.Uuid
+  professional      Professional             @relation(fields: [professionalId], references: [id], onDelete: Cascade)
   /// E-mail do convite/conta (normalizado minúsculas no service layer).
-  email           String
+  email             String
   /// Usuário vinculado. Null = convite ainda não ativado.
-  userId          String?                  @db.Uuid
-  user            User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  status          ProfessionalAccessStatus @default(INVITED)
+  userId            String?                  @db.Uuid
+  user              User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status            ProfessionalAccessStatus @default(INVITED)
   /// Hash do token do convite (padrão hash-only de PasswordResetToken).
-  inviteTokenHash String?                  @unique
-  inviteExpiresAt DateTime?
+  inviteTokenHash   String?                  @unique
+  inviteExpiresAt   DateTime?
   /// Ações permitidas (default: somente consulta da própria agenda).
-  canUpdateStatus  Boolean                 @default(false)
-  canAddNotes      Boolean                 @default(false)
-  canRequestChanges Boolean                @default(true)
-  invitedAt       DateTime                 @default(now())
-  activatedAt     DateTime?
-  revokedAt       DateTime?
-  createdAt       DateTime                 @default(now())
-  updatedAt       DateTime                 @updatedAt
+  canUpdateStatus   Boolean                  @default(false)
+  canAddNotes       Boolean                  @default(false)
+  canRequestChanges Boolean                  @default(true)
+  invitedAt         DateTime                 @default(now())
+  activatedAt       DateTime?
+  revokedAt         DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
 
   @@unique([tenantId, userId])
   @@index([tenantId, email])
@@ -1014,27 +1069,27 @@ model ProfessionalAccess {
 /// estruturalmente UMA avaliação por evento por tenant — replay/corrida
 /// nunca duplicam; com evalAllowEdit a reenvio ATUALIZA a linha existente.
 model Evaluation {
-  id             String            @id @default(uuid()) @db.Uuid
-  tenantId       String            @db.Uuid
-  tenant         Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id             String             @id @default(uuid()) @db.Uuid
+  tenantId       String             @db.Uuid
+  tenant         Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   dedupeKey      String
   type           EvaluationType
-  channel        EvaluationChannel @default(WHATSAPP)
+  channel        EvaluationChannel  @default(WHATSAPP)
   rating         Int // 1–5
   comment        String?
-  conversationId String?           @db.Uuid
-  conversation   Conversation?     @relation(fields: [conversationId], references: [id], onDelete: SetNull)
-  appointmentId  String?           @db.Uuid
-  appointment    Appointment?      @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
-  contactId      String?           @db.Uuid
-  contact        Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  professionalId String?           @db.Uuid
-  professional   Professional?     @relation(fields: [professionalId], references: [id], onDelete: SetNull)
-  serviceId      String?           @db.Uuid
-  service        Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  conversationId String?            @db.Uuid
+  conversation   Conversation?      @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  appointmentId  String?            @db.Uuid
+  appointment    Appointment?       @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  contactId      String?            @db.Uuid
+  contact        Contact?           @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  professionalId String?            @db.Uuid
+  professional   Professional?      @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+  serviceId      String?            @db.Uuid
+  service        Service?           @relation(fields: [serviceId], references: [id], onDelete: SetNull)
   invites        EvaluationInvite[]
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
 
   @@unique([tenantId, dedupeKey])
   @@index([tenantId, type, createdAt])
@@ -1047,31 +1102,31 @@ model Evaluation {
 /// conta como nota; ANSWERED liga à Evaluation. EXPIRED/CANCELLED são
 /// terminais. `dedupeKey` espelha a da Evaluation (idempotência).
 model EvaluationInvite {
-  id              String                 @id @default(uuid()) @db.Uuid
-  tenantId        String                 @db.Uuid
-  tenant          Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  dedupeKey       String
-  type            EvaluationType
-  channel         EvaluationChannel      @default(WHATSAPP)
-  conversationId  String?                @db.Uuid
-  conversation    Conversation?          @relation(fields: [conversationId], references: [id], onDelete: SetNull)
-  appointmentId   String?                @db.Uuid
-  appointment     Appointment?           @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
-  contactId       String?                @db.Uuid
-  contact         Contact?               @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  professionalId  String?                @db.Uuid
-  professional    Professional?          @relation(fields: [professionalId], references: [id], onDelete: SetNull)
-  serviceId       String?                @db.Uuid
-  service         Service?               @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  status          EvaluationInviteStatus @default(PENDING)
-  evaluationId    String?                @unique @db.Uuid
-  evaluation      Evaluation?            @relation(fields: [evaluationId], references: [id], onDelete: SetNull)
-  invitedAt       DateTime               @default(now())
+  id             String                 @id @default(uuid()) @db.Uuid
+  tenantId       String                 @db.Uuid
+  tenant         Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dedupeKey      String
+  type           EvaluationType
+  channel        EvaluationChannel      @default(WHATSAPP)
+  conversationId String?                @db.Uuid
+  conversation   Conversation?          @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  appointmentId  String?                @db.Uuid
+  appointment    Appointment?           @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  contactId      String?                @db.Uuid
+  contact        Contact?               @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  professionalId String?                @db.Uuid
+  professional   Professional?          @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+  serviceId      String?                @db.Uuid
+  service        Service?               @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  status         EvaluationInviteStatus @default(PENDING)
+  evaluationId   String?                @unique @db.Uuid
+  evaluation     Evaluation?            @relation(fields: [evaluationId], references: [id], onDelete: SetNull)
+  invitedAt      DateTime               @default(now())
   /// Quando a pergunta FOI enviada ao cliente (null = convite criado mas
   /// ainda não perguntado; a captura só aceita resposta de pergunta feita).
-  sentAt          DateTime?
-  respondedAt     DateTime?
-  updatedAt       DateTime               @updatedAt
+  sentAt         DateTime?
+  respondedAt    DateTime?
+  updatedAt      DateTime               @updatedAt
 
   @@unique([tenantId, dedupeKey])
   @@index([tenantId, status, invitedAt])
@@ -1107,32 +1162,32 @@ enum CompanyConfigStatus {
 /// (upsert pelas server actions) — fonte de verdade do modal e dos dados
 /// que a IA usa (segmento, saudação, apresentação, regras de humano).
 model CompanyConfig {
-  id          String              @id @default(uuid()) @db.Uuid
-  tenantId    String              @unique @db.Uuid
-  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  status      CompanyConfigStatus @default(NOT_CONFIGURED)
+  id                 String              @id @default(uuid()) @db.Uuid
+  tenantId           String              @unique @db.Uuid
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  status             CompanyConfigStatus @default(NOT_CONFIGURED)
   /// Segmento do negócio (ex.: "Odontologia", "Beleza") — obrigatório para
   /// o status COMPLETE (validado no backend).
-  segment     String?
-  description String?
-  website     String?
-  email       String?
-  phone       String?
-  address     String?
-  city        String?
-  state       String?
-  country     String?
+  segment            String?
+  description        String?
+  website            String?
+  email              String?
+  phone              String?
+  address            String?
+  city               String?
+  state              String?
+  country            String?
   /// Saudação que a IA usa ao iniciar o atendimento (ex.: "Olá! …").
-  aiGreeting  String?
+  aiGreeting         String?
   /// Apresentação da empresa (o que a IA deve saber/dizer sobre o negócio).
-  aiPresentation String?
+  aiPresentation     String?
   /// Regras de encaminhamento para atendente humano.
   humanTransferRules String?
-  completedAt DateTime?
-  updatedById String?              @db.Uuid
-  updatedBy   User?                @relation(fields: [updatedById], references: [id], onDelete: SetNull)
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
+  completedAt        DateTime?
+  updatedById        String?             @db.Uuid
+  updatedBy          User?               @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
   @@index([status])
 }
@@ -1160,30 +1215,30 @@ model SupportFaqItem {
 /// /api/feedback). NUNCA apagado: o admin só transiciona status (auditado
 /// no AuditLog) e o registro permanece como histórico do produto.
 model Feedback {
-  id          String           @id @default(uuid()) @db.Uuid
+  id                    String           @id @default(uuid()) @db.Uuid
   /// Tenant do autor no momento do envio (contexto de origem).
-  tenantId    String?          @db.Uuid
-  tenant      Tenant?          @relation(fields: [tenantId], references: [id], onDelete: SetNull)
-  userId      String?          @db.Uuid
-  user        User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
-  category    FeedbackCategory
-  title       String
-  description String
+  tenantId              String?          @db.Uuid
+  tenant                Tenant?          @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  userId                String?          @db.Uuid
+  user                  User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category              FeedbackCategory
+  title                 String
+  description           String
   /// Prioridade informada pelo autor — ponto de partida da triagem.
-  priority     FeedbackPriority @default(MEDIUM)
+  priority              FeedbackPriority @default(MEDIUM)
   /// Nota de satisfação opcional (1–5) dada junto com o envio.
-  satisfaction Int?
-  status       FeedbackStatus   @default(RECEIVED)
+  satisfaction          Int?
+  status                FeedbackStatus   @default(RECEIVED)
   /// Página do painel de onde o feedback saiu (ex.: /painel/conversas) —
   /// contexto declarado pelo client, validado no servidor (≤200, começa com /).
-  sourcePage   String?
+  sourcePage            String?
   /// Última transição administrativa de status (histórico completo no
   /// AuditLog — aqui só o snapshot do estado atual para a listagem).
-  lastStatusChangedAt  DateTime?
-  lastStatusChangedById String?  @db.Uuid
-  lastStatusChangedBy   User?    @relation("FeedbackLastStatusChangeBy", fields: [lastStatusChangedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  lastStatusChangedAt   DateTime?
+  lastStatusChangedById String?          @db.Uuid
+  lastStatusChangedBy   User?            @relation("FeedbackLastStatusChangeBy", fields: [lastStatusChangedById], references: [id], onDelete: SetNull)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
 
   @@index([status, createdAt])
   @@index([category, createdAt])
@@ -1345,45 +1400,45 @@ model AppointmentHistory {
 /// no service layer). Regras GLOBAIS; profissionais/serviços podem
 /// substituir as que fazem sentido (duração/intervalo).
 model AgendaSettings {
-  id          String   @id @default(uuid()) @db.Uuid
-  tenantId    String   @unique @db.Uuid
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id                        String   @id @default(uuid()) @db.Uuid
+  tenantId                  String   @unique @db.Uuid
+  tenant                    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   /// Fuso dos agendamentos. Hoje o sistema é Brasília; o campo existe
   /// para o futuro (a validação continua usando America/Sao_Paulo).
-  timezone    String   @default("America/Sao_Paulo")
+  timezone                  String   @default("America/Sao_Paulo")
   /// Duração padrão de um atendimento sem serviço/profissional (min).
-  defaultDurationMinutes Int @default(30)
+  defaultDurationMinutes    Int      @default(30)
   /// Intervalo padrão entre atendimentos (min, 0 = sem intervalo).
-  defaultGapMinutes      Int @default(0)
+  defaultGapMinutes         Int      @default(0)
   /// Antecedência mínima para reservar (min): 0 = pode marcar para já.
-  minLeadMinutes         Int @default(0)
+  minLeadMinutes            Int      @default(0)
   /// Quantos dias à frente o cliente pode agendar (0 = ilimitado).
-  maxDaysAhead           Int @default(0)
+  maxDaysAhead              Int      @default(0)
   /// Agendamentos da IA nascem PENDING (aguardando confirmação da
   /// empresa) em vez de confirmados na hora.
-  requireClientConfirmation Boolean @default(false)
+  requireClientConfirmation Boolean  @default(false)
   /// A IA pode cancelar agendamentos do cliente (cancel_appointment).
-  aiCanCancel          Boolean @default(true)
+  aiCanCancel               Boolean  @default(true)
   /// A IA pode remarcar agendamentos do cliente (reschedule_appointment).
-  aiCanReschedule      Boolean @default(true)
+  aiCanReschedule           Boolean  @default(true)
   /// Cliente sem profissional escolhido → a IA escolhe um elegível.
-  aiAutoAssignProfessional Boolean @default(true)
+  aiAutoAssignProfessional  Boolean  @default(true)
   /// Política de cancelamento/reagendamento exibida ao cliente pela IA.
-  cancellationPolicy   String?
+  cancellationPolicy        String?
   /// Mensagem extra enviada pela IA ao confirmar um agendamento.
-  confirmationMessage  String?
+  confirmationMessage       String?
   /// Mensagem extra enviada pela IA ao cancelar um agendamento.
-  cancellationMessage  String?
+  cancellationMessage       String?
   /// ── Avaliações (out/2026) — quais tipos a IA solicita. False = não
   /// pedir (evita perguntas excessivas ao cliente).
-  evalAfterAiService Boolean @default(true)
-  evalAfterBooking   Boolean @default(true)
-  evalAfterService   Boolean @default(true)
+  evalAfterAiService        Boolean  @default(true)
+  evalAfterBooking          Boolean  @default(true)
+  evalAfterService          Boolean  @default(true)
   /// Cliente pode alterar a nota depois de enviada (update na mesma linha).
-  evalAllowEdit      Boolean @default(true)
-  updatedAt            DateTime @updatedAt
-  updatedById          String?  @db.Uuid
-  updatedBy            User?    @relation("AgendaSettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  evalAllowEdit             Boolean  @default(true)
+  updatedAt                 DateTime @updatedAt
+  updatedById               String?  @db.Uuid
+  updatedBy                 User?    @relation("AgendaSettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 }
 
 /// Agendamento na agenda do tenant. `date` é 'YYYY-MM-DD' do fuso de
@@ -1396,28 +1451,28 @@ model AgendaSettings {
 /// CANCELLED + canceledAt): o slot libera e o histórico preserva a
 /// linha; o AuditLog guarda o rastro de auditoria.
 model Appointment {
-  id             String         @id @default(uuid()) @db.Uuid
-  tenantId       String         @db.Uuid
-  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  contactId      String?        @db.Uuid
-  contact        Contact?       @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  conversationId String?        @db.Uuid
-  conversation   Conversation?  @relation(fields: [conversationId], references: [id], onDelete: SetNull)
-  serviceId      String?        @db.Uuid
-  service        Service?       @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  professionalId String?        @db.Uuid
-  professional   Professional?  @relation(fields: [professionalId], references: [id], onDelete: SetNull)
-  date           String // 'YYYY-MM-DD' (Brasília)
-  startMinutes   Int // início do slot (alinhado aos 30 min)
+  id                 String               @id @default(uuid()) @db.Uuid
+  tenantId           String               @db.Uuid
+  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId          String?              @db.Uuid
+  contact            Contact?             @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  conversationId     String?              @db.Uuid
+  conversation       Conversation?        @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  serviceId          String?              @db.Uuid
+  service            Service?             @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  professionalId     String?              @db.Uuid
+  professional       Professional?        @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+  date               String // 'YYYY-MM-DD' (Brasília)
+  startMinutes       Int // início do slot (alinhado aos 30 min)
   /// Duração do atendimento em minutos (múltiplo de 30; default da
   /// agenda quando sem serviço/profissional).
-  durationMinutes Int          @default(30)
-  status          AppointmentStatus @default(CONFIRMED)
-  origin          AppointmentOrigin @default(PANEL)
+  durationMinutes    Int                  @default(30)
+  status             AppointmentStatus    @default(CONFIRMED)
+  origin             AppointmentOrigin    @default(PANEL)
   /// Telefone do cliente quando o agendamento não tem contato vinculado.
-  clientPhone     String?
+  clientPhone        String?
   /// Nome do cliente/serviço em texto livre para exibição.
-  notes          String?
+  notes              String?
   /// Motivo do atendimento (pré-prontuário) — coletado pela IA com o
   /// cliente. Fonte única junto com clientObservations: o PreChart não
   /// duplica estes textos.
@@ -1425,20 +1480,20 @@ model Appointment {
   /// Observações iniciais do cliente (pré-prontuário).
   clientObservations String?
   /// Observações INTERNAS do atendimento (nunca exibidas à IA/cliente).
-  internalNotes  String?
+  internalNotes      String?
   /// Pré-prontuário 1:1 deste agendamento (só para agendamentos da IA).
-  preChart        PreChart?
-  createdById    String?        @db.Uuid
-  createdBy      User?          @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  canceledAt     DateTime?
-  canceledById   String?        @db.Uuid
-  canceledBy     User?          @relation("AppointmentCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
-  notifications  Notification[]
-  history        AppointmentHistory[]
-  evaluations    Evaluation[]
-  evaluationInvites EvaluationInvite[]
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  preChart           PreChart?
+  createdById        String?              @db.Uuid
+  createdBy          User?                @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  canceledAt         DateTime?
+  canceledById       String?              @db.Uuid
+  canceledBy         User?                @relation("AppointmentCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
+  notifications      Notification[]
+  history            AppointmentHistory[]
+  evaluations        Evaluation[]
+  evaluationInvites  EvaluationInvite[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
 
   @@index([tenantId, date, startMinutes, professionalId])
   @@index([tenantId, date])

@@ -1,14 +1,22 @@
 import 'server-only';
 
 import Stripe from 'stripe';
-import { prisma } from '@smartatende/database';
+import { prisma, BillingInvoiceStatus } from '@smartatende/database';
 
 import { BillingConfigError, getStripe } from '@/lib/billing/stripe';
+import {
+  claimInvoiceChargeLease,
+  getInvoiceChargeAttemptCount,
+  INVOICE_CHARGE_LEASE_MS,
+  releaseInvoiceChargeLease,
+  snapshotFromStripeInvoice,
+  syncInvoiceRecord,
+} from '@/lib/billing/invoice-core';
 import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/subscription-core';
 
 /**
  * Cartões salvos, pagamento imediato e cancelamento no fim do período
- * (Fase 11). Regras:
+ * (Fase 11 — área Financeiro). Regras:
  * - O customer Stripe é UM por tenant e vem SEMPRE do banco
  *   (Subscription.stripeCustomerId) — nunca de parâmetro do client.
  * - Cartão de outro customer nunca é tocado (verificação de posse em toda
@@ -31,7 +39,8 @@ export type TenantCard = {
   isDefault: boolean;
 };
 
-export type PayNowFailureCode = 'NO_SUBSCRIPTION' | 'FOREIGN_CARD' | 'DECLINED' | 'NOTHING_TO_PAY';
+export type PayNowFailureCode =
+  'NO_SUBSCRIPTION' | 'FOREIGN_CARD' | 'DECLINED' | 'NOTHING_TO_PAY' | 'PAYMENT_IN_PROGRESS';
 
 export type PayNowResult = { ok: true } | { ok: false; code: PayNowFailureCode; message: string };
 
@@ -269,14 +278,28 @@ function stripeCardErrorToMessage(error: {
 }
 
 /**
- * Cobra o cartão escolhido na hora ("pagar quando quiser"):
- * - TRIALING → encerra o trial com o cartão como default; a Stripe gera a
- *   fatura e tenta a cobrança off-session na hora. Paga → ok; recusada →
- *   DECLINED com o motivo. Se o trial já acabou (race do webhook), cai no
- *   caminho da fatura.
- * - Fatura aberta (PAST_DUE/pós-trial) → invoices.pay com o cartão.
- * - Sem fatura aberta → NOTHING_TO_PAY (nada a cobrar — nunca inventa
- *   cobrança; o estado real é do webhook).
+ * Cobra o cartão escolhido na hora ("pagar quando quiser") — anti
+ * cobrança duplicada por construção:
+ *
+ * 1. A fatura alvo é SEMPRE a fatura aberta da ASSINATURA do tenant
+ *    (nunca uma fatura aleatória do customer nem uma cobrança paralela) —
+ *    a Stripe só tem UMA fatura por competência por assinatura, então
+ *    quitar a fatura é quitar a competência inteira.
+ * 2. Antes de cobrar, verifica a competência nas DUAS fontes: a fatura na
+ *    Stripe (autoridade) e o espelho local (imediato) — fatura já quitada
+ *    ou estornada NÃO recebe nova tentativa (NOTHING_TO_PAY).
+ * 3. Concorrência: só UMA tentativa por fatura por vez (lease CAS no
+ *    espelho); clique duplo/requisições simultâneas → PAYMENT_IN_PROGRESS.
+ * 4. Idempotência: a chave da Stripe = fatura + cartão + nº da tentativa
+ *    — repetir a MESMA tentativa não cria cobrança nova; recusou, o
+ *    usuário pode tentar de novo (tentativa nova = chave nova) e a
+ *    política de retry da própria Stripe segue valendo.
+ * 5. Só confirma com a Stripe: paga é ok (e o espelho marca PAID); aberta
+ *    é DECLINED com o motivo real. Erro de rede NUNCA vira "pago".
+ *
+ * TRIALING sem fatura aberta: encerra o trial agora (com o cartão como
+ * padrão) — a Stripe gera a fatura da competência e tenta na hora. O
+ * ciclo da assinatura NÃO muda: nada aqui altera current_period_end.
  */
 export async function payNowWithCard(tenantId: string, pmId: string): Promise<PayNowResult> {
   const stripe = getStripe();
@@ -294,6 +317,7 @@ export async function payNowWithCard(tenantId: string, pmId: string): Promise<Pa
     };
   }
   const customerId = subscription.stripeCustomerId;
+  const subscriptionId = subscription.stripeSubscriptionId;
 
   try {
     await assertCardOwnership(stripe, customerId, pmId);
@@ -303,58 +327,65 @@ export async function payNowWithCard(tenantId: string, pmId: string): Promise<Pa
     throw error;
   }
 
-  if (subscription.status === 'TRIALING') {
+  // 1. Fatura aberta da ASSINATURA (escopo pela subscription — nunca por
+  //    customer solto, para não tocar fatura de outra assinatura/competência).
+  const listOpenInvoice = async (): Promise<Stripe.Invoice | null> => {
+    const response = await stripe.invoices.list({
+      subscription: subscriptionId,
+      status: 'open',
+      limit: 1,
+    });
+    return response?.data?.[0] ?? null;
+  };
+  let invoice: Stripe.Invoice | null = await listOpenInvoice();
+
+  // 2. TRIALING sem fatura aberta: encerra o trial agora. A Stripe gera a
+  //    fatura da competência e tenta a cobrança na hora com o cartão
+  //    escolhido (o ciclo da assinatura NÃO muda). A fatura resultante é a
+  //    CONFIRMAÇÃO: paga é sucesso real; aberta é declínio mapeado.
+  if (!invoice && subscription.status === 'TRIALING') {
     try {
-      const updated = await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
-        trial_end: 'now',
-        proration_behavior: 'none',
-        default_payment_method: pmId,
-      });
+      const updated = await stripe.subscriptions.update(
+        subscriptionId,
+        {
+          trial_end: 'now',
+          proration_behavior: 'none',
+          default_payment_method: pmId,
+        },
+        // Idempotente: requisições repetidas do MESMO encerramento não
+        // criam faturas nem cobranças novas.
+        { idempotencyKey: `trial-end:${subscriptionId}` },
+      );
       const invoiceId =
         typeof updated.latest_invoice === 'string'
           ? updated.latest_invoice
           : (updated.latest_invoice?.id ?? null);
-      if (invoiceId) {
-        const invoice = await stripe.invoices.retrieve(invoiceId);
-        if (invoice.status === 'paid') return { ok: true };
-        // API dahlia: a fatura expõe `payments` (InvoicePayment) em vez de
-        // payment_intent direto — o motivo do declínio fica no
-        // last_payment_error do PaymentIntent do pagamento padrão.
-        const defaultPayment = invoice.payments?.data.find((payment) => payment.is_default);
-        const intent = defaultPayment?.payment.payment_intent;
-        const lastError =
-          typeof intent === 'object' && intent !== null ? intent.last_payment_error : null;
-        if (invoice.status === 'open') {
-          return {
-            ok: false,
-            code: 'DECLINED',
-            message: stripeCardErrorToMessage({
-              code: lastError?.code ?? null,
-              decline_code: lastError?.decline_code ?? null,
-            }),
-          };
-        }
+      if (invoiceId) invoice = await stripe.invoices.retrieve(invoiceId);
+
+      if (invoice?.status === 'paid') {
+        // Cobrança da 1ª mensalidade confirmada AGORA — não é "nada a
+        // pagar" (foi paga nesta chamada).
+        const paidSnapshot = snapshotFromStripeInvoice(invoice);
+        if (paidSnapshot) await syncInvoiceRecord(tenantId, paidSnapshot);
+        return { ok: true };
       }
-      return { ok: true };
+      if (invoice?.status === 'open') {
+        return declinedFromInvoice(invoice);
+      }
     } catch (error) {
       if (error instanceof Stripe.errors.StripeCardError) {
         return { ok: false, code: 'DECLINED', message: stripeCardErrorToMessage(error) };
       }
       if (error instanceof Stripe.errors.StripeInvalidRequestError) {
-        // Trial já encerrado (race com o webhook): segue para a fatura.
+        // Trial já encerrado (race com o webhook): recai na fatura aberta.
+        invoice = await listOpenInvoice();
       } else {
         throw error;
       }
     }
   }
 
-  const openInvoices = await stripe.invoices.list({
-    customer: customerId,
-    status: 'open',
-    limit: 1,
-  });
-  const open = openInvoices.data[0];
-  if (!open) {
+  if (!invoice) {
     return {
       ok: false,
       code: 'NOTHING_TO_PAY',
@@ -362,19 +393,100 @@ export async function payNowWithCard(tenantId: string, pmId: string): Promise<Pa
     };
   }
 
+  // 3. Competência já quitada? Fonte 1: a própria fatura na Stripe.
+  if (invoice.status === 'paid') {
+    const paidSnapshot = snapshotFromStripeInvoice(invoice);
+    if (paidSnapshot) await syncInvoiceRecord(tenantId, paidSnapshot);
+    return {
+      ok: false,
+      code: 'NOTHING_TO_PAY',
+      message: 'Esta mensalidade já foi paga — nenhuma nova cobrança será feita.',
+    };
+  }
+  // Fonte 2: o espelho local (imediato — cobre webhook atrasado).
+  const mirror = await prisma.billingInvoice.findUnique({
+    where: { stripeInvoiceId: invoice.id },
+    select: { status: true },
+  });
+  if (
+    mirror &&
+    (mirror.status === BillingInvoiceStatus.PAID ||
+      mirror.status === BillingInvoiceStatus.REFUNDED ||
+      mirror.status === BillingInvoiceStatus.VOID)
+  ) {
+    return {
+      ok: false,
+      code: 'NOTHING_TO_PAY',
+      message: 'Esta mensalidade já foi paga — nenhuma nova cobrança será feita.',
+    };
+  }
+  // Espelho reflete a realidade OPEN antes da tentativa (a linha nasce
+  // aqui se o webhook ainda não a criou — transição monotônica, então
+  // escrever "open" nunca regride uma fatura quitada).
+  const openSnapshot = snapshotFromStripeInvoice(invoice);
+  if (openSnapshot) await syncInvoiceRecord(tenantId, openSnapshot);
+
+  // 4. Anti-concorrência: só UMA tentativa desta fatura por vez (CAS).
+  if (!(await claimInvoiceChargeLease(invoice.id, INVOICE_CHARGE_LEASE_MS))) {
+    return {
+      ok: false,
+      code: 'PAYMENT_IN_PROGRESS',
+      message:
+        'Já existe uma cobrança em processamento para esta mensalidade. Aguarde a confirmação antes de tentar de novo.',
+    };
+  }
+
   try {
-    await stripe.invoices.pay(open.id, { payment_method: pmId, off_session: true });
+    const attempt = await getInvoiceChargeAttemptCount(invoice.id);
+    const paid = await stripe.invoices.pay(
+      invoice.id,
+      { payment_method: pmId, off_session: true },
+      // Idempotência: repetir a MESMA tentativa (mesma chave) nunca cria
+      // cobrança nova; tentar de novo após recusa é um novo attempt.
+      { idempotencyKey: `pay-now:${invoice.id}:${pmId}:${attempt}` },
+    );
+    // A Stripe devolve a fatura paga: confirmação direta, sem segunda
+    // leitura (o webhook continua dono da persistência definitiva).
+    await releaseInvoiceChargeLease(invoice.id);
+    const paidSnapshot = snapshotFromStripeInvoice(paid);
+    if (paidSnapshot) await syncInvoiceRecord(tenantId, paidSnapshot);
     return { ok: true };
   } catch (error) {
     if (error instanceof Stripe.errors.StripeCardError) {
+      await releaseInvoiceChargeLease(invoice.id);
       return { ok: false, code: 'DECLINED', message: stripeCardErrorToMessage(error) };
     }
-    // Clique duplo / fatura quitada no meio: re-consulta — paga é sucesso
-    // idempotente, nunca erro falso.
-    const current = await stripe.invoices.retrieve(open.id);
-    if (current.status === 'paid') return { ok: true };
+    // Clique duplo / fatura quitada no meio (corrida com o webhook):
+    // re-consulta — paga é sucesso idempotente, nunca erro falso.
+    const current = await stripe.invoices.retrieve(invoice.id);
+    if (current.status === 'paid') {
+      const currentSnapshot = snapshotFromStripeInvoice(current);
+      if (currentSnapshot) await syncInvoiceRecord(tenantId, currentSnapshot);
+      await releaseInvoiceChargeLease(invoice.id);
+      return { ok: true };
+    }
+    await releaseInvoiceChargeLease(invoice.id);
     throw error;
   }
+}
+
+/** Fatura aberta → DECLINED com o motivo REAL do último erro de pagamento
+ * (API dahlia: a fatura expõe `payments` (InvoicePayment) em vez de
+ * payment_intent direto — o motivo fica no last_payment_error do
+ * PaymentIntent do pagamento padrão). */
+function declinedFromInvoice(invoice: Stripe.Invoice): PayNowResult {
+  const defaultPayment = invoice.payments?.data.find((payment) => payment.is_default);
+  const intent = defaultPayment?.payment.payment_intent;
+  const lastError =
+    typeof intent === 'object' && intent !== null ? intent.last_payment_error : null;
+  return {
+    ok: false,
+    code: 'DECLINED',
+    message: stripeCardErrorToMessage({
+      code: lastError?.code ?? null,
+      decline_code: lastError?.decline_code ?? null,
+    }),
+  };
 }
 
 export type SubscriptionCancellationCode =

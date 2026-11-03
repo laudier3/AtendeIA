@@ -94,6 +94,10 @@ export async function subscribeAction(
     }));
   } catch (error) {
     if (error instanceof BillingConfigError) return { message: error.message };
+    // Guarda anti duplicação: a Stripe (autoridade) já tem assinatura viva
+    // para este customer mesmo com o banco desatualizado — mensagem real,
+    // nunca checkout novo (nenhuma cobrança foi iniciada).
+    if (error instanceof PlanChangeError) return { message: error.message };
     console.error('[billing] falha ao iniciar checkout:', error);
     return { message: GENERIC_CHECKOUT_ERROR };
   }

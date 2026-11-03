@@ -33,7 +33,7 @@ export async function billingGuard(): Promise<BillingGuard> {
     return {
       kind: 'response',
       response: NextResponse.json(
-        { error: 'Seu perfil não tem permissão para gerenciar cartões.' },
+        { error: 'Seu perfil não tem permissão para gerenciar pagamentos.' },
         { status: 403 },
       ),
     };

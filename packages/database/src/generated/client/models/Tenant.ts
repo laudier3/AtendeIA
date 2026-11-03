@@ -212,6 +212,7 @@ export type TenantWhereInput = {
   contacts?: Prisma.ContactListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
+  billingInvoices?: Prisma.BillingInvoiceListRelationFilter
   subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   whatsappConnections?: Prisma.WhatsAppConnectionListRelationFilter
   evolutionInstances?: Prisma.EvolutionInstanceListRelationFilter
@@ -260,6 +261,7 @@ export type TenantOrderByWithRelationInput = {
   contacts?: Prisma.ContactOrderByRelationAggregateInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
+  billingInvoices?: Prisma.BillingInvoiceOrderByRelationAggregateInput
   subscription?: Prisma.SubscriptionOrderByWithRelationInput
   whatsappConnections?: Prisma.WhatsAppConnectionOrderByRelationAggregateInput
   evolutionInstances?: Prisma.EvolutionInstanceOrderByRelationAggregateInput
@@ -311,6 +313,7 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   contacts?: Prisma.ContactListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
+  billingInvoices?: Prisma.BillingInvoiceListRelationFilter
   subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   whatsappConnections?: Prisma.WhatsAppConnectionListRelationFilter
   evolutionInstances?: Prisma.EvolutionInstanceListRelationFilter
@@ -386,6 +389,7 @@ export type TenantCreateInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -433,6 +437,7 @@ export type TenantUncheckedCreateInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -480,6 +485,7 @@ export type TenantUpdateInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -527,6 +533,7 @@ export type TenantUncheckedUpdateInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -769,6 +776,20 @@ export type TenantUpdateOneRequiredWithoutPaymentsNestedInput = {
   upsert?: Prisma.TenantUpsertWithoutPaymentsInput
   connect?: Prisma.TenantWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutPaymentsInput, Prisma.TenantUpdateWithoutPaymentsInput>, Prisma.TenantUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type TenantCreateNestedOneWithoutBillingInvoicesInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutBillingInvoicesInput, Prisma.TenantUncheckedCreateWithoutBillingInvoicesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutBillingInvoicesInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutBillingInvoicesNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutBillingInvoicesInput, Prisma.TenantUncheckedCreateWithoutBillingInvoicesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutBillingInvoicesInput
+  upsert?: Prisma.TenantUpsertWithoutBillingInvoicesInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutBillingInvoicesInput, Prisma.TenantUpdateWithoutBillingInvoicesInput>, Prisma.TenantUncheckedUpdateWithoutBillingInvoicesInput>
 }
 
 export type TenantCreateNestedOneWithoutSubscriptionInput = {
@@ -1224,6 +1245,7 @@ export type TenantCreateWithoutPlanInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -1270,6 +1292,7 @@ export type TenantUncheckedCreateWithoutPlanInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -1356,6 +1379,7 @@ export type TenantCreateWithoutUsersInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -1402,6 +1426,7 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -1464,6 +1489,7 @@ export type TenantUpdateWithoutUsersInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -1510,6 +1536,7 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1556,6 +1583,7 @@ export type TenantCreateWithoutAuditLogsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -1602,6 +1630,7 @@ export type TenantUncheckedCreateWithoutAuditLogsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -1664,6 +1693,7 @@ export type TenantUpdateWithoutAuditLogsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -1710,6 +1740,7 @@ export type TenantUncheckedUpdateWithoutAuditLogsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1756,6 +1787,7 @@ export type TenantCreateWithoutContactsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -1802,6 +1834,7 @@ export type TenantUncheckedCreateWithoutContactsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -1864,6 +1897,7 @@ export type TenantUpdateWithoutContactsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -1910,6 +1944,7 @@ export type TenantUncheckedUpdateWithoutContactsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -1956,6 +1991,7 @@ export type TenantCreateWithoutConversationsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -2002,6 +2038,7 @@ export type TenantUncheckedCreateWithoutConversationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -2064,6 +2101,7 @@ export type TenantUpdateWithoutConversationsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -2110,6 +2148,7 @@ export type TenantUncheckedUpdateWithoutConversationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -2156,6 +2195,7 @@ export type TenantCreateWithoutPaymentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -2202,6 +2242,7 @@ export type TenantUncheckedCreateWithoutPaymentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -2264,6 +2305,7 @@ export type TenantUpdateWithoutPaymentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -2310,6 +2352,211 @@ export type TenantUncheckedUpdateWithoutPaymentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutBillingInvoicesInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutBillingInvoicesInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutBillingInvoicesInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutBillingInvoicesInput, Prisma.TenantUncheckedCreateWithoutBillingInvoicesInput>
+}
+
+export type TenantUpsertWithoutBillingInvoicesInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutBillingInvoicesInput, Prisma.TenantUncheckedUpdateWithoutBillingInvoicesInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutBillingInvoicesInput, Prisma.TenantUncheckedCreateWithoutBillingInvoicesInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutBillingInvoicesInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutBillingInvoicesInput, Prisma.TenantUncheckedUpdateWithoutBillingInvoicesInput>
+}
+
+export type TenantUpdateWithoutBillingInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutBillingInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -2357,6 +2604,7 @@ export type TenantCreateWithoutSubscriptionInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
@@ -2403,6 +2651,7 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
@@ -2465,6 +2714,7 @@ export type TenantUpdateWithoutSubscriptionInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
@@ -2511,6 +2761,7 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
@@ -2557,6 +2808,7 @@ export type TenantCreateWithoutWhatsappConnectionsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
@@ -2603,6 +2855,7 @@ export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
@@ -2665,6 +2918,7 @@ export type TenantUpdateWithoutWhatsappConnectionsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
@@ -2711,6 +2965,7 @@ export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
@@ -2757,6 +3012,7 @@ export type TenantCreateWithoutEvolutionInstancesInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
@@ -2803,6 +3059,7 @@ export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
@@ -2865,6 +3122,7 @@ export type TenantUpdateWithoutEvolutionInstancesInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
@@ -2911,6 +3169,7 @@ export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
@@ -2957,6 +3216,7 @@ export type TenantCreateWithoutAiAgentsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -3003,6 +3263,7 @@ export type TenantUncheckedCreateWithoutAiAgentsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -3065,6 +3326,7 @@ export type TenantUpdateWithoutAiAgentsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -3111,6 +3373,7 @@ export type TenantUncheckedUpdateWithoutAiAgentsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3157,6 +3420,7 @@ export type TenantCreateWithoutAgentCommandsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -3203,6 +3467,7 @@ export type TenantUncheckedCreateWithoutAgentCommandsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -3265,6 +3530,7 @@ export type TenantUpdateWithoutAgentCommandsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -3311,6 +3577,7 @@ export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3357,6 +3624,7 @@ export type TenantCreateWithoutProfessionalsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -3403,6 +3671,7 @@ export type TenantUncheckedCreateWithoutProfessionalsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -3465,6 +3734,7 @@ export type TenantUpdateWithoutProfessionalsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -3511,6 +3781,7 @@ export type TenantUncheckedUpdateWithoutProfessionalsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3557,6 +3828,7 @@ export type TenantCreateWithoutServicesInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -3603,6 +3875,7 @@ export type TenantUncheckedCreateWithoutServicesInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -3665,6 +3938,7 @@ export type TenantUpdateWithoutServicesInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -3711,6 +3985,7 @@ export type TenantUncheckedUpdateWithoutServicesInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3757,6 +4032,7 @@ export type TenantCreateWithoutProfessionalLinksInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -3803,6 +4079,7 @@ export type TenantUncheckedCreateWithoutProfessionalLinksInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -3865,6 +4142,7 @@ export type TenantUpdateWithoutProfessionalLinksInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -3911,6 +4189,7 @@ export type TenantUncheckedUpdateWithoutProfessionalLinksInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -3957,6 +4236,7 @@ export type TenantCreateWithoutProfessionalAccessesInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -4003,6 +4283,7 @@ export type TenantUncheckedCreateWithoutProfessionalAccessesInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -4065,6 +4346,7 @@ export type TenantUpdateWithoutProfessionalAccessesInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -4111,6 +4393,7 @@ export type TenantUncheckedUpdateWithoutProfessionalAccessesInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4157,6 +4440,7 @@ export type TenantCreateWithoutEvaluationsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -4203,6 +4487,7 @@ export type TenantUncheckedCreateWithoutEvaluationsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -4265,6 +4550,7 @@ export type TenantUpdateWithoutEvaluationsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -4311,6 +4597,7 @@ export type TenantUncheckedUpdateWithoutEvaluationsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4357,6 +4644,7 @@ export type TenantCreateWithoutEvaluationInvitesInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -4403,6 +4691,7 @@ export type TenantUncheckedCreateWithoutEvaluationInvitesInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -4465,6 +4754,7 @@ export type TenantUpdateWithoutEvaluationInvitesInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -4511,6 +4801,7 @@ export type TenantUncheckedUpdateWithoutEvaluationInvitesInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4557,6 +4848,7 @@ export type TenantCreateWithoutFaqItemsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -4603,6 +4895,7 @@ export type TenantUncheckedCreateWithoutFaqItemsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -4665,6 +4958,7 @@ export type TenantUpdateWithoutFaqItemsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -4711,6 +5005,7 @@ export type TenantUncheckedUpdateWithoutFaqItemsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4757,6 +5052,7 @@ export type TenantCreateWithoutCompanyConfigInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -4803,6 +5099,7 @@ export type TenantUncheckedCreateWithoutCompanyConfigInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -4865,6 +5162,7 @@ export type TenantUpdateWithoutCompanyConfigInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -4911,6 +5209,7 @@ export type TenantUncheckedUpdateWithoutCompanyConfigInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -4957,6 +5256,7 @@ export type TenantCreateWithoutFeedbacksInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -5003,6 +5303,7 @@ export type TenantUncheckedCreateWithoutFeedbacksInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -5065,6 +5366,7 @@ export type TenantUpdateWithoutFeedbacksInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -5111,6 +5413,7 @@ export type TenantUncheckedUpdateWithoutFeedbacksInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -5157,6 +5460,7 @@ export type TenantCreateWithoutAgentKnowledgeItemsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -5203,6 +5507,7 @@ export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -5265,6 +5570,7 @@ export type TenantUpdateWithoutAgentKnowledgeItemsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -5311,6 +5617,7 @@ export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -5357,6 +5664,7 @@ export type TenantCreateWithoutAiChatConversationsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -5403,6 +5711,7 @@ export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -5465,6 +5774,7 @@ export type TenantUpdateWithoutAiChatConversationsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -5511,6 +5821,7 @@ export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -5557,6 +5868,7 @@ export type TenantCreateWithoutAiUsagesInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -5603,6 +5915,7 @@ export type TenantUncheckedCreateWithoutAiUsagesInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -5665,6 +5978,7 @@ export type TenantUpdateWithoutAiUsagesInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -5711,6 +6025,7 @@ export type TenantUncheckedUpdateWithoutAiUsagesInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -5757,6 +6072,7 @@ export type TenantCreateWithoutAvailabilityWindowsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -5803,6 +6119,7 @@ export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -5865,6 +6182,7 @@ export type TenantUpdateWithoutAvailabilityWindowsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -5911,6 +6229,7 @@ export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -5957,6 +6276,7 @@ export type TenantCreateWithoutProfessionalBlocksInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -6003,6 +6323,7 @@ export type TenantUncheckedCreateWithoutProfessionalBlocksInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -6065,6 +6386,7 @@ export type TenantUpdateWithoutProfessionalBlocksInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -6111,6 +6433,7 @@ export type TenantUncheckedUpdateWithoutProfessionalBlocksInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -6157,6 +6480,7 @@ export type TenantCreateWithoutTenantBlocksInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -6203,6 +6527,7 @@ export type TenantUncheckedCreateWithoutTenantBlocksInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -6265,6 +6590,7 @@ export type TenantUpdateWithoutTenantBlocksInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -6311,6 +6637,7 @@ export type TenantUncheckedUpdateWithoutTenantBlocksInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -6357,6 +6684,7 @@ export type TenantCreateWithoutAppointmentHistoryInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -6403,6 +6731,7 @@ export type TenantUncheckedCreateWithoutAppointmentHistoryInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -6465,6 +6794,7 @@ export type TenantUpdateWithoutAppointmentHistoryInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -6511,6 +6841,7 @@ export type TenantUncheckedUpdateWithoutAppointmentHistoryInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -6557,6 +6888,7 @@ export type TenantCreateWithoutAgendaSettingsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -6603,6 +6935,7 @@ export type TenantUncheckedCreateWithoutAgendaSettingsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -6665,6 +6998,7 @@ export type TenantUpdateWithoutAgendaSettingsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -6711,6 +7045,7 @@ export type TenantUncheckedUpdateWithoutAgendaSettingsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -6757,6 +7092,7 @@ export type TenantCreateWithoutAppointmentsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -6803,6 +7139,7 @@ export type TenantUncheckedCreateWithoutAppointmentsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -6865,6 +7202,7 @@ export type TenantUpdateWithoutAppointmentsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -6911,6 +7249,7 @@ export type TenantUncheckedUpdateWithoutAppointmentsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -6957,6 +7296,7 @@ export type TenantCreateWithoutPreChartsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -7003,6 +7343,7 @@ export type TenantUncheckedCreateWithoutPreChartsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -7065,6 +7406,7 @@ export type TenantUpdateWithoutPreChartsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -7111,6 +7453,7 @@ export type TenantUncheckedUpdateWithoutPreChartsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -7157,6 +7500,7 @@ export type TenantCreateWithoutNotificationsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -7203,6 +7547,7 @@ export type TenantUncheckedCreateWithoutNotificationsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -7265,6 +7610,7 @@ export type TenantUpdateWithoutNotificationsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -7311,6 +7657,7 @@ export type TenantUncheckedUpdateWithoutNotificationsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -7357,6 +7704,7 @@ export type TenantCreateWithoutEmailLogsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -7403,6 +7751,7 @@ export type TenantUncheckedCreateWithoutEmailLogsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -7465,6 +7814,7 @@ export type TenantUpdateWithoutEmailLogsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -7511,6 +7861,7 @@ export type TenantUncheckedUpdateWithoutEmailLogsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -7557,6 +7908,7 @@ export type TenantCreateWithoutCampaignsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -7603,6 +7955,7 @@ export type TenantUncheckedCreateWithoutCampaignsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -7665,6 +8018,7 @@ export type TenantUpdateWithoutCampaignsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -7711,6 +8065,7 @@ export type TenantUncheckedUpdateWithoutCampaignsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -7757,6 +8112,7 @@ export type TenantCreateWithoutMarketingOptOutsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -7803,6 +8159,7 @@ export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -7865,6 +8222,7 @@ export type TenantUpdateWithoutMarketingOptOutsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -7911,6 +8269,7 @@ export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -7957,6 +8316,7 @@ export type TenantCreateWithoutEmailUsagesInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -8003,6 +8363,7 @@ export type TenantUncheckedCreateWithoutEmailUsagesInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -8065,6 +8426,7 @@ export type TenantUpdateWithoutEmailUsagesInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -8111,6 +8473,7 @@ export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -8157,6 +8520,7 @@ export type TenantCreateWithoutSitesInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -8203,6 +8567,7 @@ export type TenantUncheckedCreateWithoutSitesInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -8265,6 +8630,7 @@ export type TenantUpdateWithoutSitesInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -8311,6 +8677,7 @@ export type TenantUncheckedUpdateWithoutSitesInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -8357,6 +8724,7 @@ export type TenantCreateWithoutReferralsInput = {
   contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
@@ -8403,6 +8771,7 @@ export type TenantUncheckedCreateWithoutReferralsInput = {
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
@@ -8465,6 +8834,7 @@ export type TenantUpdateWithoutReferralsInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -8511,6 +8881,7 @@ export type TenantUncheckedUpdateWithoutReferralsInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -8566,6 +8937,7 @@ export type TenantUpdateWithoutPlanInput = {
   contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
@@ -8612,6 +8984,7 @@ export type TenantUncheckedUpdateWithoutPlanInput = {
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
   evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
@@ -8666,6 +9039,7 @@ export type TenantCountOutputType = {
   contacts: number
   conversations: number
   payments: number
+  billingInvoices: number
   whatsappConnections: number
   evolutionInstances: number
   aiAgents: number
@@ -8702,6 +9076,7 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   contacts?: boolean | TenantCountOutputTypeCountContactsArgs
   conversations?: boolean | TenantCountOutputTypeCountConversationsArgs
   payments?: boolean | TenantCountOutputTypeCountPaymentsArgs
+  billingInvoices?: boolean | TenantCountOutputTypeCountBillingInvoicesArgs
   whatsappConnections?: boolean | TenantCountOutputTypeCountWhatsappConnectionsArgs
   evolutionInstances?: boolean | TenantCountOutputTypeCountEvolutionInstancesArgs
   aiAgents?: boolean | TenantCountOutputTypeCountAiAgentsArgs
@@ -8775,6 +9150,13 @@ export type TenantCountOutputTypeCountConversationsArgs<ExtArgs extends runtime.
  */
 export type TenantCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PaymentWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountBillingInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillingInvoiceWhereInput
 }
 
 /**
@@ -8989,6 +9371,7 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   contacts?: boolean | Prisma.Tenant$contactsArgs<ExtArgs>
   conversations?: boolean | Prisma.Tenant$conversationsArgs<ExtArgs>
   payments?: boolean | Prisma.Tenant$paymentsArgs<ExtArgs>
+  billingInvoices?: boolean | Prisma.Tenant$billingInvoicesArgs<ExtArgs>
   subscription?: boolean | Prisma.Tenant$subscriptionArgs<ExtArgs>
   whatsappConnections?: boolean | Prisma.Tenant$whatsappConnectionsArgs<ExtArgs>
   evolutionInstances?: boolean | Prisma.Tenant$evolutionInstancesArgs<ExtArgs>
@@ -9066,6 +9449,7 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   contacts?: boolean | Prisma.Tenant$contactsArgs<ExtArgs>
   conversations?: boolean | Prisma.Tenant$conversationsArgs<ExtArgs>
   payments?: boolean | Prisma.Tenant$paymentsArgs<ExtArgs>
+  billingInvoices?: boolean | Prisma.Tenant$billingInvoicesArgs<ExtArgs>
   subscription?: boolean | Prisma.Tenant$subscriptionArgs<ExtArgs>
   whatsappConnections?: boolean | Prisma.Tenant$whatsappConnectionsArgs<ExtArgs>
   evolutionInstances?: boolean | Prisma.Tenant$evolutionInstancesArgs<ExtArgs>
@@ -9115,6 +9499,7 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     contacts: Prisma.$ContactPayload<ExtArgs>[]
     conversations: Prisma.$ConversationPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
+    billingInvoices: Prisma.$BillingInvoicePayload<ExtArgs>[]
     subscription: Prisma.$SubscriptionPayload<ExtArgs> | null
     whatsappConnections: Prisma.$WhatsAppConnectionPayload<ExtArgs>[]
     evolutionInstances: Prisma.$EvolutionInstancePayload<ExtArgs>[]
@@ -9564,6 +9949,7 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   contacts<T extends Prisma.Tenant$contactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conversations<T extends Prisma.Tenant$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Tenant$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  billingInvoices<T extends Prisma.Tenant$billingInvoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$billingInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillingInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscription<T extends Prisma.Tenant$subscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$subscriptionArgs<ExtArgs>>): Prisma.Prisma__SubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   whatsappConnections<T extends Prisma.Tenant$whatsappConnectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$whatsappConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WhatsAppConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   evolutionInstances<T extends Prisma.Tenant$evolutionInstancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$evolutionInstancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvolutionInstancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -10150,6 +10536,30 @@ export type Tenant$paymentsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
+ * Tenant.billingInvoices
+ */
+export type Tenant$billingInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillingInvoice
+   */
+  select?: Prisma.BillingInvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillingInvoice
+   */
+  omit?: Prisma.BillingInvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillingInvoiceInclude<ExtArgs> | null
+  where?: Prisma.BillingInvoiceWhereInput
+  orderBy?: Prisma.BillingInvoiceOrderByWithRelationInput | Prisma.BillingInvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.BillingInvoiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillingInvoiceScalarFieldEnum | Prisma.BillingInvoiceScalarFieldEnum[]
 }
 
 /**

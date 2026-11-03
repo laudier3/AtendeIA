@@ -71,6 +71,17 @@ export type Message = Prisma.MessageModel
  */
 export type Payment = Prisma.PaymentModel
 /**
+ * Model BillingInvoice
+ * Fatura/competência de assinatura (Stripe) — espelho 1:1 da fatura real,
+ * sincronizada por webhook e por leitura (auto-cura). É a fonte de verdade
+ * anti duplicidade: antes de QUALQUER tentativa de cobrança o backend
+ * consulta o estado da competência AQUI (e confirma na Stripe). A
+ * unicidade `(tenantId, periodStart)` identifica inequivocamente a
+ * competência — uma mensalidade não gera duas linhas, e uma linha quitada
+ * não volta a aceitar cobrança (transições monotônicas em invoice-core).
+ */
+export type BillingInvoice = Prisma.BillingInvoiceModel
+/**
  * Model Subscription
  * Assinatura do tenant (Stripe). `tenantId @unique` garante estruturalmente
  * no máximo UMA linha por tenant (Prisma não tem partial unique index) —

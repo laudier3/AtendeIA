@@ -867,11 +867,15 @@ describe('cartões salvos e pagar agora (Fase 11)', () => {
 
     const result = await payNowWithCard(tenantId, 'pm_1');
     expect(result).toEqual({ ok: true });
-    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith('sub_teste_1', {
-      trial_end: 'now',
-      proration_behavior: 'none',
-      default_payment_method: 'pm_1',
-    });
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith(
+      'sub_teste_1',
+      {
+        trial_end: 'now',
+        proration_behavior: 'none',
+        default_payment_method: 'pm_1',
+      },
+      { idempotencyKey: 'trial-end:sub_teste_1' },
+    );
   });
 
   it('payNowWithCard: TRIALING com cobrança recusada → DECLINED em pt-BR', async () => {
@@ -932,16 +936,17 @@ describe('cartões salvos e pagar agora (Fase 11)', () => {
       new stripeMock.StripeInvalidRequestError('trial already ended'),
     );
     stripeMock.invoices.list.mockResolvedValue({
-      data: [{ id: 'in_aberta', status: 'open' }],
+      data: [{ id: 'in_race_1', status: 'open' }],
     });
-    stripeMock.invoices.pay.mockResolvedValue({ id: 'in_aberta', status: 'paid' });
+    stripeMock.invoices.pay.mockResolvedValue({ id: 'in_race_1', status: 'paid' });
 
     const result = await payNowWithCard(tenantId, 'pm_1');
     expect(result).toEqual({ ok: true });
-    expect(stripeMock.invoices.pay).toHaveBeenCalledWith('in_aberta', {
-      payment_method: 'pm_1',
-      off_session: true,
-    });
+    expect(stripeMock.invoices.pay).toHaveBeenCalledWith(
+      'in_race_1',
+      { payment_method: 'pm_1', off_session: true },
+      { idempotencyKey: 'pay-now:in_race_1:pm_1:1' },
+    );
   });
 
   it('payNowWithCard: fatura recusada no invoices.pay → DECLINED em pt-BR', async () => {
@@ -951,7 +956,7 @@ describe('cartões salvos e pagar agora (Fase 11)', () => {
     });
     stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
     stripeMock.invoices.list.mockResolvedValue({
-      data: [{ id: 'in_aberta', status: 'open' }],
+      data: [{ id: 'in_recusa_1', status: 'open' }],
     });
     const cardError = new stripeMock.StripeCardError('declined');
     cardError.code = 'incorrect_cvc';
@@ -972,10 +977,10 @@ describe('cartões salvos e pagar agora (Fase 11)', () => {
     });
     stripeMock.paymentMethods.retrieve.mockResolvedValue(makeCard('pm_1'));
     stripeMock.invoices.list.mockResolvedValue({
-      data: [{ id: 'in_aberta', status: 'open' }],
+      data: [{ id: 'in_duplo_1', status: 'open' }],
     });
     stripeMock.invoices.pay.mockRejectedValue(new Error('invoice already paid'));
-    stripeMock.invoices.retrieve.mockResolvedValue({ id: 'in_aberta', status: 'paid' });
+    stripeMock.invoices.retrieve.mockResolvedValue({ id: 'in_duplo_1', status: 'paid' });
 
     const result = await payNowWithCard(tenantId, 'pm_1');
     expect(result).toEqual({ ok: true });

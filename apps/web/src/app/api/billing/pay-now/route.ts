@@ -31,10 +31,14 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const result = await payNowWithCard(guard.user.tenant.id, parsed.data.paymentMethodId);
     if (!result.ok) {
-      // Cartão de outro customer é problema de autorização; o resto é
-      // estado de pagamento (nada a pagar, recusa) — erro honesto 400.
+      // Cartão de outro customer é problema de autorização; cobrança em
+      // andamento é conflito de concorrência; o resto é estado de
+      // pagamento (nada a pagar, recusa) — erro honesto.
       if (result.code === 'FOREIGN_CARD') {
         return NextResponse.json({ error: result.message }, { status: 403 });
+      }
+      if (result.code === 'PAYMENT_IN_PROGRESS') {
+        return NextResponse.json({ error: result.message, code: result.code }, { status: 409 });
       }
       return NextResponse.json({ error: result.message, code: result.code }, { status: 400 });
     }

@@ -7,7 +7,6 @@ import {
   CalendarDays,
   ChevronsLeft,
   ChevronsRight,
-  CreditCard,
   Handshake,
   LayoutDashboard,
   Megaphone,
@@ -18,6 +17,7 @@ import {
   Sparkles,
   Star,
   Users,
+  Wallet,
 } from 'lucide-react';
 
 import { cn } from '@smartatende/ui';
@@ -96,12 +96,12 @@ const NAV_ITEMS = [
     color: 'text-indigo-600 dark:text-indigo-400',
   },
   {
-    href: '/painel/planos/cartoes',
-    label: 'Cartões',
-    icon: CreditCard,
+    href: '/painel/financeiro',
+    label: 'Financeiro',
+    icon: Wallet,
     exact: false,
     color: 'text-orange-600 dark:text-orange-400',
-    // Fase 11: só papéis de gestão gerenciam cartões e cobranças.
+    // Fase 11+: só papéis de gestão gerenciam cobranças, faturas e cartões.
     roles: ['OWNER', 'ADMIN', 'MANAGER'],
   },
   {

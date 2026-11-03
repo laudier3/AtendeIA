@@ -1,7 +1,7 @@
 import 'server-only';
 
 import Stripe from 'stripe';
-import { prisma } from '@smartatende/database';
+import { prisma, BillingInvoiceStatus } from '@smartatende/database';
 
 import {
   createCommissionForSubscription,
@@ -12,6 +12,12 @@ import { sendEmail } from '@/lib/email/service';
 import type { EmailTemplateKey, TemplateDataMap } from '@/lib/email/templates';
 import { recordWebhookEvent, webhookEventExists } from '@/lib/webhook-events';
 import { pauseTenantConnections, resumeTenantConnections } from '@/lib/whatsapp/connection-pause';
+import {
+  markInvoiceRefunded,
+  snapshotFromStripeInvoice,
+  syncInvoiceRecord,
+  type InvoiceSyncResult,
+} from '@/lib/billing/invoice-core';
 
 /**
  * Cobrança via Stripe (Fase 3). Regras:
@@ -118,12 +124,29 @@ export async function createCheckoutSession(
   const stripe = getStripe();
   if (!stripe) throw new BillingConfigError();
 
-  const priceId = await ensurePriceForPlan(input.planId);
-
+  // Anti assinatura duplicada (anti cobrança dupla da MESMA competência):
+  // se já existe uma subscription do tenant na Stripe e ela está VIVA,
+  // um segundo checkout criaria uma 2ª assinatura cobrando mensalmente em
+  // paralelo. O estado LOCAL pode estar atrasado (webhook mudo), então a
+  // verdade vem da Stripe: viva → recusa; cancelada/expirada → permite.
+  // Roda ANTES de qualquer escrita na Stripe (price/customer): recusa não
+  // deixa resíduo e não custa chamada nenhuma além do retrieve.
   const existing = await prisma.subscription.findUnique({
     where: { tenantId: input.tenantId },
-    select: { stripeCustomerId: true },
+    select: { stripeCustomerId: true, stripeSubscriptionId: true },
   });
+  if (existing?.stripeSubscriptionId) {
+    const live = await stripe.subscriptions
+      .retrieve(existing.stripeSubscriptionId)
+      .catch(() => null);
+    if (live && live.status !== 'canceled' && live.status !== 'incomplete_expired') {
+      throw new PlanChangeError(
+        'Você já possui uma assinatura ativa nesta conta. Use a seção Planos para gerenciá-la — nenhuma nova cobrança foi iniciada.',
+      );
+    }
+  }
+
+  const priceId = await ensurePriceForPlan(input.planId);
 
   let customerId = existing?.stripeCustomerId;
   if (!customerId) {
@@ -572,6 +595,67 @@ async function runAffiliateReversal(tenantId: string): Promise<void> {
   }
 }
 
+/**
+ * Estorno/chargeback: localiza a fatura ligada ao charge (via
+ * invoicePayments.list do PaymentIntent e, como fallback, varrendo as
+ * faturas do customer) e marca REFUNDED no espelho — só PAID vira
+ * REFUNDED, CAS (transição decidida em invoice-core). Nunca lança: falha
+ * de leitura não derruba o webhook; a auto-cura da área Financeiro
+ * corrige o espelho na próxima leitura.
+ */
+async function markRefundedInvoiceForCharge(charge: Stripe.Charge): Promise<void> {
+  try {
+    const stripe = getStripe();
+    const invoiceIds = new Set<string>();
+
+    if (charge.payment_intent && stripe) {
+      const payments = await stripe.invoicePayments.list({
+        payment: {
+          payment_intent:
+            typeof charge.payment_intent === 'string'
+              ? charge.payment_intent
+              : charge.payment_intent.id,
+          type: 'payment_intent',
+        },
+        limit: 5,
+      });
+      for (const payment of payments.data) {
+        const invoiceId =
+          typeof payment.invoice === 'string' ? payment.invoice : payment.invoice?.id;
+        if (invoiceId) invoiceIds.add(invoiceId);
+      }
+    }
+
+    // Fallback: varrer as faturas do customer (caminho quando a
+    // invoicePayments.list não retorna a ligação — ex.: charge antigo).
+    if (invoiceIds.size === 0 && stripe) {
+      const customerId = typeof charge.customer === 'string' ? charge.customer : null;
+      if (customerId) {
+        const invoices = await stripe.invoices.list({ customer: customerId, limit: 100 });
+        for (const invoice of invoices.data) {
+          const matches = (invoice.payments?.data ?? []).some(
+            (payment) =>
+              (typeof payment.payment.charge === 'string' &&
+                payment.payment.charge === charge.id) ||
+              (typeof payment.payment.payment_intent === 'string' &&
+                charge.payment_intent &&
+                (typeof charge.payment_intent === 'string'
+                  ? charge.payment_intent
+                  : charge.payment_intent.id) === payment.payment.payment_intent),
+          );
+          if (matches) invoiceIds.add(invoice.id);
+        }
+      }
+    }
+
+    for (const invoiceId of invoiceIds) {
+      await markInvoiceRefunded(invoiceId);
+    }
+  } catch (error) {
+    console.error('[billing] falha ao marcar fatura estornada no espelho:', error);
+  }
+}
+
 export type StripeWebhookEvent = {
   id: string;
   type: string;
@@ -721,10 +805,177 @@ export async function syncSubscriptionFromStripeEvent(
       return finishHandled();
     }
 
+    case 'invoice.created':
+    case 'invoice.finalized':
+    case 'invoice.updated':
+    case 'invoice.voided':
+    case 'invoice.marked_uncollectible':
+    case 'invoice.payment_failed':
+    case 'invoice.paid': {
+      const invoice = event.data.object as Stripe.Invoice;
+      const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
+      if (!customerId) return finishHandled();
+      const subscription = await prisma.subscription.findUnique({
+        where: { stripeCustomerId: customerId },
+        select: { tenantId: true, status: true },
+      });
+      if (!subscription) return finishHandled();
+      const tenantId = subscription.tenantId;
+
+      // Falha ATRASADA não regride fatura quitada: se a Stripe (autoridade)
+      // já diz que a fatura está paga/anulada, o payment_failed é obsoleto
+      // e NÃO gera PAST_DUE, e-mail nem qualquer efeito.
+      if (event.type === 'invoice.payment_failed') {
+        let current: Stripe.Invoice | null = null;
+        const stripe = getStripe();
+        if (stripe && invoice.id) {
+          try {
+            current = await stripe.invoices.retrieve(invoice.id);
+          } catch {
+            current = null;
+          }
+        }
+        if (current && (current.status === 'paid' || current.status === 'void')) {
+          console.warn(
+            `[billing] invoice.payment_failed obsoleto (fatura ${invoice.id} já está ${current.status} na Stripe) — ignorado (${event.id}).`,
+          );
+          return finishHandled();
+        }
+      }
+
+      // Espelho da fatura com transição MONOTÔNICA: paid nunca regride
+      // para open/uncollectible; replay e fora-de-ordem são no-ops.
+      let invoiceSync: InvoiceSyncResult | null = null;
+      const snapshot = snapshotFromStripeInvoice(invoice);
+      if (snapshot) {
+        invoiceSync = await syncInvoiceRecord(tenantId, snapshot);
+      }
+
+      if (event.type === 'invoice.payment_failed') {
+        // A transição foi ignorada porque a fatura já estava QUITADA (ou
+        // estornada) no espelho: evento obsoleto — a mensalidade segue
+        // reconhecida como paga e NADA volta a cobrá-la.
+        if (
+          invoiceSync &&
+          (invoiceSync.status === BillingInvoiceStatus.PAID ||
+            invoiceSync.status === BillingInvoiceStatus.REFUNDED)
+        ) {
+          console.warn(
+            `[billing] invoice.payment_failed de fatura já ${invoiceSync.status} (${invoice.id}) — ignorado (${event.id}).`,
+          );
+          return finishHandled();
+        }
+        // Dunning legítimo: a competência segue REALMENTE em aberto na
+        // Stripe → PAST_DUE (mantém acesso; a política de retry da Stripe
+        // continua valendo porque a fatura não foi quitada).
+        const status = 'PAST_DUE' as const;
+        const previousStatus = subscription.status;
+        if (previousStatus !== status) {
+          await prisma.subscription.update({
+            where: { tenantId },
+            data: { status },
+          });
+          await prisma.auditLog.create({
+            data: { action: 'subscription.webhook', tenantId },
+          });
+
+          // Fase 8: e-mail de falha apenas na TRANSIÇÃO real (a guarda
+          // acima também blinda invoice repetida/replay).
+          void sendOwnerPaymentEmail({
+            tenantId,
+            build: (recipient) => ({
+              template: 'paymentFailed',
+              data: {
+                companyName: recipient.companyName,
+                planName: recipient.planName,
+                manageLink: `${getBaseUrl()}/painel`,
+              },
+            }),
+          }).catch(() => {});
+        }
+        return finishHandled();
+      }
+
+      if (event.type === 'invoice.paid') {
+        // Guarda do trial: a fatura de US$0 do dia 0 dispara invoice.paid
+        // com a subscription em trialing — sem o guard viraria ACTIVE e
+        // confirmaria comissão de afiliado indevidamente. O guard é o VALOR
+        // da fatura (nunca o status): a 1ª fatura REAL do pós-trial pode
+        // chegar ANTES do customer.subscription.updated (banco ainda
+        // TRIALING) e precisa processar do mesmo jeito.
+        if (invoice.amount_due === 0) return finishHandled();
+
+        // Pagamento confirmado → ACTIVE. A transição também zera
+        // trialEndsAt — fatura de valor real só existe depois do fim do
+        // trial (o update da subscription pode chegar depois; confiar no
+        // valor, nunca no campo trial_end).
+        const status = 'ACTIVE' as const;
+        const previousStatus = subscription.status;
+        if (previousStatus !== status) {
+          await prisma.subscription.update({
+            where: { tenantId },
+            data: { status, trialEndsAt: null },
+          });
+          await prisma.auditLog.create({
+            data: { action: 'subscription.webhook', tenantId },
+          });
+
+          if (previousStatus === 'PAST_DUE') {
+            // Renovação paga: fatura quitada após dunning.
+            void sendOwnerPaymentEmail({
+              tenantId,
+              build: (recipient) => ({
+                template: 'subscriptionRenewed',
+                data: { companyName: recipient.companyName, planName: recipient.planName },
+              }),
+            }).catch(() => {});
+          } else if (previousStatus === 'TRIALING') {
+            // 1ª cobrança real pós-trial: é a confirmação de pagamento da
+            // assinatura — o checkout com trial não cobrou nada na hora.
+            void sendOwnerPaymentEmail({
+              tenantId,
+              build: (recipient) => ({
+                template: 'subscriptionCreated',
+                data: { companyName: recipient.companyName, planName: recipient.planName },
+              }),
+            }).catch(() => {});
+          } else if (previousStatus === 'CANCELED') {
+            // Pagou sem checkout (ex.: retomada via fatura) — mesma mensagem
+            // de assinatura nova do checkout. ACTIVE → nada (o checkout já
+            // avisou — evita duplicar).
+            void sendOwnerPaymentEmail({
+              tenantId,
+              build: (recipient) => ({
+                template: 'subscriptionCreated',
+                data: { companyName: recipient.companyName, planName: recipient.planName },
+              }),
+            }).catch(() => {});
+          }
+        }
+
+        // Pagamento confirmado: comissão PENDING → AVAILABLE (ou nasce
+        // AVAILABLE se o checkout não passou por aqui — retomada via
+        // fatura). Idempotente por construção; nunca derruba o webhook.
+        await runAffiliateCommissionHooks({
+          tenantId,
+          sourceEventId: event.id,
+          paymentConfirmed: true,
+        });
+        return finishHandled();
+      }
+
+      // created/finalized/updated/voided/uncollectible: só o espelho —
+      // nenhum efeito de status de assinatura (o subscription.updated é
+      // quem decide o estado da assinatura).
+      return finishHandled();
+    }
+
     case 'charge.refunded': {
-      // Estorno: reverte comissões ainda não pagas da assinatura do
-      // cliente (comissões PAGAS permanecem — cobrança retroativa é
-      // contábil, nunca apaga comissão — spec §32).
+      // Estorno: 1) marca a fatura correspondente como REFUNDED no espelho
+      // (estado financeiro real — e nunca re-cobra em silêncio);
+      // 2) reverte comissões ainda não pagas da assinatura do cliente
+      // (comissões PAGAS permanecem — cobrança retroativa é contábil,
+      // nunca apaga comissão — spec §32).
       const charge = event.data.object as Stripe.Charge;
       const customerId = typeof charge.customer === 'string' ? charge.customer : null;
       if (customerId) {
@@ -732,7 +983,10 @@ export async function syncSubscriptionFromStripeEvent(
           where: { stripeCustomerId: customerId },
           select: { tenantId: true },
         });
-        if (subscription) await runAffiliateReversal(subscription.tenantId);
+        if (subscription) {
+          await markRefundedInvoiceForCharge(charge);
+          await runAffiliateReversal(subscription.tenantId);
+        }
       }
       return finishHandled();
     }
@@ -759,100 +1013,6 @@ export async function syncSubscriptionFromStripeEvent(
         }
       } catch (error) {
         console.error('[affiliate] falha ao tratar disputa de cobrança:', error);
-      }
-      return finishHandled();
-    }
-
-    case 'invoice.payment_failed':
-    case 'invoice.paid': {
-      const invoice = event.data.object as Stripe.Invoice;
-      const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
-      if (!customerId) return finishHandled();
-      const subscription = await prisma.subscription.findUnique({
-        where: { stripeCustomerId: customerId },
-        select: { tenantId: true, status: true },
-      });
-      if (!subscription) return finishHandled();
-
-      // Guarda do trial: a fatura de US$0 do dia 0 dispara invoice.paid
-      // com a subscription em trialing — sem o guard viraria ACTIVE e
-      // confirmaria comissão de afiliado indevidamente. O guard é o VALOR
-      // da fatura (nunca o status): a 1ª fatura REAL do pós-trial pode
-      // chegar ANTES do customer.subscription.updated (banco ainda
-      // TRIALING) e precisa processar do mesmo jeito.
-      if (invoice.amount_due === 0) return finishHandled();
-
-      // Dunning: pagamento falhou → PAST_DUE (mantém acesso); pago → ACTIVE.
-      // A transição também zera trialEndsAt — fatura de valor real só
-      // existe depois do fim do trial (o update da subscription pode
-      // chegar depois; confiar no valor, nunca no campo trial_end).
-      const status = event.type === 'invoice.payment_failed' ? 'PAST_DUE' : 'ACTIVE';
-      const previousStatus = subscription.status;
-      if (previousStatus !== status) {
-        await prisma.subscription.update({
-          where: { tenantId: subscription.tenantId },
-          data: { status, trialEndsAt: null },
-        });
-        await prisma.auditLog.create({
-          data: { action: 'subscription.webhook', tenantId: subscription.tenantId },
-        });
-
-        // Fase 8: e-mails de pagamento apenas na TRANSIÇÃO real de status
-        // (a guarda acima também blinda invoice repetida/replay).
-        if (event.type === 'invoice.payment_failed') {
-          void sendOwnerPaymentEmail({
-            tenantId: subscription.tenantId,
-            build: (recipient) => ({
-              template: 'paymentFailed',
-              data: {
-                companyName: recipient.companyName,
-                planName: recipient.planName,
-                manageLink: `${getBaseUrl()}/painel`,
-              },
-            }),
-          }).catch(() => {});
-        } else if (previousStatus === 'PAST_DUE') {
-          // Renovação paga: fatura quitada após dunning.
-          void sendOwnerPaymentEmail({
-            tenantId: subscription.tenantId,
-            build: (recipient) => ({
-              template: 'subscriptionRenewed',
-              data: { companyName: recipient.companyName, planName: recipient.planName },
-            }),
-          }).catch(() => {});
-        } else if (previousStatus === 'TRIALING') {
-          // 1ª cobrança real pós-trial: é a confirmação de pagamento da
-          // assinatura — o checkout com trial não cobrou nada na hora.
-          void sendOwnerPaymentEmail({
-            tenantId: subscription.tenantId,
-            build: (recipient) => ({
-              template: 'subscriptionCreated',
-              data: { companyName: recipient.companyName, planName: recipient.planName },
-            }),
-          }).catch(() => {});
-        } else if (previousStatus === 'CANCELED') {
-          // Pagou sem checkout (ex.: retomada via fatura) — mesma mensagem
-          // de assinatura nova do checkout. ACTIVE → nada (o checkout já
-          // avisou — evita duplicar).
-          void sendOwnerPaymentEmail({
-            tenantId: subscription.tenantId,
-            build: (recipient) => ({
-              template: 'subscriptionCreated',
-              data: { companyName: recipient.companyName, planName: recipient.planName },
-            }),
-          }).catch(() => {});
-        }
-      }
-
-      // Pagamento confirmado: comissão PENDING → AVAILABLE (ou nasce
-      // AVAILABLE se o checkout não passou por aqui — retomada via
-      // fatura). Idempotente por construção; nunca derruba o webhook.
-      if (event.type === 'invoice.paid') {
-        await runAffiliateCommissionHooks({
-          tenantId: subscription.tenantId,
-          sourceEventId: event.id,
-          paymentConfirmed: true,
-        });
       }
       return finishHandled();
     }

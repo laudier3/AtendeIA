@@ -38,9 +38,9 @@ const PAINEL_PAGES = [
   '/painel/configuracoes',
   '/painel/leads',
   // Planos: a seção vive em /painel#planos (o carrossel mobile é
-  // auditado no teste dedicado). /painel/planos é 404 e /painel/planos/
-  // cartoes redireciona de volta para #planos quando não há customer
-  // Stripe — rota coberta por teste próprio abaixo.
+  // auditado no teste dedicado). /painel/planos é 404 e /painel/financeiro
+  // redireciona de volta para #planos quando não há customer Stripe —
+  // rota coberta por teste próprio abaixo.
 ];
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -198,12 +198,12 @@ test.describe('tablet 768px', () => {
   });
 });
 
-test('cartões sem customer Stripe voltam para os planos (#planos)', async ({ page }) => {
+test('financeiro sem customer Stripe volta para os planos (#planos)', async ({ page }) => {
   await loginDemo(page);
   // O seed mantém stripeCustomerId NULL de propósito (nunca houve
   // checkout): o redirect() do servidor vira navegação client-side para
   // /painel#planos — espera a aterrissagem, não o goto.
-  await page.goto('/painel/planos/cartoes');
+  await page.goto('/painel/financeiro');
   await page.waitForURL('**/painel#planos');
   await expect(page.getByRole('heading', { name: 'Planos', level: 2 })).toBeVisible();
   await expectNoHorizontalOverflow(page);

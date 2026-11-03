@@ -61,6 +61,7 @@ export const ModelName = {
   Conversation: 'Conversation',
   Message: 'Message',
   Payment: 'Payment',
+  BillingInvoice: 'BillingInvoice',
   Subscription: 'Subscription',
   WhatsAppConnection: 'WhatsAppConnection',
   EvolutionInstance: 'EvolutionInstance',
@@ -288,6 +289,29 @@ export const PaymentScalarFieldEnum = {
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const BillingInvoiceScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  stripeInvoiceId: 'stripeInvoiceId',
+  stripeSubscriptionId: 'stripeSubscriptionId',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  issuedAt: 'issuedAt',
+  amountDueCents: 'amountDueCents',
+  currency: 'currency',
+  status: 'status',
+  dueDate: 'dueDate',
+  paidAt: 'paidAt',
+  refundedAt: 'refundedAt',
+  chargeLeaseUntil: 'chargeLeaseUntil',
+  attemptCount: 'attemptCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingInvoiceScalarFieldEnum = (typeof BillingInvoiceScalarFieldEnum)[keyof typeof BillingInvoiceScalarFieldEnum]
 
 
 export const SubscriptionScalarFieldEnum = {

@@ -82,12 +82,12 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
           automaticamente ao fim do teste.
         </p>
         <p className="mt-1.5 text-xs text-muted-foreground">
-          Cartões salvos (página{' '}
+          Cartões salvos (área{' '}
           <Link
-            href="/painel/planos/cartoes"
+            href="/painel/financeiro"
             className="underline underline-offset-2 hover:text-foreground"
           >
-            Cartões
+            Financeiro
           </Link>
           ) aparecem para seleção no formulário abaixo; um cartão novo fica salvo automaticamente.
         </p>

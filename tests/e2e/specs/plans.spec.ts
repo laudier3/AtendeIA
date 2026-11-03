@@ -242,13 +242,13 @@ test('tenant sem pagamento: tela de sucesso por URL direta mostra estado honesto
   await expect(page.getByText(/Redirecionando para a integração do WhatsApp em/)).toHaveCount(0);
 });
 
-test('tenant sem assinatura: página de cartões redireciona para os planos', async ({ page }) => {
+test('tenant sem assinatura: página Financeiro redireciona para os planos', async ({ page }) => {
   const email = `dora-${runId}@teste.smartatende.local`;
   await registerNewTenant(page, email, `Nova Clínica Dora ${runId}`);
   await page.getByRole('button', { name: 'Agora não' }).click();
 
-  // Menu lateral mostra "Cartões" para papéis de gestão (Fase 11)…
-  await expect(page.getByRole('link', { name: 'Cartões' })).toBeVisible();
+  // Menu lateral mostra "Financeiro" para papéis de gestão…
+  await expect(page.getByRole('link', { name: 'Financeiro' })).toBeVisible();
 
   // …mas sem assinatura (e sem customer Stripe) não há nada para
   // gerenciar: a página volta para a seção de planos, sem chamar a
@@ -257,22 +257,22 @@ test('tenant sem assinatura: página de cartões redireciona para os planos', as
   // waitForURL com goto em paralelo cobre 307 E redirect client-side.
   await Promise.all([
     page.waitForURL(/\/painel#planos$/, { timeout: 15_000 }),
-    page.goto('/painel/planos/cartoes'),
+    page.goto('/painel/financeiro'),
   ]);
   await expect(page.getByRole('heading', { name: 'Planos' })).toBeVisible();
 });
 
-test('demo: menu lateral com Cartões e página redireciona (sem customer Stripe)', async ({
+test('demo: menu lateral com Financeiro e página redireciona (sem customer Stripe)', async ({
   page,
 }) => {
   await loginDemo(page);
-  await expect(page.getByRole('link', { name: 'Cartões' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Financeiro' })).toBeVisible();
 
   // O demo assina (ACTIVE) mas nunca fez checkout: stripeCustomerId é
   // NULL — nada para listar na Stripe, volta para os planos.
   await Promise.all([
     page.waitForURL(/\/painel#planos$/, { timeout: 15_000 }),
-    page.goto('/painel/planos/cartoes'),
+    page.goto('/painel/financeiro'),
   ]);
   await expect(page.getByRole('heading', { name: 'Planos' })).toBeVisible();
 });
@@ -386,6 +386,11 @@ test('demo: formulário manual com token falso mostra o erro honesto da Meta', a
 test('demo: conexão WhatsApp (fixture) verifica webhook da Meta, exibe e exclui', async ({
   page,
 }) => {
+  // O teste inteiro custa ~30s com o dev server (2 logins reais, 2
+  // reloads, verificação hub.challenge real da Meta e o POST de saudação
+  // do chat de suporte) — o teto padrão de 30s estoura com tudo verde.
+  // Teto folgado, o objetivo do teste é o fluxo, não velocidade.
+  test.setTimeout(90_000);
   await loginDemo(page);
 
   await page.getByRole('link', { name: 'Integrações' }).click();
