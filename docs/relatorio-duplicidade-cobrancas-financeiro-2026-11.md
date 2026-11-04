@@ -53,6 +53,14 @@ Todos os e2e de REGISTRO quebravam: o dev server (de pé há horas, com muitas e
 - Fluxo Evolution (QR Code) não participa deste módulo; nada foi alterado lá.
 - Stripe retries seguem ativos, como exigido — o risco de dupla cobrança passa a ser contido pelo espelho, não pela ausência de retry.
 
-## 7. Deploy
+## 7. Deploy — APLICADO E VERIFICADO na VPS (03/nov/2026, 587f771)
 
-Comandos planejados (memória do projeto): `git pull` em `/opt/smartatende` + `docker compose up -d --build web worker migrate` + recriar o nginx. A migração é aditiva (tabela nova + índices novos) — sem destruição de dados. Aplicação na VPS registrada no relatório de deploy após a execução.
+O stack real fica em **`/opt/smartatende`** (`/home/AtendeIA` existe mas é um checkout antigo, não usado). Compose em `/opt/smartatende/infra/docker` (base + override de produção).
+
+1. `git pull --ff-only` → **587f771** (fast-forward limpo).
+2. `docker compose up -d --build web worker migrate` → **web** e **worker** rebuildados e `healthy`; serviço **migrate** saiu com **exit 0**.
+3. Migração **`20261103211509_add_billing_invoice` no TOPO de `_prisma_migrations` em produção** (verificado via psql no container do postgres).
+4. `docker compose up -d --force-recreate nginx` → **healthy**.
+5. Smoke test em produção: `https://smartatende.com/` → **200**; `/registrar` → **200**; `/painel/financeiro` anônimo → **307 → /entrar** (guard de sessão); `/painel/planos/cartoes` (rota legada) anônimo → **307 → /entrar**; logs do web dos últimos 5 min **limpos** (sem erros).
+
+Nenhuma cobrança foi executada em produção; nenhum dado de produção foi alterado (a migração só cria tabela/enum/índices novos).
