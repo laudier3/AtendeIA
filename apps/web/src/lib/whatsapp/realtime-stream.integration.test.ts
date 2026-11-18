@@ -6,6 +6,11 @@
  * o stream filtra eventos de outras conversas do tenant e passa
  * tenant-wide (statuses ✓✓); o abort do client encerra a assinatura.
  *
+ * Janela de frame de 5s: o frame chega em ms, mas com a suíte INTEIRA
+ * rodando em paralelo numa máquina de 4 núcleos (1550+ testes), o loop
+ * de eventos do processo de teste pode ser adiado além de 2s — a janela
+ * só absorve atraso de scheduler, nunca muda o que é provado.
+ *
  * Projeto `integration` do Vitest.
  */
 import { randomUUID } from 'node:crypto';
@@ -214,7 +219,7 @@ describe('GET /api/painel/conversas/[id]/stream', () => {
 
     // Primeiro chunk IMEDIATO (contrato do EventSource): abre a conexão
     // na hora em vez de esperar o 1º heartbeat de 25s.
-    expect(await frames.nextFrame(2000)).toContain('conectado');
+    expect(await frames.nextFrame(5000)).toContain('conectado');
 
     // Outra conversa do MESMO tenant: filtrada pela rota.
     await publisher.publish(
@@ -228,13 +233,13 @@ describe('GET /api/painel/conversas/[id]/stream', () => {
       channel,
       JSON.stringify({ type: 'message', conversationId: conversationId }),
     );
-    const messageFrame = await frames.nextFrame(2000);
+    const messageFrame = await frames.nextFrame(5000);
     expect(messageFrame).toContain(`"conversationId":"${conversationId}"`);
     expect(messageFrame).toContain('"type":"message"');
 
     // Tenant-wide (statuses ✓✓): passa sempre.
     await publisher.publish(channel, JSON.stringify({ type: 'status' }));
-    const statusFrame = await frames.nextFrame(2000);
+    const statusFrame = await frames.nextFrame(5000);
     expect(statusFrame).toContain('"type":"status"');
 
     controller.abort();
@@ -253,14 +258,14 @@ describe('GET /api/painel/conversas/[id]/stream', () => {
     const channel = tenantEventsChannel(tenantAId);
 
     // Primeiro chunk imediato chega antes de qualquer publish.
-    expect(await frames.nextFrame(2000)).toContain('conectado');
+    expect(await frames.nextFrame(5000)).toContain('conectado');
 
     // Sanidade: com o stream vivo, o evento chega.
     await publisher.publish(
       channel,
       JSON.stringify({ type: 'message', conversationId: conversationId }),
     );
-    expect(await frames.nextFrame(2000)).not.toBeNull();
+    expect(await frames.nextFrame(5000)).not.toBeNull();
 
     controller.abort();
     await new Promise((resolve) => setTimeout(resolve, 50)); // cleanup do abort roda

@@ -105,7 +105,16 @@ export const ModelName = {
   Referral: 'Referral',
   AffiliateCommission: 'AffiliateCommission',
   AffiliatePayout: 'AffiliatePayout',
-  AffiliateSettings: 'AffiliateSettings'
+  AffiliateSettings: 'AffiliateSettings',
+  ContactQualification: 'ContactQualification',
+  ContactStageEvent: 'ContactStageEvent',
+  FollowUp: 'FollowUp',
+  AiDecision: 'AiDecision',
+  AudienceSegment: 'AudienceSegment',
+  AudienceSegmentContact: 'AudienceSegmentContact',
+  CampaignPlan: 'CampaignPlan',
+  PlannedCampaign: 'PlannedCampaign',
+  AutonomySettings: 'AutonomySettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -231,6 +240,10 @@ export const ContactScalarFieldEnum = {
   preferences: 'preferences',
   document: 'document',
   birthDate: 'birthDate',
+  commercialStage: 'commercialStage',
+  temperature: 'temperature',
+  conversionScore: 'conversionScore',
+  lastQualifiedAt: 'lastQualifiedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -607,6 +620,7 @@ export const FeedbackScalarFieldEnum = {
   description: 'description',
   priority: 'priority',
   satisfaction: 'satisfaction',
+  idempotencyKey: 'idempotencyKey',
   status: 'status',
   sourcePage: 'sourcePage',
   lastStatusChangedAt: 'lastStatusChangedAt',
@@ -811,6 +825,7 @@ export const NotificationScalarFieldEnum = {
   body: 'body',
   link: 'link',
   appointmentId: 'appointmentId',
+  refId: 'refId',
   readAt: 'readAt',
   createdAt: 'createdAt'
 } as const
@@ -877,6 +892,11 @@ export const CampaignScalarFieldEnum = {
   offerImageUrl: 'offerImageUrl',
   offerPriceLabel: 'offerPriceLabel',
   offerUrl: 'offerUrl',
+  objective: 'objective',
+  strategy: 'strategy',
+  segmentId: 'segmentId',
+  aiGeneratedAt: 'aiGeneratedAt',
+  aiDecisionId: 'aiDecisionId',
   sentBy: 'sentBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1064,6 +1084,170 @@ export const AffiliateSettingsScalarFieldEnum = {
 } as const
 
 export type AffiliateSettingsScalarFieldEnum = (typeof AffiliateSettingsScalarFieldEnum)[keyof typeof AffiliateSettingsScalarFieldEnum]
+
+
+export const ContactQualificationScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  contactId: 'contactId',
+  temperature: 'temperature',
+  score: 'score',
+  probability: 'probability',
+  signals: 'signals',
+  evidence: 'evidence',
+  justification: 'justification',
+  source: 'source',
+  model: 'model',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactQualificationScalarFieldEnum = (typeof ContactQualificationScalarFieldEnum)[keyof typeof ContactQualificationScalarFieldEnum]
+
+
+export const ContactStageEventScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  contactId: 'contactId',
+  fromStage: 'fromStage',
+  toStage: 'toStage',
+  reason: 'reason',
+  actor: 'actor',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactStageEventScalarFieldEnum = (typeof ContactStageEventScalarFieldEnum)[keyof typeof ContactStageEventScalarFieldEnum]
+
+
+export const FollowUpScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  contactId: 'contactId',
+  kind: 'kind',
+  origin: 'origin',
+  strategy: 'strategy',
+  message: 'message',
+  templateName: 'templateName',
+  templateLanguage: 'templateLanguage',
+  status: 'status',
+  statusError: 'statusError',
+  scheduledFor: 'scheduledFor',
+  sentAt: 'sentAt',
+  messageId: 'messageId',
+  repliedAt: 'repliedAt',
+  lastAttemptAt: 'lastAttemptAt',
+  attempts: 'attempts',
+  decisionId: 'decisionId',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FollowUpScalarFieldEnum = (typeof FollowUpScalarFieldEnum)[keyof typeof FollowUpScalarFieldEnum]
+
+
+export const AiDecisionScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  agent: 'agent',
+  kind: 'kind',
+  summary: 'summary',
+  status: 'status',
+  actor: 'actor',
+  decidedById: 'decidedById',
+  decidedAt: 'decidedAt',
+  rejectReason: 'rejectReason',
+  createdAt: 'createdAt'
+} as const
+
+export type AiDecisionScalarFieldEnum = (typeof AiDecisionScalarFieldEnum)[keyof typeof AiDecisionScalarFieldEnum]
+
+
+export const AudienceSegmentScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  name: 'name',
+  description: 'description',
+  criteria: 'criteria',
+  origin: 'origin',
+  size: 'size',
+  lastComputedAt: 'lastComputedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AudienceSegmentScalarFieldEnum = (typeof AudienceSegmentScalarFieldEnum)[keyof typeof AudienceSegmentScalarFieldEnum]
+
+
+export const AudienceSegmentContactScalarFieldEnum = {
+  id: 'id',
+  segmentId: 'segmentId',
+  contactId: 'contactId',
+  tenantId: 'tenantId',
+  addedAt: 'addedAt'
+} as const
+
+export type AudienceSegmentContactScalarFieldEnum = (typeof AudienceSegmentContactScalarFieldEnum)[keyof typeof AudienceSegmentContactScalarFieldEnum]
+
+
+export const CampaignPlanScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  title: 'title',
+  objective: 'objective',
+  strategy: 'strategy',
+  summary: 'summary',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  status: 'status',
+  decidedById: 'decidedById',
+  decidedAt: 'decidedAt',
+  rejectReason: 'rejectReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampaignPlanScalarFieldEnum = (typeof CampaignPlanScalarFieldEnum)[keyof typeof CampaignPlanScalarFieldEnum]
+
+
+export const PlannedCampaignScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  planId: 'planId',
+  title: 'title',
+  objective: 'objective',
+  strategy: 'strategy',
+  message: 'message',
+  offerServiceId: 'offerServiceId',
+  segmentId: 'segmentId',
+  proposedFor: 'proposedFor',
+  status: 'status',
+  statusError: 'statusError',
+  campaignId: 'campaignId',
+  decidedById: 'decidedById',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlannedCampaignScalarFieldEnum = (typeof PlannedCampaignScalarFieldEnum)[keyof typeof PlannedCampaignScalarFieldEnum]
+
+
+export const AutonomySettingsScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  level: 'level',
+  enabled: 'enabled',
+  maxMessagesPerDay: 'maxMessagesPerDay',
+  allowedHours: 'allowedHours',
+  killSwitchAt: 'killSwitchAt',
+  killSwitchReason: 'killSwitchReason',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AutonomySettingsScalarFieldEnum = (typeof AutonomySettingsScalarFieldEnum)[keyof typeof AutonomySettingsScalarFieldEnum]
 
 
 export const SortOrder = {

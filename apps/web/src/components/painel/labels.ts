@@ -33,6 +33,90 @@ export const CONTACT_TYPE_LABELS = {
 
 export type ContactTypeKey = keyof typeof CONTACT_TYPE_LABELS;
 
+/** Temperatura comercial do contato (Inteligência Comercial, nov/2026). */
+export const COMMERCIAL_TEMPERATURE_LABELS = {
+  HOT: 'Quente',
+  WARM: 'Morno',
+  COLD: 'Frio',
+} as const;
+
+export type CommercialTemperatureKey = keyof typeof COMMERCIAL_TEMPERATURE_LABELS;
+
+/** Etapa do funil comercial (Inteligência Comercial, nov/2026). */
+export const CONTACT_STAGE_LABELS = {
+  NEW: 'Novo',
+  QUALIFYING: 'Em qualificação',
+  INTERESTED: 'Interessado',
+  NEGOTIATING: 'Em negociação',
+  CLIENT: 'Cliente',
+  INACTIVE: 'Inativo',
+  RECOVERABLE: 'Recuperável',
+  LOST: 'Perdido',
+} as const;
+
+export type ContactStageKey = keyof typeof CONTACT_STAGE_LABELS;
+
+/** Status do acompanhamento comercial (follow-up). */
+export const FOLLOWUP_STATUS_LABELS = {
+  DRAFT: 'Aguardando aprovação',
+  APPROVED: 'Aprovado',
+  SENDING: 'Enviando',
+  SENT: 'Enviado',
+  REPLIED: 'Respondeu',
+  CLOSED: 'Concluído',
+  CANCELLED: 'Cancelado',
+  FAILED: 'Falhou',
+} as const;
+
+export type FollowUpStatusKey = keyof typeof FOLLOWUP_STATUS_LABELS;
+
+/** Tipo de acompanhamento comercial. */
+export const FOLLOWUP_KIND_LABELS = {
+  REENGAGEMENT: 'Reengajamento',
+  RECOVERY: 'Recuperação',
+  POST_SALE: 'Pós-venda',
+} as const;
+
+export type FollowUpKindKey = keyof typeof FOLLOWUP_KIND_LABELS;
+
+/** Motivos honestos de um follow-up parado/falho. */
+export const FOLLOWUP_ERROR_LABELS: Record<string, string> = {
+  FORA_DA_JANELA_24H: 'Fora da janela de 24h — envia quando o contato interagir de novo',
+  SEM_CONEXAO_ATIVA: 'Nenhuma conexão de WhatsApp ativa',
+  SEM_CONEXAO_DISPONIVEL: 'Nenhuma conexão conseguiu entregar',
+  ASSINATURA_INATIVA: 'Assinatura inativa',
+  TEMPLATE_INVALIDO: 'Template inválido ou não aprovado na Meta',
+  WABA_INVALIDO: 'Conta WhatsApp Business inválida — reconecte o número',
+  TELEFONE_INVALIDO: 'Telefone inválido',
+  OPTED_OUT: 'Contato pediu para não receber mensagens',
+  FALHA_INTERNA: 'Falha interna — tente novamente',
+};
+
+/** Status do plano de campanhas proposto pela IA (Marketing Autônomo). */
+export const CAMPAIGN_PLAN_STATUS_LABELS = {
+  PROPOSED: 'Aguardando aprovação',
+  APPROVED: 'Aprovado',
+  REJECTED: 'Rejeitado',
+  ARCHIVED: 'Arquivado',
+} as const;
+
+export type CampaignPlanStatusKey = keyof typeof CAMPAIGN_PLAN_STATUS_LABELS;
+
+/** Status de uma campanha planejada (dentro de um plano). */
+export const PLANNED_CAMPAIGN_STATUS_LABELS = {
+  DRAFT: 'Aguardando aprovação',
+  SCHEDULED: 'Agendada',
+  CANCELLED: 'Cancelada',
+} as const;
+
+export type PlannedCampaignStatusKey = keyof typeof PLANNED_CAMPAIGN_STATUS_LABELS;
+
+/** Motivos honestos de uma campanha planejada que não pôde ser aprovada. */
+export const PLANNED_CAMPAIGN_ERROR_LABELS: Record<string, string> = {
+  SEGMENTO_VAZIO: 'O segmento está vazio — ninguém atende aos critérios agora',
+  SEM_DESTINATARIOS_VALIDOS: 'Nenhum destinatário válido (telefone sem DDI ou opt-out)',
+};
+
 /** Origem do contato no CRM (Fase 9). */
 export const CONTACT_SOURCE_LABELS = {
   WHATSAPP: 'WhatsApp',

@@ -16,6 +16,7 @@ import {
 
 import { ConversationChart } from '@/components/painel/conversation-chart';
 import { ConversationRow } from '@/components/painel/conversation-row';
+import { IntelligenceTeaser } from '@/components/painel/intelligence/dashboard-teaser';
 import { PlansSection } from '@/components/painel/plans-section';
 import {
   getConversationsPerDay,
@@ -208,6 +209,9 @@ export default async function VisaoGeralPage({ searchParams }: { searchParams: S
 
       {/* Planos */}
       <PlansSection user={user} checkoutStatus={checkoutStatus} />
+
+      {/* Central de Inteligência (Fase 6): atividade real da IA */}
+      <IntelligenceTeaser tenantId={tenantId} />
 
       {/* KPIs */}
       <section

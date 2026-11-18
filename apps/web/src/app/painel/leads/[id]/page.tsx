@@ -3,17 +3,24 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Badge } from '@smartatende/ui';
-import { ArrowLeft, MessageSquare, Sparkles, Target } from 'lucide-react';
+import { ArrowLeft, History, MessageSquare, Sparkles, Target } from 'lucide-react';
 import {
+  COMMERCIAL_TEMPERATURE_LABELS,
   CONTACT_SOURCE_LABELS,
+  CONTACT_STAGE_LABELS,
   CONTACT_TYPE_LABELS,
   CONVERSATION_STATUS_LABELS,
   formatContactPhone,
   initialsOf,
+  type CommercialTemperatureKey,
   type ContactSourceKey,
+  type ContactStageKey,
   type ContactTypeKey,
   type ConversationStatusKey,
 } from '@/components/painel/labels';
+import { ContactTimeline } from '@/components/painel/commercial/contact-timeline';
+import { FollowUpCard } from '@/components/painel/commercial/follow-up-card';
+import { QualificationCard } from '@/components/painel/commercial/qualification-card';
 import { ContactEditForm } from '@/components/painel/leads/contact-edit-form';
 import { GenerateProfileButton } from '@/components/painel/leads/generate-profile-button';
 import { requireTenantSession } from '@/lib/analytics';
@@ -33,10 +40,28 @@ const STATUS_BADGE: Record<ConversationStatusKey, 'default' | 'outline' | 'secon
   HUMAN_ACTIVE: 'default',
 };
 
+const STAGE_BADGE: Record<ContactStageKey, 'default' | 'outline' | 'secondary'> = {
+  RECOVERABLE: 'default',
+  INTERESTED: 'default',
+  NEGOTIATING: 'default',
+  CLIENT: 'outline',
+  NEW: 'secondary',
+  QUALIFYING: 'secondary',
+  INACTIVE: 'secondary',
+  LOST: 'secondary',
+};
+
+const TEMPERATURE_BADGE: Record<CommercialTemperatureKey, 'default' | 'outline' | 'secondary'> = {
+  HOT: 'default',
+  WARM: 'outline',
+  COLD: 'secondary',
+};
+
 /**
- * Detalhe do contato (Fase 9): perfil gerado por IA a partir das
- * conversas + edição manual + histórico de conversas. Sempre escopado
- * por tenant — ids de outro tenant caem em 404.
+ * Detalhe do contato (Inteligência Comercial, nov/2026): perfil gerado
+ * por IA + qualificação comercial (temperatura/etapa/evidências) +
+ * acompanhamentos aprovados pelo dono + linha do tempo 360°. Sempre
+ * escopado por tenant — ids de outro tenant caem em 404.
  */
 export default async function ContactDetailPage({ params }: { params: PageParams }) {
   const user = await requireTenantSession();
@@ -71,11 +96,23 @@ export default async function ContactDetailPage({ params }: { params: PageParams
           <Badge variant={contact.type === 'LEAD' ? 'default' : 'outline'}>
             {CONTACT_TYPE_LABELS[contact.type as ContactTypeKey]}
           </Badge>
+          {contact.temperature && (
+            <Badge variant={TEMPERATURE_BADGE[contact.temperature]}>
+              {COMMERCIAL_TEMPERATURE_LABELS[contact.temperature]}
+            </Badge>
+          )}
+          <Badge variant={STAGE_BADGE[contact.commercialStage]}>
+            {CONTACT_STAGE_LABELS[contact.commercialStage]}
+          </Badge>
           <Badge variant="secondary">
             {CONTACT_SOURCE_LABELS[contact.source as ContactSourceKey]}
           </Badge>
         </div>
       </section>
+
+      <QualificationCard tenantId={user.tenant.id} contactId={contact.id} />
+
+      <FollowUpCard tenantId={user.tenant.id} contactId={contact.id} />
 
       <section
         aria-label="Perfil do cliente"
@@ -155,6 +192,22 @@ export default async function ContactDetailPage({ params }: { params: PageParams
             type={contact.type}
             notes={contact.notes}
           />
+        </div>
+      </section>
+
+      <section
+        aria-label="Linha do tempo do contato"
+        className="rounded-2xl border border-border/60 bg-card/60 p-5"
+      >
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <History className="size-4 text-primary" aria-hidden="true" />
+          Linha do tempo
+        </h3>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Conversas, agendamentos, pagamentos, acompanhamentos e qualificações deste contato.
+        </p>
+        <div className="mt-4">
+          <ContactTimeline tenantId={user.tenant.id} contactId={contact.id} />
         </div>
       </section>
 

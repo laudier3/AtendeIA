@@ -49,10 +49,13 @@ function isSerializationFailure(error: unknown): boolean {
 }
 
 /** Executa uma transação Serializable com retry de P2034 (corridas reais
- * são raras; o retry converte a falha em 'ocupado' na pré-checagem). */
+ * são raras; o retry converte a falha em 'ocupado' na pré-checagem).
+ * Backoff progressivo: sob carga (suíte inteira em paralelo), retries
+ * IMEDIATOS re-deadlockam contra a transação vencedora — pequenos
+ * intervalos dão tempo do vencedor commitar. */
 async function withSerializableRetry<T>(
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
-  attempts = 3,
+  attempts = 5,
 ): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -60,7 +63,10 @@ async function withSerializableRetry<T>(
         isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
       });
     } catch (error) {
-      if (isSerializationFailure(error) && attempt < attempts - 1) continue;
+      if (isSerializationFailure(error) && attempt < attempts - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 10 * 2 ** attempt));
+        continue;
+      }
       throw error;
     }
   }

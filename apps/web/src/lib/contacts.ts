@@ -65,6 +65,9 @@ export type ContactListItem = {
   email: string | null;
   type: ContactTypeKey;
   source: ContactSourceKey;
+  commercialStage: ContactStageKey;
+  temperature: TemperatureKey | null;
+  conversionScore: number | null;
   createdAt: Date;
   conversationCount: number;
   lastStatus: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE' | null;
@@ -79,6 +82,33 @@ export type ContactPage = {
   totalPages: number;
 };
 
+/** Etapas/temperaturas do funil comercial (filtros da lista). */
+export type ContactStageKey =
+  | 'NEW'
+  | 'QUALIFYING'
+  | 'INTERESTED'
+  | 'NEGOTIATING'
+  | 'CLIENT'
+  | 'INACTIVE'
+  | 'RECOVERABLE'
+  | 'LOST';
+export type TemperatureKey = 'HOT' | 'WARM' | 'COLD';
+
+export type ContactListFilters = {
+  type: 'ALL' | ContactTypeKey;
+  q: string;
+  page: number;
+  pageSize: number;
+  /** Filtro por etapa comercial (allowlist no caller). */
+  stage?: ContactStageKey;
+  /** Filtro por temperatura comercial. */
+  temperature?: TemperatureKey;
+  /** Filtro por origem do contato. */
+  source?: ContactSourceKey;
+  /** Ordenação: createdAt (padrão) ou última atividade. */
+  order?: 'created' | 'activity';
+};
+
 export type ContactDetail = {
   id: string;
   name: string;
@@ -86,6 +116,9 @@ export type ContactDetail = {
   email: string | null;
   type: ContactTypeKey;
   source: ContactSourceKey;
+  commercialStage: ContactStageKey;
+  temperature: TemperatureKey | null;
+  conversionScore: number | null;
   notes: string | null;
   profile: ContactProfile | null;
   createdAt: Date;
@@ -98,12 +131,12 @@ export type ContactDetail = {
 
 /** Lista paginada de contatos (substitui a lista antiga limitada a 50). */
 export const getContactsPage = cache(
-  async (
-    tenantId: string,
-    input: { type: 'ALL' | ContactTypeKey; q: string; page: number; pageSize: number },
-  ): Promise<ContactPage> => {
+  async (tenantId: string, input: ContactListFilters): Promise<ContactPage> => {
     const where: Record<string, unknown> = { tenantId };
     if (input.type !== 'ALL') where.type = input.type;
+    if (input.stage) where.commercialStage = input.stage;
+    if (input.temperature) where.temperature = input.temperature;
+    if (input.source) where.source = input.source;
     const query = input.q.trim().slice(0, 100);
     if (query.length > 0) {
       where.OR = [
@@ -113,40 +146,105 @@ export const getContactsPage = cache(
       ];
     }
 
-    const [total, contacts] = await Promise.all([
-      prisma.contact.count({ where }),
-      prisma.contact.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip: (input.page - 1) * input.pageSize,
-        take: input.pageSize,
-        select: {
-          id: true,
-          name: true,
-          phone: true,
-          email: true,
-          type: true,
-          source: true,
-          createdAt: true,
-          _count: { select: { conversations: { where: { deletedAt: null } } } },
-          conversations: {
-            where: { deletedAt: null },
-            orderBy: { lastMessageAt: 'desc' },
-            take: 1,
-            select: { status: true, lastMessageAt: true },
-          },
-        },
-      }),
-    ]);
+    const skip = (input.page - 1) * input.pageSize;
+    const select = {
+      id: true,
+      name: true,
+      phone: true,
+      email: true,
+      type: true,
+      source: true,
+      commercialStage: true,
+      temperature: true,
+      conversionScore: true,
+      createdAt: true,
+      _count: { select: { conversations: { where: { deletedAt: null } } } },
+      conversations: {
+        where: { deletedAt: null },
+        orderBy: { lastMessageAt: 'desc' },
+        take: 1,
+        select: { status: true, lastMessageAt: true },
+      },
+    } as const;
+
+    let total: number;
+    let rows: Array<{
+      id: string;
+      name: string;
+      phone: string | null;
+      email: string | null;
+      type: ContactTypeKey;
+      source: ContactSourceKey;
+      commercialStage: ContactStageKey;
+      temperature: TemperatureKey | null;
+      conversionScore: number | null;
+      createdAt: Date;
+      _count: { conversations: number };
+      conversations: Array<{
+        status: 'OPEN' | 'UNREAD' | 'RESOLVED' | 'AWAITING_HUMAN' | 'HUMAN_ACTIVE';
+        lastMessageAt: Date | null;
+      }>;
+    }>;
+
+    if (input.order === 'activity') {
+      // Ordenação por última atividade: groupBy sobre as conversas do
+      // tenant + ordenação em memória (Prisma não ordena por relação).
+      const [count, matching, groups] = await Promise.all([
+        prisma.contact.count({ where }),
+        prisma.contact.findMany({ where, select: { id: true, createdAt: true } }),
+        prisma.conversation.groupBy({
+          by: ['contactId'],
+          where: { tenantId, deletedAt: null },
+          _max: { lastMessageAt: true },
+        }),
+      ]);
+      total = count;
+      const activityByContact = new Map<string, number>();
+      for (const group of groups) {
+        if (group.contactId && group._max.lastMessageAt) {
+          activityByContact.set(group.contactId, group._max.lastMessageAt.getTime());
+        }
+      }
+      matching.sort(
+        (a, b) =>
+          (activityByContact.get(b.id) ?? 0) - (activityByContact.get(a.id) ?? 0) ||
+          b.createdAt.getTime() - a.createdAt.getTime(),
+      );
+      const pageIds = matching.slice(skip, skip + input.pageSize).map((contact) => contact.id);
+      const fetched = await prisma.contact.findMany({
+        where: { id: { in: pageIds } },
+        select,
+      });
+      const byId = new Map(fetched.map((contact) => [contact.id, contact]));
+      rows = pageIds
+        .map((id) => byId.get(id))
+        .filter((contact): contact is NonNullable<typeof contact> => contact !== undefined);
+    } else {
+      const [count, contacts] = await Promise.all([
+        prisma.contact.count({ where }),
+        prisma.contact.findMany({
+          where,
+          orderBy: { createdAt: 'desc' },
+          skip,
+          take: input.pageSize,
+          select,
+        }),
+      ]);
+      total = count;
+      rows = contacts;
+    }
 
     return {
-      items: contacts.map((contact) => ({
+      items: rows.map((contact) => ({
         id: contact.id,
         name: contact.name,
         phone: contact.phone,
         email: contact.email,
         type: contact.type,
         source: contact.source,
+        commercialStage: contact.commercialStage,
+        temperature: contact.temperature,
+        conversionScore: contact.conversionScore,
         createdAt: contact.createdAt,
         conversationCount: contact._count.conversations,
         lastStatus: contact.conversations[0]?.status ?? null,
@@ -195,6 +293,9 @@ export const getContactForTenant = cache(
         email: true,
         type: true,
         source: true,
+        commercialStage: true,
+        temperature: true,
+        conversionScore: true,
         notes: true,
         profile: true,
         createdAt: true,

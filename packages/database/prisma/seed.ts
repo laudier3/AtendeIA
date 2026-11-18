@@ -566,6 +566,64 @@ async function main(): Promise<void> {
     },
   });
 
+  // Tenant dedicado ao e2e da inteligência comercial (nov/2026): o spec
+  // cria contatos/qualificações/follow-ups REAIS — resíduo não pode
+  // contaminar a demo nem o tenant de campanhas (workers em paralelo).
+  const comercialE2ETenant = await prisma.tenant.upsert({
+    where: { slug: 'comercial-e2e' },
+    update: {},
+    create: {
+      slug: 'comercial-e2e',
+      name: 'Comercial E2E',
+      plan: { connect: { code: 'STARTER' } },
+    },
+  });
+
+  const comercialE2EUser = await prisma.user.upsert({
+    where: { email: 'owner@comercial-e2e.smartatende.local' },
+    update: { passwordHash: await hashPassword('Demo1234'), emailVerifiedAt: new Date() },
+    create: {
+      email: 'owner@comercial-e2e.smartatende.local',
+      name: 'Dono do Comercial E2E',
+      passwordHash: await hashPassword('Demo1234'),
+      emailVerifiedAt: new Date(),
+    },
+  });
+
+  await prisma.userTenant.upsert({
+    where: {
+      userId_tenantId: { userId: comercialE2EUser.id, tenantId: comercialE2ETenant.id },
+    },
+    update: {},
+    create: { userId: comercialE2EUser.id, tenantId: comercialE2ETenant.id, role: 'OWNER' },
+  });
+
+  await prisma.subscription.upsert({
+    where: { tenantId: comercialE2ETenant.id },
+    update: {},
+    create: {
+      tenantId: comercialE2ETenant.id,
+      planId: starterPlan.id,
+      status: 'ACTIVE',
+      currentPeriodStart: new Date(),
+      currentPeriodEnd: new Date(Date.now() + 30 * DAY_MS),
+    },
+  });
+
+  // CompanyConfig COMPLETE: o modal da empresa só auto-abre em
+  // NOT_CONFIGURED e deixaria o painel inerte (Base UI) para o spec —
+  // o caminho do modal tem cobertura própria (settings.spec).
+  await prisma.companyConfig.upsert({
+    where: { tenantId: comercialE2ETenant.id },
+    update: {},
+    create: {
+      tenantId: comercialE2ETenant.id,
+      status: 'COMPLETE',
+      segment: 'Testes',
+      completedAt: new Date(),
+    },
+  });
+
   // Tenant dedicado ao e2e da agenda com profissionais (Feature 5): o spec
   // cria profissionais/bloqueios/agendamentos REAIS e o resíduo não pode
   // contaminar a demo — o STARTER dá limite de 2 profissionais ativos.

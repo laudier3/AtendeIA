@@ -8,7 +8,12 @@ import { prisma } from '@smartatende/database';
 
 export type UnreadAppNotification = {
   id: string;
-  kind: 'APPOINTMENT_BOOKED' | 'PROFESSIONAL_REQUEST' | 'PRECHART_ERROR';
+  kind:
+    | 'APPOINTMENT_BOOKED'
+    | 'PROFESSIONAL_REQUEST'
+    | 'PRECHART_ERROR'
+    | 'FOLLOWUP_PENDING_APPROVAL'
+    | 'PLAN_PENDING_APPROVAL';
   title: string;
   body: string;
   /** Rota de origem (ex.: /painel/agenda). */

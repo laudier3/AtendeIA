@@ -12,6 +12,11 @@ export const QUEUES = {
   whatsappCampaignSweep: 'whatsapp-campaign-sweep',
   evaluations: 'evaluations',
   precharts: 'precharts',
+  commercial: 'commercial',
+  commercialSweep: 'commercial-sweep',
+  followUps: 'follow-ups',
+  marketing: 'marketing',
+  marketingSweep: 'marketing-sweep',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

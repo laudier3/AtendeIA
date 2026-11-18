@@ -244,6 +244,14 @@ export type TenantWhereInput = {
   feedbacks?: Prisma.FeedbackListRelationFilter
   companyConfig?: Prisma.XOR<Prisma.CompanyConfigNullableScalarRelationFilter, Prisma.CompanyConfigWhereInput> | null
   preCharts?: Prisma.PreChartListRelationFilter
+  qualifications?: Prisma.ContactQualificationListRelationFilter
+  stageEvents?: Prisma.ContactStageEventListRelationFilter
+  followUps?: Prisma.FollowUpListRelationFilter
+  aiDecisions?: Prisma.AiDecisionListRelationFilter
+  audienceSegments?: Prisma.AudienceSegmentListRelationFilter
+  campaignPlans?: Prisma.CampaignPlanListRelationFilter
+  plannedCampaigns?: Prisma.PlannedCampaignListRelationFilter
+  autonomySettings?: Prisma.XOR<Prisma.AutonomySettingsNullableScalarRelationFilter, Prisma.AutonomySettingsWhereInput> | null
 }
 
 export type TenantOrderByWithRelationInput = {
@@ -293,6 +301,14 @@ export type TenantOrderByWithRelationInput = {
   feedbacks?: Prisma.FeedbackOrderByRelationAggregateInput
   companyConfig?: Prisma.CompanyConfigOrderByWithRelationInput
   preCharts?: Prisma.PreChartOrderByRelationAggregateInput
+  qualifications?: Prisma.ContactQualificationOrderByRelationAggregateInput
+  stageEvents?: Prisma.ContactStageEventOrderByRelationAggregateInput
+  followUps?: Prisma.FollowUpOrderByRelationAggregateInput
+  aiDecisions?: Prisma.AiDecisionOrderByRelationAggregateInput
+  audienceSegments?: Prisma.AudienceSegmentOrderByRelationAggregateInput
+  campaignPlans?: Prisma.CampaignPlanOrderByRelationAggregateInput
+  plannedCampaigns?: Prisma.PlannedCampaignOrderByRelationAggregateInput
+  autonomySettings?: Prisma.AutonomySettingsOrderByWithRelationInput
 }
 
 export type TenantWhereUniqueInput = Prisma.AtLeast<{
@@ -345,6 +361,14 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   feedbacks?: Prisma.FeedbackListRelationFilter
   companyConfig?: Prisma.XOR<Prisma.CompanyConfigNullableScalarRelationFilter, Prisma.CompanyConfigWhereInput> | null
   preCharts?: Prisma.PreChartListRelationFilter
+  qualifications?: Prisma.ContactQualificationListRelationFilter
+  stageEvents?: Prisma.ContactStageEventListRelationFilter
+  followUps?: Prisma.FollowUpListRelationFilter
+  aiDecisions?: Prisma.AiDecisionListRelationFilter
+  audienceSegments?: Prisma.AudienceSegmentListRelationFilter
+  campaignPlans?: Prisma.CampaignPlanListRelationFilter
+  plannedCampaigns?: Prisma.PlannedCampaignListRelationFilter
+  autonomySettings?: Prisma.XOR<Prisma.AutonomySettingsNullableScalarRelationFilter, Prisma.AutonomySettingsWhereInput> | null
 }, "id" | "slug">
 
 export type TenantOrderByWithAggregationInput = {
@@ -421,6 +445,14 @@ export type TenantCreateInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateInput = {
@@ -469,6 +501,14 @@ export type TenantUncheckedCreateInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUpdateInput = {
@@ -517,6 +557,14 @@ export type TenantUpdateInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateInput = {
@@ -565,6 +613,14 @@ export type TenantUncheckedUpdateInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateManyInput = {
@@ -1232,6 +1288,118 @@ export type TenantUpdateOneWithoutReferralsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutReferralsInput, Prisma.TenantUpdateWithoutReferralsInput>, Prisma.TenantUncheckedUpdateWithoutReferralsInput>
 }
 
+export type TenantCreateNestedOneWithoutQualificationsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutQualificationsInput, Prisma.TenantUncheckedCreateWithoutQualificationsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutQualificationsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutQualificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutQualificationsInput, Prisma.TenantUncheckedCreateWithoutQualificationsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutQualificationsInput
+  upsert?: Prisma.TenantUpsertWithoutQualificationsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutQualificationsInput, Prisma.TenantUpdateWithoutQualificationsInput>, Prisma.TenantUncheckedUpdateWithoutQualificationsInput>
+}
+
+export type TenantCreateNestedOneWithoutStageEventsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutStageEventsInput, Prisma.TenantUncheckedCreateWithoutStageEventsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutStageEventsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutStageEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutStageEventsInput, Prisma.TenantUncheckedCreateWithoutStageEventsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutStageEventsInput
+  upsert?: Prisma.TenantUpsertWithoutStageEventsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutStageEventsInput, Prisma.TenantUpdateWithoutStageEventsInput>, Prisma.TenantUncheckedUpdateWithoutStageEventsInput>
+}
+
+export type TenantCreateNestedOneWithoutFollowUpsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutFollowUpsInput, Prisma.TenantUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutFollowUpsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutFollowUpsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutFollowUpsInput, Prisma.TenantUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutFollowUpsInput
+  upsert?: Prisma.TenantUpsertWithoutFollowUpsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutFollowUpsInput, Prisma.TenantUpdateWithoutFollowUpsInput>, Prisma.TenantUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type TenantCreateNestedOneWithoutAiDecisionsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAiDecisionsInput, Prisma.TenantUncheckedCreateWithoutAiDecisionsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAiDecisionsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutAiDecisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAiDecisionsInput, Prisma.TenantUncheckedCreateWithoutAiDecisionsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAiDecisionsInput
+  upsert?: Prisma.TenantUpsertWithoutAiDecisionsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAiDecisionsInput, Prisma.TenantUpdateWithoutAiDecisionsInput>, Prisma.TenantUncheckedUpdateWithoutAiDecisionsInput>
+}
+
+export type TenantCreateNestedOneWithoutAudienceSegmentsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAudienceSegmentsInput, Prisma.TenantUncheckedCreateWithoutAudienceSegmentsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAudienceSegmentsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutAudienceSegmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAudienceSegmentsInput, Prisma.TenantUncheckedCreateWithoutAudienceSegmentsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAudienceSegmentsInput
+  upsert?: Prisma.TenantUpsertWithoutAudienceSegmentsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAudienceSegmentsInput, Prisma.TenantUpdateWithoutAudienceSegmentsInput>, Prisma.TenantUncheckedUpdateWithoutAudienceSegmentsInput>
+}
+
+export type TenantCreateNestedOneWithoutCampaignPlansInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCampaignPlansInput, Prisma.TenantUncheckedCreateWithoutCampaignPlansInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCampaignPlansInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutCampaignPlansNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCampaignPlansInput, Prisma.TenantUncheckedCreateWithoutCampaignPlansInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCampaignPlansInput
+  upsert?: Prisma.TenantUpsertWithoutCampaignPlansInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutCampaignPlansInput, Prisma.TenantUpdateWithoutCampaignPlansInput>, Prisma.TenantUncheckedUpdateWithoutCampaignPlansInput>
+}
+
+export type TenantCreateNestedOneWithoutPlannedCampaignsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutPlannedCampaignsInput, Prisma.TenantUncheckedCreateWithoutPlannedCampaignsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutPlannedCampaignsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutPlannedCampaignsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutPlannedCampaignsInput, Prisma.TenantUncheckedCreateWithoutPlannedCampaignsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutPlannedCampaignsInput
+  upsert?: Prisma.TenantUpsertWithoutPlannedCampaignsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutPlannedCampaignsInput, Prisma.TenantUpdateWithoutPlannedCampaignsInput>, Prisma.TenantUncheckedUpdateWithoutPlannedCampaignsInput>
+}
+
+export type TenantCreateNestedOneWithoutAutonomySettingsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAutonomySettingsInput, Prisma.TenantUncheckedCreateWithoutAutonomySettingsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAutonomySettingsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutAutonomySettingsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAutonomySettingsInput, Prisma.TenantUncheckedCreateWithoutAutonomySettingsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAutonomySettingsInput
+  upsert?: Prisma.TenantUpsertWithoutAutonomySettingsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAutonomySettingsInput, Prisma.TenantUpdateWithoutAutonomySettingsInput>, Prisma.TenantUncheckedUpdateWithoutAutonomySettingsInput>
+}
+
 export type TenantCreateWithoutPlanInput = {
   id?: string
   slug: string
@@ -1277,6 +1445,14 @@ export type TenantCreateWithoutPlanInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPlanInput = {
@@ -1324,6 +1500,14 @@ export type TenantUncheckedCreateWithoutPlanInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPlanInput = {
@@ -1411,6 +1595,14 @@ export type TenantCreateWithoutUsersInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutUsersInput = {
@@ -1458,6 +1650,14 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutUsersInput = {
@@ -1521,6 +1721,14 @@ export type TenantUpdateWithoutUsersInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutUsersInput = {
@@ -1568,6 +1776,14 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAuditLogsInput = {
@@ -1615,6 +1831,14 @@ export type TenantCreateWithoutAuditLogsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAuditLogsInput = {
@@ -1662,6 +1886,14 @@ export type TenantUncheckedCreateWithoutAuditLogsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAuditLogsInput = {
@@ -1725,6 +1957,14 @@ export type TenantUpdateWithoutAuditLogsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAuditLogsInput = {
@@ -1772,6 +2012,14 @@ export type TenantUncheckedUpdateWithoutAuditLogsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutContactsInput = {
@@ -1819,6 +2067,14 @@ export type TenantCreateWithoutContactsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutContactsInput = {
@@ -1866,6 +2122,14 @@ export type TenantUncheckedCreateWithoutContactsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutContactsInput = {
@@ -1929,6 +2193,14 @@ export type TenantUpdateWithoutContactsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutContactsInput = {
@@ -1976,6 +2248,14 @@ export type TenantUncheckedUpdateWithoutContactsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutConversationsInput = {
@@ -2023,6 +2303,14 @@ export type TenantCreateWithoutConversationsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutConversationsInput = {
@@ -2070,6 +2358,14 @@ export type TenantUncheckedCreateWithoutConversationsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutConversationsInput = {
@@ -2133,6 +2429,14 @@ export type TenantUpdateWithoutConversationsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutConversationsInput = {
@@ -2180,6 +2484,14 @@ export type TenantUncheckedUpdateWithoutConversationsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutPaymentsInput = {
@@ -2227,6 +2539,14 @@ export type TenantCreateWithoutPaymentsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPaymentsInput = {
@@ -2274,6 +2594,14 @@ export type TenantUncheckedCreateWithoutPaymentsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPaymentsInput = {
@@ -2337,6 +2665,14 @@ export type TenantUpdateWithoutPaymentsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPaymentsInput = {
@@ -2384,6 +2720,14 @@ export type TenantUncheckedUpdateWithoutPaymentsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutBillingInvoicesInput = {
@@ -2431,6 +2775,14 @@ export type TenantCreateWithoutBillingInvoicesInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutBillingInvoicesInput = {
@@ -2478,6 +2830,14 @@ export type TenantUncheckedCreateWithoutBillingInvoicesInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutBillingInvoicesInput = {
@@ -2541,6 +2901,14 @@ export type TenantUpdateWithoutBillingInvoicesInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutBillingInvoicesInput = {
@@ -2588,6 +2956,14 @@ export type TenantUncheckedUpdateWithoutBillingInvoicesInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutSubscriptionInput = {
@@ -2635,6 +3011,14 @@ export type TenantCreateWithoutSubscriptionInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSubscriptionInput = {
@@ -2682,6 +3066,14 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSubscriptionInput = {
@@ -2745,6 +3137,14 @@ export type TenantUpdateWithoutSubscriptionInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSubscriptionInput = {
@@ -2792,6 +3192,14 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutWhatsappConnectionsInput = {
@@ -2839,6 +3247,14 @@ export type TenantCreateWithoutWhatsappConnectionsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
@@ -2886,6 +3302,14 @@ export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutWhatsappConnectionsInput = {
@@ -2949,6 +3373,14 @@ export type TenantUpdateWithoutWhatsappConnectionsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
@@ -2996,6 +3428,14 @@ export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEvolutionInstancesInput = {
@@ -3043,6 +3483,14 @@ export type TenantCreateWithoutEvolutionInstancesInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
@@ -3090,6 +3538,14 @@ export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEvolutionInstancesInput = {
@@ -3153,6 +3609,14 @@ export type TenantUpdateWithoutEvolutionInstancesInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
@@ -3200,6 +3664,14 @@ export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiAgentsInput = {
@@ -3247,6 +3719,14 @@ export type TenantCreateWithoutAiAgentsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiAgentsInput = {
@@ -3294,6 +3774,14 @@ export type TenantUncheckedCreateWithoutAiAgentsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiAgentsInput = {
@@ -3357,6 +3845,14 @@ export type TenantUpdateWithoutAiAgentsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiAgentsInput = {
@@ -3404,6 +3900,14 @@ export type TenantUncheckedUpdateWithoutAiAgentsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAgentCommandsInput = {
@@ -3451,6 +3955,14 @@ export type TenantCreateWithoutAgentCommandsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAgentCommandsInput = {
@@ -3498,6 +4010,14 @@ export type TenantUncheckedCreateWithoutAgentCommandsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAgentCommandsInput = {
@@ -3561,6 +4081,14 @@ export type TenantUpdateWithoutAgentCommandsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
@@ -3608,6 +4136,14 @@ export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalsInput = {
@@ -3655,6 +4191,14 @@ export type TenantCreateWithoutProfessionalsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalsInput = {
@@ -3702,6 +4246,14 @@ export type TenantUncheckedCreateWithoutProfessionalsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalsInput = {
@@ -3765,6 +4317,14 @@ export type TenantUpdateWithoutProfessionalsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalsInput = {
@@ -3812,6 +4372,14 @@ export type TenantUncheckedUpdateWithoutProfessionalsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutServicesInput = {
@@ -3859,6 +4427,14 @@ export type TenantCreateWithoutServicesInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutServicesInput = {
@@ -3906,6 +4482,14 @@ export type TenantUncheckedCreateWithoutServicesInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutServicesInput = {
@@ -3969,6 +4553,14 @@ export type TenantUpdateWithoutServicesInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutServicesInput = {
@@ -4016,6 +4608,14 @@ export type TenantUncheckedUpdateWithoutServicesInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalLinksInput = {
@@ -4063,6 +4663,14 @@ export type TenantCreateWithoutProfessionalLinksInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalLinksInput = {
@@ -4110,6 +4718,14 @@ export type TenantUncheckedCreateWithoutProfessionalLinksInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalLinksInput = {
@@ -4173,6 +4789,14 @@ export type TenantUpdateWithoutProfessionalLinksInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalLinksInput = {
@@ -4220,6 +4844,14 @@ export type TenantUncheckedUpdateWithoutProfessionalLinksInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalAccessesInput = {
@@ -4267,6 +4899,14 @@ export type TenantCreateWithoutProfessionalAccessesInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalAccessesInput = {
@@ -4314,6 +4954,14 @@ export type TenantUncheckedCreateWithoutProfessionalAccessesInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalAccessesInput = {
@@ -4377,6 +5025,14 @@ export type TenantUpdateWithoutProfessionalAccessesInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalAccessesInput = {
@@ -4424,6 +5080,14 @@ export type TenantUncheckedUpdateWithoutProfessionalAccessesInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEvaluationsInput = {
@@ -4471,6 +5135,14 @@ export type TenantCreateWithoutEvaluationsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEvaluationsInput = {
@@ -4518,6 +5190,14 @@ export type TenantUncheckedCreateWithoutEvaluationsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEvaluationsInput = {
@@ -4581,6 +5261,14 @@ export type TenantUpdateWithoutEvaluationsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEvaluationsInput = {
@@ -4628,6 +5316,14 @@ export type TenantUncheckedUpdateWithoutEvaluationsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEvaluationInvitesInput = {
@@ -4675,6 +5371,14 @@ export type TenantCreateWithoutEvaluationInvitesInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEvaluationInvitesInput = {
@@ -4722,6 +5426,14 @@ export type TenantUncheckedCreateWithoutEvaluationInvitesInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEvaluationInvitesInput = {
@@ -4785,6 +5497,14 @@ export type TenantUpdateWithoutEvaluationInvitesInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEvaluationInvitesInput = {
@@ -4832,6 +5552,14 @@ export type TenantUncheckedUpdateWithoutEvaluationInvitesInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutFaqItemsInput = {
@@ -4879,6 +5607,14 @@ export type TenantCreateWithoutFaqItemsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutFaqItemsInput = {
@@ -4926,6 +5662,14 @@ export type TenantUncheckedCreateWithoutFaqItemsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutFaqItemsInput = {
@@ -4989,6 +5733,14 @@ export type TenantUpdateWithoutFaqItemsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutFaqItemsInput = {
@@ -5036,6 +5788,14 @@ export type TenantUncheckedUpdateWithoutFaqItemsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutCompanyConfigInput = {
@@ -5083,6 +5843,14 @@ export type TenantCreateWithoutCompanyConfigInput = {
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutCompanyConfigInput = {
@@ -5130,6 +5898,14 @@ export type TenantUncheckedCreateWithoutCompanyConfigInput = {
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutCompanyConfigInput = {
@@ -5193,6 +5969,14 @@ export type TenantUpdateWithoutCompanyConfigInput = {
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutCompanyConfigInput = {
@@ -5240,6 +6024,14 @@ export type TenantUncheckedUpdateWithoutCompanyConfigInput = {
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutFeedbacksInput = {
@@ -5287,6 +6079,14 @@ export type TenantCreateWithoutFeedbacksInput = {
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutFeedbacksInput = {
@@ -5334,6 +6134,14 @@ export type TenantUncheckedCreateWithoutFeedbacksInput = {
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutFeedbacksInput = {
@@ -5397,6 +6205,14 @@ export type TenantUpdateWithoutFeedbacksInput = {
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutFeedbacksInput = {
@@ -5444,6 +6260,14 @@ export type TenantUncheckedUpdateWithoutFeedbacksInput = {
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAgentKnowledgeItemsInput = {
@@ -5491,6 +6315,14 @@ export type TenantCreateWithoutAgentKnowledgeItemsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
@@ -5538,6 +6370,14 @@ export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAgentKnowledgeItemsInput = {
@@ -5601,6 +6441,14 @@ export type TenantUpdateWithoutAgentKnowledgeItemsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
@@ -5648,6 +6496,14 @@ export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiChatConversationsInput = {
@@ -5695,6 +6551,14 @@ export type TenantCreateWithoutAiChatConversationsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
@@ -5742,6 +6606,14 @@ export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiChatConversationsInput = {
@@ -5805,6 +6677,14 @@ export type TenantUpdateWithoutAiChatConversationsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
@@ -5852,6 +6732,14 @@ export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAiUsagesInput = {
@@ -5899,6 +6787,14 @@ export type TenantCreateWithoutAiUsagesInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAiUsagesInput = {
@@ -5946,6 +6842,14 @@ export type TenantUncheckedCreateWithoutAiUsagesInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAiUsagesInput = {
@@ -6009,6 +6913,14 @@ export type TenantUpdateWithoutAiUsagesInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAiUsagesInput = {
@@ -6056,6 +6968,14 @@ export type TenantUncheckedUpdateWithoutAiUsagesInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAvailabilityWindowsInput = {
@@ -6103,6 +7023,14 @@ export type TenantCreateWithoutAvailabilityWindowsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
@@ -6150,6 +7078,14 @@ export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAvailabilityWindowsInput = {
@@ -6213,6 +7149,14 @@ export type TenantUpdateWithoutAvailabilityWindowsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
@@ -6260,6 +7204,14 @@ export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProfessionalBlocksInput = {
@@ -6307,6 +7259,14 @@ export type TenantCreateWithoutProfessionalBlocksInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProfessionalBlocksInput = {
@@ -6354,6 +7314,14 @@ export type TenantUncheckedCreateWithoutProfessionalBlocksInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProfessionalBlocksInput = {
@@ -6417,6 +7385,14 @@ export type TenantUpdateWithoutProfessionalBlocksInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProfessionalBlocksInput = {
@@ -6464,6 +7440,14 @@ export type TenantUncheckedUpdateWithoutProfessionalBlocksInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutTenantBlocksInput = {
@@ -6511,6 +7495,14 @@ export type TenantCreateWithoutTenantBlocksInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutTenantBlocksInput = {
@@ -6558,6 +7550,14 @@ export type TenantUncheckedCreateWithoutTenantBlocksInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutTenantBlocksInput = {
@@ -6621,6 +7621,14 @@ export type TenantUpdateWithoutTenantBlocksInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutTenantBlocksInput = {
@@ -6668,6 +7676,14 @@ export type TenantUncheckedUpdateWithoutTenantBlocksInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAppointmentHistoryInput = {
@@ -6715,6 +7731,14 @@ export type TenantCreateWithoutAppointmentHistoryInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAppointmentHistoryInput = {
@@ -6762,6 +7786,14 @@ export type TenantUncheckedCreateWithoutAppointmentHistoryInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAppointmentHistoryInput = {
@@ -6825,6 +7857,14 @@ export type TenantUpdateWithoutAppointmentHistoryInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAppointmentHistoryInput = {
@@ -6872,6 +7912,14 @@ export type TenantUncheckedUpdateWithoutAppointmentHistoryInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAgendaSettingsInput = {
@@ -6919,6 +7967,14 @@ export type TenantCreateWithoutAgendaSettingsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAgendaSettingsInput = {
@@ -6966,6 +8022,14 @@ export type TenantUncheckedCreateWithoutAgendaSettingsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAgendaSettingsInput = {
@@ -7029,6 +8093,14 @@ export type TenantUpdateWithoutAgendaSettingsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAgendaSettingsInput = {
@@ -7076,6 +8148,14 @@ export type TenantUncheckedUpdateWithoutAgendaSettingsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAppointmentsInput = {
@@ -7123,6 +8203,14 @@ export type TenantCreateWithoutAppointmentsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAppointmentsInput = {
@@ -7170,6 +8258,14 @@ export type TenantUncheckedCreateWithoutAppointmentsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAppointmentsInput = {
@@ -7233,6 +8329,14 @@ export type TenantUpdateWithoutAppointmentsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAppointmentsInput = {
@@ -7280,6 +8384,14 @@ export type TenantUncheckedUpdateWithoutAppointmentsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutPreChartsInput = {
@@ -7327,6 +8439,14 @@ export type TenantCreateWithoutPreChartsInput = {
   referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPreChartsInput = {
@@ -7374,6 +8494,14 @@ export type TenantUncheckedCreateWithoutPreChartsInput = {
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPreChartsInput = {
@@ -7437,6 +8565,14 @@ export type TenantUpdateWithoutPreChartsInput = {
   referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPreChartsInput = {
@@ -7484,6 +8620,14 @@ export type TenantUncheckedUpdateWithoutPreChartsInput = {
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutNotificationsInput = {
@@ -7531,6 +8675,14 @@ export type TenantCreateWithoutNotificationsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutNotificationsInput = {
@@ -7578,6 +8730,14 @@ export type TenantUncheckedCreateWithoutNotificationsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutNotificationsInput = {
@@ -7641,6 +8801,14 @@ export type TenantUpdateWithoutNotificationsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutNotificationsInput = {
@@ -7688,6 +8856,14 @@ export type TenantUncheckedUpdateWithoutNotificationsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEmailLogsInput = {
@@ -7735,6 +8911,14 @@ export type TenantCreateWithoutEmailLogsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEmailLogsInput = {
@@ -7782,6 +8966,14 @@ export type TenantUncheckedCreateWithoutEmailLogsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEmailLogsInput = {
@@ -7845,6 +9037,14 @@ export type TenantUpdateWithoutEmailLogsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEmailLogsInput = {
@@ -7892,6 +9092,14 @@ export type TenantUncheckedUpdateWithoutEmailLogsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutCampaignsInput = {
@@ -7939,6 +9147,14 @@ export type TenantCreateWithoutCampaignsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutCampaignsInput = {
@@ -7986,6 +9202,14 @@ export type TenantUncheckedCreateWithoutCampaignsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutCampaignsInput = {
@@ -8049,6 +9273,14 @@ export type TenantUpdateWithoutCampaignsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutCampaignsInput = {
@@ -8096,6 +9328,14 @@ export type TenantUncheckedUpdateWithoutCampaignsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutMarketingOptOutsInput = {
@@ -8143,6 +9383,14 @@ export type TenantCreateWithoutMarketingOptOutsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
@@ -8190,6 +9438,14 @@ export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutMarketingOptOutsInput = {
@@ -8253,6 +9509,14 @@ export type TenantUpdateWithoutMarketingOptOutsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
@@ -8300,6 +9564,14 @@ export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutEmailUsagesInput = {
@@ -8347,6 +9619,14 @@ export type TenantCreateWithoutEmailUsagesInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutEmailUsagesInput = {
@@ -8394,6 +9674,14 @@ export type TenantUncheckedCreateWithoutEmailUsagesInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutEmailUsagesInput = {
@@ -8457,6 +9745,14 @@ export type TenantUpdateWithoutEmailUsagesInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
@@ -8504,6 +9800,14 @@ export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutSitesInput = {
@@ -8551,6 +9855,14 @@ export type TenantCreateWithoutSitesInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSitesInput = {
@@ -8598,6 +9910,14 @@ export type TenantUncheckedCreateWithoutSitesInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSitesInput = {
@@ -8661,6 +9981,14 @@ export type TenantUpdateWithoutSitesInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSitesInput = {
@@ -8708,6 +10036,14 @@ export type TenantUncheckedUpdateWithoutSitesInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutReferralsInput = {
@@ -8755,6 +10091,14 @@ export type TenantCreateWithoutReferralsInput = {
   feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutReferralsInput = {
@@ -8802,6 +10146,14 @@ export type TenantUncheckedCreateWithoutReferralsInput = {
   feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
   companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutReferralsInput = {
@@ -8865,6 +10217,14 @@ export type TenantUpdateWithoutReferralsInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutReferralsInput = {
@@ -8912,6 +10272,1902 @@ export type TenantUncheckedUpdateWithoutReferralsInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutQualificationsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutQualificationsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutQualificationsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutQualificationsInput, Prisma.TenantUncheckedCreateWithoutQualificationsInput>
+}
+
+export type TenantUpsertWithoutQualificationsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutQualificationsInput, Prisma.TenantUncheckedUpdateWithoutQualificationsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutQualificationsInput, Prisma.TenantUncheckedCreateWithoutQualificationsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutQualificationsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutQualificationsInput, Prisma.TenantUncheckedUpdateWithoutQualificationsInput>
+}
+
+export type TenantUpdateWithoutQualificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutQualificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutStageEventsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutStageEventsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutStageEventsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutStageEventsInput, Prisma.TenantUncheckedCreateWithoutStageEventsInput>
+}
+
+export type TenantUpsertWithoutStageEventsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutStageEventsInput, Prisma.TenantUncheckedUpdateWithoutStageEventsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutStageEventsInput, Prisma.TenantUncheckedCreateWithoutStageEventsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutStageEventsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutStageEventsInput, Prisma.TenantUncheckedUpdateWithoutStageEventsInput>
+}
+
+export type TenantUpdateWithoutStageEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutStageEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutFollowUpsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutFollowUpsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutFollowUpsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutFollowUpsInput, Prisma.TenantUncheckedCreateWithoutFollowUpsInput>
+}
+
+export type TenantUpsertWithoutFollowUpsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutFollowUpsInput, Prisma.TenantUncheckedUpdateWithoutFollowUpsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutFollowUpsInput, Prisma.TenantUncheckedCreateWithoutFollowUpsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutFollowUpsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutFollowUpsInput, Prisma.TenantUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type TenantUpdateWithoutFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutAiDecisionsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutAiDecisionsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutAiDecisionsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAiDecisionsInput, Prisma.TenantUncheckedCreateWithoutAiDecisionsInput>
+}
+
+export type TenantUpsertWithoutAiDecisionsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutAiDecisionsInput, Prisma.TenantUncheckedUpdateWithoutAiDecisionsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAiDecisionsInput, Prisma.TenantUncheckedCreateWithoutAiDecisionsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutAiDecisionsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutAiDecisionsInput, Prisma.TenantUncheckedUpdateWithoutAiDecisionsInput>
+}
+
+export type TenantUpdateWithoutAiDecisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutAiDecisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutAudienceSegmentsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutAudienceSegmentsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutAudienceSegmentsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAudienceSegmentsInput, Prisma.TenantUncheckedCreateWithoutAudienceSegmentsInput>
+}
+
+export type TenantUpsertWithoutAudienceSegmentsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutAudienceSegmentsInput, Prisma.TenantUncheckedUpdateWithoutAudienceSegmentsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAudienceSegmentsInput, Prisma.TenantUncheckedCreateWithoutAudienceSegmentsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutAudienceSegmentsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutAudienceSegmentsInput, Prisma.TenantUncheckedUpdateWithoutAudienceSegmentsInput>
+}
+
+export type TenantUpdateWithoutAudienceSegmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutAudienceSegmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutCampaignPlansInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutCampaignPlansInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutCampaignPlansInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCampaignPlansInput, Prisma.TenantUncheckedCreateWithoutCampaignPlansInput>
+}
+
+export type TenantUpsertWithoutCampaignPlansInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutCampaignPlansInput, Prisma.TenantUncheckedUpdateWithoutCampaignPlansInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCampaignPlansInput, Prisma.TenantUncheckedCreateWithoutCampaignPlansInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutCampaignPlansInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutCampaignPlansInput, Prisma.TenantUncheckedUpdateWithoutCampaignPlansInput>
+}
+
+export type TenantUpdateWithoutCampaignPlansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutCampaignPlansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutPlannedCampaignsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutPlannedCampaignsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutPlannedCampaignsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutPlannedCampaignsInput, Prisma.TenantUncheckedCreateWithoutPlannedCampaignsInput>
+}
+
+export type TenantUpsertWithoutPlannedCampaignsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutPlannedCampaignsInput, Prisma.TenantUncheckedUpdateWithoutPlannedCampaignsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutPlannedCampaignsInput, Prisma.TenantUncheckedCreateWithoutPlannedCampaignsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutPlannedCampaignsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutPlannedCampaignsInput, Prisma.TenantUncheckedUpdateWithoutPlannedCampaignsInput>
+}
+
+export type TenantUpdateWithoutPlannedCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutPlannedCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutAutonomySettingsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutAutonomySettingsInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutAutonomySettingsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAutonomySettingsInput, Prisma.TenantUncheckedCreateWithoutAutonomySettingsInput>
+}
+
+export type TenantUpsertWithoutAutonomySettingsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutAutonomySettingsInput, Prisma.TenantUncheckedUpdateWithoutAutonomySettingsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAutonomySettingsInput, Prisma.TenantUncheckedCreateWithoutAutonomySettingsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutAutonomySettingsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutAutonomySettingsInput, Prisma.TenantUncheckedUpdateWithoutAutonomySettingsInput>
+}
+
+export type TenantUpdateWithoutAutonomySettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutAutonomySettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyPlanInput = {
@@ -8969,6 +12225,14 @@ export type TenantUpdateWithoutPlanInput = {
   feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPlanInput = {
@@ -9016,6 +12280,14 @@ export type TenantUncheckedUpdateWithoutPlanInput = {
   feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
   companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateManyWithoutPlanInput = {
@@ -9068,6 +12340,13 @@ export type TenantCountOutputType = {
   referrals: number
   feedbacks: number
   preCharts: number
+  qualifications: number
+  stageEvents: number
+  followUps: number
+  aiDecisions: number
+  audienceSegments: number
+  campaignPlans: number
+  plannedCampaigns: number
 }
 
 export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -9105,6 +12384,13 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   referrals?: boolean | TenantCountOutputTypeCountReferralsArgs
   feedbacks?: boolean | TenantCountOutputTypeCountFeedbacksArgs
   preCharts?: boolean | TenantCountOutputTypeCountPreChartsArgs
+  qualifications?: boolean | TenantCountOutputTypeCountQualificationsArgs
+  stageEvents?: boolean | TenantCountOutputTypeCountStageEventsArgs
+  followUps?: boolean | TenantCountOutputTypeCountFollowUpsArgs
+  aiDecisions?: boolean | TenantCountOutputTypeCountAiDecisionsArgs
+  audienceSegments?: boolean | TenantCountOutputTypeCountAudienceSegmentsArgs
+  campaignPlans?: boolean | TenantCountOutputTypeCountCampaignPlansArgs
+  plannedCampaigns?: boolean | TenantCountOutputTypeCountPlannedCampaignsArgs
 }
 
 /**
@@ -9355,6 +12641,55 @@ export type TenantCountOutputTypeCountPreChartsArgs<ExtArgs extends runtime.Type
   where?: Prisma.PreChartWhereInput
 }
 
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountQualificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContactQualificationWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountStageEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContactStageEventWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FollowUpWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountAiDecisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiDecisionWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountAudienceSegmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AudienceSegmentWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountCampaignPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CampaignPlanWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountPlannedCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlannedCampaignWhereInput
+}
+
 
 export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -9403,6 +12738,14 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   feedbacks?: boolean | Prisma.Tenant$feedbacksArgs<ExtArgs>
   companyConfig?: boolean | Prisma.Tenant$companyConfigArgs<ExtArgs>
   preCharts?: boolean | Prisma.Tenant$preChartsArgs<ExtArgs>
+  qualifications?: boolean | Prisma.Tenant$qualificationsArgs<ExtArgs>
+  stageEvents?: boolean | Prisma.Tenant$stageEventsArgs<ExtArgs>
+  followUps?: boolean | Prisma.Tenant$followUpsArgs<ExtArgs>
+  aiDecisions?: boolean | Prisma.Tenant$aiDecisionsArgs<ExtArgs>
+  audienceSegments?: boolean | Prisma.Tenant$audienceSegmentsArgs<ExtArgs>
+  campaignPlans?: boolean | Prisma.Tenant$campaignPlansArgs<ExtArgs>
+  plannedCampaigns?: boolean | Prisma.Tenant$plannedCampaignsArgs<ExtArgs>
+  autonomySettings?: boolean | Prisma.Tenant$autonomySettingsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
@@ -9481,6 +12824,14 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   feedbacks?: boolean | Prisma.Tenant$feedbacksArgs<ExtArgs>
   companyConfig?: boolean | Prisma.Tenant$companyConfigArgs<ExtArgs>
   preCharts?: boolean | Prisma.Tenant$preChartsArgs<ExtArgs>
+  qualifications?: boolean | Prisma.Tenant$qualificationsArgs<ExtArgs>
+  stageEvents?: boolean | Prisma.Tenant$stageEventsArgs<ExtArgs>
+  followUps?: boolean | Prisma.Tenant$followUpsArgs<ExtArgs>
+  aiDecisions?: boolean | Prisma.Tenant$aiDecisionsArgs<ExtArgs>
+  audienceSegments?: boolean | Prisma.Tenant$audienceSegmentsArgs<ExtArgs>
+  campaignPlans?: boolean | Prisma.Tenant$campaignPlansArgs<ExtArgs>
+  plannedCampaigns?: boolean | Prisma.Tenant$plannedCampaignsArgs<ExtArgs>
+  autonomySettings?: boolean | Prisma.Tenant$autonomySettingsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -9531,6 +12882,14 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     feedbacks: Prisma.$FeedbackPayload<ExtArgs>[]
     companyConfig: Prisma.$CompanyConfigPayload<ExtArgs> | null
     preCharts: Prisma.$PreChartPayload<ExtArgs>[]
+    qualifications: Prisma.$ContactQualificationPayload<ExtArgs>[]
+    stageEvents: Prisma.$ContactStageEventPayload<ExtArgs>[]
+    followUps: Prisma.$FollowUpPayload<ExtArgs>[]
+    aiDecisions: Prisma.$AiDecisionPayload<ExtArgs>[]
+    audienceSegments: Prisma.$AudienceSegmentPayload<ExtArgs>[]
+    campaignPlans: Prisma.$CampaignPlanPayload<ExtArgs>[]
+    plannedCampaigns: Prisma.$PlannedCampaignPayload<ExtArgs>[]
+    autonomySettings: Prisma.$AutonomySettingsPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -9981,6 +13340,14 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   feedbacks<T extends Prisma.Tenant$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   companyConfig<T extends Prisma.Tenant$companyConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$companyConfigArgs<ExtArgs>>): Prisma.Prisma__CompanyConfigClient<runtime.Types.Result.GetResult<Prisma.$CompanyConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   preCharts<T extends Prisma.Tenant$preChartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$preChartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreChartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  qualifications<T extends Prisma.Tenant$qualificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$qualificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactQualificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stageEvents<T extends Prisma.Tenant$stageEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$stageEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactStageEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followUps<T extends Prisma.Tenant$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiDecisions<T extends Prisma.Tenant$aiDecisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$aiDecisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  audienceSegments<T extends Prisma.Tenant$audienceSegmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$audienceSegmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AudienceSegmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  campaignPlans<T extends Prisma.Tenant$campaignPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$campaignPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  plannedCampaigns<T extends Prisma.Tenant$plannedCampaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$plannedCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlannedCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  autonomySettings<T extends Prisma.Tenant$autonomySettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$autonomySettingsArgs<ExtArgs>>): Prisma.Prisma__AutonomySettingsClient<runtime.Types.Result.GetResult<Prisma.$AutonomySettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11289,6 +14656,193 @@ export type Tenant$preChartsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.PreChartScalarFieldEnum | Prisma.PreChartScalarFieldEnum[]
+}
+
+/**
+ * Tenant.qualifications
+ */
+export type Tenant$qualificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContactQualification
+   */
+  select?: Prisma.ContactQualificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContactQualification
+   */
+  omit?: Prisma.ContactQualificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactQualificationInclude<ExtArgs> | null
+  where?: Prisma.ContactQualificationWhereInput
+  orderBy?: Prisma.ContactQualificationOrderByWithRelationInput | Prisma.ContactQualificationOrderByWithRelationInput[]
+  cursor?: Prisma.ContactQualificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContactQualificationScalarFieldEnum | Prisma.ContactQualificationScalarFieldEnum[]
+}
+
+/**
+ * Tenant.stageEvents
+ */
+export type Tenant$stageEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContactStageEvent
+   */
+  select?: Prisma.ContactStageEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContactStageEvent
+   */
+  omit?: Prisma.ContactStageEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactStageEventInclude<ExtArgs> | null
+  where?: Prisma.ContactStageEventWhereInput
+  orderBy?: Prisma.ContactStageEventOrderByWithRelationInput | Prisma.ContactStageEventOrderByWithRelationInput[]
+  cursor?: Prisma.ContactStageEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContactStageEventScalarFieldEnum | Prisma.ContactStageEventScalarFieldEnum[]
+}
+
+/**
+ * Tenant.followUps
+ */
+export type Tenant$followUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FollowUp
+   */
+  select?: Prisma.FollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FollowUp
+   */
+  omit?: Prisma.FollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowUpInclude<ExtArgs> | null
+  where?: Prisma.FollowUpWhereInput
+  orderBy?: Prisma.FollowUpOrderByWithRelationInput | Prisma.FollowUpOrderByWithRelationInput[]
+  cursor?: Prisma.FollowUpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FollowUpScalarFieldEnum | Prisma.FollowUpScalarFieldEnum[]
+}
+
+/**
+ * Tenant.aiDecisions
+ */
+export type Tenant$aiDecisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiDecision
+   */
+  select?: Prisma.AiDecisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiDecision
+   */
+  omit?: Prisma.AiDecisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiDecisionInclude<ExtArgs> | null
+  where?: Prisma.AiDecisionWhereInput
+  orderBy?: Prisma.AiDecisionOrderByWithRelationInput | Prisma.AiDecisionOrderByWithRelationInput[]
+  cursor?: Prisma.AiDecisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiDecisionScalarFieldEnum | Prisma.AiDecisionScalarFieldEnum[]
+}
+
+/**
+ * Tenant.audienceSegments
+ */
+export type Tenant$audienceSegmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AudienceSegment
+   */
+  select?: Prisma.AudienceSegmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AudienceSegment
+   */
+  omit?: Prisma.AudienceSegmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AudienceSegmentInclude<ExtArgs> | null
+  where?: Prisma.AudienceSegmentWhereInput
+  orderBy?: Prisma.AudienceSegmentOrderByWithRelationInput | Prisma.AudienceSegmentOrderByWithRelationInput[]
+  cursor?: Prisma.AudienceSegmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AudienceSegmentScalarFieldEnum | Prisma.AudienceSegmentScalarFieldEnum[]
+}
+
+/**
+ * Tenant.campaignPlans
+ */
+export type Tenant$campaignPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CampaignPlan
+   */
+  select?: Prisma.CampaignPlanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CampaignPlan
+   */
+  omit?: Prisma.CampaignPlanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignPlanInclude<ExtArgs> | null
+  where?: Prisma.CampaignPlanWhereInput
+  orderBy?: Prisma.CampaignPlanOrderByWithRelationInput | Prisma.CampaignPlanOrderByWithRelationInput[]
+  cursor?: Prisma.CampaignPlanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CampaignPlanScalarFieldEnum | Prisma.CampaignPlanScalarFieldEnum[]
+}
+
+/**
+ * Tenant.plannedCampaigns
+ */
+export type Tenant$plannedCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlannedCampaign
+   */
+  select?: Prisma.PlannedCampaignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlannedCampaign
+   */
+  omit?: Prisma.PlannedCampaignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlannedCampaignInclude<ExtArgs> | null
+  where?: Prisma.PlannedCampaignWhereInput
+  orderBy?: Prisma.PlannedCampaignOrderByWithRelationInput | Prisma.PlannedCampaignOrderByWithRelationInput[]
+  cursor?: Prisma.PlannedCampaignWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlannedCampaignScalarFieldEnum | Prisma.PlannedCampaignScalarFieldEnum[]
+}
+
+/**
+ * Tenant.autonomySettings
+ */
+export type Tenant$autonomySettingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutonomySettings
+   */
+  select?: Prisma.AutonomySettingsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutonomySettings
+   */
+  omit?: Prisma.AutonomySettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutonomySettingsInclude<ExtArgs> | null
+  where?: Prisma.AutonomySettingsWhereInput
 }
 
 /**

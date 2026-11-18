@@ -217,7 +217,9 @@ export type AiChatRole = (typeof AiChatRole)[keyof typeof AiChatRole]
 export const NotificationKind = {
   APPOINTMENT_BOOKED: 'APPOINTMENT_BOOKED',
   PROFESSIONAL_REQUEST: 'PROFESSIONAL_REQUEST',
-  PRECHART_ERROR: 'PRECHART_ERROR'
+  PRECHART_ERROR: 'PRECHART_ERROR',
+  FOLLOWUP_PENDING_APPROVAL: 'FOLLOWUP_PENDING_APPROVAL',
+  PLAN_PENDING_APPROVAL: 'PLAN_PENDING_APPROVAL'
 } as const
 
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
@@ -437,3 +439,105 @@ export const PreChartStatus = {
 } as const
 
 export type PreChartStatus = (typeof PreChartStatus)[keyof typeof PreChartStatus]
+
+
+export const CommercialTemperature = {
+  HOT: 'HOT',
+  WARM: 'WARM',
+  COLD: 'COLD'
+} as const
+
+export type CommercialTemperature = (typeof CommercialTemperature)[keyof typeof CommercialTemperature]
+
+
+export const ContactStage = {
+  NEW: 'NEW',
+  QUALIFYING: 'QUALIFYING',
+  INTERESTED: 'INTERESTED',
+  NEGOTIATING: 'NEGOTIATING',
+  CLIENT: 'CLIENT',
+  INACTIVE: 'INACTIVE',
+  RECOVERABLE: 'RECOVERABLE',
+  LOST: 'LOST'
+} as const
+
+export type ContactStage = (typeof ContactStage)[keyof typeof ContactStage]
+
+
+export const FollowUpStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  SENDING: 'SENDING',
+  SENT: 'SENT',
+  REPLIED: 'REPLIED',
+  CLOSED: 'CLOSED',
+  CANCELLED: 'CANCELLED',
+  FAILED: 'FAILED'
+} as const
+
+export type FollowUpStatus = (typeof FollowUpStatus)[keyof typeof FollowUpStatus]
+
+
+export const FollowUpKind = {
+  REENGAGEMENT: 'REENGAGEMENT',
+  RECOVERY: 'RECOVERY',
+  POST_SALE: 'POST_SALE'
+} as const
+
+export type FollowUpKind = (typeof FollowUpKind)[keyof typeof FollowUpKind]
+
+
+export const FollowUpOrigin = {
+  AI: 'AI',
+  MANUAL: 'MANUAL'
+} as const
+
+export type FollowUpOrigin = (typeof FollowUpOrigin)[keyof typeof FollowUpOrigin]
+
+
+export const AiDecisionStatus = {
+  PROPOSED: 'PROPOSED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  EXECUTED: 'EXECUTED',
+  FAILED: 'FAILED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type AiDecisionStatus = (typeof AiDecisionStatus)[keyof typeof AiDecisionStatus]
+
+
+export const CampaignPlanStatus = {
+  PROPOSED: 'PROPOSED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type CampaignPlanStatus = (typeof CampaignPlanStatus)[keyof typeof CampaignPlanStatus]
+
+
+export const PlannedCampaignStatus = {
+  DRAFT: 'DRAFT',
+  SCHEDULED: 'SCHEDULED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type PlannedCampaignStatus = (typeof PlannedCampaignStatus)[keyof typeof PlannedCampaignStatus]
+
+
+export const AudienceSegmentOrigin = {
+  MANUAL: 'MANUAL',
+  AI: 'AI'
+} as const
+
+export type AudienceSegmentOrigin = (typeof AudienceSegmentOrigin)[keyof typeof AudienceSegmentOrigin]
+
+
+export const AutonomyLevel = {
+  ASSISTED: 'ASSISTED',
+  SEMI: 'SEMI',
+  AUTONOMOUS: 'AUTONOMOUS'
+} as const
+
+export type AutonomyLevel = (typeof AutonomyLevel)[keyof typeof AutonomyLevel]

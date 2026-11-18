@@ -47,6 +47,7 @@ export type FeedbackMinAggregateOutputType = {
   description: string | null
   priority: $Enums.FeedbackPriority | null
   satisfaction: number | null
+  idempotencyKey: string | null
   status: $Enums.FeedbackStatus | null
   sourcePage: string | null
   lastStatusChangedAt: Date | null
@@ -64,6 +65,7 @@ export type FeedbackMaxAggregateOutputType = {
   description: string | null
   priority: $Enums.FeedbackPriority | null
   satisfaction: number | null
+  idempotencyKey: string | null
   status: $Enums.FeedbackStatus | null
   sourcePage: string | null
   lastStatusChangedAt: Date | null
@@ -81,6 +83,7 @@ export type FeedbackCountAggregateOutputType = {
   description: number
   priority: number
   satisfaction: number
+  idempotencyKey: number
   status: number
   sourcePage: number
   lastStatusChangedAt: number
@@ -108,6 +111,7 @@ export type FeedbackMinAggregateInputType = {
   description?: true
   priority?: true
   satisfaction?: true
+  idempotencyKey?: true
   status?: true
   sourcePage?: true
   lastStatusChangedAt?: true
@@ -125,6 +129,7 @@ export type FeedbackMaxAggregateInputType = {
   description?: true
   priority?: true
   satisfaction?: true
+  idempotencyKey?: true
   status?: true
   sourcePage?: true
   lastStatusChangedAt?: true
@@ -142,6 +147,7 @@ export type FeedbackCountAggregateInputType = {
   description?: true
   priority?: true
   satisfaction?: true
+  idempotencyKey?: true
   status?: true
   sourcePage?: true
   lastStatusChangedAt?: true
@@ -246,6 +252,7 @@ export type FeedbackGroupByOutputType = {
   description: string
   priority: $Enums.FeedbackPriority
   satisfaction: number | null
+  idempotencyKey: string | null
   status: $Enums.FeedbackStatus
   sourcePage: string | null
   lastStatusChangedAt: Date | null
@@ -286,6 +293,7 @@ export type FeedbackWhereInput = {
   description?: Prisma.StringFilter<"Feedback"> | string
   priority?: Prisma.EnumFeedbackPriorityFilter<"Feedback"> | $Enums.FeedbackPriority
   satisfaction?: Prisma.IntNullableFilter<"Feedback"> | number | null
+  idempotencyKey?: Prisma.StringNullableFilter<"Feedback"> | string | null
   status?: Prisma.EnumFeedbackStatusFilter<"Feedback"> | $Enums.FeedbackStatus
   sourcePage?: Prisma.StringNullableFilter<"Feedback"> | string | null
   lastStatusChangedAt?: Prisma.DateTimeNullableFilter<"Feedback"> | Date | string | null
@@ -306,6 +314,7 @@ export type FeedbackOrderByWithRelationInput = {
   description?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   satisfaction?: Prisma.SortOrderInput | Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   sourcePage?: Prisma.SortOrderInput | Prisma.SortOrder
   lastStatusChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -319,6 +328,7 @@ export type FeedbackOrderByWithRelationInput = {
 
 export type FeedbackWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  idempotencyKey?: string
   AND?: Prisma.FeedbackWhereInput | Prisma.FeedbackWhereInput[]
   OR?: Prisma.FeedbackWhereInput[]
   NOT?: Prisma.FeedbackWhereInput | Prisma.FeedbackWhereInput[]
@@ -338,7 +348,7 @@ export type FeedbackWhereUniqueInput = Prisma.AtLeast<{
   tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   lastStatusChangedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-}, "id">
+}, "id" | "idempotencyKey">
 
 export type FeedbackOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -349,6 +359,7 @@ export type FeedbackOrderByWithAggregationInput = {
   description?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   satisfaction?: Prisma.SortOrderInput | Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   sourcePage?: Prisma.SortOrderInput | Prisma.SortOrder
   lastStatusChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -374,6 +385,7 @@ export type FeedbackScalarWhereWithAggregatesInput = {
   description?: Prisma.StringWithAggregatesFilter<"Feedback"> | string
   priority?: Prisma.EnumFeedbackPriorityWithAggregatesFilter<"Feedback"> | $Enums.FeedbackPriority
   satisfaction?: Prisma.IntNullableWithAggregatesFilter<"Feedback"> | number | null
+  idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"Feedback"> | string | null
   status?: Prisma.EnumFeedbackStatusWithAggregatesFilter<"Feedback"> | $Enums.FeedbackStatus
   sourcePage?: Prisma.StringNullableWithAggregatesFilter<"Feedback"> | string | null
   lastStatusChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Feedback"> | Date | string | null
@@ -389,6 +401,7 @@ export type FeedbackCreateInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -408,6 +421,7 @@ export type FeedbackUncheckedCreateInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -423,6 +437,7 @@ export type FeedbackUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -442,6 +457,7 @@ export type FeedbackUncheckedUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -459,6 +475,7 @@ export type FeedbackCreateManyInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -474,6 +491,7 @@ export type FeedbackUpdateManyMutationInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -490,6 +508,7 @@ export type FeedbackUncheckedUpdateManyInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -517,6 +536,7 @@ export type FeedbackCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   satisfaction?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sourcePage?: Prisma.SortOrder
   lastStatusChangedAt?: Prisma.SortOrder
@@ -538,6 +558,7 @@ export type FeedbackMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   satisfaction?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sourcePage?: Prisma.SortOrder
   lastStatusChangedAt?: Prisma.SortOrder
@@ -555,6 +576,7 @@ export type FeedbackMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   satisfaction?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sourcePage?: Prisma.SortOrder
   lastStatusChangedAt?: Prisma.SortOrder
@@ -712,6 +734,7 @@ export type FeedbackCreateWithoutTenantInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -729,6 +752,7 @@ export type FeedbackUncheckedCreateWithoutTenantInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -775,6 +799,7 @@ export type FeedbackScalarWhereInput = {
   description?: Prisma.StringFilter<"Feedback"> | string
   priority?: Prisma.EnumFeedbackPriorityFilter<"Feedback"> | $Enums.FeedbackPriority
   satisfaction?: Prisma.IntNullableFilter<"Feedback"> | number | null
+  idempotencyKey?: Prisma.StringNullableFilter<"Feedback"> | string | null
   status?: Prisma.EnumFeedbackStatusFilter<"Feedback"> | $Enums.FeedbackStatus
   sourcePage?: Prisma.StringNullableFilter<"Feedback"> | string | null
   lastStatusChangedAt?: Prisma.DateTimeNullableFilter<"Feedback"> | Date | string | null
@@ -790,6 +815,7 @@ export type FeedbackCreateWithoutUserInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -807,6 +833,7 @@ export type FeedbackUncheckedCreateWithoutUserInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -832,6 +859,7 @@ export type FeedbackCreateWithoutLastStatusChangedByInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -850,6 +878,7 @@ export type FeedbackUncheckedCreateWithoutLastStatusChangedByInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -907,6 +936,7 @@ export type FeedbackCreateManyTenantInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -922,6 +952,7 @@ export type FeedbackUpdateWithoutTenantInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -939,6 +970,7 @@ export type FeedbackUncheckedUpdateWithoutTenantInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -955,6 +987,7 @@ export type FeedbackUncheckedUpdateManyWithoutTenantInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -971,6 +1004,7 @@ export type FeedbackCreateManyUserInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -988,6 +1022,7 @@ export type FeedbackCreateManyLastStatusChangedByInput = {
   description: string
   priority?: $Enums.FeedbackPriority
   satisfaction?: number | null
+  idempotencyKey?: string | null
   status?: $Enums.FeedbackStatus
   sourcePage?: string | null
   lastStatusChangedAt?: Date | string | null
@@ -1002,6 +1037,7 @@ export type FeedbackUpdateWithoutUserInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1019,6 +1055,7 @@ export type FeedbackUncheckedUpdateWithoutUserInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1035,6 +1072,7 @@ export type FeedbackUncheckedUpdateManyWithoutUserInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1050,6 +1088,7 @@ export type FeedbackUpdateWithoutLastStatusChangedByInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1068,6 +1107,7 @@ export type FeedbackUncheckedUpdateWithoutLastStatusChangedByInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1084,6 +1124,7 @@ export type FeedbackUncheckedUpdateManyWithoutLastStatusChangedByInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.EnumFeedbackPriorityFieldUpdateOperationsInput | $Enums.FeedbackPriority
   satisfaction?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
   sourcePage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastStatusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1102,6 +1143,7 @@ export type FeedbackSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   description?: boolean
   priority?: boolean
   satisfaction?: boolean
+  idempotencyKey?: boolean
   status?: boolean
   sourcePage?: boolean
   lastStatusChangedAt?: boolean
@@ -1122,6 +1164,7 @@ export type FeedbackSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   description?: boolean
   priority?: boolean
   satisfaction?: boolean
+  idempotencyKey?: boolean
   status?: boolean
   sourcePage?: boolean
   lastStatusChangedAt?: boolean
@@ -1142,6 +1185,7 @@ export type FeedbackSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   description?: boolean
   priority?: boolean
   satisfaction?: boolean
+  idempotencyKey?: boolean
   status?: boolean
   sourcePage?: boolean
   lastStatusChangedAt?: boolean
@@ -1162,6 +1206,7 @@ export type FeedbackSelectScalar = {
   description?: boolean
   priority?: boolean
   satisfaction?: boolean
+  idempotencyKey?: boolean
   status?: boolean
   sourcePage?: boolean
   lastStatusChangedAt?: boolean
@@ -1170,7 +1215,7 @@ export type FeedbackSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "userId" | "category" | "title" | "description" | "priority" | "satisfaction" | "status" | "sourcePage" | "lastStatusChangedAt" | "lastStatusChangedById" | "createdAt" | "updatedAt", ExtArgs["result"]["feedback"]>
+export type FeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "userId" | "category" | "title" | "description" | "priority" | "satisfaction" | "idempotencyKey" | "status" | "sourcePage" | "lastStatusChangedAt" | "lastStatusChangedById" | "createdAt" | "updatedAt", ExtArgs["result"]["feedback"]>
 export type FeedbackInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.Feedback$tenantArgs<ExtArgs>
   user?: boolean | Prisma.Feedback$userArgs<ExtArgs>
@@ -1212,6 +1257,12 @@ export type $FeedbackPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      * Nota de satisfação opcional (1–5) dada junto com o envio.
      */
     satisfaction: number | null
+    /**
+     * Chave de idempotência do envio (PWA nov/2026): o outbox offline do
+     * Background Sync reenvia com Idempotency-Key — o espelho desta coluna
+     * garante que reenvios NÃO dupliquem o feedback.
+     */
+    idempotencyKey: string | null
     status: $Enums.FeedbackStatus
     /**
      * Página do painel de onde o feedback saiu (ex.: /painel/conversas) —
@@ -1660,6 +1711,7 @@ export interface FeedbackFieldRefs {
   readonly description: Prisma.FieldRef<"Feedback", 'String'>
   readonly priority: Prisma.FieldRef<"Feedback", 'FeedbackPriority'>
   readonly satisfaction: Prisma.FieldRef<"Feedback", 'Int'>
+  readonly idempotencyKey: Prisma.FieldRef<"Feedback", 'String'>
   readonly status: Prisma.FieldRef<"Feedback", 'FeedbackStatus'>
   readonly sourcePage: Prisma.FieldRef<"Feedback", 'String'>
   readonly lastStatusChangedAt: Prisma.FieldRef<"Feedback", 'DateTime'>

@@ -400,8 +400,8 @@ test('leads: aba Leads vazia — o seed não cria leads fictícios', async ({ pa
   await loginDemo(page);
 
   await page.goto('/painel/leads');
-  // Escopo no nav de filtro: o link da sidebar tem o mesmo nome "Leads"
-  // (strict mode quebraria sem o escopo).
+  // Escopo no nav de filtro: o link da sidebar tem o mesmo nome que a
+  // aba "Leads" (strict mode quebraria sem o escopo).
   await page
     .getByRole('navigation', { name: 'Filtrar por tipo de contato' })
     .getByRole('link', { name: 'Leads', exact: true })
@@ -410,7 +410,7 @@ test('leads: aba Leads vazia — o seed não cria leads fictícios', async ({ pa
 
   // Contagem honesta + estado vazio com a dica de captura real
   // (decisão: no painel só aparecem leads reais — spec §40).
-  await expect(page.getByText('0 contatos capturados pelo seu atendimento.')).toBeVisible();
+  await expect(page.getByText('0 contatos do seu atendimento')).toBeVisible();
   await expect(page.getByText('Nenhum contato encontrado')).toBeVisible();
   await expect(
     page.getByText('Contatos capturados pelo WhatsApp aparecem aqui automaticamente.'),

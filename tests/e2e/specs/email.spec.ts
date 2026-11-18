@@ -100,11 +100,11 @@ test('link de confirmação inválido mostra banner em /entrar', async ({ page }
 test('campanhas: página no painel e envio honesto por ambiente', async ({ page }) => {
   await loginDemo(page);
 
-  await page.getByRole('link', { name: 'Campanhas' }).click();
+  await page.getByRole('link', { name: 'Marketing Autônomo' }).click();
   await page.waitForURL('**/painel/campanhas');
-  // level 2: o header do painel também tem um <h1> "Campanhas" (título
-  // da página) — sem o level o strict mode pega 2 elementos.
-  await expect(page.getByRole('heading', { name: 'Campanhas', level: 2 })).toBeVisible();
+  // level 2: o header do painel também tem um <h1> "Marketing Autônomo"
+  // (título da página) — sem o level o strict mode pega 2 elementos.
+  await expect(page.getByRole('heading', { name: 'Marketing Autônomo', level: 2 })).toBeVisible();
 
   await page.getByLabel('Assunto').fill(`Campanha e2e ${runId}`);
   await page.getByLabel('Conteúdo').fill('Conteúdo da campanha de teste.');

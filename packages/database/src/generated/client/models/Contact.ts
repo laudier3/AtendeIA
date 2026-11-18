@@ -20,8 +20,18 @@ export type ContactModel = runtime.Types.Result.DefaultSelection<Prisma.$Contact
 
 export type AggregateContact = {
   _count: ContactCountAggregateOutputType | null
+  _avg: ContactAvgAggregateOutputType | null
+  _sum: ContactSumAggregateOutputType | null
   _min: ContactMinAggregateOutputType | null
   _max: ContactMaxAggregateOutputType | null
+}
+
+export type ContactAvgAggregateOutputType = {
+  conversionScore: number | null
+}
+
+export type ContactSumAggregateOutputType = {
+  conversionScore: number | null
 }
 
 export type ContactMinAggregateOutputType = {
@@ -35,6 +45,10 @@ export type ContactMinAggregateOutputType = {
   notes: string | null
   document: string | null
   birthDate: Date | null
+  commercialStage: $Enums.ContactStage | null
+  temperature: $Enums.CommercialTemperature | null
+  conversionScore: number | null
+  lastQualifiedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +64,10 @@ export type ContactMaxAggregateOutputType = {
   notes: string | null
   document: string | null
   birthDate: Date | null
+  commercialStage: $Enums.ContactStage | null
+  temperature: $Enums.CommercialTemperature | null
+  conversionScore: number | null
+  lastQualifiedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -67,11 +85,23 @@ export type ContactCountAggregateOutputType = {
   preferences: number
   document: number
   birthDate: number
+  commercialStage: number
+  temperature: number
+  conversionScore: number
+  lastQualifiedAt: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type ContactAvgAggregateInputType = {
+  conversionScore?: true
+}
+
+export type ContactSumAggregateInputType = {
+  conversionScore?: true
+}
 
 export type ContactMinAggregateInputType = {
   id?: true
@@ -84,6 +114,10 @@ export type ContactMinAggregateInputType = {
   notes?: true
   document?: true
   birthDate?: true
+  commercialStage?: true
+  temperature?: true
+  conversionScore?: true
+  lastQualifiedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -99,6 +133,10 @@ export type ContactMaxAggregateInputType = {
   notes?: true
   document?: true
   birthDate?: true
+  commercialStage?: true
+  temperature?: true
+  conversionScore?: true
+  lastQualifiedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -116,6 +154,10 @@ export type ContactCountAggregateInputType = {
   preferences?: true
   document?: true
   birthDate?: true
+  commercialStage?: true
+  temperature?: true
+  conversionScore?: true
+  lastQualifiedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -159,6 +201,18 @@ export type ContactAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ContactAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ContactSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ContactMinAggregateInputType
@@ -189,6 +243,8 @@ export type ContactGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: ContactCountAggregateInputType | true
+  _avg?: ContactAvgAggregateInputType
+  _sum?: ContactSumAggregateInputType
   _min?: ContactMinAggregateInputType
   _max?: ContactMaxAggregateInputType
 }
@@ -206,9 +262,15 @@ export type ContactGroupByOutputType = {
   preferences: runtime.JsonValue | null
   document: string | null
   birthDate: Date | null
+  commercialStage: $Enums.ContactStage
+  temperature: $Enums.CommercialTemperature | null
+  conversionScore: number | null
+  lastQualifiedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ContactCountAggregateOutputType | null
+  _avg: ContactAvgAggregateOutputType | null
+  _sum: ContactSumAggregateOutputType | null
   _min: ContactMinAggregateOutputType | null
   _max: ContactMaxAggregateOutputType | null
 }
@@ -244,6 +306,10 @@ export type ContactWhereInput = {
   preferences?: Prisma.JsonNullableFilter<"Contact">
   document?: Prisma.StringNullableFilter<"Contact"> | string | null
   birthDate?: Prisma.DateTimeNullableFilter<"Contact"> | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFilter<"Contact"> | $Enums.ContactStage
+  temperature?: Prisma.EnumCommercialTemperatureNullableFilter<"Contact"> | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.IntNullableFilter<"Contact"> | number | null
+  lastQualifiedAt?: Prisma.DateTimeNullableFilter<"Contact"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
@@ -254,6 +320,10 @@ export type ContactWhereInput = {
   evaluations?: Prisma.EvaluationListRelationFilter
   evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   campaignRecipients?: Prisma.CampaignRecipientListRelationFilter
+  segmentMemberships?: Prisma.AudienceSegmentContactListRelationFilter
+  qualifications?: Prisma.ContactQualificationListRelationFilter
+  stageEvents?: Prisma.ContactStageEventListRelationFilter
+  followUps?: Prisma.FollowUpListRelationFilter
 }
 
 export type ContactOrderByWithRelationInput = {
@@ -269,6 +339,10 @@ export type ContactOrderByWithRelationInput = {
   preferences?: Prisma.SortOrderInput | Prisma.SortOrder
   document?: Prisma.SortOrderInput | Prisma.SortOrder
   birthDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  commercialStage?: Prisma.SortOrder
+  temperature?: Prisma.SortOrderInput | Prisma.SortOrder
+  conversionScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastQualifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
@@ -279,6 +353,10 @@ export type ContactOrderByWithRelationInput = {
   evaluations?: Prisma.EvaluationOrderByRelationAggregateInput
   evaluationInvites?: Prisma.EvaluationInviteOrderByRelationAggregateInput
   campaignRecipients?: Prisma.CampaignRecipientOrderByRelationAggregateInput
+  segmentMemberships?: Prisma.AudienceSegmentContactOrderByRelationAggregateInput
+  qualifications?: Prisma.ContactQualificationOrderByRelationAggregateInput
+  stageEvents?: Prisma.ContactStageEventOrderByRelationAggregateInput
+  followUps?: Prisma.FollowUpOrderByRelationAggregateInput
 }
 
 export type ContactWhereUniqueInput = Prisma.AtLeast<{
@@ -298,6 +376,10 @@ export type ContactWhereUniqueInput = Prisma.AtLeast<{
   preferences?: Prisma.JsonNullableFilter<"Contact">
   document?: Prisma.StringNullableFilter<"Contact"> | string | null
   birthDate?: Prisma.DateTimeNullableFilter<"Contact"> | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFilter<"Contact"> | $Enums.ContactStage
+  temperature?: Prisma.EnumCommercialTemperatureNullableFilter<"Contact"> | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.IntNullableFilter<"Contact"> | number | null
+  lastQualifiedAt?: Prisma.DateTimeNullableFilter<"Contact"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
@@ -308,6 +390,10 @@ export type ContactWhereUniqueInput = Prisma.AtLeast<{
   evaluations?: Prisma.EvaluationListRelationFilter
   evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   campaignRecipients?: Prisma.CampaignRecipientListRelationFilter
+  segmentMemberships?: Prisma.AudienceSegmentContactListRelationFilter
+  qualifications?: Prisma.ContactQualificationListRelationFilter
+  stageEvents?: Prisma.ContactStageEventListRelationFilter
+  followUps?: Prisma.FollowUpListRelationFilter
 }, "id" | "tenantId_phone">
 
 export type ContactOrderByWithAggregationInput = {
@@ -323,11 +409,17 @@ export type ContactOrderByWithAggregationInput = {
   preferences?: Prisma.SortOrderInput | Prisma.SortOrder
   document?: Prisma.SortOrderInput | Prisma.SortOrder
   birthDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  commercialStage?: Prisma.SortOrder
+  temperature?: Prisma.SortOrderInput | Prisma.SortOrder
+  conversionScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastQualifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ContactCountOrderByAggregateInput
+  _avg?: Prisma.ContactAvgOrderByAggregateInput
   _max?: Prisma.ContactMaxOrderByAggregateInput
   _min?: Prisma.ContactMinOrderByAggregateInput
+  _sum?: Prisma.ContactSumOrderByAggregateInput
 }
 
 export type ContactScalarWhereWithAggregatesInput = {
@@ -346,6 +438,10 @@ export type ContactScalarWhereWithAggregatesInput = {
   preferences?: Prisma.JsonNullableWithAggregatesFilter<"Contact">
   document?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
   birthDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Contact"> | Date | string | null
+  commercialStage?: Prisma.EnumContactStageWithAggregatesFilter<"Contact"> | $Enums.ContactStage
+  temperature?: Prisma.EnumCommercialTemperatureNullableWithAggregatesFilter<"Contact"> | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.IntNullableWithAggregatesFilter<"Contact"> | number | null
+  lastQualifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Contact"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Contact"> | Date | string
 }
@@ -362,6 +458,10 @@ export type ContactCreateInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
@@ -372,6 +472,10 @@ export type ContactCreateInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateInput = {
@@ -387,6 +491,10 @@ export type ContactUncheckedCreateInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
@@ -396,6 +504,10 @@ export type ContactUncheckedCreateInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactUpdateInput = {
@@ -410,6 +522,10 @@ export type ContactUpdateInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
@@ -420,6 +536,10 @@ export type ContactUpdateInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateInput = {
@@ -435,6 +555,10 @@ export type ContactUncheckedUpdateInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
@@ -444,6 +568,10 @@ export type ContactUncheckedUpdateInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateManyInput = {
@@ -459,6 +587,10 @@ export type ContactCreateManyInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -475,6 +607,10 @@ export type ContactUpdateManyMutationInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -492,6 +628,10 @@ export type ContactUncheckedUpdateManyInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -524,8 +664,16 @@ export type ContactCountOrderByAggregateInput = {
   preferences?: Prisma.SortOrder
   document?: Prisma.SortOrder
   birthDate?: Prisma.SortOrder
+  commercialStage?: Prisma.SortOrder
+  temperature?: Prisma.SortOrder
+  conversionScore?: Prisma.SortOrder
+  lastQualifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ContactAvgOrderByAggregateInput = {
+  conversionScore?: Prisma.SortOrder
 }
 
 export type ContactMaxOrderByAggregateInput = {
@@ -539,6 +687,10 @@ export type ContactMaxOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   document?: Prisma.SortOrder
   birthDate?: Prisma.SortOrder
+  commercialStage?: Prisma.SortOrder
+  temperature?: Prisma.SortOrder
+  conversionScore?: Prisma.SortOrder
+  lastQualifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -554,8 +706,16 @@ export type ContactMinOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   document?: Prisma.SortOrder
   birthDate?: Prisma.SortOrder
+  commercialStage?: Prisma.SortOrder
+  temperature?: Prisma.SortOrder
+  conversionScore?: Prisma.SortOrder
+  lastQualifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ContactSumOrderByAggregateInput = {
+  conversionScore?: Prisma.SortOrder
 }
 
 export type ContactScalarRelationFilter = {
@@ -616,6 +776,22 @@ export type EnumContactTypeFieldUpdateOperationsInput = {
 
 export type EnumContactSourceFieldUpdateOperationsInput = {
   set?: $Enums.ContactSource
+}
+
+export type EnumContactStageFieldUpdateOperationsInput = {
+  set?: $Enums.ContactStage
+}
+
+export type NullableEnumCommercialTemperatureFieldUpdateOperationsInput = {
+  set?: $Enums.CommercialTemperature | null
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type ContactCreateNestedOneWithoutConversationsInput = {
@@ -728,6 +904,62 @@ export type ContactUpdateOneWithoutCampaignRecipientsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutCampaignRecipientsInput, Prisma.ContactUpdateWithoutCampaignRecipientsInput>, Prisma.ContactUncheckedUpdateWithoutCampaignRecipientsInput>
 }
 
+export type ContactCreateNestedOneWithoutQualificationsInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutQualificationsInput, Prisma.ContactUncheckedCreateWithoutQualificationsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutQualificationsInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneRequiredWithoutQualificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutQualificationsInput, Prisma.ContactUncheckedCreateWithoutQualificationsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutQualificationsInput
+  upsert?: Prisma.ContactUpsertWithoutQualificationsInput
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutQualificationsInput, Prisma.ContactUpdateWithoutQualificationsInput>, Prisma.ContactUncheckedUpdateWithoutQualificationsInput>
+}
+
+export type ContactCreateNestedOneWithoutStageEventsInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutStageEventsInput, Prisma.ContactUncheckedCreateWithoutStageEventsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutStageEventsInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneRequiredWithoutStageEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutStageEventsInput, Prisma.ContactUncheckedCreateWithoutStageEventsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutStageEventsInput
+  upsert?: Prisma.ContactUpsertWithoutStageEventsInput
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutStageEventsInput, Prisma.ContactUpdateWithoutStageEventsInput>, Prisma.ContactUncheckedUpdateWithoutStageEventsInput>
+}
+
+export type ContactCreateNestedOneWithoutFollowUpsInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutFollowUpsInput, Prisma.ContactUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutFollowUpsInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneRequiredWithoutFollowUpsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutFollowUpsInput, Prisma.ContactUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutFollowUpsInput
+  upsert?: Prisma.ContactUpsertWithoutFollowUpsInput
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutFollowUpsInput, Prisma.ContactUpdateWithoutFollowUpsInput>, Prisma.ContactUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type ContactCreateNestedOneWithoutSegmentMembershipsInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutSegmentMembershipsInput, Prisma.ContactUncheckedCreateWithoutSegmentMembershipsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutSegmentMembershipsInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneRequiredWithoutSegmentMembershipsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutSegmentMembershipsInput, Prisma.ContactUncheckedCreateWithoutSegmentMembershipsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutSegmentMembershipsInput
+  upsert?: Prisma.ContactUpsertWithoutSegmentMembershipsInput
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutSegmentMembershipsInput, Prisma.ContactUpdateWithoutSegmentMembershipsInput>, Prisma.ContactUncheckedUpdateWithoutSegmentMembershipsInput>
+}
+
 export type ContactCreateWithoutTenantInput = {
   id?: string
   name: string
@@ -740,6 +972,10 @@ export type ContactCreateWithoutTenantInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
@@ -749,6 +985,10 @@ export type ContactCreateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutTenantInput = {
@@ -763,6 +1003,10 @@ export type ContactUncheckedCreateWithoutTenantInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
@@ -772,6 +1016,10 @@ export type ContactUncheckedCreateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutTenantInput = {
@@ -816,6 +1064,10 @@ export type ContactScalarWhereInput = {
   preferences?: Prisma.JsonNullableFilter<"Contact">
   document?: Prisma.StringNullableFilter<"Contact"> | string | null
   birthDate?: Prisma.DateTimeNullableFilter<"Contact"> | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFilter<"Contact"> | $Enums.ContactStage
+  temperature?: Prisma.EnumCommercialTemperatureNullableFilter<"Contact"> | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.IntNullableFilter<"Contact"> | number | null
+  lastQualifiedAt?: Prisma.DateTimeNullableFilter<"Contact"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
 }
@@ -832,6 +1084,10 @@ export type ContactCreateWithoutConversationsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
@@ -841,6 +1097,10 @@ export type ContactCreateWithoutConversationsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutConversationsInput = {
@@ -856,6 +1116,10 @@ export type ContactUncheckedCreateWithoutConversationsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
@@ -864,6 +1128,10 @@ export type ContactUncheckedCreateWithoutConversationsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutConversationsInput = {
@@ -894,6 +1162,10 @@ export type ContactUpdateWithoutConversationsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
@@ -903,6 +1175,10 @@ export type ContactUpdateWithoutConversationsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutConversationsInput = {
@@ -918,6 +1194,10 @@ export type ContactUncheckedUpdateWithoutConversationsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
@@ -926,6 +1206,10 @@ export type ContactUncheckedUpdateWithoutConversationsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateWithoutPaymentsInput = {
@@ -940,6 +1224,10 @@ export type ContactCreateWithoutPaymentsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
@@ -949,6 +1237,10 @@ export type ContactCreateWithoutPaymentsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutPaymentsInput = {
@@ -964,6 +1256,10 @@ export type ContactUncheckedCreateWithoutPaymentsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
@@ -972,6 +1268,10 @@ export type ContactUncheckedCreateWithoutPaymentsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutPaymentsInput = {
@@ -1002,6 +1302,10 @@ export type ContactUpdateWithoutPaymentsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
@@ -1011,6 +1315,10 @@ export type ContactUpdateWithoutPaymentsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutPaymentsInput = {
@@ -1026,6 +1334,10 @@ export type ContactUncheckedUpdateWithoutPaymentsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
@@ -1034,6 +1346,10 @@ export type ContactUncheckedUpdateWithoutPaymentsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateWithoutEvaluationsInput = {
@@ -1048,6 +1364,10 @@ export type ContactCreateWithoutEvaluationsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
@@ -1057,6 +1377,10 @@ export type ContactCreateWithoutEvaluationsInput = {
   preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutEvaluationsInput = {
@@ -1072,6 +1396,10 @@ export type ContactUncheckedCreateWithoutEvaluationsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
@@ -1080,6 +1408,10 @@ export type ContactUncheckedCreateWithoutEvaluationsInput = {
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutEvaluationsInput = {
@@ -1110,6 +1442,10 @@ export type ContactUpdateWithoutEvaluationsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
@@ -1119,6 +1455,10 @@ export type ContactUpdateWithoutEvaluationsInput = {
   preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutEvaluationsInput = {
@@ -1134,6 +1474,10 @@ export type ContactUncheckedUpdateWithoutEvaluationsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
@@ -1142,6 +1486,10 @@ export type ContactUncheckedUpdateWithoutEvaluationsInput = {
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateWithoutEvaluationInvitesInput = {
@@ -1156,6 +1504,10 @@ export type ContactCreateWithoutEvaluationInvitesInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
@@ -1165,6 +1517,10 @@ export type ContactCreateWithoutEvaluationInvitesInput = {
   preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutEvaluationInvitesInput = {
@@ -1180,6 +1536,10 @@ export type ContactUncheckedCreateWithoutEvaluationInvitesInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
@@ -1188,6 +1548,10 @@ export type ContactUncheckedCreateWithoutEvaluationInvitesInput = {
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutEvaluationInvitesInput = {
@@ -1218,6 +1582,10 @@ export type ContactUpdateWithoutEvaluationInvitesInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
@@ -1227,6 +1595,10 @@ export type ContactUpdateWithoutEvaluationInvitesInput = {
   preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutEvaluationInvitesInput = {
@@ -1242,6 +1614,10 @@ export type ContactUncheckedUpdateWithoutEvaluationInvitesInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
@@ -1250,6 +1626,10 @@ export type ContactUncheckedUpdateWithoutEvaluationInvitesInput = {
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateWithoutAppointmentsInput = {
@@ -1264,6 +1644,10 @@ export type ContactCreateWithoutAppointmentsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
@@ -1273,6 +1657,10 @@ export type ContactCreateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutAppointmentsInput = {
@@ -1288,6 +1676,10 @@ export type ContactUncheckedCreateWithoutAppointmentsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
@@ -1296,6 +1688,10 @@ export type ContactUncheckedCreateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutAppointmentsInput = {
@@ -1326,6 +1722,10 @@ export type ContactUpdateWithoutAppointmentsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
@@ -1335,6 +1735,10 @@ export type ContactUpdateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutAppointmentsInput = {
@@ -1350,6 +1754,10 @@ export type ContactUncheckedUpdateWithoutAppointmentsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
@@ -1358,6 +1766,10 @@ export type ContactUncheckedUpdateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateWithoutPreChartsInput = {
@@ -1372,6 +1784,10 @@ export type ContactCreateWithoutPreChartsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
@@ -1381,6 +1797,10 @@ export type ContactCreateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutPreChartsInput = {
@@ -1396,6 +1816,10 @@ export type ContactUncheckedCreateWithoutPreChartsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
@@ -1404,6 +1828,10 @@ export type ContactUncheckedCreateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutPreChartsInput = {
@@ -1434,6 +1862,10 @@ export type ContactUpdateWithoutPreChartsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
@@ -1443,6 +1875,10 @@ export type ContactUpdateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutPreChartsInput = {
@@ -1458,6 +1894,10 @@ export type ContactUncheckedUpdateWithoutPreChartsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
@@ -1466,6 +1906,10 @@ export type ContactUncheckedUpdateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateWithoutCampaignRecipientsInput = {
@@ -1480,6 +1924,10 @@ export type ContactCreateWithoutCampaignRecipientsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
@@ -1489,6 +1937,10 @@ export type ContactCreateWithoutCampaignRecipientsInput = {
   preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
 }
 
 export type ContactUncheckedCreateWithoutCampaignRecipientsInput = {
@@ -1504,6 +1956,10 @@ export type ContactUncheckedCreateWithoutCampaignRecipientsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
@@ -1512,6 +1968,10 @@ export type ContactUncheckedCreateWithoutCampaignRecipientsInput = {
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
 }
 
 export type ContactCreateOrConnectWithoutCampaignRecipientsInput = {
@@ -1542,6 +2002,10 @@ export type ContactUpdateWithoutCampaignRecipientsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
@@ -1551,6 +2015,10 @@ export type ContactUpdateWithoutCampaignRecipientsInput = {
   preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutCampaignRecipientsInput = {
@@ -1566,6 +2034,10 @@ export type ContactUncheckedUpdateWithoutCampaignRecipientsInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
@@ -1574,6 +2046,570 @@ export type ContactUncheckedUpdateWithoutCampaignRecipientsInput = {
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
+}
+
+export type ContactCreateWithoutQualificationsInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutQualificationsInput = {
+  id?: string
+  tenantId: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutQualificationsInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutQualificationsInput, Prisma.ContactUncheckedCreateWithoutQualificationsInput>
+}
+
+export type ContactUpsertWithoutQualificationsInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutQualificationsInput, Prisma.ContactUncheckedUpdateWithoutQualificationsInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutQualificationsInput, Prisma.ContactUncheckedCreateWithoutQualificationsInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutQualificationsInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutQualificationsInput, Prisma.ContactUncheckedUpdateWithoutQualificationsInput>
+}
+
+export type ContactUpdateWithoutQualificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutQualificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
+}
+
+export type ContactCreateWithoutStageEventsInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutStageEventsInput = {
+  id?: string
+  tenantId: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutStageEventsInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutStageEventsInput, Prisma.ContactUncheckedCreateWithoutStageEventsInput>
+}
+
+export type ContactUpsertWithoutStageEventsInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutStageEventsInput, Prisma.ContactUncheckedUpdateWithoutStageEventsInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutStageEventsInput, Prisma.ContactUncheckedCreateWithoutStageEventsInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutStageEventsInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutStageEventsInput, Prisma.ContactUncheckedUpdateWithoutStageEventsInput>
+}
+
+export type ContactUpdateWithoutStageEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutStageEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
+}
+
+export type ContactCreateWithoutFollowUpsInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutFollowUpsInput = {
+  id?: string
+  tenantId: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutFollowUpsInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutFollowUpsInput, Prisma.ContactUncheckedCreateWithoutFollowUpsInput>
+}
+
+export type ContactUpsertWithoutFollowUpsInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutFollowUpsInput, Prisma.ContactUncheckedUpdateWithoutFollowUpsInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutFollowUpsInput, Prisma.ContactUncheckedCreateWithoutFollowUpsInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutFollowUpsInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutFollowUpsInput, Prisma.ContactUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type ContactUpdateWithoutFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+}
+
+export type ContactCreateWithoutSegmentMembershipsInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutSegmentMembershipsInput = {
+  id?: string
+  tenantId: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutSegmentMembershipsInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutSegmentMembershipsInput, Prisma.ContactUncheckedCreateWithoutSegmentMembershipsInput>
+}
+
+export type ContactUpsertWithoutSegmentMembershipsInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutSegmentMembershipsInput, Prisma.ContactUncheckedUpdateWithoutSegmentMembershipsInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutSegmentMembershipsInput, Prisma.ContactUncheckedCreateWithoutSegmentMembershipsInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutSegmentMembershipsInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutSegmentMembershipsInput, Prisma.ContactUncheckedUpdateWithoutSegmentMembershipsInput>
+}
+
+export type ContactUpdateWithoutSegmentMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutSegmentMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateManyTenantInput = {
@@ -1588,6 +2624,10 @@ export type ContactCreateManyTenantInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: string | null
   birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1604,6 +2644,10 @@ export type ContactUpdateWithoutTenantInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
@@ -1613,6 +2657,10 @@ export type ContactUpdateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutTenantInput = {
@@ -1627,6 +2675,10 @@ export type ContactUncheckedUpdateWithoutTenantInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
@@ -1636,6 +2688,10 @@ export type ContactUncheckedUpdateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactUncheckedUpdateManyWithoutTenantInput = {
@@ -1650,6 +2706,10 @@ export type ContactUncheckedUpdateManyWithoutTenantInput = {
   preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1667,6 +2727,10 @@ export type ContactCountOutputType = {
   evaluations: number
   evaluationInvites: number
   campaignRecipients: number
+  segmentMemberships: number
+  qualifications: number
+  stageEvents: number
+  followUps: number
 }
 
 export type ContactCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1677,6 +2741,10 @@ export type ContactCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   evaluations?: boolean | ContactCountOutputTypeCountEvaluationsArgs
   evaluationInvites?: boolean | ContactCountOutputTypeCountEvaluationInvitesArgs
   campaignRecipients?: boolean | ContactCountOutputTypeCountCampaignRecipientsArgs
+  segmentMemberships?: boolean | ContactCountOutputTypeCountSegmentMembershipsArgs
+  qualifications?: boolean | ContactCountOutputTypeCountQualificationsArgs
+  stageEvents?: boolean | ContactCountOutputTypeCountStageEventsArgs
+  followUps?: boolean | ContactCountOutputTypeCountFollowUpsArgs
 }
 
 /**
@@ -1738,6 +2806,34 @@ export type ContactCountOutputTypeCountCampaignRecipientsArgs<ExtArgs extends ru
   where?: Prisma.CampaignRecipientWhereInput
 }
 
+/**
+ * ContactCountOutputType without action
+ */
+export type ContactCountOutputTypeCountSegmentMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AudienceSegmentContactWhereInput
+}
+
+/**
+ * ContactCountOutputType without action
+ */
+export type ContactCountOutputTypeCountQualificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContactQualificationWhereInput
+}
+
+/**
+ * ContactCountOutputType without action
+ */
+export type ContactCountOutputTypeCountStageEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContactStageEventWhereInput
+}
+
+/**
+ * ContactCountOutputType without action
+ */
+export type ContactCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FollowUpWhereInput
+}
+
 
 export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1752,6 +2848,10 @@ export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   preferences?: boolean
   document?: boolean
   birthDate?: boolean
+  commercialStage?: boolean
+  temperature?: boolean
+  conversionScore?: boolean
+  lastQualifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -1762,6 +2862,10 @@ export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   evaluations?: boolean | Prisma.Contact$evaluationsArgs<ExtArgs>
   evaluationInvites?: boolean | Prisma.Contact$evaluationInvitesArgs<ExtArgs>
   campaignRecipients?: boolean | Prisma.Contact$campaignRecipientsArgs<ExtArgs>
+  segmentMemberships?: boolean | Prisma.Contact$segmentMembershipsArgs<ExtArgs>
+  qualifications?: boolean | Prisma.Contact$qualificationsArgs<ExtArgs>
+  stageEvents?: boolean | Prisma.Contact$stageEventsArgs<ExtArgs>
+  followUps?: boolean | Prisma.Contact$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.ContactCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contact"]>
 
@@ -1778,6 +2882,10 @@ export type ContactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   preferences?: boolean
   document?: boolean
   birthDate?: boolean
+  commercialStage?: boolean
+  temperature?: boolean
+  conversionScore?: boolean
+  lastQualifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -1796,6 +2904,10 @@ export type ContactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   preferences?: boolean
   document?: boolean
   birthDate?: boolean
+  commercialStage?: boolean
+  temperature?: boolean
+  conversionScore?: boolean
+  lastQualifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -1814,11 +2926,15 @@ export type ContactSelectScalar = {
   preferences?: boolean
   document?: boolean
   birthDate?: boolean
+  commercialStage?: boolean
+  temperature?: boolean
+  conversionScore?: boolean
+  lastQualifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "phone" | "email" | "type" | "source" | "notes" | "profile" | "preferences" | "document" | "birthDate" | "createdAt" | "updatedAt", ExtArgs["result"]["contact"]>
+export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "phone" | "email" | "type" | "source" | "notes" | "profile" | "preferences" | "document" | "birthDate" | "commercialStage" | "temperature" | "conversionScore" | "lastQualifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["contact"]>
 export type ContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.Contact$conversationsArgs<ExtArgs>
@@ -1828,6 +2944,10 @@ export type ContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   evaluations?: boolean | Prisma.Contact$evaluationsArgs<ExtArgs>
   evaluationInvites?: boolean | Prisma.Contact$evaluationInvitesArgs<ExtArgs>
   campaignRecipients?: boolean | Prisma.Contact$campaignRecipientsArgs<ExtArgs>
+  segmentMemberships?: boolean | Prisma.Contact$segmentMembershipsArgs<ExtArgs>
+  qualifications?: boolean | Prisma.Contact$qualificationsArgs<ExtArgs>
+  stageEvents?: boolean | Prisma.Contact$stageEventsArgs<ExtArgs>
+  followUps?: boolean | Prisma.Contact$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.ContactCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ContactIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1848,6 +2968,10 @@ export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     evaluations: Prisma.$EvaluationPayload<ExtArgs>[]
     evaluationInvites: Prisma.$EvaluationInvitePayload<ExtArgs>[]
     campaignRecipients: Prisma.$CampaignRecipientPayload<ExtArgs>[]
+    segmentMemberships: Prisma.$AudienceSegmentContactPayload<ExtArgs>[]
+    qualifications: Prisma.$ContactQualificationPayload<ExtArgs>[]
+    stageEvents: Prisma.$ContactStageEventPayload<ExtArgs>[]
+    followUps: Prisma.$FollowUpPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1885,6 +3009,15 @@ export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * Data de nascimento do cliente (pré-prontuário).
      */
     birthDate: Date | null
+    /**
+     * Snapshot comercial (Fase Inteligência Comercial, nov/2026):
+     * denormalizado da última qualificação/transição para listas baratas —
+     * a fonte de verdade são ContactQualification/ContactStageEvent.
+     */
+    commercialStage: $Enums.ContactStage
+    temperature: $Enums.CommercialTemperature | null
+    conversionScore: number | null
+    lastQualifiedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["contact"]>
@@ -2289,6 +3422,10 @@ export interface Prisma__ContactClient<T, Null = never, ExtArgs extends runtime.
   evaluations<T extends Prisma.Contact$evaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$evaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   evaluationInvites<T extends Prisma.Contact$evaluationInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$evaluationInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaignRecipients<T extends Prisma.Contact$campaignRecipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$campaignRecipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  segmentMemberships<T extends Prisma.Contact$segmentMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$segmentMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AudienceSegmentContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  qualifications<T extends Prisma.Contact$qualificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$qualificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactQualificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stageEvents<T extends Prisma.Contact$stageEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$stageEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactStageEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followUps<T extends Prisma.Contact$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2330,6 +3467,10 @@ export interface ContactFieldRefs {
   readonly preferences: Prisma.FieldRef<"Contact", 'Json'>
   readonly document: Prisma.FieldRef<"Contact", 'String'>
   readonly birthDate: Prisma.FieldRef<"Contact", 'DateTime'>
+  readonly commercialStage: Prisma.FieldRef<"Contact", 'ContactStage'>
+  readonly temperature: Prisma.FieldRef<"Contact", 'CommercialTemperature'>
+  readonly conversionScore: Prisma.FieldRef<"Contact", 'Int'>
+  readonly lastQualifiedAt: Prisma.FieldRef<"Contact", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Contact", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Contact", 'DateTime'>
 }
@@ -2898,6 +4039,102 @@ export type Contact$campaignRecipientsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.CampaignRecipientScalarFieldEnum | Prisma.CampaignRecipientScalarFieldEnum[]
+}
+
+/**
+ * Contact.segmentMemberships
+ */
+export type Contact$segmentMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AudienceSegmentContact
+   */
+  select?: Prisma.AudienceSegmentContactSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AudienceSegmentContact
+   */
+  omit?: Prisma.AudienceSegmentContactOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AudienceSegmentContactInclude<ExtArgs> | null
+  where?: Prisma.AudienceSegmentContactWhereInput
+  orderBy?: Prisma.AudienceSegmentContactOrderByWithRelationInput | Prisma.AudienceSegmentContactOrderByWithRelationInput[]
+  cursor?: Prisma.AudienceSegmentContactWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AudienceSegmentContactScalarFieldEnum | Prisma.AudienceSegmentContactScalarFieldEnum[]
+}
+
+/**
+ * Contact.qualifications
+ */
+export type Contact$qualificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContactQualification
+   */
+  select?: Prisma.ContactQualificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContactQualification
+   */
+  omit?: Prisma.ContactQualificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactQualificationInclude<ExtArgs> | null
+  where?: Prisma.ContactQualificationWhereInput
+  orderBy?: Prisma.ContactQualificationOrderByWithRelationInput | Prisma.ContactQualificationOrderByWithRelationInput[]
+  cursor?: Prisma.ContactQualificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContactQualificationScalarFieldEnum | Prisma.ContactQualificationScalarFieldEnum[]
+}
+
+/**
+ * Contact.stageEvents
+ */
+export type Contact$stageEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContactStageEvent
+   */
+  select?: Prisma.ContactStageEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContactStageEvent
+   */
+  omit?: Prisma.ContactStageEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactStageEventInclude<ExtArgs> | null
+  where?: Prisma.ContactStageEventWhereInput
+  orderBy?: Prisma.ContactStageEventOrderByWithRelationInput | Prisma.ContactStageEventOrderByWithRelationInput[]
+  cursor?: Prisma.ContactStageEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContactStageEventScalarFieldEnum | Prisma.ContactStageEventScalarFieldEnum[]
+}
+
+/**
+ * Contact.followUps
+ */
+export type Contact$followUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FollowUp
+   */
+  select?: Prisma.FollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FollowUp
+   */
+  omit?: Prisma.FollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowUpInclude<ExtArgs> | null
+  where?: Prisma.FollowUpWhereInput
+  orderBy?: Prisma.FollowUpOrderByWithRelationInput | Prisma.FollowUpOrderByWithRelationInput[]
+  cursor?: Prisma.FollowUpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FollowUpScalarFieldEnum | Prisma.FollowUpScalarFieldEnum[]
 }
 
 /**

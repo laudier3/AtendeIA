@@ -18,6 +18,13 @@ import type { Page } from '@playwright/test';
  * avaliação é coberto pelo rating.spec (que usa seedCookieConsentOnly —
  * sem a chave de supressão).
  *
+ * E marca o reload de troca do SERVICE WORKER como já feito
+ * (smartatende.sw-reloaded): em produção o SW (PWA) assume na primeira
+ * carga e o bootstrap recarrega a página UMA vez — o reload apagaria o
+ * formulário de login recém-preenchido e todos os specs que logam
+ * falhariam com "Email inválido". O fluxo REAL da troca de SW é coberto
+ * pelo pwa.spec.
+ *
  * addInitScript roda em TODA navegação do page: uma chamada antes do
  * primeiro goto basta para o resto do teste. O caminho do modal em si é
  * coberto pelo theme.spec, que clica no botão real.
@@ -27,13 +34,18 @@ export async function acceptCookieConsent(page: Page): Promise<void> {
   await page.addInitScript(() => {
     localStorage.setItem('smartatende.tour.done', '1');
     localStorage.setItem('smartatende.rating.suppress', '1');
+    sessionStorage.setItem('smartatende.sw-reloaded', '1');
   });
 }
 
-/** Semeia SÓ o consentimento — deixa o tour de onboarding aparecer. */
+/** Semeia SÓ o consentimento — deixa o tour de onboarding aparecer.
+ * Inclui o marcador do reload do SERVICE WORKER (mesma razão do
+ * acceptCookieConsent): o reload apagaria o formulário de login — ele
+ * NÃO suprime tour/avaliação. */
 export async function seedCookieConsentOnly(page: Page): Promise<void> {
   await page.addInitScript(() => {
     localStorage.setItem('smartatende-consent', 'all');
     document.cookie = 'smartatende_consent=all; max-age=31536000; path=/; samesite=lax';
+    sessionStorage.setItem('smartatende.sw-reloaded', '1');
   });
 }

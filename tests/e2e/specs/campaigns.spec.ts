@@ -145,7 +145,7 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
   await loginDemo(page);
 
   // ── Biblioteca de sites (aba Sites de Leads) — fixture ecommerce ──
-  await page.getByRole('link', { name: 'Leads' }).click();
+  await page.getByRole('link', { name: 'Inteligência Comercial' }).click();
   await page.waitForURL('**/painel/leads');
   await waitForOverlay(page);
   await page.getByRole('link', { name: 'Sites', exact: true }).click();
@@ -242,7 +242,7 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
   await page.getByRole('link', { name: 'Voltar' }).click();
   await page.waitForURL('**/painel/campanhas');
   await waitForOverlay(page);
-  await page.getByRole('link', { name: 'Leads' }).click();
+  await page.getByRole('link', { name: 'Inteligência Comercial' }).click();
   await page.waitForURL('**/painel/leads');
   await selectContactsAndOpenCampaign(page);
 
@@ -289,7 +289,7 @@ test('biblioteca de sites + campanha agendada + relatório + cancelamento', asyn
   await expect(history(page).getByText('Cancelada', { exact: true })).toHaveCount(2);
 
   // ── Campanha C: troca o link no seletor e edita a agendada ──
-  await page.getByRole('link', { name: 'Leads' }).click();
+  await page.getByRole('link', { name: 'Inteligência Comercial' }).click();
   await page.waitForURL('**/painel/leads');
   await selectContactsAndOpenCampaign(page);
 
@@ -365,7 +365,7 @@ test('prévia automática de link na mensagem (OG da fixture, sem sair do form)'
   test.setTimeout(120_000);
   await loginDemo(page);
 
-  await page.getByRole('link', { name: 'Leads' }).click();
+  await page.getByRole('link', { name: 'Inteligência Comercial' }).click();
   await page.waitForURL('**/painel/leads');
   await waitForOverlay(page);
   await addContact(page, contactA);

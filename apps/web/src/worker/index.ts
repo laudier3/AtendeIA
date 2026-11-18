@@ -3,9 +3,14 @@ import { Queue, Worker } from 'bullmq';
 import { createRedisConnection } from '../lib/redis';
 import { createCampaignProcessor } from './campaign-processor';
 import { createCampaignSweepProcessor } from './campaign-sweep-processor';
+import { createCommercialProcessor } from './commercial-processor';
+import { createCommercialSweepProcessor } from './commercial-sweep-processor';
 import { createEmailProcessor } from './email-processor';
 import { createEvaluationProcessor } from './evaluation-processor';
+import { createFollowUpProcessor, failFollowUpJob } from './follow-up-processor';
 import { createHealthPingProcessor } from './health-ping';
+import { createMarketingProcessor } from './marketing-processor';
+import { createMarketingSweepProcessor } from './marketing-sweep-processor';
 import { createPreChartProcessor, notifyPreChartFailure } from './prechart-processor';
 import { createWhatsAppReplyProcessor } from './whatsapp-processor';
 
@@ -169,6 +174,107 @@ preChartWorker.on('failed', (job, err) => {
   if (job) void notifyPreChartFailure(job);
 });
 
+const commercialQueue = new Queue(QUEUES.commercial, { connection });
+const commercialWorker = new Worker(QUEUES.commercial, createCommercialProcessor(), {
+  connection,
+  concurrency: 2,
+});
+
+commercialWorker.on('completed', (job, rawResult) => {
+  const result = rawResult as { rules: number; ai: number };
+  console.log(
+    `[commercial-worker] qualificação ${job.data.tenantId} → ${result.rules} regra(s), ${result.ai} IA`,
+  );
+});
+
+commercialWorker.on('failed', (job, err) => {
+  console.error(
+    `[commercial-worker] qualificação ${job?.data.tenantId ?? '?'} falhou (tentativa ${job?.attemptsMade ?? '?'}):`,
+    err,
+  );
+});
+
+const commercialSweepQueue = new Queue(QUEUES.commercialSweep, { connection });
+const commercialSweepWorker = new Worker(QUEUES.commercialSweep, createCommercialSweepProcessor(), {
+  connection,
+  concurrency: 1,
+});
+
+commercialSweepWorker.on('completed', (job, rawResult) => {
+  const result = rawResult as {
+    replies: number;
+    proposals: number;
+    qualifyJobs: number;
+  };
+  console.log(
+    `[commercial-sweep] varredura #${job.id ?? '?'} → ${result.replies} resposta(s), ${result.proposals} proposta(s), ${result.qualifyJobs} qualificação(ões) enfileirada(s)`,
+  );
+});
+
+commercialSweepWorker.on('failed', (job, err) => {
+  console.error(`[commercial-sweep] varredura #${job?.id ?? '?'} falhou:`, err);
+});
+
+const followUpQueue = new Queue(QUEUES.followUps, { connection });
+const followUpWorker = new Worker(QUEUES.followUps, createFollowUpProcessor(), {
+  connection,
+  concurrency: 2,
+});
+
+followUpWorker.on('completed', (job, rawResult) => {
+  const result = rawResult as { sent?: boolean; reason?: string };
+  console.log(
+    `[followup-worker] acompanhamento ${job.data.followUpId} → ${result.sent ? 'enviado' : `aguardando (${result.reason ?? ''})`}`,
+  );
+});
+
+// Tentativas esgotadas = falha de infra real (gate de negócio nunca chega
+// aqui): o follow-up vira FAILED FALHA_INTERNA — honesto e retryável.
+followUpWorker.on('failed', (job, err) => {
+  console.error(
+    `[followup-worker] acompanhamento ${job?.data.followUpId ?? '?'} falhou (tentativa ${job?.attemptsMade ?? '?'}):`,
+    err,
+  );
+  if (job) void failFollowUpJob(job.data.followUpId);
+});
+
+const marketingQueue = new Queue(QUEUES.marketing, { connection });
+const marketingWorker = new Worker(QUEUES.marketing, createMarketingProcessor(), {
+  connection,
+  concurrency: 1,
+});
+
+marketingWorker.on('completed', (job, rawResult) => {
+  const result = rawResult as { planned: boolean; campaignCount: number };
+  console.log(
+    `[marketing-worker] plano ${job.data.tenantId} → ${result.planned ? `${result.campaignCount} campanha(s) proposta(s)` : 'sem plano'}`,
+  );
+});
+
+marketingWorker.on('failed', (job, err) => {
+  console.error(
+    `[marketing-worker] plano ${job?.data.tenantId ?? '?'} falhou (tentativa ${job?.attemptsMade ?? '?'}):`,
+    err,
+  );
+});
+
+const marketingSweepQueue = new Queue(QUEUES.marketingSweep, { connection });
+const marketingSweepWorker = new Worker(QUEUES.marketingSweep, createMarketingSweepProcessor(), {
+  connection,
+  concurrency: 1,
+});
+
+marketingSweepWorker.on('completed', (job, rawResult) => {
+  const result = rawResult as { enqueued: number };
+  console.log(
+    `[marketing-sweep] varredura #${job.id ?? '?'} → ${result.enqueued} planejador(es) enfileirado(s)`,
+  );
+});
+
+marketingSweepWorker.on('failed', (job, err) => {
+  console.error(`[marketing-sweep] varredura #${job?.id ?? '?'} falhou:`, err);
+});
+
 async function start(): Promise<void> {
   // Registro idempotente: mesmo jobId + repeat não duplica entre restarts.
   await healthQueue.add(
@@ -191,6 +297,26 @@ async function start(): Promise<void> {
       removeOnFail: 100,
     },
   );
+  await commercialSweepQueue.add(
+    'sweep',
+    {},
+    {
+      jobId: 'commercial-sweep-recurring',
+      repeat: { every: 15 * 60_000 },
+      removeOnComplete: 100,
+      removeOnFail: 100,
+    },
+  );
+  await marketingSweepQueue.add(
+    'sweep',
+    {},
+    {
+      jobId: 'marketing-sweep-recurring',
+      repeat: { every: 30 * 60_000 },
+      removeOnComplete: 100,
+      removeOnFail: 100,
+    },
+  );
   console.log(`[worker] fila "${QUEUES.healthPing}" ativa — ping recorrente a cada 15s`);
   console.log(`[worker] fila "${QUEUES.emails}" ativa — envio com retry/backoff e DLQ`);
   console.log(`[worker] fila "${QUEUES.whatsappReplies}" ativa — respostas automáticas da IA`);
@@ -202,6 +328,13 @@ async function start(): Promise<void> {
   );
   console.log(`[worker] fila "${QUEUES.evaluations}" ativa — perguntas de avaliação (1–5)`);
   console.log(`[worker] fila "${QUEUES.precharts}" ativa — pré-prontuários de agendamentos da IA`);
+  console.log(`[worker] fila "${QUEUES.commercialSweep}" ativa — varredura comercial a cada 15min`);
+  console.log(`[worker] fila "${QUEUES.commercial}" ativa — qualificação diária de contatos`);
+  console.log(`[worker] fila "${QUEUES.followUps}" ativa — envio de acompanhamentos aprovados`);
+  console.log(
+    `[worker] fila "${QUEUES.marketingSweep}" ativa — planejador de marketing a cada 30min`,
+  );
+  console.log(`[worker] fila "${QUEUES.marketing}" ativa — plano de campanhas por IA`);
 }
 
 let shuttingDown = false;
@@ -217,6 +350,11 @@ function shutdown(signal: string): void {
     await campaignSweepWorker.close();
     await evaluationWorker.close();
     await preChartWorker.close();
+    await commercialWorker.close();
+    await commercialSweepWorker.close();
+    await followUpWorker.close();
+    await marketingWorker.close();
+    await marketingSweepWorker.close();
     await emailQueue.close();
     await emailDlq.close();
     await healthQueue.close();
@@ -225,6 +363,11 @@ function shutdown(signal: string): void {
     await campaignSweepQueue.close();
     await evaluationQueue.close();
     await preChartQueue.close();
+    await commercialQueue.close();
+    await commercialSweepQueue.close();
+    await followUpQueue.close();
+    await marketingQueue.close();
+    await marketingSweepQueue.close();
     connection.quit();
     process.exit(0);
   })();

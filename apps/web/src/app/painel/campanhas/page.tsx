@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { prisma } from '@smartatende/database';
-import { Badge, Button } from '@smartatende/ui';
+import { Badge, Button, cn } from '@smartatende/ui';
 import { CalendarClock, ClipboardList, Pencil, Plus } from 'lucide-react';
 
 import { CampaignForm } from '@/components/painel/campaign-form';
@@ -13,6 +13,8 @@ import {
   type CampaignChannelKey,
   type CampaignStatusKey,
 } from '@/components/painel/labels';
+import { PlansSection } from '@/components/painel/marketing/plans-section';
+import { SegmentsSection } from '@/components/painel/marketing/segments-section';
 import { canManageTenant, requireTenantSession } from '@/lib/analytics';
 import { formatRelativeTime } from '@/lib/analytics-core';
 import { getEmailUsage } from '@/lib/email/usage';
@@ -20,8 +22,67 @@ import { formatBrazilDateTime } from '@/lib/agenda/scheduling-core';
 import { listSitesWithChosenOffer, toCampaignOfferOptions } from '@/lib/sites/store';
 import { getMonthlyQuota } from '@/lib/whatsapp/campaigns-server';
 
-export const metadata: Metadata = { title: 'Campanhas' };
+export const metadata: Metadata = { title: 'Marketing Autônomo' };
 export const dynamic = 'force-dynamic';
+
+type SearchParams = Promise<{ aba?: string | string[] }>;
+
+/** Valida ?aba= com allowlist — campanhas (padrão) | planejamento | segmentos. */
+function parseAba(raw: string | string[] | undefined): 'campanhas' | 'planejamento' | 'segmentos' {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (value === 'planejamento') return 'planejamento';
+  if (value === 'segmentos') return 'segmentos';
+  return 'campanhas';
+}
+
+function MarketingTabs({ aba }: { aba: 'campanhas' | 'planejamento' | 'segmentos' }) {
+  return (
+    <nav
+      aria-label="Seções do marketing"
+      className="flex w-fit flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-0.5"
+    >
+      <Link
+        href="/painel/campanhas"
+        aria-current={aba === 'campanhas' ? 'page' : undefined}
+        className={cn(
+          'rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors',
+          'focus-visible:ring-3 focus-visible:ring-ring/50',
+          aba === 'campanhas'
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+      >
+        Campanhas
+      </Link>
+      <Link
+        href="/painel/campanhas?aba=planejamento"
+        aria-current={aba === 'planejamento' ? 'page' : undefined}
+        className={cn(
+          'rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors',
+          'focus-visible:ring-3 focus-visible:ring-ring/50',
+          aba === 'planejamento'
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+      >
+        Planejamento da IA
+      </Link>
+      <Link
+        href="/painel/campanhas?aba=segmentos"
+        aria-current={aba === 'segmentos' ? 'page' : undefined}
+        className={cn(
+          'rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors',
+          'focus-visible:ring-3 focus-visible:ring-ring/50',
+          aba === 'segmentos'
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+      >
+        Segmentos
+      </Link>
+    </nav>
+  );
+}
 
 const STATUS_BADGE: Record<CampaignStatusKey, 'default' | 'outline' | 'secondary'> = {
   DRAFT: 'secondary',
@@ -44,15 +105,40 @@ function campaignTitle(campaign: {
 }
 
 /**
- * Campanhas de marketing (Fase 8 e-mail + Fase 9 WhatsApp): lista
- * unificada com badge de canal/status, cota mensal única do plano
- * (e-mail conta sentAt do mês; WhatsApp conta createdAt com status ≠
- * CANCELLED — a cota é reservada no agendamento), cancelamento de
- * campanhas agendadas e link para o relatório por destinatário.
+ * Marketing Autônomo (nov/2026 — antes "Campanhas"): campanhas manuais
+ * intactas (e-mail + WhatsApp) + planejamento por IA (planos/campanhas
+ * aprováveis) + segmentação comportamental. A execução de QUALQUER
+ * campanha — manual ou da IA — passa pelo mesmo pipeline real.
  */
-export default async function CampanhasPage() {
+export default async function CampanhasPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireTenantSession();
   if (!canManageTenant(user.tenant.role)) redirect('/painel');
+  const params = await searchParams;
+  const aba = parseAba(params.aba);
+
+  if (aba === 'planejamento') {
+    return (
+      <div className="space-y-5">
+        <MarketingTabs aba="planejamento" />
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Planejamento da IA</h2>
+        <PlansSection tenantId={user.tenant.id} />
+      </div>
+    );
+  }
+
+  if (aba === 'segmentos') {
+    return (
+      <div className="space-y-5">
+        <MarketingTabs aba="segmentos" />
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Segmentos</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Públicos comportamentais com critérios transparentes e tamanho real — usados pelas
+          campanhas da IA e recalculados na hora da aprovação.
+        </p>
+        <SegmentsSection tenantId={user.tenant.id} />
+      </div>
+    );
+  }
 
   const [campaigns, quota, sentEmails, sites] = await Promise.all([
     prisma.campaign.findMany({
@@ -70,6 +156,8 @@ export default async function CampanhasPage() {
         createdAt: true,
         templateName: true,
         offerTitle: true,
+        objective: true,
+        aiGeneratedAt: true,
         _count: { select: { recipients: true } },
       },
     }),
@@ -80,13 +168,15 @@ export default async function CampanhasPage() {
 
   return (
     <div className="space-y-5">
+      <MarketingTabs aba="campanhas" />
       <section aria-label="Título">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Campanhas</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Marketing Autônomo</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               E-mail e WhatsApp de marketing para os contatos da {user.tenant.name}. {quota.used} de{' '}
-              {quota.limit} campanha(s) usada(s) este mês ({sentEmails} e-mail(s) enviado(s)).
+              {quota.limit} campanha(s) usada(s) este mês ({sentEmails} e-mail(s) enviado(s)). A IA
+              planeja na aba “Planejamento da IA” — você aprova tudo.
             </p>
           </div>
           <Button

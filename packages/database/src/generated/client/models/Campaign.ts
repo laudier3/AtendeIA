@@ -43,6 +43,11 @@ export type CampaignMinAggregateOutputType = {
   offerImageUrl: string | null
   offerPriceLabel: string | null
   offerUrl: string | null
+  objective: string | null
+  strategy: string | null
+  segmentId: string | null
+  aiGeneratedAt: Date | null
+  aiDecisionId: string | null
   sentBy: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -65,6 +70,11 @@ export type CampaignMaxAggregateOutputType = {
   offerImageUrl: string | null
   offerPriceLabel: string | null
   offerUrl: string | null
+  objective: string | null
+  strategy: string | null
+  segmentId: string | null
+  aiGeneratedAt: Date | null
+  aiDecisionId: string | null
   sentBy: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -87,6 +97,11 @@ export type CampaignCountAggregateOutputType = {
   offerImageUrl: number
   offerPriceLabel: number
   offerUrl: number
+  objective: number
+  strategy: number
+  segmentId: number
+  aiGeneratedAt: number
+  aiDecisionId: number
   sentBy: number
   createdAt: number
   updatedAt: number
@@ -111,6 +126,11 @@ export type CampaignMinAggregateInputType = {
   offerImageUrl?: true
   offerPriceLabel?: true
   offerUrl?: true
+  objective?: true
+  strategy?: true
+  segmentId?: true
+  aiGeneratedAt?: true
+  aiDecisionId?: true
   sentBy?: true
   createdAt?: true
   updatedAt?: true
@@ -133,6 +153,11 @@ export type CampaignMaxAggregateInputType = {
   offerImageUrl?: true
   offerPriceLabel?: true
   offerUrl?: true
+  objective?: true
+  strategy?: true
+  segmentId?: true
+  aiGeneratedAt?: true
+  aiDecisionId?: true
   sentBy?: true
   createdAt?: true
   updatedAt?: true
@@ -155,6 +180,11 @@ export type CampaignCountAggregateInputType = {
   offerImageUrl?: true
   offerPriceLabel?: true
   offerUrl?: true
+  objective?: true
+  strategy?: true
+  segmentId?: true
+  aiGeneratedAt?: true
+  aiDecisionId?: true
   sentBy?: true
   createdAt?: true
   updatedAt?: true
@@ -250,6 +280,11 @@ export type CampaignGroupByOutputType = {
   offerImageUrl: string | null
   offerPriceLabel: string | null
   offerUrl: string | null
+  objective: string | null
+  strategy: string | null
+  segmentId: string | null
+  aiGeneratedAt: Date | null
+  aiDecisionId: string | null
   sentBy: string | null
   createdAt: Date
   updatedAt: Date
@@ -293,11 +328,19 @@ export type CampaignWhereInput = {
   offerImageUrl?: Prisma.StringNullableFilter<"Campaign"> | string | null
   offerPriceLabel?: Prisma.StringNullableFilter<"Campaign"> | string | null
   offerUrl?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  objective?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  strategy?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  segmentId?: Prisma.UuidNullableFilter<"Campaign"> | string | null
+  aiGeneratedAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
+  aiDecisionId?: Prisma.UuidNullableFilter<"Campaign"> | string | null
   sentBy?: Prisma.UuidNullableFilter<"Campaign"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   offer?: Prisma.XOR<Prisma.SiteOfferNullableScalarRelationFilter, Prisma.SiteOfferWhereInput> | null
+  segment?: Prisma.XOR<Prisma.AudienceSegmentNullableScalarRelationFilter, Prisma.AudienceSegmentWhereInput> | null
+  aiDecision?: Prisma.XOR<Prisma.AiDecisionNullableScalarRelationFilter, Prisma.AiDecisionWhereInput> | null
+  plannedCampaigns?: Prisma.PlannedCampaignListRelationFilter
   sender?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   recipients?: Prisma.CampaignRecipientListRelationFilter
 }
@@ -319,11 +362,19 @@ export type CampaignOrderByWithRelationInput = {
   offerImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   offerPriceLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   offerUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  objective?: Prisma.SortOrderInput | Prisma.SortOrder
+  strategy?: Prisma.SortOrderInput | Prisma.SortOrder
+  segmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiGeneratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiDecisionId?: Prisma.SortOrderInput | Prisma.SortOrder
   sentBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   offer?: Prisma.SiteOfferOrderByWithRelationInput
+  segment?: Prisma.AudienceSegmentOrderByWithRelationInput
+  aiDecision?: Prisma.AiDecisionOrderByWithRelationInput
+  plannedCampaigns?: Prisma.PlannedCampaignOrderByRelationAggregateInput
   sender?: Prisma.UserOrderByWithRelationInput
   recipients?: Prisma.CampaignRecipientOrderByRelationAggregateInput
 }
@@ -348,11 +399,19 @@ export type CampaignWhereUniqueInput = Prisma.AtLeast<{
   offerImageUrl?: Prisma.StringNullableFilter<"Campaign"> | string | null
   offerPriceLabel?: Prisma.StringNullableFilter<"Campaign"> | string | null
   offerUrl?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  objective?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  strategy?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  segmentId?: Prisma.UuidNullableFilter<"Campaign"> | string | null
+  aiGeneratedAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
+  aiDecisionId?: Prisma.UuidNullableFilter<"Campaign"> | string | null
   sentBy?: Prisma.UuidNullableFilter<"Campaign"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   offer?: Prisma.XOR<Prisma.SiteOfferNullableScalarRelationFilter, Prisma.SiteOfferWhereInput> | null
+  segment?: Prisma.XOR<Prisma.AudienceSegmentNullableScalarRelationFilter, Prisma.AudienceSegmentWhereInput> | null
+  aiDecision?: Prisma.XOR<Prisma.AiDecisionNullableScalarRelationFilter, Prisma.AiDecisionWhereInput> | null
+  plannedCampaigns?: Prisma.PlannedCampaignListRelationFilter
   sender?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   recipients?: Prisma.CampaignRecipientListRelationFilter
 }, "id">
@@ -374,6 +433,11 @@ export type CampaignOrderByWithAggregationInput = {
   offerImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   offerPriceLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   offerUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  objective?: Prisma.SortOrderInput | Prisma.SortOrder
+  strategy?: Prisma.SortOrderInput | Prisma.SortOrder
+  segmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiGeneratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiDecisionId?: Prisma.SortOrderInput | Prisma.SortOrder
   sentBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -402,6 +466,11 @@ export type CampaignScalarWhereWithAggregatesInput = {
   offerImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Campaign"> | string | null
   offerPriceLabel?: Prisma.StringNullableWithAggregatesFilter<"Campaign"> | string | null
   offerUrl?: Prisma.StringNullableWithAggregatesFilter<"Campaign"> | string | null
+  objective?: Prisma.StringNullableWithAggregatesFilter<"Campaign"> | string | null
+  strategy?: Prisma.StringNullableWithAggregatesFilter<"Campaign"> | string | null
+  segmentId?: Prisma.UuidNullableWithAggregatesFilter<"Campaign"> | string | null
+  aiGeneratedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Campaign"> | Date | string | null
+  aiDecisionId?: Prisma.UuidNullableWithAggregatesFilter<"Campaign"> | string | null
   sentBy?: Prisma.UuidNullableWithAggregatesFilter<"Campaign"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Campaign"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Campaign"> | Date | string
@@ -422,10 +491,16 @@ export type CampaignCreateInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutCampaignsInput
   offer?: Prisma.SiteOfferCreateNestedOneWithoutCampaignsInput
+  segment?: Prisma.AudienceSegmentCreateNestedOneWithoutCampaignsInput
+  aiDecision?: Prisma.AiDecisionCreateNestedOneWithoutCampaignsInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutCampaignInput
   sender?: Prisma.UserCreateNestedOneWithoutCampaignsInput
   recipients?: Prisma.CampaignRecipientCreateNestedManyWithoutCampaignInput
 }
@@ -447,9 +522,15 @@ export type CampaignUncheckedCreateInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   sentBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutCampaignInput
   recipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutCampaignInput
 }
 
@@ -468,10 +549,16 @@ export type CampaignUpdateInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCampaignsNestedInput
   offer?: Prisma.SiteOfferUpdateOneWithoutCampaignsNestedInput
+  segment?: Prisma.AudienceSegmentUpdateOneWithoutCampaignsNestedInput
+  aiDecision?: Prisma.AiDecisionUpdateOneWithoutCampaignsNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutCampaignNestedInput
   sender?: Prisma.UserUpdateOneWithoutCampaignsNestedInput
   recipients?: Prisma.CampaignRecipientUpdateManyWithoutCampaignNestedInput
 }
@@ -493,9 +580,15 @@ export type CampaignUncheckedUpdateInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutCampaignNestedInput
   recipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutCampaignNestedInput
 }
 
@@ -516,6 +609,11 @@ export type CampaignCreateManyInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   sentBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -536,6 +634,9 @@ export type CampaignUpdateManyMutationInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -557,6 +658,11 @@ export type CampaignUncheckedUpdateManyInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -589,6 +695,11 @@ export type CampaignCountOrderByAggregateInput = {
   offerImageUrl?: Prisma.SortOrder
   offerPriceLabel?: Prisma.SortOrder
   offerUrl?: Prisma.SortOrder
+  objective?: Prisma.SortOrder
+  strategy?: Prisma.SortOrder
+  segmentId?: Prisma.SortOrder
+  aiGeneratedAt?: Prisma.SortOrder
+  aiDecisionId?: Prisma.SortOrder
   sentBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -611,6 +722,11 @@ export type CampaignMaxOrderByAggregateInput = {
   offerImageUrl?: Prisma.SortOrder
   offerPriceLabel?: Prisma.SortOrder
   offerUrl?: Prisma.SortOrder
+  objective?: Prisma.SortOrder
+  strategy?: Prisma.SortOrder
+  segmentId?: Prisma.SortOrder
+  aiGeneratedAt?: Prisma.SortOrder
+  aiDecisionId?: Prisma.SortOrder
   sentBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -633,6 +749,11 @@ export type CampaignMinOrderByAggregateInput = {
   offerImageUrl?: Prisma.SortOrder
   offerPriceLabel?: Prisma.SortOrder
   offerUrl?: Prisma.SortOrder
+  objective?: Prisma.SortOrder
+  strategy?: Prisma.SortOrder
+  segmentId?: Prisma.SortOrder
+  aiGeneratedAt?: Prisma.SortOrder
+  aiDecisionId?: Prisma.SortOrder
   sentBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -641,6 +762,11 @@ export type CampaignMinOrderByAggregateInput = {
 export type CampaignScalarRelationFilter = {
   is?: Prisma.CampaignWhereInput
   isNot?: Prisma.CampaignWhereInput
+}
+
+export type CampaignNullableScalarRelationFilter = {
+  is?: Prisma.CampaignWhereInput | null
+  isNot?: Prisma.CampaignWhereInput | null
 }
 
 export type CampaignCreateNestedManyWithoutTenantInput = {
@@ -791,6 +917,106 @@ export type CampaignUncheckedUpdateManyWithoutOfferNestedInput = {
   deleteMany?: Prisma.CampaignScalarWhereInput | Prisma.CampaignScalarWhereInput[]
 }
 
+export type CampaignCreateNestedManyWithoutAiDecisionInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutAiDecisionInput, Prisma.CampaignUncheckedCreateWithoutAiDecisionInput> | Prisma.CampaignCreateWithoutAiDecisionInput[] | Prisma.CampaignUncheckedCreateWithoutAiDecisionInput[]
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutAiDecisionInput | Prisma.CampaignCreateOrConnectWithoutAiDecisionInput[]
+  createMany?: Prisma.CampaignCreateManyAiDecisionInputEnvelope
+  connect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+}
+
+export type CampaignUncheckedCreateNestedManyWithoutAiDecisionInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutAiDecisionInput, Prisma.CampaignUncheckedCreateWithoutAiDecisionInput> | Prisma.CampaignCreateWithoutAiDecisionInput[] | Prisma.CampaignUncheckedCreateWithoutAiDecisionInput[]
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutAiDecisionInput | Prisma.CampaignCreateOrConnectWithoutAiDecisionInput[]
+  createMany?: Prisma.CampaignCreateManyAiDecisionInputEnvelope
+  connect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+}
+
+export type CampaignUpdateManyWithoutAiDecisionNestedInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutAiDecisionInput, Prisma.CampaignUncheckedCreateWithoutAiDecisionInput> | Prisma.CampaignCreateWithoutAiDecisionInput[] | Prisma.CampaignUncheckedCreateWithoutAiDecisionInput[]
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutAiDecisionInput | Prisma.CampaignCreateOrConnectWithoutAiDecisionInput[]
+  upsert?: Prisma.CampaignUpsertWithWhereUniqueWithoutAiDecisionInput | Prisma.CampaignUpsertWithWhereUniqueWithoutAiDecisionInput[]
+  createMany?: Prisma.CampaignCreateManyAiDecisionInputEnvelope
+  set?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  disconnect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  delete?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  connect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  update?: Prisma.CampaignUpdateWithWhereUniqueWithoutAiDecisionInput | Prisma.CampaignUpdateWithWhereUniqueWithoutAiDecisionInput[]
+  updateMany?: Prisma.CampaignUpdateManyWithWhereWithoutAiDecisionInput | Prisma.CampaignUpdateManyWithWhereWithoutAiDecisionInput[]
+  deleteMany?: Prisma.CampaignScalarWhereInput | Prisma.CampaignScalarWhereInput[]
+}
+
+export type CampaignUncheckedUpdateManyWithoutAiDecisionNestedInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutAiDecisionInput, Prisma.CampaignUncheckedCreateWithoutAiDecisionInput> | Prisma.CampaignCreateWithoutAiDecisionInput[] | Prisma.CampaignUncheckedCreateWithoutAiDecisionInput[]
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutAiDecisionInput | Prisma.CampaignCreateOrConnectWithoutAiDecisionInput[]
+  upsert?: Prisma.CampaignUpsertWithWhereUniqueWithoutAiDecisionInput | Prisma.CampaignUpsertWithWhereUniqueWithoutAiDecisionInput[]
+  createMany?: Prisma.CampaignCreateManyAiDecisionInputEnvelope
+  set?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  disconnect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  delete?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  connect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  update?: Prisma.CampaignUpdateWithWhereUniqueWithoutAiDecisionInput | Prisma.CampaignUpdateWithWhereUniqueWithoutAiDecisionInput[]
+  updateMany?: Prisma.CampaignUpdateManyWithWhereWithoutAiDecisionInput | Prisma.CampaignUpdateManyWithWhereWithoutAiDecisionInput[]
+  deleteMany?: Prisma.CampaignScalarWhereInput | Prisma.CampaignScalarWhereInput[]
+}
+
+export type CampaignCreateNestedManyWithoutSegmentInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutSegmentInput, Prisma.CampaignUncheckedCreateWithoutSegmentInput> | Prisma.CampaignCreateWithoutSegmentInput[] | Prisma.CampaignUncheckedCreateWithoutSegmentInput[]
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutSegmentInput | Prisma.CampaignCreateOrConnectWithoutSegmentInput[]
+  createMany?: Prisma.CampaignCreateManySegmentInputEnvelope
+  connect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+}
+
+export type CampaignUncheckedCreateNestedManyWithoutSegmentInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutSegmentInput, Prisma.CampaignUncheckedCreateWithoutSegmentInput> | Prisma.CampaignCreateWithoutSegmentInput[] | Prisma.CampaignUncheckedCreateWithoutSegmentInput[]
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutSegmentInput | Prisma.CampaignCreateOrConnectWithoutSegmentInput[]
+  createMany?: Prisma.CampaignCreateManySegmentInputEnvelope
+  connect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+}
+
+export type CampaignUpdateManyWithoutSegmentNestedInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutSegmentInput, Prisma.CampaignUncheckedCreateWithoutSegmentInput> | Prisma.CampaignCreateWithoutSegmentInput[] | Prisma.CampaignUncheckedCreateWithoutSegmentInput[]
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutSegmentInput | Prisma.CampaignCreateOrConnectWithoutSegmentInput[]
+  upsert?: Prisma.CampaignUpsertWithWhereUniqueWithoutSegmentInput | Prisma.CampaignUpsertWithWhereUniqueWithoutSegmentInput[]
+  createMany?: Prisma.CampaignCreateManySegmentInputEnvelope
+  set?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  disconnect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  delete?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  connect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  update?: Prisma.CampaignUpdateWithWhereUniqueWithoutSegmentInput | Prisma.CampaignUpdateWithWhereUniqueWithoutSegmentInput[]
+  updateMany?: Prisma.CampaignUpdateManyWithWhereWithoutSegmentInput | Prisma.CampaignUpdateManyWithWhereWithoutSegmentInput[]
+  deleteMany?: Prisma.CampaignScalarWhereInput | Prisma.CampaignScalarWhereInput[]
+}
+
+export type CampaignUncheckedUpdateManyWithoutSegmentNestedInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutSegmentInput, Prisma.CampaignUncheckedCreateWithoutSegmentInput> | Prisma.CampaignCreateWithoutSegmentInput[] | Prisma.CampaignUncheckedCreateWithoutSegmentInput[]
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutSegmentInput | Prisma.CampaignCreateOrConnectWithoutSegmentInput[]
+  upsert?: Prisma.CampaignUpsertWithWhereUniqueWithoutSegmentInput | Prisma.CampaignUpsertWithWhereUniqueWithoutSegmentInput[]
+  createMany?: Prisma.CampaignCreateManySegmentInputEnvelope
+  set?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  disconnect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  delete?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  connect?: Prisma.CampaignWhereUniqueInput | Prisma.CampaignWhereUniqueInput[]
+  update?: Prisma.CampaignUpdateWithWhereUniqueWithoutSegmentInput | Prisma.CampaignUpdateWithWhereUniqueWithoutSegmentInput[]
+  updateMany?: Prisma.CampaignUpdateManyWithWhereWithoutSegmentInput | Prisma.CampaignUpdateManyWithWhereWithoutSegmentInput[]
+  deleteMany?: Prisma.CampaignScalarWhereInput | Prisma.CampaignScalarWhereInput[]
+}
+
+export type CampaignCreateNestedOneWithoutPlannedCampaignsInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutPlannedCampaignsInput, Prisma.CampaignUncheckedCreateWithoutPlannedCampaignsInput>
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutPlannedCampaignsInput
+  connect?: Prisma.CampaignWhereUniqueInput
+}
+
+export type CampaignUpdateOneWithoutPlannedCampaignsNestedInput = {
+  create?: Prisma.XOR<Prisma.CampaignCreateWithoutPlannedCampaignsInput, Prisma.CampaignUncheckedCreateWithoutPlannedCampaignsInput>
+  connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutPlannedCampaignsInput
+  upsert?: Prisma.CampaignUpsertWithoutPlannedCampaignsInput
+  disconnect?: Prisma.CampaignWhereInput | boolean
+  delete?: Prisma.CampaignWhereInput | boolean
+  connect?: Prisma.CampaignWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CampaignUpdateToOneWithWhereWithoutPlannedCampaignsInput, Prisma.CampaignUpdateWithoutPlannedCampaignsInput>, Prisma.CampaignUncheckedUpdateWithoutPlannedCampaignsInput>
+}
+
 export type CampaignCreateWithoutTenantInput = {
   id?: string
   channel?: $Enums.CampaignChannel
@@ -806,9 +1032,15 @@ export type CampaignCreateWithoutTenantInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   offer?: Prisma.SiteOfferCreateNestedOneWithoutCampaignsInput
+  segment?: Prisma.AudienceSegmentCreateNestedOneWithoutCampaignsInput
+  aiDecision?: Prisma.AiDecisionCreateNestedOneWithoutCampaignsInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutCampaignInput
   sender?: Prisma.UserCreateNestedOneWithoutCampaignsInput
   recipients?: Prisma.CampaignRecipientCreateNestedManyWithoutCampaignInput
 }
@@ -829,9 +1061,15 @@ export type CampaignUncheckedCreateWithoutTenantInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   sentBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutCampaignInput
   recipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutCampaignInput
 }
 
@@ -881,6 +1119,11 @@ export type CampaignScalarWhereInput = {
   offerImageUrl?: Prisma.StringNullableFilter<"Campaign"> | string | null
   offerPriceLabel?: Prisma.StringNullableFilter<"Campaign"> | string | null
   offerUrl?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  objective?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  strategy?: Prisma.StringNullableFilter<"Campaign"> | string | null
+  segmentId?: Prisma.UuidNullableFilter<"Campaign"> | string | null
+  aiGeneratedAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
+  aiDecisionId?: Prisma.UuidNullableFilter<"Campaign"> | string | null
   sentBy?: Prisma.UuidNullableFilter<"Campaign"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
@@ -901,10 +1144,16 @@ export type CampaignCreateWithoutSenderInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutCampaignsInput
   offer?: Prisma.SiteOfferCreateNestedOneWithoutCampaignsInput
+  segment?: Prisma.AudienceSegmentCreateNestedOneWithoutCampaignsInput
+  aiDecision?: Prisma.AiDecisionCreateNestedOneWithoutCampaignsInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutCampaignInput
   recipients?: Prisma.CampaignRecipientCreateNestedManyWithoutCampaignInput
 }
 
@@ -925,8 +1174,14 @@ export type CampaignUncheckedCreateWithoutSenderInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutCampaignInput
   recipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutCampaignInput
 }
 
@@ -971,10 +1226,16 @@ export type CampaignCreateWithoutRecipientsInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutCampaignsInput
   offer?: Prisma.SiteOfferCreateNestedOneWithoutCampaignsInput
+  segment?: Prisma.AudienceSegmentCreateNestedOneWithoutCampaignsInput
+  aiDecision?: Prisma.AiDecisionCreateNestedOneWithoutCampaignsInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutCampaignInput
   sender?: Prisma.UserCreateNestedOneWithoutCampaignsInput
 }
 
@@ -995,9 +1256,15 @@ export type CampaignUncheckedCreateWithoutRecipientsInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   sentBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutCampaignInput
 }
 
 export type CampaignCreateOrConnectWithoutRecipientsInput = {
@@ -1031,10 +1298,16 @@ export type CampaignUpdateWithoutRecipientsInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCampaignsNestedInput
   offer?: Prisma.SiteOfferUpdateOneWithoutCampaignsNestedInput
+  segment?: Prisma.AudienceSegmentUpdateOneWithoutCampaignsNestedInput
+  aiDecision?: Prisma.AiDecisionUpdateOneWithoutCampaignsNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutCampaignNestedInput
   sender?: Prisma.UserUpdateOneWithoutCampaignsNestedInput
 }
 
@@ -1055,9 +1328,15 @@ export type CampaignUncheckedUpdateWithoutRecipientsInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutCampaignNestedInput
 }
 
 export type CampaignCreateWithoutOfferInput = {
@@ -1075,9 +1354,15 @@ export type CampaignCreateWithoutOfferInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutCampaignsInput
+  segment?: Prisma.AudienceSegmentCreateNestedOneWithoutCampaignsInput
+  aiDecision?: Prisma.AiDecisionCreateNestedOneWithoutCampaignsInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutCampaignInput
   sender?: Prisma.UserCreateNestedOneWithoutCampaignsInput
   recipients?: Prisma.CampaignRecipientCreateNestedManyWithoutCampaignInput
 }
@@ -1098,9 +1383,15 @@ export type CampaignUncheckedCreateWithoutOfferInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   sentBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutCampaignInput
   recipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutCampaignInput
 }
 
@@ -1130,6 +1421,298 @@ export type CampaignUpdateManyWithWhereWithoutOfferInput = {
   data: Prisma.XOR<Prisma.CampaignUpdateManyMutationInput, Prisma.CampaignUncheckedUpdateManyWithoutOfferInput>
 }
 
+export type CampaignCreateWithoutAiDecisionInput = {
+  id?: string
+  channel?: $Enums.CampaignChannel
+  subject?: string | null
+  content: string
+  status?: $Enums.CampaignStatus
+  sentAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  templateName?: string | null
+  templateLanguage?: string | null
+  offerKind?: string | null
+  offerTitle?: string | null
+  offerImageUrl?: string | null
+  offerPriceLabel?: string | null
+  offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutCampaignsInput
+  offer?: Prisma.SiteOfferCreateNestedOneWithoutCampaignsInput
+  segment?: Prisma.AudienceSegmentCreateNestedOneWithoutCampaignsInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutCampaignInput
+  sender?: Prisma.UserCreateNestedOneWithoutCampaignsInput
+  recipients?: Prisma.CampaignRecipientCreateNestedManyWithoutCampaignInput
+}
+
+export type CampaignUncheckedCreateWithoutAiDecisionInput = {
+  id?: string
+  tenantId: string
+  channel?: $Enums.CampaignChannel
+  subject?: string | null
+  content: string
+  status?: $Enums.CampaignStatus
+  sentAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  templateName?: string | null
+  templateLanguage?: string | null
+  offerId?: string | null
+  offerKind?: string | null
+  offerTitle?: string | null
+  offerImageUrl?: string | null
+  offerPriceLabel?: string | null
+  offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  sentBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutCampaignInput
+  recipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutCampaignInput
+}
+
+export type CampaignCreateOrConnectWithoutAiDecisionInput = {
+  where: Prisma.CampaignWhereUniqueInput
+  create: Prisma.XOR<Prisma.CampaignCreateWithoutAiDecisionInput, Prisma.CampaignUncheckedCreateWithoutAiDecisionInput>
+}
+
+export type CampaignCreateManyAiDecisionInputEnvelope = {
+  data: Prisma.CampaignCreateManyAiDecisionInput | Prisma.CampaignCreateManyAiDecisionInput[]
+  skipDuplicates?: boolean
+}
+
+export type CampaignUpsertWithWhereUniqueWithoutAiDecisionInput = {
+  where: Prisma.CampaignWhereUniqueInput
+  update: Prisma.XOR<Prisma.CampaignUpdateWithoutAiDecisionInput, Prisma.CampaignUncheckedUpdateWithoutAiDecisionInput>
+  create: Prisma.XOR<Prisma.CampaignCreateWithoutAiDecisionInput, Prisma.CampaignUncheckedCreateWithoutAiDecisionInput>
+}
+
+export type CampaignUpdateWithWhereUniqueWithoutAiDecisionInput = {
+  where: Prisma.CampaignWhereUniqueInput
+  data: Prisma.XOR<Prisma.CampaignUpdateWithoutAiDecisionInput, Prisma.CampaignUncheckedUpdateWithoutAiDecisionInput>
+}
+
+export type CampaignUpdateManyWithWhereWithoutAiDecisionInput = {
+  where: Prisma.CampaignScalarWhereInput
+  data: Prisma.XOR<Prisma.CampaignUpdateManyMutationInput, Prisma.CampaignUncheckedUpdateManyWithoutAiDecisionInput>
+}
+
+export type CampaignCreateWithoutSegmentInput = {
+  id?: string
+  channel?: $Enums.CampaignChannel
+  subject?: string | null
+  content: string
+  status?: $Enums.CampaignStatus
+  sentAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  templateName?: string | null
+  templateLanguage?: string | null
+  offerKind?: string | null
+  offerTitle?: string | null
+  offerImageUrl?: string | null
+  offerPriceLabel?: string | null
+  offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutCampaignsInput
+  offer?: Prisma.SiteOfferCreateNestedOneWithoutCampaignsInput
+  aiDecision?: Prisma.AiDecisionCreateNestedOneWithoutCampaignsInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutCampaignInput
+  sender?: Prisma.UserCreateNestedOneWithoutCampaignsInput
+  recipients?: Prisma.CampaignRecipientCreateNestedManyWithoutCampaignInput
+}
+
+export type CampaignUncheckedCreateWithoutSegmentInput = {
+  id?: string
+  tenantId: string
+  channel?: $Enums.CampaignChannel
+  subject?: string | null
+  content: string
+  status?: $Enums.CampaignStatus
+  sentAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  templateName?: string | null
+  templateLanguage?: string | null
+  offerId?: string | null
+  offerKind?: string | null
+  offerTitle?: string | null
+  offerImageUrl?: string | null
+  offerPriceLabel?: string | null
+  offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
+  sentBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutCampaignInput
+  recipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutCampaignInput
+}
+
+export type CampaignCreateOrConnectWithoutSegmentInput = {
+  where: Prisma.CampaignWhereUniqueInput
+  create: Prisma.XOR<Prisma.CampaignCreateWithoutSegmentInput, Prisma.CampaignUncheckedCreateWithoutSegmentInput>
+}
+
+export type CampaignCreateManySegmentInputEnvelope = {
+  data: Prisma.CampaignCreateManySegmentInput | Prisma.CampaignCreateManySegmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type CampaignUpsertWithWhereUniqueWithoutSegmentInput = {
+  where: Prisma.CampaignWhereUniqueInput
+  update: Prisma.XOR<Prisma.CampaignUpdateWithoutSegmentInput, Prisma.CampaignUncheckedUpdateWithoutSegmentInput>
+  create: Prisma.XOR<Prisma.CampaignCreateWithoutSegmentInput, Prisma.CampaignUncheckedCreateWithoutSegmentInput>
+}
+
+export type CampaignUpdateWithWhereUniqueWithoutSegmentInput = {
+  where: Prisma.CampaignWhereUniqueInput
+  data: Prisma.XOR<Prisma.CampaignUpdateWithoutSegmentInput, Prisma.CampaignUncheckedUpdateWithoutSegmentInput>
+}
+
+export type CampaignUpdateManyWithWhereWithoutSegmentInput = {
+  where: Prisma.CampaignScalarWhereInput
+  data: Prisma.XOR<Prisma.CampaignUpdateManyMutationInput, Prisma.CampaignUncheckedUpdateManyWithoutSegmentInput>
+}
+
+export type CampaignCreateWithoutPlannedCampaignsInput = {
+  id?: string
+  channel?: $Enums.CampaignChannel
+  subject?: string | null
+  content: string
+  status?: $Enums.CampaignStatus
+  sentAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  templateName?: string | null
+  templateLanguage?: string | null
+  offerKind?: string | null
+  offerTitle?: string | null
+  offerImageUrl?: string | null
+  offerPriceLabel?: string | null
+  offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutCampaignsInput
+  offer?: Prisma.SiteOfferCreateNestedOneWithoutCampaignsInput
+  segment?: Prisma.AudienceSegmentCreateNestedOneWithoutCampaignsInput
+  aiDecision?: Prisma.AiDecisionCreateNestedOneWithoutCampaignsInput
+  sender?: Prisma.UserCreateNestedOneWithoutCampaignsInput
+  recipients?: Prisma.CampaignRecipientCreateNestedManyWithoutCampaignInput
+}
+
+export type CampaignUncheckedCreateWithoutPlannedCampaignsInput = {
+  id?: string
+  tenantId: string
+  channel?: $Enums.CampaignChannel
+  subject?: string | null
+  content: string
+  status?: $Enums.CampaignStatus
+  sentAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  templateName?: string | null
+  templateLanguage?: string | null
+  offerId?: string | null
+  offerKind?: string | null
+  offerTitle?: string | null
+  offerImageUrl?: string | null
+  offerPriceLabel?: string | null
+  offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
+  sentBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutCampaignInput
+}
+
+export type CampaignCreateOrConnectWithoutPlannedCampaignsInput = {
+  where: Prisma.CampaignWhereUniqueInput
+  create: Prisma.XOR<Prisma.CampaignCreateWithoutPlannedCampaignsInput, Prisma.CampaignUncheckedCreateWithoutPlannedCampaignsInput>
+}
+
+export type CampaignUpsertWithoutPlannedCampaignsInput = {
+  update: Prisma.XOR<Prisma.CampaignUpdateWithoutPlannedCampaignsInput, Prisma.CampaignUncheckedUpdateWithoutPlannedCampaignsInput>
+  create: Prisma.XOR<Prisma.CampaignCreateWithoutPlannedCampaignsInput, Prisma.CampaignUncheckedCreateWithoutPlannedCampaignsInput>
+  where?: Prisma.CampaignWhereInput
+}
+
+export type CampaignUpdateToOneWithWhereWithoutPlannedCampaignsInput = {
+  where?: Prisma.CampaignWhereInput
+  data: Prisma.XOR<Prisma.CampaignUpdateWithoutPlannedCampaignsInput, Prisma.CampaignUncheckedUpdateWithoutPlannedCampaignsInput>
+}
+
+export type CampaignUpdateWithoutPlannedCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumCampaignChannelFieldUpdateOperationsInput | $Enums.CampaignChannel
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutCampaignsNestedInput
+  offer?: Prisma.SiteOfferUpdateOneWithoutCampaignsNestedInput
+  segment?: Prisma.AudienceSegmentUpdateOneWithoutCampaignsNestedInput
+  aiDecision?: Prisma.AiDecisionUpdateOneWithoutCampaignsNestedInput
+  sender?: Prisma.UserUpdateOneWithoutCampaignsNestedInput
+  recipients?: Prisma.CampaignRecipientUpdateManyWithoutCampaignNestedInput
+}
+
+export type CampaignUncheckedUpdateWithoutPlannedCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumCampaignChannelFieldUpdateOperationsInput | $Enums.CampaignChannel
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutCampaignNestedInput
+}
+
 export type CampaignCreateManyTenantInput = {
   id?: string
   channel?: $Enums.CampaignChannel
@@ -1146,6 +1729,11 @@ export type CampaignCreateManyTenantInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   sentBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1166,9 +1754,15 @@ export type CampaignUpdateWithoutTenantInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   offer?: Prisma.SiteOfferUpdateOneWithoutCampaignsNestedInput
+  segment?: Prisma.AudienceSegmentUpdateOneWithoutCampaignsNestedInput
+  aiDecision?: Prisma.AiDecisionUpdateOneWithoutCampaignsNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutCampaignNestedInput
   sender?: Prisma.UserUpdateOneWithoutCampaignsNestedInput
   recipients?: Prisma.CampaignRecipientUpdateManyWithoutCampaignNestedInput
 }
@@ -1189,9 +1783,15 @@ export type CampaignUncheckedUpdateWithoutTenantInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutCampaignNestedInput
   recipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutCampaignNestedInput
 }
 
@@ -1211,6 +1811,11 @@ export type CampaignUncheckedUpdateManyWithoutTenantInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1233,6 +1838,11 @@ export type CampaignCreateManySenderInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1252,10 +1862,16 @@ export type CampaignUpdateWithoutSenderInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCampaignsNestedInput
   offer?: Prisma.SiteOfferUpdateOneWithoutCampaignsNestedInput
+  segment?: Prisma.AudienceSegmentUpdateOneWithoutCampaignsNestedInput
+  aiDecision?: Prisma.AiDecisionUpdateOneWithoutCampaignsNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutCampaignNestedInput
   recipients?: Prisma.CampaignRecipientUpdateManyWithoutCampaignNestedInput
 }
 
@@ -1276,8 +1892,14 @@ export type CampaignUncheckedUpdateWithoutSenderInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutCampaignNestedInput
   recipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutCampaignNestedInput
 }
 
@@ -1298,6 +1920,11 @@ export type CampaignUncheckedUpdateManyWithoutSenderInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1318,6 +1945,11 @@ export type CampaignCreateManyOfferInput = {
   offerImageUrl?: string | null
   offerPriceLabel?: string | null
   offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
   sentBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1338,9 +1970,15 @@ export type CampaignUpdateWithoutOfferInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCampaignsNestedInput
+  segment?: Prisma.AudienceSegmentUpdateOneWithoutCampaignsNestedInput
+  aiDecision?: Prisma.AiDecisionUpdateOneWithoutCampaignsNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutCampaignNestedInput
   sender?: Prisma.UserUpdateOneWithoutCampaignsNestedInput
   recipients?: Prisma.CampaignRecipientUpdateManyWithoutCampaignNestedInput
 }
@@ -1361,9 +1999,15 @@ export type CampaignUncheckedUpdateWithoutOfferInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutCampaignNestedInput
   recipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutCampaignNestedInput
 }
 
@@ -1383,6 +2027,227 @@ export type CampaignUncheckedUpdateManyWithoutOfferInput = {
   offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CampaignCreateManyAiDecisionInput = {
+  id?: string
+  tenantId: string
+  channel?: $Enums.CampaignChannel
+  subject?: string | null
+  content: string
+  status?: $Enums.CampaignStatus
+  sentAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  templateName?: string | null
+  templateLanguage?: string | null
+  offerId?: string | null
+  offerKind?: string | null
+  offerTitle?: string | null
+  offerImageUrl?: string | null
+  offerPriceLabel?: string | null
+  offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  segmentId?: string | null
+  aiGeneratedAt?: Date | string | null
+  sentBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CampaignUpdateWithoutAiDecisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumCampaignChannelFieldUpdateOperationsInput | $Enums.CampaignChannel
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutCampaignsNestedInput
+  offer?: Prisma.SiteOfferUpdateOneWithoutCampaignsNestedInput
+  segment?: Prisma.AudienceSegmentUpdateOneWithoutCampaignsNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutCampaignNestedInput
+  sender?: Prisma.UserUpdateOneWithoutCampaignsNestedInput
+  recipients?: Prisma.CampaignRecipientUpdateManyWithoutCampaignNestedInput
+}
+
+export type CampaignUncheckedUpdateWithoutAiDecisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumCampaignChannelFieldUpdateOperationsInput | $Enums.CampaignChannel
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutCampaignNestedInput
+  recipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutCampaignNestedInput
+}
+
+export type CampaignUncheckedUpdateManyWithoutAiDecisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumCampaignChannelFieldUpdateOperationsInput | $Enums.CampaignChannel
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CampaignCreateManySegmentInput = {
+  id?: string
+  tenantId: string
+  channel?: $Enums.CampaignChannel
+  subject?: string | null
+  content: string
+  status?: $Enums.CampaignStatus
+  sentAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  templateName?: string | null
+  templateLanguage?: string | null
+  offerId?: string | null
+  offerKind?: string | null
+  offerTitle?: string | null
+  offerImageUrl?: string | null
+  offerPriceLabel?: string | null
+  offerUrl?: string | null
+  objective?: string | null
+  strategy?: string | null
+  aiGeneratedAt?: Date | string | null
+  aiDecisionId?: string | null
+  sentBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CampaignUpdateWithoutSegmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumCampaignChannelFieldUpdateOperationsInput | $Enums.CampaignChannel
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutCampaignsNestedInput
+  offer?: Prisma.SiteOfferUpdateOneWithoutCampaignsNestedInput
+  aiDecision?: Prisma.AiDecisionUpdateOneWithoutCampaignsNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutCampaignNestedInput
+  sender?: Prisma.UserUpdateOneWithoutCampaignsNestedInput
+  recipients?: Prisma.CampaignRecipientUpdateManyWithoutCampaignNestedInput
+}
+
+export type CampaignUncheckedUpdateWithoutSegmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumCampaignChannelFieldUpdateOperationsInput | $Enums.CampaignChannel
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutCampaignNestedInput
+  recipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutCampaignNestedInput
+}
+
+export type CampaignUncheckedUpdateManyWithoutSegmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumCampaignChannelFieldUpdateOperationsInput | $Enums.CampaignChannel
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerPriceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strategy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1394,10 +2259,12 @@ export type CampaignUncheckedUpdateManyWithoutOfferInput = {
  */
 
 export type CampaignCountOutputType = {
+  plannedCampaigns: number
   recipients: number
 }
 
 export type CampaignCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  plannedCampaigns?: boolean | CampaignCountOutputTypeCountPlannedCampaignsArgs
   recipients?: boolean | CampaignCountOutputTypeCountRecipientsArgs
 }
 
@@ -1409,6 +2276,13 @@ export type CampaignCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
    * Select specific fields to fetch from the CampaignCountOutputType
    */
   select?: Prisma.CampaignCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CampaignCountOutputType without action
+ */
+export type CampaignCountOutputTypeCountPlannedCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlannedCampaignWhereInput
 }
 
 /**
@@ -1436,11 +2310,19 @@ export type CampaignSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   offerImageUrl?: boolean
   offerPriceLabel?: boolean
   offerUrl?: boolean
+  objective?: boolean
+  strategy?: boolean
+  segmentId?: boolean
+  aiGeneratedAt?: boolean
+  aiDecisionId?: boolean
   sentBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   offer?: boolean | Prisma.Campaign$offerArgs<ExtArgs>
+  segment?: boolean | Prisma.Campaign$segmentArgs<ExtArgs>
+  aiDecision?: boolean | Prisma.Campaign$aiDecisionArgs<ExtArgs>
+  plannedCampaigns?: boolean | Prisma.Campaign$plannedCampaignsArgs<ExtArgs>
   sender?: boolean | Prisma.Campaign$senderArgs<ExtArgs>
   recipients?: boolean | Prisma.Campaign$recipientsArgs<ExtArgs>
   _count?: boolean | Prisma.CampaignCountOutputTypeDefaultArgs<ExtArgs>
@@ -1463,11 +2345,18 @@ export type CampaignSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   offerImageUrl?: boolean
   offerPriceLabel?: boolean
   offerUrl?: boolean
+  objective?: boolean
+  strategy?: boolean
+  segmentId?: boolean
+  aiGeneratedAt?: boolean
+  aiDecisionId?: boolean
   sentBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   offer?: boolean | Prisma.Campaign$offerArgs<ExtArgs>
+  segment?: boolean | Prisma.Campaign$segmentArgs<ExtArgs>
+  aiDecision?: boolean | Prisma.Campaign$aiDecisionArgs<ExtArgs>
   sender?: boolean | Prisma.Campaign$senderArgs<ExtArgs>
 }, ExtArgs["result"]["campaign"]>
 
@@ -1488,11 +2377,18 @@ export type CampaignSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   offerImageUrl?: boolean
   offerPriceLabel?: boolean
   offerUrl?: boolean
+  objective?: boolean
+  strategy?: boolean
+  segmentId?: boolean
+  aiGeneratedAt?: boolean
+  aiDecisionId?: boolean
   sentBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   offer?: boolean | Prisma.Campaign$offerArgs<ExtArgs>
+  segment?: boolean | Prisma.Campaign$segmentArgs<ExtArgs>
+  aiDecision?: boolean | Prisma.Campaign$aiDecisionArgs<ExtArgs>
   sender?: boolean | Prisma.Campaign$senderArgs<ExtArgs>
 }, ExtArgs["result"]["campaign"]>
 
@@ -1513,15 +2409,23 @@ export type CampaignSelectScalar = {
   offerImageUrl?: boolean
   offerPriceLabel?: boolean
   offerUrl?: boolean
+  objective?: boolean
+  strategy?: boolean
+  segmentId?: boolean
+  aiGeneratedAt?: boolean
+  aiDecisionId?: boolean
   sentBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "channel" | "subject" | "content" | "status" | "sentAt" | "scheduledAt" | "templateName" | "templateLanguage" | "offerId" | "offerKind" | "offerTitle" | "offerImageUrl" | "offerPriceLabel" | "offerUrl" | "sentBy" | "createdAt" | "updatedAt", ExtArgs["result"]["campaign"]>
+export type CampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "channel" | "subject" | "content" | "status" | "sentAt" | "scheduledAt" | "templateName" | "templateLanguage" | "offerId" | "offerKind" | "offerTitle" | "offerImageUrl" | "offerPriceLabel" | "offerUrl" | "objective" | "strategy" | "segmentId" | "aiGeneratedAt" | "aiDecisionId" | "sentBy" | "createdAt" | "updatedAt", ExtArgs["result"]["campaign"]>
 export type CampaignInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   offer?: boolean | Prisma.Campaign$offerArgs<ExtArgs>
+  segment?: boolean | Prisma.Campaign$segmentArgs<ExtArgs>
+  aiDecision?: boolean | Prisma.Campaign$aiDecisionArgs<ExtArgs>
+  plannedCampaigns?: boolean | Prisma.Campaign$plannedCampaignsArgs<ExtArgs>
   sender?: boolean | Prisma.Campaign$senderArgs<ExtArgs>
   recipients?: boolean | Prisma.Campaign$recipientsArgs<ExtArgs>
   _count?: boolean | Prisma.CampaignCountOutputTypeDefaultArgs<ExtArgs>
@@ -1529,11 +2433,15 @@ export type CampaignInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type CampaignIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   offer?: boolean | Prisma.Campaign$offerArgs<ExtArgs>
+  segment?: boolean | Prisma.Campaign$segmentArgs<ExtArgs>
+  aiDecision?: boolean | Prisma.Campaign$aiDecisionArgs<ExtArgs>
   sender?: boolean | Prisma.Campaign$senderArgs<ExtArgs>
 }
 export type CampaignIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   offer?: boolean | Prisma.Campaign$offerArgs<ExtArgs>
+  segment?: boolean | Prisma.Campaign$segmentArgs<ExtArgs>
+  aiDecision?: boolean | Prisma.Campaign$aiDecisionArgs<ExtArgs>
   sender?: boolean | Prisma.Campaign$senderArgs<ExtArgs>
 }
 
@@ -1542,6 +2450,9 @@ export type $CampaignPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     tenant: Prisma.$TenantPayload<ExtArgs>
     offer: Prisma.$SiteOfferPayload<ExtArgs> | null
+    segment: Prisma.$AudienceSegmentPayload<ExtArgs> | null
+    aiDecision: Prisma.$AiDecisionPayload<ExtArgs> | null
+    plannedCampaigns: Prisma.$PlannedCampaignPayload<ExtArgs>[]
     sender: Prisma.$UserPayload<ExtArgs> | null
     recipients: Prisma.$CampaignRecipientPayload<ExtArgs>[]
   }
@@ -1569,6 +2480,16 @@ export type $CampaignPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     offerImageUrl: string | null
     offerPriceLabel: string | null
     offerUrl: string | null
+    /**
+     * Marketing Autônomo (nov/2026) — colunas aditivas. Campanha gerada
+     * pela IA nasce DRAFT (status antes morto) com objetivo/estratégia/
+     * segmento; a aprovação materializa destinatários e agenda.
+     */
+    objective: string | null
+    strategy: string | null
+    segmentId: string | null
+    aiGeneratedAt: Date | null
+    aiDecisionId: string | null
     sentBy: string | null
     createdAt: Date
     updatedAt: Date
@@ -1968,6 +2889,9 @@ export interface Prisma__CampaignClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   offer<T extends Prisma.Campaign$offerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Campaign$offerArgs<ExtArgs>>): Prisma.Prisma__SiteOfferClient<runtime.Types.Result.GetResult<Prisma.$SiteOfferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  segment<T extends Prisma.Campaign$segmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Campaign$segmentArgs<ExtArgs>>): Prisma.Prisma__AudienceSegmentClient<runtime.Types.Result.GetResult<Prisma.$AudienceSegmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  aiDecision<T extends Prisma.Campaign$aiDecisionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Campaign$aiDecisionArgs<ExtArgs>>): Prisma.Prisma__AiDecisionClient<runtime.Types.Result.GetResult<Prisma.$AiDecisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  plannedCampaigns<T extends Prisma.Campaign$plannedCampaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Campaign$plannedCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlannedCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sender<T extends Prisma.Campaign$senderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Campaign$senderArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   recipients<T extends Prisma.Campaign$recipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Campaign$recipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2015,6 +2939,11 @@ export interface CampaignFieldRefs {
   readonly offerImageUrl: Prisma.FieldRef<"Campaign", 'String'>
   readonly offerPriceLabel: Prisma.FieldRef<"Campaign", 'String'>
   readonly offerUrl: Prisma.FieldRef<"Campaign", 'String'>
+  readonly objective: Prisma.FieldRef<"Campaign", 'String'>
+  readonly strategy: Prisma.FieldRef<"Campaign", 'String'>
+  readonly segmentId: Prisma.FieldRef<"Campaign", 'String'>
+  readonly aiGeneratedAt: Prisma.FieldRef<"Campaign", 'DateTime'>
+  readonly aiDecisionId: Prisma.FieldRef<"Campaign", 'String'>
   readonly sentBy: Prisma.FieldRef<"Campaign", 'String'>
   readonly createdAt: Prisma.FieldRef<"Campaign", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Campaign", 'DateTime'>
@@ -2435,6 +3364,68 @@ export type Campaign$offerArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.SiteOfferInclude<ExtArgs> | null
   where?: Prisma.SiteOfferWhereInput
+}
+
+/**
+ * Campaign.segment
+ */
+export type Campaign$segmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AudienceSegment
+   */
+  select?: Prisma.AudienceSegmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AudienceSegment
+   */
+  omit?: Prisma.AudienceSegmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AudienceSegmentInclude<ExtArgs> | null
+  where?: Prisma.AudienceSegmentWhereInput
+}
+
+/**
+ * Campaign.aiDecision
+ */
+export type Campaign$aiDecisionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiDecision
+   */
+  select?: Prisma.AiDecisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiDecision
+   */
+  omit?: Prisma.AiDecisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiDecisionInclude<ExtArgs> | null
+  where?: Prisma.AiDecisionWhereInput
+}
+
+/**
+ * Campaign.plannedCampaigns
+ */
+export type Campaign$plannedCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlannedCampaign
+   */
+  select?: Prisma.PlannedCampaignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlannedCampaign
+   */
+  omit?: Prisma.PlannedCampaignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlannedCampaignInclude<ExtArgs> | null
+  where?: Prisma.PlannedCampaignWhereInput
+  orderBy?: Prisma.PlannedCampaignOrderByWithRelationInput | Prisma.PlannedCampaignOrderByWithRelationInput[]
+  cursor?: Prisma.PlannedCampaignWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlannedCampaignScalarFieldEnum | Prisma.PlannedCampaignScalarFieldEnum[]
 }
 
 /**

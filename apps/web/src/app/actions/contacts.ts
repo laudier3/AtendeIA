@@ -14,6 +14,7 @@ import {
 
 import { getCurrentUser } from '@/lib/auth';
 import { generateContactProfile, normalizeContactPhone } from '@/lib/contacts';
+import { transitionContactStage } from '@/lib/commercial/stages';
 
 /**
  * Server Actions do CRM de contatos (Fase 9). Tenant SEMPRE da sessão —
@@ -156,6 +157,32 @@ export async function updateContactAction(
         notes: parsed.data.notes ?? null,
       },
     });
+    // Sincroniza a etapa comercial com o tipo editado manualmente
+    // (Inteligência Comercial): virar Cliente na mão promove a etapa;
+    // voltar a Lead rebaixa CLIENTE → INTERESTED (auditado no histórico).
+    if (parsed.data.type === 'CLIENT') {
+      await transitionContactStage({
+        tenantId: user.tenant.id,
+        contactId: existing.id,
+        toStage: 'CLIENT',
+        reason: 'manual:type_changed',
+        actor: user.id,
+      });
+    } else {
+      const current = await prisma.contact.findUnique({
+        where: { id: existing.id },
+        select: { commercialStage: true },
+      });
+      if (current?.commercialStage === 'CLIENT') {
+        await transitionContactStage({
+          tenantId: user.tenant.id,
+          contactId: existing.id,
+          toStage: 'INTERESTED',
+          reason: 'manual:type_changed',
+          actor: user.id,
+        });
+      }
+    }
     await prisma.auditLog.create({
       data: {
         action: 'contact.updated',

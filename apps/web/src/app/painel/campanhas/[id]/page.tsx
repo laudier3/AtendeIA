@@ -19,6 +19,7 @@ import { canManageTenant, requireTenantSession } from '@/lib/analytics';
 import { formatBrazilDateTime } from '@/lib/agenda/scheduling-core';
 import { getCampaignReport } from '@/lib/whatsapp/campaigns-server';
 import { RetryCampaignButton } from '@/components/painel/retry-campaign-button';
+import { CampaignAnalysisSection } from '@/components/painel/marketing/campaign-analysis-section';
 
 export const metadata: Metadata = { title: 'Relatório da campanha' };
 export const dynamic = 'force-dynamic';
@@ -135,7 +136,7 @@ export default async function CampanhaRelatorioPage({ params }: { params: Search
         <h3 className="text-sm font-semibold tracking-tight">Mensagem</h3>
         <p className="whitespace-pre-wrap rounded-2xl border border-border/60 bg-card/60 px-4 py-3 text-sm">
           {report.content}
-        </p>
+        </p>{' '}
         {report.templateName ? (
           <p className="text-xs text-muted-foreground">
             Template: <code>{report.templateName}</code>
@@ -200,6 +201,8 @@ export default async function CampanhaRelatorioPage({ params }: { params: Search
           </div>
         )}
       </section>
+
+      <CampaignAnalysisSection tenantId={user.tenant.id} campaignId={report.id} />
     </div>
   );
 }

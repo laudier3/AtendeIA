@@ -224,6 +224,21 @@ test('tenant sem assinatura: modal a cada login, dismiss por cookie e botões de
   await expect(page.getByText('Ative um plano para continuar')).toBeVisible();
 });
 
+/**
+ * Fecha o modal da empresa quando ele abre (tenant recém-registrado =
+ * NOT_CONFIGURED): após dispensar o modal de planos, o SERVIDOR passa a
+ * liberar o auto-open da configuração no próximo render (o redirect 307
+ * do build de produção re-renderiza; no dev o redirect client-side não).
+ * O comportamento do modal é o produto — o teste apenas navega por ele.
+ */
+async function dismissCompanySetupIfOpen(page: Page): Promise<void> {
+  const close = page.getByRole('button', { name: 'Fechar configuração' });
+  if (await close.isVisible().catch(() => false)) {
+    await close.click();
+    await expect(close).toBeHidden();
+  }
+}
+
 test('tenant sem pagamento: tela de sucesso por URL direta mostra estado honesto', async ({
   page,
 }) => {
@@ -237,6 +252,7 @@ test('tenant sem pagamento: tela de sucesso por URL direta mostra estado honesto
   // checkout verificada e sem assinatura no banco, o estado honesto é
   // "Pagamento não confirmado" — e NÃO há redirect para o WhatsApp.
   await page.goto('/painel/planos/checkout/sucesso?plano=STARTER');
+  await dismissCompanySetupIfOpen(page);
   await expect(page.getByRole('heading', { name: 'Pagamento não confirmado' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Tentar novamente' })).toBeVisible();
   await expect(page.getByText(/Redirecionando para a integração do WhatsApp em/)).toHaveCount(0);
@@ -259,6 +275,7 @@ test('tenant sem assinatura: página Financeiro redireciona para os planos', asy
     page.waitForURL(/\/painel#planos$/, { timeout: 15_000 }),
     page.goto('/painel/financeiro'),
   ]);
+  await dismissCompanySetupIfOpen(page);
   await expect(page.getByRole('heading', { name: 'Planos' })).toBeVisible();
 });
 

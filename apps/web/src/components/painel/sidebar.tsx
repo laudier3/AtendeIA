@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BarChart3,
+  BrainCircuit,
   CalendarDays,
   ChevronsLeft,
   ChevronsRight,
@@ -14,8 +15,10 @@ import {
   MessagesSquare,
   Plug,
   Settings,
+  SlidersHorizontal,
   Sparkles,
   Star,
+  StickyNote,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -51,14 +54,14 @@ const NAV_ITEMS = [
   },
   {
     href: '/painel/leads',
-    label: 'Leads',
+    label: 'Inteligência Comercial',
     icon: Users,
     exact: false,
     color: 'text-amber-600 dark:text-amber-400',
   },
   {
     href: '/painel/campanhas',
-    label: 'Campanhas',
+    label: 'Marketing Autônomo',
     icon: Megaphone,
     exact: false,
     color: 'text-rose-600 dark:text-rose-400',
@@ -66,11 +69,27 @@ const NAV_ITEMS = [
     roles: ['OWNER', 'ADMIN', 'MANAGER'],
   },
   {
+    href: '/painel/inteligencia',
+    label: 'Central de Inteligência',
+    icon: BrainCircuit,
+    exact: false,
+    color: 'text-emerald-600 dark:text-emerald-400',
+  },
+  {
     href: '/painel/relatorios',
     label: 'Relatórios',
     icon: BarChart3,
     exact: false,
     color: 'text-cyan-600 dark:text-cyan-400',
+  },
+  {
+    // Anotações pessoais (Note Taking PWA, nov/2026): dados só no
+    // navegador — nunca do banco da clínica.
+    href: '/painel/anotacoes',
+    label: 'Anotações',
+    icon: StickyNote,
+    exact: false,
+    color: 'text-teal-600 dark:text-teal-400',
   },
   {
     href: '/painel/avaliacoes',
@@ -87,6 +106,15 @@ const NAV_ITEMS = [
     icon: Sparkles,
     exact: false,
     color: 'text-fuchsia-600 dark:text-fuchsia-400',
+  },
+  {
+    href: '/painel/autonomia',
+    label: 'Autonomia',
+    icon: SlidersHorizontal,
+    exact: false,
+    color: 'text-orange-600 dark:text-orange-400',
+    // Configuração de autonomia: papéis de gestão.
+    roles: ['OWNER', 'ADMIN', 'MANAGER'],
   },
   {
     href: '/painel/integracoes',

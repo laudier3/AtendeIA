@@ -4,15 +4,21 @@ import Link from 'next/link';
 import { Badge, Button, cn } from '@smartatende/ui';
 import { ChevronLeft, ChevronRight, Download, Search } from 'lucide-react';
 import {
+  COMMERCIAL_TEMPERATURE_LABELS,
   CONTACT_SOURCE_LABELS,
+  CONTACT_STAGE_LABELS,
   CONTACT_TYPE_LABELS,
   CONVERSATION_STATUS_LABELS,
   formatContactPhone,
   initialsOf,
+  type CommercialTemperatureKey,
   type ContactSourceKey,
+  type ContactStageKey,
   type ContactTypeKey,
   type ConversationStatusKey,
 } from '@/components/painel/labels';
+import { CommercialKpiStrip } from '@/components/painel/commercial/commercial-kpi-strip';
+import { FollowUpsSection } from '@/components/painel/commercial/follow-ups-section';
 import { ContactFormDialog } from '@/components/painel/leads/contact-form-dialog';
 import { ImportDialog } from '@/components/painel/leads/import-dialog';
 import {
@@ -24,10 +30,10 @@ import {
 import { SitesSection, type SiteCardData } from '@/components/painel/leads/sites-section';
 import { requireTenantSession } from '@/lib/analytics';
 import { formatCount, formatRelativeTime } from '@/lib/analytics-core';
-import { getContactsPage } from '@/lib/contacts';
+import { getContactsPage, type ContactStageKey as ContactStageFilter } from '@/lib/contacts';
 import { listSitesWithChosenOffer } from '@/lib/sites/store';
 
-export const metadata: Metadata = { title: 'Leads' };
+export const metadata: Metadata = { title: 'Inteligência Comercial' };
 export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<{
@@ -35,6 +41,10 @@ type SearchParams = Promise<{
   tipo?: string | string[];
   q?: string | string[];
   page?: string | string[];
+  etapa?: string | string[];
+  temperatura?: string | string[];
+  origem?: string | string[];
+  ordem?: string | string[];
 }>;
 
 const TYPE_TABS: Array<{ value: 'ALL' | 'LEAD' | 'CLIENT'; label: string }> = [
@@ -45,6 +55,32 @@ const TYPE_TABS: Array<{ value: 'ALL' | 'LEAD' | 'CLIENT'; label: string }> = [
 
 const PAGE_SIZE = 20;
 
+const STAGE_FILTERS: Array<{ value: ContactStageFilter | ''; label: string }> = [
+  { value: '', label: 'Todas as etapas' },
+  { value: 'NEW', label: 'Novo' },
+  { value: 'QUALIFYING', label: 'Em qualificação' },
+  { value: 'INTERESTED', label: 'Interessado' },
+  { value: 'NEGOTIATING', label: 'Em negociação' },
+  { value: 'CLIENT', label: 'Cliente' },
+  { value: 'INACTIVE', label: 'Inativo' },
+  { value: 'RECOVERABLE', label: 'Recuperável' },
+  { value: 'LOST', label: 'Perdido' },
+];
+
+const TEMPERATURE_FILTERS: Array<{ value: CommercialTemperatureKey | ''; label: string }> = [
+  { value: '', label: 'Todas as temperaturas' },
+  { value: 'HOT', label: 'Quente' },
+  { value: 'WARM', label: 'Morno' },
+  { value: 'COLD', label: 'Frio' },
+];
+
+const SOURCE_FILTERS: Array<{ value: ContactSourceKey | ''; label: string }> = [
+  { value: '', label: 'Todas as origens' },
+  { value: 'WHATSAPP', label: 'WhatsApp' },
+  { value: 'MANUAL', label: 'Manual' },
+  { value: 'IMPORT', label: 'Importado' },
+];
+
 /** Valida ?tipo= com allowlist (nunca string livre no Prisma). */
 function parseType(raw: string | string[] | undefined): 'ALL' | 'LEAD' | 'CLIENT' {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -52,10 +88,40 @@ function parseType(raw: string | string[] | undefined): 'ALL' | 'LEAD' | 'CLIENT
   return 'ALL';
 }
 
-/** Valida ?aba= com allowlist — só 'sites' existe além da lista padrão. */
-function parseAba(raw: string | string[] | undefined): 'contatos' | 'sites' {
+/** Valida ?aba= com allowlist — contatos | sites | acompanhamentos. */
+function parseAba(raw: string | string[] | undefined): 'contatos' | 'sites' | 'acompanhamentos' {
   const value = Array.isArray(raw) ? raw[0] : raw;
-  return value === 'sites' ? 'sites' : 'contatos';
+  if (value === 'sites') return 'sites';
+  if (value === 'acompanhamentos') return 'acompanhamentos';
+  return 'contatos';
+}
+
+function parseStage(raw: string | string[] | undefined): ContactStageFilter | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return STAGE_FILTERS.some((filter) => filter.value !== '' && filter.value === value)
+    ? (value as ContactStageFilter)
+    : undefined;
+}
+
+function parseTemperature(
+  raw: string | string[] | undefined,
+): CommercialTemperatureKey | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return TEMPERATURE_FILTERS.some((filter) => filter.value !== '' && filter.value === value)
+    ? (value as CommercialTemperatureKey)
+    : undefined;
+}
+
+function parseSource(raw: string | string[] | undefined): ContactSourceKey | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return SOURCE_FILTERS.some((filter) => filter.value !== '' && filter.value === value)
+    ? (value as ContactSourceKey)
+    : undefined;
+}
+
+function parseOrder(raw: string | string[] | undefined): 'created' | 'activity' {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value === 'activity' ? 'activity' : 'created';
 }
 
 const LAST_STATUS_BADGE: Record<ConversationStatusKey, 'default' | 'outline' | 'secondary'> = {
@@ -64,6 +130,23 @@ const LAST_STATUS_BADGE: Record<ConversationStatusKey, 'default' | 'outline' | '
   RESOLVED: 'secondary',
   AWAITING_HUMAN: 'default',
   HUMAN_ACTIVE: 'default',
+};
+
+const STAGE_BADGE: Record<ContactStageKey, 'default' | 'outline' | 'secondary'> = {
+  RECOVERABLE: 'default',
+  INTERESTED: 'default',
+  NEGOTIATING: 'default',
+  CLIENT: 'outline',
+  NEW: 'secondary',
+  QUALIFYING: 'secondary',
+  INACTIVE: 'secondary',
+  LOST: 'secondary',
+};
+
+const TEMPERATURE_BADGE: Record<CommercialTemperatureKey, 'default' | 'outline' | 'secondary'> = {
+  HOT: 'default',
+  WARM: 'outline',
+  COLD: 'secondary',
 };
 
 /** Link de aba preservando busca e página. */
@@ -75,26 +158,35 @@ function tabHref(type: 'ALL' | 'LEAD' | 'CLIENT', q: string): string {
   return suffix ? `/painel/leads?${suffix}` : '/painel/leads';
 }
 
-/** Link de paginação preservando tipo e busca. */
-function pageHref(page: number, type: 'ALL' | 'LEAD' | 'CLIENT', q: string): string {
+/** Link de paginação preservando tipo, busca e filtros comerciais. */
+function pageHref(
+  page: number,
+  type: 'ALL' | 'LEAD' | 'CLIENT',
+  q: string,
+  filters: { etapa?: string; temperatura?: string; origem?: string; ordem?: string },
+): string {
   const params = new URLSearchParams();
   if (type !== 'ALL') params.set('tipo', type);
   if (q) params.set('q', q);
+  if (filters.etapa) params.set('etapa', filters.etapa);
+  if (filters.temperatura) params.set('temperatura', filters.temperatura);
+  if (filters.origem) params.set('origem', filters.origem);
+  if (filters.ordem === 'activity') params.set('ordem', 'activity');
   params.set('page', String(page));
   return `/painel/leads?${params.toString()}`;
 }
 
 /**
- * Leads (Fase 4) + CRM de contatos (Fase 9): contatos reais do tenant com
- * busca, paginação, adição manual, importação CSV/PDF e exportação.
- * Contatos do WhatsApp entram automaticamente via webhook.
+ * Inteligência Comercial (nov/2026 — antes "Leads"): contatos reais do
+ * tenant com qualificação por IA (temperatura/etapa), busca, paginação,
+ * importação, acompanhamentos e seleção para campanhas.
  */
-/** Abas de seção da página: contatos (padrão) e biblioteca de sites. */
-function LeadsTabs({ aba }: { aba: 'contatos' | 'sites' }) {
+/** Abas de seção da página: contatos (padrão), acompanhamentos e sites. */
+function LeadsTabs({ aba }: { aba: 'contatos' | 'sites' | 'acompanhamentos' }) {
   return (
     <nav
-      aria-label="Seções de leads"
-      className="flex w-fit gap-1 rounded-lg border border-border bg-muted/40 p-0.5"
+      aria-label="Seções da inteligência comercial"
+      className="flex w-fit flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-0.5"
     >
       <Link
         href="/painel/leads"
@@ -108,6 +200,19 @@ function LeadsTabs({ aba }: { aba: 'contatos' | 'sites' }) {
         )}
       >
         Contatos
+      </Link>
+      <Link
+        href="/painel/leads?aba=acompanhamentos"
+        aria-current={aba === 'acompanhamentos' ? 'page' : undefined}
+        className={cn(
+          'rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors',
+          'focus-visible:ring-3 focus-visible:ring-ring/50',
+          aba === 'acompanhamentos'
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+      >
+        Acompanhamentos
       </Link>
       <Link
         href="/painel/leads?aba=sites"
@@ -130,6 +235,16 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
   const user = await requireTenantSession();
   const params = await searchParams;
   const aba = parseAba(params.aba);
+
+  // Aba Acompanhamentos: follow-ups do tenant com aprovação em 1 clique.
+  if (aba === 'acompanhamentos') {
+    return (
+      <div className="space-y-5">
+        <LeadsTabs aba="acompanhamentos" />
+        <FollowUpsSection tenantId={user.tenant.id} />
+      </div>
+    );
+  }
 
   // Aba Sites: biblioteca de sites para as campanhas (Fase 9). A lista
   // de contatos nem é consultada aqui — cada aba tem seu próprio custo.
@@ -160,12 +275,32 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
   const q = (qRaw ?? '').slice(0, 100);
   const requestedPage = Number.parseInt(pageRaw ?? '1', 10);
   const page = Number.isInteger(requestedPage) && requestedPage >= 1 ? requestedPage : 1;
+  const stage = parseStage(params.etapa);
+  const temperature = parseTemperature(params.temperatura);
+  const source = parseSource(params.origem);
+  const order = parseOrder(params.ordem);
+  const filters = {
+    ...(stage ? { etapa: stage } : {}),
+    ...(temperature ? { temperatura: temperature } : {}),
+    ...(source ? { origem: source } : {}),
+    ...(order === 'activity' ? { ordem: 'activity' as const } : {}),
+  };
+  const listFilters = {
+    type,
+    q,
+    page,
+    pageSize: PAGE_SIZE,
+    ...(stage ? { stage } : {}),
+    ...(temperature ? { temperature } : {}),
+    ...(source ? { source } : {}),
+    ...(order === 'activity' ? { order: 'activity' as const } : {}),
+  };
 
   // Página além do total (ex.: URL velha) → volta para a 1ª em silêncio.
-  const requested = await getContactsPage(user.tenant.id, { type, q, page, pageSize: PAGE_SIZE });
+  const requested = await getContactsPage(user.tenant.id, listFilters);
   const result =
     page > requested.totalPages
-      ? await getContactsPage(user.tenant.id, { type, q, page: 1, pageSize: PAGE_SIZE })
+      ? await getContactsPage(user.tenant.id, { ...listFilters, page: 1 })
       : requested;
   const currentPage = page > requested.totalPages ? 1 : page;
   const contacts = result.items;
@@ -177,15 +312,23 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
 
   return (
     <div className="space-y-5">
-      <section aria-label="Título e filtros">
+      <section aria-label="Título e indicadores">
         <LeadsTabs aba="contatos" />
-        <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Leads</h2>
+        <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+          Inteligência Comercial
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {formatCount(result.total)} {result.total === 1 ? 'contato' : 'contatos'} capturados pelo
-          seu atendimento.
+          {formatCount(result.total)} {result.total === 1 ? 'contato' : 'contatos'} do seu
+          atendimento — a IA qualifica, identifica oportunidades e prepara acompanhamentos que você
+          aprova.
         </p>
+        <div className="mt-4">
+          <CommercialKpiStrip tenantId={user.tenant.id} />
+        </div>
+      </section>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+      <section aria-label="Filtros">
+        <div className="flex flex-wrap items-center gap-2">
           <nav
             aria-label="Filtrar por tipo de contato"
             className="flex flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-0.5 w-fit"
@@ -217,6 +360,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
             className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-xs"
           >
             {type !== 'ALL' ? <input type="hidden" name="tipo" value={type} /> : null}
+            {filters.etapa ? <input type="hidden" name="etapa" value={filters.etapa} /> : null}
+            {filters.temperatura ? (
+              <input type="hidden" name="temperatura" value={filters.temperatura} />
+            ) : null}
+            {filters.origem ? <input type="hidden" name="origem" value={filters.origem} /> : null}
+            {filters.ordem === 'activity' ? (
+              <input type="hidden" name="ordem" value="activity" />
+            ) : null}
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Buscar contatos</span>
               <Search
@@ -250,6 +401,72 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
             <ContactFormDialog />
           </div>
         </div>
+
+        {/* Filtros comerciais (etapa/temperatura/origem/ordenação) */}
+        <form
+          action="/painel/leads"
+          method="get"
+          className="mt-2 flex flex-wrap items-center gap-2"
+        >
+          {type !== 'ALL' ? <input type="hidden" name="tipo" value={type} /> : null}
+          {q ? <input type="hidden" name="q" value={q} /> : null}
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            Etapa
+            <select
+              name="etapa"
+              defaultValue={filters.etapa ?? ''}
+              className="h-9 rounded-lg border border-input bg-input/40 px-2 text-xs text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {STAGE_FILTERS.map((filter) => (
+                <option key={filter.value} value={filter.value}>
+                  {filter.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            Temperatura
+            <select
+              name="temperatura"
+              defaultValue={filters.temperatura ?? ''}
+              className="h-9 rounded-lg border border-input bg-input/40 px-2 text-xs text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {TEMPERATURE_FILTERS.map((filter) => (
+                <option key={filter.value} value={filter.value}>
+                  {filter.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            Origem
+            <select
+              name="origem"
+              defaultValue={filters.origem ?? ''}
+              className="h-9 rounded-lg border border-input bg-input/40 px-2 text-xs text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {SOURCE_FILTERS.map((filter) => (
+                <option key={filter.value} value={filter.value}>
+                  {filter.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            Ordenar
+            <select
+              name="ordem"
+              defaultValue={filters.ordem === 'activity' ? 'activity' : 'created'}
+              className="h-9 rounded-lg border border-input bg-input/40 px-2 text-xs text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <option value="created">Mais recentes</option>
+              <option value="activity">Última atividade</option>
+            </select>
+          </label>
+          <Button type="submit" variant="ghost" size="sm">
+            Filtrar
+          </Button>
+        </form>
       </section>
 
       <ContactSelectionProvider>
@@ -291,6 +508,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
                           <span className="truncate text-sm font-medium">{contact.name}</span>
                           <Badge variant={contact.type === 'LEAD' ? 'default' : 'outline'}>
                             {CONTACT_TYPE_LABELS[contact.type as ContactTypeKey]}
+                          </Badge>
+                          {contact.temperature && (
+                            <Badge variant={TEMPERATURE_BADGE[contact.temperature]}>
+                              {COMMERCIAL_TEMPERATURE_LABELS[contact.temperature]}
+                            </Badge>
+                          )}
+                          <Badge variant={STAGE_BADGE[contact.commercialStage]}>
+                            {CONTACT_STAGE_LABELS[contact.commercialStage]}
                           </Badge>
                           {contact.lastStatus && (
                             <Badge variant={LAST_STATUS_BADGE[contact.lastStatus]}>
@@ -340,7 +565,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
                   <Button
                     variant="outline"
                     render={
-                      <Link href={pageHref(currentPage - 1, type, q)}>
+                      <Link href={pageHref(currentPage - 1, type, q, filters)}>
                         <ChevronLeft data-icon="inline-start" aria-hidden="true" />
                         Anterior
                       </Link>
@@ -351,7 +576,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
                   <Button
                     variant="outline"
                     render={
-                      <Link href={pageHref(currentPage + 1, type, q)}>
+                      <Link href={pageHref(currentPage + 1, type, q, filters)}>
                         Próxima
                         <ChevronRight data-icon="inline-end" aria-hidden="true" />
                       </Link>

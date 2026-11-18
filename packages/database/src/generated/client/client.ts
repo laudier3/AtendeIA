@@ -444,3 +444,62 @@ export type AffiliatePayout = Prisma.AffiliatePayoutModel
  * daqui. Valores em centavos, como todo dinheiro do projeto.
  */
 export type AffiliateSettings = Prisma.AffiliateSettingsModel
+/**
+ * Model ContactQualification
+ * Qualificação comercial de um contato (histórico — a mais recente vale).
+ * Sinais SEMPRE com evidências reais (ids de mensagens) — nunca suposição
+ * apresentada como fato. Fonte: RULES (determinístico) ou AI (LLM).
+ */
+export type ContactQualification = Prisma.ContactQualificationModel
+/**
+ * Model ContactStageEvent
+ * Transição de etapa do funil (histórico auditável). O snapshot em
+ * Contact.commercialStage é derivado — esta tabela é a fonte de verdade.
+ */
+export type ContactStageEvent = Prisma.ContactStageEventModel
+/**
+ * Model FollowUp
+ * Acompanhamento comercial (follow-up). A IA prepara, o dono aprova
+ * (nível assistido — padrão), o worker envia pelo MESMO caminho real de
+ * mensagens do WhatsApp e a resposta do cliente fecha o ciclo.
+ */
+export type FollowUp = Prisma.FollowUpModel
+/**
+ * Model AiDecision
+ * Registro de decisão da IA (fonte do feed da Central de Inteligência e
+ * do histórico de decisões). Resumo em linguagem natural SEM PII — os
+ * detalhes vivem nas tabelas-filhas (FollowUp/Campaign) referenciadas.
+ */
+export type AiDecision = Prisma.AiDecisionModel
+/**
+ * Model AudienceSegment
+ * Segmento comportamental de público. Critérios JSON versionados
+ * ({ version, rules }) avaliados por lib/marketing/criteria.ts sobre
+ * dados REAIS (mensagens, agendamentos, pagamentos, campanhas). O
+ * tamanho é snapshot do último recálculo — a lista de membros materializa
+ * em AudienceSegmentContact e o ENVIO sempre re-valida opt-out/janela.
+ */
+export type AudienceSegment = Prisma.AudienceSegmentModel
+/**
+ * Model AudienceSegmentContact
+ * Membro materializado de um segmento (recálculo substitui o conjunto).
+ */
+export type AudienceSegmentContact = Prisma.AudienceSegmentContactModel
+/**
+ * Model CampaignPlan
+ * Plano estratégico de campanhas proposto pela IA (calendário). O resumo
+ * é em linguagem natural SEM PII — os detalhes vivem em PlannedCampaign.
+ */
+export type CampaignPlan = Prisma.CampaignPlanModel
+/**
+ * Model PlannedCampaign
+ * Campanha individual de um plano (DRAFT até o dono aprovar). Ao aprovar,
+ * vira uma Campaign SCHEDULED real com destinatários materializados do
+ * segmento — o envio passa pelo MESMO pipeline de campanhas existente.
+ */
+export type PlannedCampaign = Prisma.PlannedCampaignModel
+/**
+ * Model AutonomySettings
+ * Configuração de autonomia do tenant (UMA linha por tenant, upsert).
+ */
+export type AutonomySettings = Prisma.AutonomySettingsModel

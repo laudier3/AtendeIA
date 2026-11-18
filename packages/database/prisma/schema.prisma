@@ -196,6 +196,8 @@ enum NotificationKind {
   APPOINTMENT_BOOKED // a IA marcou um horário com um cliente
   PROFESSIONAL_REQUEST // profissional solicitou bloqueio/alteração de agenda
   PRECHART_ERROR // falha ao criar o pré-prontuário de um agendamento da IA
+  FOLLOWUP_PENDING_APPROVAL // proposta de acompanhamento comercial da IA (nov/2026)
+  PLAN_PENDING_APPROVAL // plano de campanhas proposto pela IA (nov/2026)
 }
 
 /// Status de um agendamento (módulo Agenda profissional). PENDING nasce
@@ -359,6 +361,14 @@ model Tenant {
   feedbacks            Feedback[]
   companyConfig        CompanyConfig?
   preCharts            PreChart[]
+  qualifications       ContactQualification[]
+  stageEvents          ContactStageEvent[]
+  followUps            FollowUp[]
+  aiDecisions          AiDecision[]
+  audienceSegments     AudienceSegment[]
+  campaignPlans        CampaignPlan[]
+  plannedCampaigns     PlannedCampaign[]
+  autonomySettings     AutonomySettings?
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
 
@@ -446,6 +456,12 @@ model User {
   professionalAccesses    ProfessionalAccess[]
   companyConfigs          CompanyConfig[]
   preChartsReviewed       PreChart[]               @relation("PreChartReviewedBy")
+  followUpsCreated        FollowUp[]               @relation("FollowUpCreatedBy")
+  aiDecisions             AiDecision[]             @relation("AiDecisionDecidedBy")
+  audienceSegmentsCreated AudienceSegment[]        @relation("AudienceSegmentCreatedBy")
+  campaignPlansDecided    CampaignPlan[]           @relation("CampaignPlanDecidedBy")
+  plannedCampaignsDecided PlannedCampaign[]        @relation("PlannedCampaignDecidedBy")
+  autonomySettingsUpdates AutonomySettings[]       @relation("AutonomySettingsUpdatedBy")
   createdAt               DateTime                 @default(now())
   updatedAt               DateTime                 @updatedAt
 }
@@ -533,12 +549,25 @@ model Contact {
   evaluations        Evaluation[]
   evaluationInvites  EvaluationInvite[]
   campaignRecipients CampaignRecipient[]
+  segmentMemberships AudienceSegmentContact[]
+  qualifications     ContactQualification[]
+  stageEvents        ContactStageEvent[]
+  followUps          FollowUp[]
+  /// Snapshot comercial (Fase Inteligência Comercial, nov/2026):
+  /// denormalizado da última qualificação/transição para listas baratas —
+  /// a fonte de verdade são ContactQualification/ContactStageEvent.
+  commercialStage    ContactStage        @default(NEW)
+  temperature        CommercialTemperature?
+  conversionScore    Int?
+  lastQualifiedAt    DateTime?
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 
   @@unique([tenantId, phone])
   @@index([tenantId, type])
   @@index([tenantId, createdAt])
+  @@index([tenantId, commercialStage])
+  @@index([tenantId, temperature])
 }
 
 /// Conversa entre um contato e a IA. lastMessagePreview é desnormalizado
@@ -988,6 +1017,7 @@ model Service {
   professionalLinks ProfessionalService[]
   evaluations       Evaluation[]
   evaluationInvites EvaluationInvite[]
+  plannedCampaigns  PlannedCampaign[]
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
 
@@ -1228,6 +1258,10 @@ model Feedback {
   priority              FeedbackPriority @default(MEDIUM)
   /// Nota de satisfação opcional (1–5) dada junto com o envio.
   satisfaction          Int?
+  /// Chave de idempotência do envio (PWA nov/2026): o outbox offline do
+  /// Background Sync reenvia com Idempotency-Key — o espelho desta coluna
+  /// garante que reenvios NÃO dupliquem o feedback.
+  idempotencyKey        String?          @unique @db.VarChar(64)
   status                FeedbackStatus   @default(RECEIVED)
   /// Página do painel de onde o feedback saiu (ex.: /painel/conversas) —
   /// contexto declarado pelo client, validado no servidor (≤200, começa com /).
@@ -1560,11 +1594,14 @@ model Notification {
   link          String?
   appointmentId String?          @db.Uuid
   appointment   Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  /// Referência genérica dedupeável (ex.: followUpId da proposta comercial).
+  refId         String?          @db.Uuid
   readAt        DateTime?
   createdAt     DateTime         @default(now())
 
   @@index([tenantId, readAt])
   @@index([appointmentId])
+  @@index([tenantId, kind, refId])
 }
 
 /// Log de e-mail (spec §18/§31). LGPD: NUNCA guardar conteúdo HTML, links
@@ -1644,6 +1681,17 @@ model Campaign {
   offerImageUrl    String?
   offerPriceLabel  String?
   offerUrl         String?
+  /// Marketing Autônomo (nov/2026) — colunas aditivas. Campanha gerada
+  /// pela IA nasce DRAFT (status antes morto) com objetivo/estratégia/
+  /// segmento; a aprovação materializa destinatários e agenda.
+  objective        String?
+  strategy         String?
+  segmentId        String?             @db.Uuid
+  segment          AudienceSegment?    @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+  aiGeneratedAt    DateTime?
+  aiDecisionId     String?             @db.Uuid
+  aiDecision       AiDecision?         @relation(fields: [aiDecisionId], references: [id], onDelete: SetNull)
+  plannedCampaigns PlannedCampaign[]
   sentBy           String?             @db.Uuid
   sender           User?               @relation(fields: [sentBy], references: [id], onDelete: SetNull)
   recipients       CampaignRecipient[]
@@ -1915,4 +1963,347 @@ model AffiliateSettings {
   /// Códigos de plano elegíveis para gerar comissão.
   eligiblePlanCodes     String[] @default(["STARTER", "PRO", "BUSINESS"])
   updatedAt             DateTime @updatedAt
+}
+
+// ─── Inteligência Comercial (nov/2026) ────────────────────────────
+// Refatoração Service-as-a-Software: qualificação, funil e acompanhamento
+// comercial por IA. TUDO aditivo — nenhuma tabela/coluna existente muda.
+
+/// Temperatura comercial do contato (qualificação por regras e/ou IA).
+enum CommercialTemperature {
+  HOT // quente — intenção/urgência evidente
+  WARM // morno — interesse sem urgência
+  COLD // frio — sem sinais de compra ou pediu para parar
+}
+
+/// Etapa do funil comercial. Snapshot em Contact.commercialStage; o
+/// histórico vive em ContactStageEvent (transições auditáveis).
+enum ContactStage {
+  NEW // contato novo, sem sinais ainda
+  QUALIFYING // em análise/qualificação
+  INTERESTED // demonstrou interesse em produto/serviço
+  NEGOTIATING // em negociação (orçamento, condições)
+  CLIENT // converteu (pagamento/agendamento confirmado)
+  INACTIVE // sem atividade há muito tempo
+  RECOVERABLE // oportunidade de recuperação identificada
+  LOST // perdido/desistiu (mudança manual ou regra explícita)
+}
+
+/// Status do ciclo de vida de um acompanhamento (follow-up).
+enum FollowUpStatus {
+  DRAFT // preparado pela IA, aguardando aprovação (nível assistido)
+  APPROVED // aprovado pelo dono, aguardando envio
+  SENDING // em envio (claim atômico do worker)
+  SENT // enviado (messageId = âncora de entrega)
+  REPLIED // cliente respondeu após o envio
+  CLOSED // concluído sem resposta / sem mais acompanhamento
+  CANCELLED // cancelado pelo dono
+  FAILED // tentativas esgotadas (código em statusError)
+}
+
+/// Tipo de acompanhamento comercial.
+enum FollowUpKind {
+  REENGAGEMENT // conversa parou sem conclusão
+  RECOVERY // oportunidade perdida/abandonada
+  POST_SALE // pós-venda/relacionamento
+}
+
+/// Quem criou o acompanhamento.
+enum FollowUpOrigin {
+  AI // proposto pelo motor de inteligência comercial
+  MANUAL // criado pelo dono no painel
+}
+
+/// Status do registro de decisão da IA (fonte do feed da Central).
+enum AiDecisionStatus {
+  PROPOSED // proposta criada, aguardando decisão
+  APPROVED // aprovada pelo usuário
+  REJECTED // rejeitada pelo usuário
+  EXECUTED // executada com sucesso
+  FAILED // execução falhou
+  EXPIRED // proposta venceu sem decisão
+}
+
+/// Qualificação comercial de um contato (histórico — a mais recente vale).
+/// Sinais SEMPRE com evidências reais (ids de mensagens) — nunca suposição
+/// apresentada como fato. Fonte: RULES (determinístico) ou AI (LLM).
+model ContactQualification {
+  id            String                @id @default(uuid()) @db.Uuid
+  tenantId      String                @db.Uuid
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId     String                @db.Uuid
+  contact       Contact               @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  temperature   CommercialTemperature
+  /// 0–100 — intensidade do sinal comercial (regras ou modelo).
+  score         Int
+  /// Probabilidade estimada de conversão (0–1); null = sem dados suficientes.
+  probability   Float?
+  /// Sinais estruturados: { intent?, need?, interests[], objections[], urgency? }.
+  signals       Json
+  /// Evidências: [{ messageId, quote }] — quotes curtas, ids validados.
+  evidence      Json
+  /// Justificativa em linguagem natural (baseada nas evidências).
+  justification String
+  /// 'RULES' (determinístico) | 'AI' (análise do LLM).
+  source        String
+  model         String?
+  createdAt     DateTime               @default(now())
+
+  @@index([tenantId, contactId, createdAt])
+  @@index([tenantId, createdAt])
+}
+
+/// Transição de etapa do funil (histórico auditável). O snapshot em
+/// Contact.commercialStage é derivado — esta tabela é a fonte de verdade.
+model ContactStageEvent {
+  id        String       @id @default(uuid()) @db.Uuid
+  tenantId  String       @db.Uuid
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId String       @db.Uuid
+  contact   Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  fromStage ContactStage?
+  toStage   ContactStage
+  /// Razão curta: 'appointment.confirmed' | 'payment' | 'ai:qualification'
+  /// | 'rules:inactive' | 'rules:recoverable' | 'manual' | 'optout'.
+  reason    String
+  /// 'system' | 'ai' | userId (quem provocou a transição).
+  actor     String?
+  createdAt DateTime     @default(now())
+
+  @@index([tenantId, contactId, createdAt])
+  @@index([tenantId, createdAt])
+}
+
+/// Acompanhamento comercial (follow-up). A IA prepara, o dono aprova
+/// (nível assistido — padrão), o worker envia pelo MESMO caminho real de
+/// mensagens do WhatsApp e a resposta do cliente fecha o ciclo.
+model FollowUp {
+  id               String         @id @default(uuid()) @db.Uuid
+  tenantId         String         @db.Uuid
+  tenant           Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId        String         @db.Uuid
+  contact          Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  kind             FollowUpKind   @default(REENGAGEMENT)
+  origin           FollowUpOrigin @default(AI)
+  /// Estratégia resumida ("reengajar com a oferta que ele perguntou").
+  strategy         String
+  /// Mensagem preparada (≤900) — o envio valida janela/template/opt-out.
+  message          String
+  templateName     String?
+  templateLanguage String?
+  status           FollowUpStatus @default(DRAFT)
+  /// Código do motivo quando FAILED (FORA_DA_JANELA_24H, SEM_CONEXAO_ATIVA,
+  /// ASSINATURA_INATIVA, TEMPLATE_INVALIDO, TELEFONE_INVALIDO, FALHA_INTERNA).
+  statusError      String?
+  scheduledFor     DateTime?
+  sentAt           DateTime?
+  /// wamid da mensagem enviada (âncora do webhook de entrega).
+  messageId        String?        @unique
+  repliedAt        DateTime?
+  lastAttemptAt    DateTime?
+  attempts         Int            @default(0)
+  decisionId       String?        @db.Uuid
+  decision         AiDecision?    @relation(fields: [decisionId], references: [id], onDelete: SetNull)
+  createdById      String?        @db.Uuid
+  createdBy        User?          @relation("FollowUpCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([tenantId, status])
+  @@index([contactId, status])
+  @@index([tenantId, createdAt])
+}
+
+/// Registro de decisão da IA (fonte do feed da Central de Inteligência e
+/// do histórico de decisões). Resumo em linguagem natural SEM PII — os
+/// detalhes vivem nas tabelas-filhas (FollowUp/Campaign) referenciadas.
+model AiDecision {
+  id           String           @id @default(uuid()) @db.Uuid
+  tenantId     String           @db.Uuid
+  tenant       Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// 'COMMERCIAL' (inteligência comercial) | 'MARKETING' (fase seguinte).
+  agent        String
+  /// Tipo da decisão: 'follow_up_proposed' | 'follow_up_approved' |
+  /// 'follow_up_rejected' | 'qualification_run' | ...
+  kind         String
+  /// Resumo em linguagem natural para o feed (sem PII/telefone).
+  summary      String
+  status       AiDecisionStatus  @default(PROPOSED)
+  /// Quem/que executou a decisão: userId OU 'autonomy' (motor autônomo).
+  actor        String?
+  decidedById  String?           @db.Uuid
+  decidedBy    User?             @relation("AiDecisionDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  rejectReason String?
+  followUps    FollowUp[]
+  campaigns    Campaign[]
+  createdAt    DateTime          @default(now())
+
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+}
+
+// ─── Marketing Autônomo (nov/2026) ─────────────────────────────────
+// Planejador de campanhas por IA, segmentação comportamental e campanhas
+// geradas pela IA — a EXECUÇÃO continua no pipeline real de campanhas
+// (campaign-core: claim, gates, janela 24h, template, opt-out, sweep).
+// Tudo aditivo — nenhuma tabela/coluna existente muda.
+
+/// Status do plano de campanhas proposto pela IA.
+enum CampaignPlanStatus {
+  PROPOSED // proposta da IA aguardando decisão do dono
+  APPROVED // aprovada — campanhas DRAFT criadas para aprovação individual
+  REJECTED // rejeitada pelo dono
+  ARCHIVED // arquivada (período encerrado)
+}
+
+/// Status de uma campanha planejada dentro de um plano.
+enum PlannedCampaignStatus {
+  DRAFT // aguardando aprovação individual (nível assistido)
+  SCHEDULED // aprovada → virou Campaign SCHEDULED real (pipeline existente)
+  CANCELLED // cancelada pelo dono
+}
+
+/// Quem criou o segmento.
+enum AudienceSegmentOrigin {
+  MANUAL // criado pelo dono no painel
+  AI // descoberto/proposto pela IA
+}
+
+/// Segmento comportamental de público. Critérios JSON versionados
+/// ({ version, rules }) avaliados por lib/marketing/criteria.ts sobre
+/// dados REAIS (mensagens, agendamentos, pagamentos, campanhas). O
+/// tamanho é snapshot do último recálculo — a lista de membros materializa
+/// em AudienceSegmentContact e o ENVIO sempre re-valida opt-out/janela.
+model AudienceSegment {
+  id             String                @id @default(uuid()) @db.Uuid
+  tenantId       String                @db.Uuid
+  tenant         Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  criteria       Json
+  origin         AudienceSegmentOrigin @default(MANUAL)
+  /// Tamanho do último recálculo (snapshot honesto — nunca fictício).
+  size           Int                   @default(0)
+  lastComputedAt DateTime?
+  createdById    String?               @db.Uuid
+  createdBy      User?                 @relation("AudienceSegmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  members        AudienceSegmentContact[]
+  campaigns      Campaign[]
+  plannedCampaigns PlannedCampaign[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([tenantId, createdAt])
+}
+
+/// Membro materializado de um segmento (recálculo substitui o conjunto).
+model AudienceSegmentContact {
+  id        String          @id @default(uuid()) @db.Uuid
+  segmentId String          @db.Uuid
+  segment   AudienceSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  contactId String          @db.Uuid
+  contact   Contact         @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  tenantId  String          @db.Uuid
+  addedAt   DateTime        @default(now())
+
+  @@unique([segmentId, contactId])
+  @@index([segmentId])
+}
+
+/// Plano estratégico de campanhas proposto pela IA (calendário). O resumo
+/// é em linguagem natural SEM PII — os detalhes vivem em PlannedCampaign.
+model CampaignPlan {
+  id           String            @id @default(uuid()) @db.Uuid
+  tenantId     String            @db.Uuid
+  tenant       Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  title        String
+  objective    String
+  strategy     String
+  /// Resumo do plano para o feed (sem telefones/nomes).
+  summary      String
+  periodStart  DateTime
+  periodEnd    DateTime
+  status       CampaignPlanStatus @default(PROPOSED)
+  decidedById  String?           @db.Uuid
+  decidedBy    User?             @relation("CampaignPlanDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  rejectReason String?
+  campaigns    PlannedCampaign[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+}
+
+/// Campanha individual de um plano (DRAFT até o dono aprovar). Ao aprovar,
+/// vira uma Campaign SCHEDULED real com destinatários materializados do
+/// segmento — o envio passa pelo MESMO pipeline de campanhas existente.
+model PlannedCampaign {
+  id             String                @id @default(uuid()) @db.Uuid
+  tenantId       String                @db.Uuid
+  tenant         Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  planId         String                @db.Uuid
+  plan           CampaignPlan          @relation(fields: [planId], references: [id], onDelete: Cascade)
+  title          String
+  objective      String
+  strategy       String
+  /// Mensagem preparada (≤900) — nunca inventa preço/desconto/condição.
+  message        String
+  /// Oferta validada do catálogo (Service ativo do tenant) — null = sem oferta.
+  offerServiceId String?               @db.Uuid
+  offerService   Service?              @relation(fields: [offerServiceId], references: [id], onDelete: SetNull)
+  segmentId      String?               @db.Uuid
+  segment        AudienceSegment?      @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+  /// Data/hora sugerida (heurística de engajamento + janela permitida).
+  proposedFor    DateTime?
+  status         PlannedCampaignStatus @default(DRAFT)
+  statusError    String?
+  /// Campanha real criada na aprovação (relatório/pipeline existente).
+  campaignId     String?               @db.Uuid
+  campaign       Campaign?             @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  decidedById    String?               @db.Uuid
+  decidedBy      User?                 @relation("PlannedCampaignDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt      DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([tenantId, status])
+  @@index([planId])
+  @@index([tenantId, createdAt])
+}
+
+// ─── Autonomia da IA (nov/2026 — Fase 5) ──────────────────────────
+// Três níveis de autonomia + limites + kill switch. A execução AUTOMÁTICA
+// sempre passa pelos mesmos gates dos pipelines (janela/template/opt-out/
+// cota) — autonomia não viola a política da Meta nem o consentimento.
+
+/// Nível de autonomia do motor comercial/marketing.
+enum AutonomyLevel {
+  ASSISTED // IA analisa e recomenda — o usuário aprova cada ação (default)
+  SEMI // IA planeja e prepara — o usuário aprova a estratégia/programação
+  AUTONOMOUS // IA executa estratégias autorizadas, dentro dos limites
+}
+
+/// Configuração de autonomia do tenant (UMA linha por tenant, upsert).
+model AutonomySettings {
+  id            String        @id @default(uuid()) @db.Uuid
+  tenantId      String        @unique @db.Uuid
+  tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  level         AutonomyLevel @default(ASSISTED)
+  /// false = automações PAUSADAS (kill switch ou opção do usuário).
+  enabled       Boolean       @default(false)
+  /// Teto diário de mensagens comerciais AUTOMÁTICAS (follow-ups +
+  /// campanhas) — 0 = sem execução automática.
+  maxMessagesPerDay Int       @default(10)
+  /// Janela de horário permitida (BRT): { start: 8, end: 20, weekdays: [1,2,3,4,5,6] }.
+  allowedHours  Json?
+  /// Interrupção geral: quando o usuário apertou "interromper tudo".
+  killSwitchAt  DateTime?
+  killSwitchReason String?
+  updatedById   String?       @db.Uuid
+  updatedBy     User?         @relation("AutonomySettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 }
