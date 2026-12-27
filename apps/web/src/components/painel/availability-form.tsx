@@ -83,6 +83,8 @@ export function AvailabilityForm({
 
   const totalWindows = windowsByDay.reduce((sum, rows) => sum + rows.length, 0);
 
+  // Janela nova nasce no horário comercial (08:00–18:00) — nunca
+  // 00:00–00:30; o dono ajusta o horário real no select.
   const addWindow = (dayOfWeek: number) => {
     setWindowsByDay((days) =>
       days.map((rows, index) =>

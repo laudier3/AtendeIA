@@ -23,6 +23,9 @@ export const MAX_PRICE_CENTS = 10_000_000;
  * Vazio, inválido ou acima do teto → null (a UI decide: sob consulta ou erro).
  */
 export function parsePriceTextToCents(text: string): number | null {
+  // Número NEGATIVO é sempre inválido: o símbolo nunca é "limpo" como se
+  // fosse moeda — "-10" não pode virar R$ 10,00 (bug real reportado).
+  if (text.includes('-')) return null;
   const cleaned = text.trim().replace(/[^\d.,]/g, '');
   if (cleaned === '' || !/^\d[\d.,]*$/.test(cleaned)) return null;
 

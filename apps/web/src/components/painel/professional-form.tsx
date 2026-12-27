@@ -132,7 +132,7 @@ export function ProfessionalForm({
     gapMinutes?: number | null;
     internalNotes?: string | null;
   };
-  onDone?: () => void;
+  onDone?: (message?: string) => void;
 }) {
   const action = mode === 'create' ? createProfessionalAction : updateProfessionalAction;
   const [state, formAction, isPending] = useActionState<ProfessionalActionState, FormData>(
@@ -146,14 +146,25 @@ export function ProfessionalForm({
   // O widget de foto trava o botão enquanto houver foto NOVA pendente
   // (link não carregado ou arquivo escolhido sem enviar).
   const [photoValid, setPhotoValid] = useState(true);
+  // Telefone com DDD (10-11 dígitos) — mesma regra do agendamento público;
+  // inválido NUNCA é aceito (nem aqui, nem no servidor).
+  const [phone, setPhone] = useState(professional?.phone ?? '');
+  const phoneError = useMemo(() => {
+    const trimmed = phone.trim();
+    if (trimmed === '') return null;
+    return /^\d{10,11}$/.test(trimmed.replace(/\D/g, ''))
+      ? null
+      : 'Telefone inválido — use o DDD, ex.: (11) 99999-8888.';
+  }, [phone]);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
-  // Sucesso no edit fecha o formulário via onDone (o painel desmonta, o
-  // que já zera campos e vínculos — nada a resetar aqui).
+  // Sucesso fecha o formulário (create E edit) via onDone — o painel
+  // desmonta, o que zera campos e vínculos; a mensagem de sucesso aparece
+  // na lista. Sem risco de clique duplo: o botão desabilita no pending.
   useEffect(() => {
-    if (state.ok && mode === 'edit') {
-      doneRef.current?.();
+    if (state.ok) {
+      doneRef.current?.(state.message ?? 'Profissional salvo.');
     }
   }, [state.ok, mode]);
 
@@ -233,11 +244,17 @@ export function ProfessionalForm({
             <input
               type="text"
               name="phone"
-              defaultValue={professional?.phone ?? ''}
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
               placeholder="(11) 99999-8888"
               maxLength={30}
-              className={`${INPUT_CLASS} w-full`}
+              inputMode="tel"
+              aria-invalid={phoneError ? true : undefined}
+              className={`${INPUT_CLASS} w-full ${phoneError ? 'border-destructive focus:ring-destructive/30' : ''}`}
             />
+            {phoneError ? (
+              <span className="mt-1 block text-[11px] text-destructive">{phoneError}</span>
+            ) : null}
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -368,7 +385,7 @@ export function ProfessionalForm({
         : null}
 
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending || !photoValid}>
+        <Button type="submit" disabled={isPending || !photoValid || phoneError !== null}>
           {isPending ? (
             <>
               <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden="true" />
@@ -381,7 +398,7 @@ export function ProfessionalForm({
           )}
         </Button>
         {mode === 'edit' && onDone ? (
-          <Button type="button" variant="ghost" onClick={onDone}>
+          <Button type="button" variant="ghost" onClick={() => onDone()}>
             Cancelar
           </Button>
         ) : null}

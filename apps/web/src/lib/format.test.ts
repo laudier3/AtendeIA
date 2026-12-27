@@ -52,6 +52,12 @@ describe('parsePriceTextToCents', () => {
     expect(parsePriceTextToCents(',90')).toBeNull();
   });
 
+  it('negativo é SEMPRE recusado (nunca vira positivo em silêncio)', () => {
+    expect(parsePriceTextToCents('-10')).toBeNull();
+    expect(parsePriceTextToCents('-10,00')).toBeNull();
+    expect(parsePriceTextToCents('R$ -10')).toBeNull();
+  });
+
   it('vários pontos são tratados como milhar (último separador vence)', () => {
     expect(parsePriceTextToCents('1.2.3,4')).toBe(12340);
   });

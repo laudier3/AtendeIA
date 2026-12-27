@@ -771,8 +771,8 @@ export const contactPhoneSchema = z
   .string()
   .trim()
   .max(30, 'Telefone muito longo')
-  .refine((value) => value === '' || /^\+?[\d\s().-]{8,30}$/.test(value), {
-    message: 'Telefone inválido — use apenas números, espaços e sinais',
+  .refine((value) => value === '' || /^\d{10,11}$/.test(value.replace(/\D/g, '')), {
+    message: 'Telefone inválido — use o DDD, ex.: (11) 99999-8888.',
   });
 
 /** Campos editáveis do contato (CRUD manual do painel — Fase 9). */

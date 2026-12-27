@@ -53,8 +53,19 @@ export function ProfessionalsManager({
   canEdit: boolean;
 }) {
   const [showCreate, setShowCreate] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
   // Painel aberto por profissional: 'edit' | 'grade' | 'bloqueios' | 'acesso' | null.
   const [openPanel, setOpenPanel] = useState<{ id: string; kind: string } | null>(null);
+
+  /** Fecha o formulário; sucesso mostra a confirmação na lista. */
+  const closeForm = (message?: string) => {
+    setShowCreate(false);
+    setOpenPanel(null);
+    if (message) {
+      setFlash(message);
+      window.setTimeout(() => setFlash(null), 6000);
+    }
+  };
 
   const togglePanel = (id: string, kind: string) => {
     setOpenPanel((current) => (current?.id === id && current.kind === kind ? null : { id, kind }));
@@ -76,11 +87,20 @@ export function ProfessionalsManager({
         ) : null}
       </div>
 
+      {flash ? (
+        <p
+          role="status"
+          className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary"
+        >
+          {flash}
+        </p>
+      ) : null}
+
       {showCreate && canEdit ? (
         <div className="rounded-xl border border-border/60 bg-background/40 p-4">
           <h4 className="text-sm font-semibold tracking-tight">Cadastrar profissional</h4>
           <div className="mt-3">
-            <ProfessionalForm mode="create" services={services} />
+            <ProfessionalForm mode="create" services={services} onDone={closeForm} />
           </div>
         </div>
       ) : null}
@@ -182,7 +202,7 @@ export function ProfessionalsManager({
                       gapMinutes: professional.gapMinutes,
                       internalNotes: professional.internalNotes,
                     }}
-                    onDone={() => setOpenPanel(null)}
+                    onDone={closeForm}
                   />
                 </div>
               ) : null}

@@ -253,7 +253,14 @@ const professionalCreateSchema = z.object({
   // (upload só aceita caminho interno DO TENANT; link passa pela regra https).
   avatarType: z.enum(['url', 'upload', '']).optional(),
   description: z.string().trim().max(1000, 'Apresentação muito longa (máx. 1000).').optional(),
-  phone: z.string().trim().max(30, 'Telefone muito longo (máx. 30).').optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(30, 'Telefone muito longo (máx. 30).')
+    .refine((value) => value === '' || /^\d{10,11}$/.test(value.replace(/\D/g, '')), {
+      message: 'Telefone inválido — use o DDD, ex.: (11) 99999-8888.',
+    })
+    .optional(),
   email: z
     .string()
     .trim()
@@ -357,7 +364,14 @@ const professionalUpdateSchema = z.object({
   avatarUrl: z.string().trim().max(500, 'URL da foto muito longa (máx. 500).').optional(),
   avatarType: z.enum(['url', 'upload', '']).optional(),
   description: z.string().trim().max(1000, 'Apresentação muito longa (máx. 1000).').optional(),
-  phone: z.string().trim().max(30, 'Telefone muito longo (máx. 30).').optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(30, 'Telefone muito longo (máx. 30).')
+    .refine((value) => value === '' || /^\d{10,11}$/.test(value.replace(/\D/g, '')), {
+      message: 'Telefone inválido — use o DDD, ex.: (11) 99999-8888.',
+    })
+    .optional(),
   email: z
     .string()
     .trim()

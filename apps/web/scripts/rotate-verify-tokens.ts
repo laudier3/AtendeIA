@@ -35,69 +35,79 @@ for (let i = 0; i < 4; i++) {
   dir = parent;
 }
 
-const { prisma } = await import('@smartatende/database');
-const { encryptSecret, hashVerifyToken } = await import('@/lib/whatsapp/crypto');
-const { configureWebhookAutomatically } = await import('@/lib/whatsapp/meta-app');
+async function main(): Promise<void> {
+  const { prisma } = await import('@smartatende/database');
+  const { encryptSecret, hashVerifyToken } = await import('@/lib/whatsapp/crypto');
+  const { configureWebhookAutomatically } = await import('@/lib/whatsapp/meta-app');
 
-const AUTH_SECRET = process.env.AUTH_SECRET;
-if (!AUTH_SECRET) {
-  console.error('ERRO: AUTH_SECRET ausente — a rotação não pode encriptar o token novo.');
-  process.exit(1);
-}
-const BASE_URL = (process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? '').replace(/\/$/, '');
+  const AUTH_SECRET = process.env.AUTH_SECRET;
+  if (!AUTH_SECRET) {
+    console.error('ERRO: AUTH_SECRET ausente — a rotação não pode encriptar o token novo.');
+    process.exit(1);
+  }
+  const BASE_URL = (process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? '').replace(
+    /\/$/,
+    '',
+  );
 
-const connections = await prisma.whatsAppConnection.findMany({
-  where: { verifyTokenEncrypted: { not: null } },
-  select: { id: true, tenantId: true, businessAccountId: true, displayName: true },
-});
-
-let rotated = 0;
-let resubscribed = 0;
-for (const connection of connections) {
-  const token = randomBytes(24).toString('base64url');
-  await prisma.whatsAppConnection.update({
-    where: { id: connection.id },
-    data: {
-      verifyTokenEncrypted: encryptSecret(token, AUTH_SECRET),
-      verifyTokenHash: hashVerifyToken(token),
-    },
+  const connections = await prisma.whatsAppConnection.findMany({
+    where: { verifyTokenEncrypted: { not: null } },
+    select: { id: true, tenantId: true, businessAccountId: true, displayName: true },
   });
-  await prisma.auditLog.create({
-    data: {
-      action: 'integration.verify_token_rotated',
-      tenantId: connection.tenantId,
-      metadata: { connectionId: connection.id, reason: 'exposicao_em_tela' },
-    },
-  });
-  rotated += 1;
 
-  if (BASE_URL) {
-    try {
-      await configureWebhookAutomatically({
-        wabaId: connection.businessAccountId,
-        callbackUrl: `${BASE_URL}/api/webhooks/whatsapp/${connection.id}`,
-        verifyToken: token,
-      });
-      resubscribed += 1;
-      console.log(
-        `✔ ${connection.displayName ?? connection.id}: webhook re-inscrito na Meta com o token novo`,
-      );
-    } catch (error) {
+  let rotated = 0;
+  let resubscribed = 0;
+  for (const connection of connections) {
+    const token = randomBytes(24).toString('base64url');
+    await prisma.whatsAppConnection.update({
+      where: { id: connection.id },
+      data: {
+        verifyTokenEncrypted: encryptSecret(token, AUTH_SECRET),
+        verifyTokenHash: hashVerifyToken(token),
+      },
+    });
+    await prisma.auditLog.create({
+      data: {
+        action: 'integration.verify_token_rotated',
+        tenantId: connection.tenantId,
+        metadata: { connectionId: connection.id, reason: 'exposicao_em_tela' },
+      },
+    });
+    rotated += 1;
+
+    if (BASE_URL) {
+      try {
+        await configureWebhookAutomatically({
+          wabaId: connection.businessAccountId,
+          callbackUrl: `${BASE_URL}/api/webhooks/whatsapp/${connection.id}`,
+          verifyToken: token,
+        });
+        resubscribed += 1;
+        console.log(
+          `✔ ${connection.displayName ?? connection.id}: webhook re-inscrito na Meta com o token novo`,
+        );
+      } catch (error) {
+        console.warn(
+          `⚠ ${connection.displayName ?? connection.id}: webhook automático falhou — ` +
+            `o dono atualiza manualmente pelo painel (Revelar) se precisar. Causa: ${
+              error instanceof Error ? error.message : String(error)
+            }`,
+        );
+      }
+    } else {
       console.warn(
-        `⚠ ${connection.displayName ?? connection.id}: webhook automático falhou — ` +
-          `o dono atualiza manualmente pelo painel (Revelar) se precisar. Causa: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+        `⚠ ${connection.displayName ?? connection.id}: APP_URL ausente — pulou re-inscrição`,
       );
     }
-  } else {
-    console.warn(
-      `⚠ ${connection.displayName ?? connection.id}: APP_URL ausente — pulou re-inscrição`,
-    );
   }
+
+  console.log(
+    `Rotação concluída: ${rotated} token(s) trocado(s), ${resubscribed} webhook(s) re-inscrito(s) na Meta.`,
+  );
+  await prisma.$disconnect();
 }
 
-console.log(
-  `Rotação concluída: ${rotated} token(s) trocado(s), ${resubscribed} webhook(s) re-inscrito(s) na Meta.`,
-);
-await prisma.$disconnect();
+main().catch((error: unknown) => {
+  console.error('ERRO na rotação:', error instanceof Error ? error.message : error);
+  process.exit(1);
+});
