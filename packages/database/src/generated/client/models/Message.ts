@@ -36,6 +36,8 @@ export type MessageMinAggregateOutputType = {
   deliveryStatus: $Enums.MessageDeliveryStatus | null
   deliveredAt: Date | null
   readAt: Date | null
+  messageType: string | null
+  mediaUrl: string | null
   createdAt: Date | null
 }
 
@@ -51,6 +53,8 @@ export type MessageMaxAggregateOutputType = {
   deliveryStatus: $Enums.MessageDeliveryStatus | null
   deliveredAt: Date | null
   readAt: Date | null
+  messageType: string | null
+  mediaUrl: string | null
   createdAt: Date | null
 }
 
@@ -66,6 +70,8 @@ export type MessageCountAggregateOutputType = {
   deliveryStatus: number
   deliveredAt: number
   readAt: number
+  messageType: number
+  mediaUrl: number
   createdAt: number
   _all: number
 }
@@ -83,6 +89,8 @@ export type MessageMinAggregateInputType = {
   deliveryStatus?: true
   deliveredAt?: true
   readAt?: true
+  messageType?: true
+  mediaUrl?: true
   createdAt?: true
 }
 
@@ -98,6 +106,8 @@ export type MessageMaxAggregateInputType = {
   deliveryStatus?: true
   deliveredAt?: true
   readAt?: true
+  messageType?: true
+  mediaUrl?: true
   createdAt?: true
 }
 
@@ -113,6 +123,8 @@ export type MessageCountAggregateInputType = {
   deliveryStatus?: true
   deliveredAt?: true
   readAt?: true
+  messageType?: true
+  mediaUrl?: true
   createdAt?: true
   _all?: true
 }
@@ -201,6 +213,8 @@ export type MessageGroupByOutputType = {
   deliveryStatus: $Enums.MessageDeliveryStatus | null
   deliveredAt: Date | null
   readAt: Date | null
+  messageType: string | null
+  mediaUrl: string | null
   createdAt: Date
   _count: MessageCountAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
@@ -237,6 +251,8 @@ export type MessageWhereInput = {
   deliveryStatus?: Prisma.EnumMessageDeliveryStatusNullableFilter<"Message"> | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   readAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  messageType?: Prisma.StringNullableFilter<"Message"> | string | null
+  mediaUrl?: Prisma.StringNullableFilter<"Message"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -254,6 +270,8 @@ export type MessageOrderByWithRelationInput = {
   deliveryStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  messageType?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   conversation?: Prisma.ConversationOrderByWithRelationInput
   deletedBy?: Prisma.UserOrderByWithRelationInput
@@ -274,6 +292,8 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   deliveryStatus?: Prisma.EnumMessageDeliveryStatusNullableFilter<"Message"> | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   readAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  messageType?: Prisma.StringNullableFilter<"Message"> | string | null
+  mediaUrl?: Prisma.StringNullableFilter<"Message"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -291,6 +311,8 @@ export type MessageOrderByWithAggregationInput = {
   deliveryStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  messageType?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
   _max?: Prisma.MessageMaxOrderByAggregateInput
@@ -312,6 +334,8 @@ export type MessageScalarWhereWithAggregatesInput = {
   deliveryStatus?: Prisma.EnumMessageDeliveryStatusNullableWithAggregatesFilter<"Message"> | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
   readAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
+  messageType?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  mediaUrl?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
 }
 
@@ -325,6 +349,8 @@ export type MessageCreateInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedMessagesInput
@@ -342,6 +368,8 @@ export type MessageUncheckedCreateInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
 }
 
@@ -355,6 +383,8 @@ export type MessageUpdateInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedMessagesNestedInput
@@ -372,6 +402,8 @@ export type MessageUncheckedUpdateInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -387,6 +419,8 @@ export type MessageCreateManyInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
 }
 
@@ -400,6 +434,8 @@ export type MessageUpdateManyMutationInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -415,6 +451,8 @@ export type MessageUncheckedUpdateManyInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -440,6 +478,8 @@ export type MessageCountOrderByAggregateInput = {
   deliveryStatus?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  messageType?: Prisma.SortOrder
+  mediaUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -455,6 +495,8 @@ export type MessageMaxOrderByAggregateInput = {
   deliveryStatus?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  messageType?: Prisma.SortOrder
+  mediaUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -470,6 +512,8 @@ export type MessageMinOrderByAggregateInput = {
   deliveryStatus?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  messageType?: Prisma.SortOrder
+  mediaUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -575,6 +619,8 @@ export type MessageCreateWithoutDeletedByInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
 }
@@ -590,6 +636,8 @@ export type MessageUncheckedCreateWithoutDeletedByInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
 }
 
@@ -634,6 +682,8 @@ export type MessageScalarWhereInput = {
   deliveryStatus?: Prisma.EnumMessageDeliveryStatusNullableFilter<"Message"> | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   readAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  messageType?: Prisma.StringNullableFilter<"Message"> | string | null
+  mediaUrl?: Prisma.StringNullableFilter<"Message"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
 }
 
@@ -647,6 +697,8 @@ export type MessageCreateWithoutConversationInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedMessagesInput
 }
@@ -662,6 +714,8 @@ export type MessageUncheckedCreateWithoutConversationInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
 }
 
@@ -702,6 +756,8 @@ export type MessageCreateManyDeletedByInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
 }
 
@@ -715,6 +771,8 @@ export type MessageUpdateWithoutDeletedByInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
 }
@@ -730,6 +788,8 @@ export type MessageUncheckedUpdateWithoutDeletedByInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -744,6 +804,8 @@ export type MessageUncheckedUpdateManyWithoutDeletedByInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -758,6 +820,8 @@ export type MessageCreateManyConversationInput = {
   deliveryStatus?: $Enums.MessageDeliveryStatus | null
   deliveredAt?: Date | string | null
   readAt?: Date | string | null
+  messageType?: string | null
+  mediaUrl?: string | null
   createdAt?: Date | string
 }
 
@@ -771,6 +835,8 @@ export type MessageUpdateWithoutConversationInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedMessagesNestedInput
 }
@@ -786,6 +852,8 @@ export type MessageUncheckedUpdateWithoutConversationInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -800,6 +868,8 @@ export type MessageUncheckedUpdateManyWithoutConversationInput = {
   deliveryStatus?: Prisma.NullableEnumMessageDeliveryStatusFieldUpdateOperationsInput | $Enums.MessageDeliveryStatus | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messageType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -817,6 +887,8 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   deliveryStatus?: boolean
   deliveredAt?: boolean
   readAt?: boolean
+  messageType?: boolean
+  mediaUrl?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Message$deletedByArgs<ExtArgs>
@@ -834,6 +906,8 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   deliveryStatus?: boolean
   deliveredAt?: boolean
   readAt?: boolean
+  messageType?: boolean
+  mediaUrl?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Message$deletedByArgs<ExtArgs>
@@ -851,6 +925,8 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   deliveryStatus?: boolean
   deliveredAt?: boolean
   readAt?: boolean
+  messageType?: boolean
+  mediaUrl?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Message$deletedByArgs<ExtArgs>
@@ -868,10 +944,12 @@ export type MessageSelectScalar = {
   deliveryStatus?: boolean
   deliveredAt?: boolean
   readAt?: boolean
+  messageType?: boolean
+  mediaUrl?: boolean
   createdAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "direction" | "body" | "externalId" | "editedAt" | "deletedAt" | "deletedById" | "deliveryStatus" | "deliveredAt" | "readAt" | "createdAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "direction" | "body" | "externalId" | "editedAt" | "deletedAt" | "deletedById" | "deliveryStatus" | "deliveredAt" | "readAt" | "messageType" | "mediaUrl" | "createdAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Message$deletedByArgs<ExtArgs>
@@ -918,6 +996,16 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     deliveryStatus: $Enums.MessageDeliveryStatus | null
     deliveredAt: Date | null
     readAt: Date | null
+    /**
+     * Tipo declarado pela Meta (text, audio, image...) — null nas
+     * mensagens antigas/OUTBOUND de texto.
+     */
+    messageType: string | null
+    /**
+     * URL pública do mídia (ex.: áudio) resolvida via Graph; expira na
+     * Meta e o painel cai para o rótulo amigável.
+     */
+    mediaUrl: string | null
     createdAt: Date
   }, ExtArgs["result"]["message"]>
   composites: {}
@@ -1355,6 +1443,8 @@ export interface MessageFieldRefs {
   readonly deliveryStatus: Prisma.FieldRef<"Message", 'MessageDeliveryStatus'>
   readonly deliveredAt: Prisma.FieldRef<"Message", 'DateTime'>
   readonly readAt: Prisma.FieldRef<"Message", 'DateTime'>
+  readonly messageType: Prisma.FieldRef<"Message", 'String'>
+  readonly mediaUrl: Prisma.FieldRef<"Message", 'String'>
   readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>
 }
     

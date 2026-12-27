@@ -130,6 +130,23 @@ export async function graphGet(
   }
 }
 
+/** URL pública (temporária) de um mídia da Meta (áudio/imagem/vídeo).
+ * A URL expira — o painel cai para o rótulo amigável quando falhar. */
+export async function getWhatsAppMediaUrl(
+  mediaId: string,
+  accessToken: string,
+  timeoutMs = 10_000,
+): Promise<string | null> {
+  try {
+    const payload = await graphGet(mediaId, accessToken, timeoutMs);
+    if (typeof payload !== 'object' || payload === null) return null;
+    const url = (payload as { url?: unknown }).url;
+    return typeof url === 'string' && url.length > 0 ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 export type WhatsAppPhoneNumberInfo = {
   /** Nome verificado do número na Meta (ex.: "A Loja") — null se ausente. */
   displayName: string | null;

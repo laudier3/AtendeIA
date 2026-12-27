@@ -47,6 +47,7 @@ describe('extractInboundMessages', () => {
       from: '5511987654321',
       type: 'text',
       body: 'Olá, quero um orçamento',
+      mediaId: null,
       contactName: 'Maria Cliente',
       isText: true,
     });

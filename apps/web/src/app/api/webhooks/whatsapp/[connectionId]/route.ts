@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 
-import { verifyWhatsAppWebhookSignature } from '@/lib/whatsapp/crypto';
+import { prisma } from '@smartatende/database';
+
+import { decryptSecret, verifyWhatsAppWebhookSignature } from '@/lib/whatsapp/crypto';
 import {
   connectionExists,
   getWhatsAppWebhookConnection,
@@ -12,6 +14,7 @@ import {
   getOrCreateOpenConversation,
   upsertContactByPhone,
 } from '@/lib/whatsapp/conversation-core';
+import { getWhatsAppMediaUrl } from '@/lib/whatsapp/graph';
 import {
   extractInboundMessages,
   extractInboundStatuses,
@@ -175,6 +178,33 @@ export async function POST(
         // Replay/corrida da Meta: a linha já existe — nada a fazer.
         if (isUniqueViolation(error)) continue;
         throw error;
+      }
+
+      // Tipo + mídia (não-texto): persiste o tipo declarado e resolve a
+      // URL do áudio/imagem via Graph (best-effort — falha deixa só o
+      // rótulo amigável, nunca derruba o 200 do webhook).
+      if (message.type !== 'text') {
+        try {
+          let mediaUrl: string | null = null;
+          if (message.mediaId) {
+            const row = await prisma.whatsAppConnection.findUnique({
+              where: { id: connection.id },
+              select: { accessTokenEncrypted: true },
+            });
+            if (row?.accessTokenEncrypted) {
+              const token = decryptSecret(row.accessTokenEncrypted, process.env.AUTH_SECRET ?? '');
+              if (token !== null) {
+                mediaUrl = await getWhatsAppMediaUrl(message.mediaId, token, 5_000);
+              }
+            }
+          }
+          await prisma.message.update({
+            where: { id: messageId },
+            data: { messageType: message.type, ...(mediaUrl ? { mediaUrl } : {}) },
+          });
+        } catch (error) {
+          console.warn('[whatsapp] falha ao resolver mídia da mensagem:', error);
+        }
       }
 
       // Registro DEPOIS do processamento (contrato de webhook-events) —

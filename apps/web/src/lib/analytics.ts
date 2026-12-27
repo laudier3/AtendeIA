@@ -396,6 +396,10 @@ export type ConversationMessageData = {
   deliveryStatus: 'SENT' | 'DELIVERED' | 'READ' | 'FAILED' | null;
   deliveredAt: Date | null;
   readAt: Date | null;
+  /** Tipo declarado pela Meta (audio, image...) — null = texto/sem tipo. */
+  messageType: string | null;
+  /** URL do mídia resolvida (expira na Meta). */
+  mediaUrl: string | null;
 };
 
 const MESSAGE_STATUS_SELECT = {
@@ -408,6 +412,8 @@ const MESSAGE_STATUS_SELECT = {
   deliveryStatus: true,
   deliveredAt: true,
   readAt: true,
+  messageType: true,
+  mediaUrl: true,
 } as const;
 
 /** Detalhe de uma conversa — SEMPRE filtrado por tenant (isolamento). */

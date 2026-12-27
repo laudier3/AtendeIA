@@ -12,8 +12,8 @@ import { getIntegrationsStatus, requireTenantSession } from '@/lib/analytics';
 import { getEvolutionInstance } from '@/lib/evolution/evolution-instance';
 import { hasActiveSubscription } from '@/lib/subscription';
 import { getWhatsAppConnections, tokenExpiryState } from '@/lib/whatsapp/connection';
-import { decryptSecret } from '@/lib/whatsapp/crypto';
 import { formatBrPhone } from '@/lib/whatsapp/discovery';
+import { VerifyTokenReveal } from '@/components/painel/verify-token-reveal';
 import { metaAppCredentials } from '@/lib/whatsapp/meta-app';
 
 export const metadata: Metadata = { title: 'Integrações' };
@@ -225,16 +225,9 @@ export default async function IntegracoesPage({
                 <div className="space-y-3">
                   <h4 className="text-sm font-semibold tracking-tight">Conexões</h4>{' '}
                   {connections.map((connection) => {
-                    // Token de verificação decriptado SÓ para exibir/copiar —
-                    // é o valor que a Meta exige na configuração manual do
-                    // webhook. Linhas antigas (pré-Fase 7) não têm: nada a
-                    // mostrar. O token de ACESSO nunca chega até aqui.
-                    const verifyToken = connection.verifyTokenEncrypted
-                      ? decryptSecret(
-                          connection.verifyTokenEncrypted,
-                          process.env.AUTH_SECRET ?? '',
-                        )
-                      : null;
+                    // Nada de segredo aqui: só nome + telefone. O token de
+                    // verificação NÃO é decriptado neste render — a
+                    // revelação é sob demanda (server action + auditoria).
                     const phoneLabel = connection.phone
                       ? formatBrPhone(connection.phone)
                       : /^55\d{10,11}$/.test(connection.phoneNumberId)
@@ -254,10 +247,7 @@ export default async function IntegracoesPage({
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <p className="text-sm font-medium">
                             {connection.displayName ?? 'Número'}{' '}
-                            {phoneLabel ?? connection.phoneNumberId}
-                            <span className="ml-2 text-xs font-normal text-muted-foreground">
-                              WABA {connection.businessAccountId}
-                            </span>
+                            {phoneLabel ? <span className="font-normal">{phoneLabel}</span> : null}
                           </p>
                           <div className="flex items-center gap-2">
                             {connection.status === 'ACTIVE' ? (
@@ -321,34 +311,43 @@ export default async function IntegracoesPage({
                           </p>
                         ) : null}
 
-                        <div className="mt-3 space-y-2.5 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
-                          <div>
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="text-xs font-medium text-foreground">
-                                URL do webhook (configure no painel da Meta)
-                              </p>
-                              <CopyButton
-                                value={`${baseUrl}/api/webhooks/whatsapp/${connection.id}`}
-                              />
-                            </div>
-                            <code className="mt-1.5 block break-all text-xs text-muted-foreground">
-                              {baseUrl}/api/webhooks/whatsapp/{connection.id}
-                            </code>
-                          </div>
-                          {verifyToken ? (
+                        <details className="mt-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
+                          <summary className="cursor-pointer text-xs font-medium text-foreground">
+                            Configurações avançadas (webhook)
+                          </summary>
+                          <div className="mt-2 space-y-2.5">
+                            <p className="rounded-md border border-amber-300/40 bg-amber-300/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-400">
+                              Área técnica — só mexa aqui se for configurar o webhook manualmente no
+                              painel da Meta. O token é um segredo: revelar fica registrado na
+                              auditoria da conta.
+                            </p>
                             <div>
                               <div className="flex items-center justify-between gap-2">
                                 <p className="text-xs font-medium text-foreground">
-                                  Token de verificação
+                                  URL do webhook
                                 </p>
-                                <CopyButton value={verifyToken} label="Copiar token" />
+                                <CopyButton
+                                  value={`${baseUrl}/api/webhooks/whatsapp/${connection.id}`}
+                                />
                               </div>
                               <code className="mt-1.5 block break-all text-xs text-muted-foreground">
-                                {verifyToken}
+                                {baseUrl}/api/webhooks/whatsapp/{connection.id}
                               </code>
                             </div>
-                          ) : null}
-                        </div>
+                            <div>
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="text-xs font-medium text-foreground">
+                                  Identificação (Meta)
+                                </p>
+                              </div>
+                              <code className="mt-1.5 block break-all text-xs text-muted-foreground">
+                                Número {connection.phoneNumberId} · Conta{' '}
+                                {connection.businessAccountId}
+                              </code>
+                            </div>
+                            <VerifyTokenReveal connectionId={connection.id} />
+                          </div>
+                        </details>
                         <p className="mt-2 text-xs text-muted-foreground">
                           {connection.status === 'ACTIVE'
                             ? 'Webhook verificado. A IA responde automaticamente às mensagens recebidas neste número.'
@@ -471,42 +470,59 @@ export default async function IntegracoesPage({
       {/* Demais integrações — estado real das variáveis do servidor,
           visível SÓ para o admin do SaaS (dado do SaaS, não do tenant) */}
       {admin && (
-        <section aria-label="Estado das integrações" className="grid gap-4 md:grid-cols-2">
-          {integrations.map((integration) => (
-            <div
-              key={integration.key}
-              className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-base font-semibold tracking-tight">{integration.name}</h3>
-                {integration.configured ? (
-                  <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
-                    <CheckCircle2 data-icon="inline-start" className="size-3" aria-hidden="true" />
-                    Conectada
-                  </Badge>
-                ) : (
-                  <Badge variant="secondary">
-                    <CircleDashed data-icon="inline-start" className="size-3" aria-hidden="true" />
-                    Não configurada
-                  </Badge>
-                )}
+        <details className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-5">
+          <summary className="cursor-pointer text-sm font-semibold tracking-tight">
+            Configurações avançadas — equipe smartatende
+          </summary>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Estado das integrações do servidor (visível só para a equipe interna do SaaS). Não
+            altere sem necessidade — mexa aqui apenas para diagnosticar integrações.
+          </p>
+          <section aria-label="Estado das integrações" className="mt-3 grid gap-4 md:grid-cols-2">
+            {integrations.map((integration) => (
+              <div
+                key={integration.key}
+                className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-base font-semibold tracking-tight">{integration.name}</h3>
+                  {integration.configured ? (
+                    <Badge className="bg-primary/15 text-primary ring-1 ring-primary/25">
+                      <CheckCircle2
+                        data-icon="inline-start"
+                        className="size-3"
+                        aria-hidden="true"
+                      />
+                      Conectada
+                    </Badge>
+                  ) : (
+                    <Badge variant="secondary">
+                      <CircleDashed
+                        data-icon="inline-start"
+                        className="size-3"
+                        aria-hidden="true"
+                      />
+                      Não configurada
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-sm text-muted-foreground">{integration.description}</p>
+                <div className="mt-auto rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
+                  <p className="text-xs font-medium text-foreground">
+                    {integration.configured
+                      ? 'Configurada nas variáveis de ambiente do servidor.'
+                      : 'Para conectar, defina no servidor (arquivo .env):'}
+                  </p>
+                  {!integration.configured && (
+                    <code className="mt-1.5 block break-all text-xs text-muted-foreground">
+                      {integration.envNames.join(', ')}
+                    </code>
+                  )}
+                </div>
               </div>
-              <p className="text-sm text-muted-foreground">{integration.description}</p>
-              <div className="mt-auto rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
-                <p className="text-xs font-medium text-foreground">
-                  {integration.configured
-                    ? 'Configurada nas variáveis de ambiente do servidor.'
-                    : 'Para conectar, defina no servidor (arquivo .env):'}
-                </p>
-                {!integration.configured && (
-                  <code className="mt-1.5 block break-all text-xs text-muted-foreground">
-                    {integration.envNames.join(', ')}
-                  </code>
-                )}
-              </div>
-            </div>
-          ))}
-        </section>
+            ))}
+          </section>
+        </details>
       )}
 
       {admin && (

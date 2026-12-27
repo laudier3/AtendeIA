@@ -387,7 +387,7 @@ describe('POST (eventos com X-Hub-Signature-256)', () => {
 
     const row = await prisma.message.findUnique({ where: { externalId: id } });
     expect(row?.direction).toBe('INBOUND');
-    expect(row?.body).toBe('Mensagem não suportada (tipo: image)');
+    expect(row?.body).toBe('Foto');
     expect(enqueueWhatsAppReply).not.toHaveBeenCalled();
   });
 

@@ -11,6 +11,7 @@ import {
   type MessageActionState,
 } from '@/app/actions/messages';
 import { formatDateTime, formatTime } from '@/lib/analytics-core';
+import { parseInlineFormatting } from '@/lib/message-format';
 
 export type MessageBubbleData = {
   id: string;
@@ -23,7 +24,62 @@ export type MessageBubbleData = {
   deliveryStatus: 'SENT' | 'DELIVERED' | 'READ' | 'FAILED' | null;
   deliveredAt: Date | null;
   readAt: Date | null;
+  /** Tipo declarado pela Meta (audio, image...) — null = texto. */
+  messageType: string | null;
+  /** URL do mídia resolvida (expira na Meta). */
+  mediaUrl: string | null;
 };
+
+/**
+ * Corpo da mensagem: markdown da IA renderizado (negrito/itálico/riscado,
+ * nunca asteriscos crus) e mídia com player quando a URL foi resolvida
+ * (áudio tocável); sem URL, rótulo amigável (nunca "unsupported/audio").
+ */
+function MessageBody({ message }: { message: MessageBubbleData }) {
+  if (message.messageType === 'audio' && message.mediaUrl) {
+    return (
+      <div className="space-y-1.5">
+        <audio
+          controls
+          preload="metadata"
+          src={message.mediaUrl}
+          className="h-10 w-56 max-w-full"
+        />
+        <p className="break-words whitespace-pre-wrap text-xs text-muted-foreground">
+          {message.body !== 'Áudio' ? message.body : ''}
+        </p>
+      </div>
+    );
+  }
+  if (message.messageType !== null && message.messageType !== 'text') {
+    // Rótulo amigável já vem no body (inbound-core) — mídia sem URL
+    // resolvida aparece como "Áudio"/"Foto" etc., nunca jargão técnico.
+    return <p className="break-words whitespace-pre-wrap">{message.body}</p>;
+  }
+  const tokens = parseInlineFormatting(message.body);
+  return (
+    <p className="break-words whitespace-pre-wrap">
+      {tokens.map((token, index) =>
+        token.lineBreak ? (
+          <br key={index} />
+        ) : (
+          <span
+            key={index}
+            className={[
+              token.bold ? 'font-semibold' : '',
+              token.italic ? 'italic' : '',
+              token.strike ? 'line-through' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {token.text}
+          </span>
+        ),
+      )}
+    </p>
+  );
+}
 
 /**
  * Balão de mensagem da conversa (Fase 4) com edição/apagamento para
@@ -182,7 +238,7 @@ export function MessageBubble({ message }: { message: MessageBubbleData }) {
         </form>
       ) : (
         <>
-          <p className="break-words whitespace-pre-wrap">{message.body}</p>
+          <MessageBody message={message} />
           <p
             className={cn(
               'mt-1 flex items-center gap-1 text-[11px] text-muted-foreground',

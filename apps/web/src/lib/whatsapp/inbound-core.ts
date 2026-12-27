@@ -14,6 +14,8 @@ export type InboundTextMessage = {
   type: string;
   /** Corpo real (text) ou placeholder honesto (demais tipos). */
   body: string;
+  /** Id do mídia na Meta (audio.id/image.id) para resolver a URL. */
+  mediaId: string | null;
   /** Nome de perfil do contato (fallback: o próprio wa_id). */
   contactName: string;
   isText: boolean;
@@ -23,8 +25,23 @@ export type InboundTextMessage = {
  * Placeholder honesto para tipos que a IA não consegue ler — a mensagem
  * ainda vira linha na conversa, mas não dispara resposta automática.
  */
+/** Rótulo amigável por tipo de mensagem da Meta — o painel nunca mais
+ * mostra "unsupported/audio": cada tipo vira linguagem de cliente (e o
+ * áudio vira tocável quando a URL de mídia é resolvida). */
+const FRIENDLY_TYPE_LABELS: Record<string, string> = {
+  audio: 'Áudio',
+  image: 'Foto',
+  video: 'Vídeo',
+  sticker: 'Figurinha',
+  location: 'Localização',
+  document: 'Documento',
+  contact: 'Contato',
+  interactive: 'Mensagem interativa',
+  button: 'Mensagem com botões',
+};
+
 export function placeholderBodyForType(type: string): string {
-  return `Mensagem não suportada (tipo: ${type})`;
+  return FRIENDLY_TYPE_LABELS[type] ?? 'Mensagem';
 }
 
 /** Colapsa whitespace e trunca com '…' para o preview da conversa. */
@@ -162,12 +179,18 @@ export function extractInboundEvents(body: unknown): InboundEvent[] {
 
       const isText = type === 'text';
       let content: string;
+      let mediaId: string | null = null;
       if (isText) {
         const text = message['text'];
         const textBody = isRecord(text) ? text['body'] : undefined;
         content = typeof textBody === 'string' ? textBody : '';
       } else {
         content = placeholderBodyForType(type);
+        // Mídia (áudio/imagem/vídeo): guarda o id da Meta para resolver a
+        // URL (o painel toca o áudio quando a resolução funciona).
+        const media = message['audio'] ?? message['image'] ?? message['video'];
+        const mediaIdRaw = isRecord(media) ? media['id'] : undefined;
+        mediaId = typeof mediaIdRaw === 'string' ? mediaIdRaw : null;
       }
 
       messages.push({
@@ -175,6 +198,7 @@ export function extractInboundEvents(body: unknown): InboundEvent[] {
         from,
         type,
         body: content,
+        mediaId,
         contactName: readContactName(value, from),
         isText,
       });

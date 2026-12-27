@@ -643,6 +643,12 @@ model Message {
   deliveryStatus MessageDeliveryStatus?
   deliveredAt    DateTime?
   readAt         DateTime?
+  /// Tipo declarado pela Meta (text, audio, image...) — null nas
+  /// mensagens antigas/OUTBOUND de texto.
+  messageType    String?
+  /// URL pública do mídia (ex.: áudio) resolvida via Graph; expira na
+  /// Meta e o painel cai para o rótulo amigável.
+  mediaUrl       String?
   createdAt      DateTime               @default(now())
 
   @@index([conversationId, createdAt])

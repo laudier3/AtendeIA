@@ -283,6 +283,8 @@ export const MessageScalarFieldEnum = {
   deliveryStatus: 'deliveryStatus',
   deliveredAt: 'deliveredAt',
   readAt: 'readAt',
+  messageType: 'messageType',
+  mediaUrl: 'mediaUrl',
   createdAt: 'createdAt'
 } as const
 

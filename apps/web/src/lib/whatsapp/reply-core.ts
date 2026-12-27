@@ -24,6 +24,7 @@
 
 import { prisma } from '@smartatende/database';
 
+import { toWhatsAppFormatting } from '@/lib/message-format';
 import { runAgentTurn, type AgentTurnResult } from '@/lib/ai/agent-core';
 import type { CompanyProfile } from '@/lib/ai/prompt';
 import { resolveTenantCommand } from '@/lib/ai/agent-commands';
@@ -172,7 +173,9 @@ export async function sendReplyAndPersist(input: SendReplyInput): Promise<string
     return 'skip:ai-blocked';
   }
 
-  const messageId = await input.channel.send(input.to, input.body);
+  // Markdown da IA → formatação nativa do WhatsApp: o cliente nunca vê
+  // asteriscos duplos crus (**negrito** vira *negrito* no app dele).
+  const messageId = await input.channel.send(input.to, toWhatsAppFormatting(input.body));
 
   try {
     await appendMessageAndTouch({

@@ -6,6 +6,7 @@ import { uuidSchema, whatsAppConnectionSchema } from '@smartatende/validation';
 
 import { getCurrentUser } from '@/lib/auth';
 import { canManageTenant } from '@/lib/analytics';
+import { decryptSecret } from '@/lib/whatsapp/crypto';
 import { FixedWindowRateLimitError, enforceFixedWindowRateLimit } from '@/lib/rate-limit-service';
 import {
   WhatsAppLimitReachedError,
@@ -212,4 +213,50 @@ export async function deleteWhatsAppConnectionAction(
   });
   revalidatePath('/painel/integracoes');
   return { message: 'Conexão removida.' };
+}
+
+export type RevealSecretState = {
+  token?: string;
+  message?: string;
+};
+
+/**
+ * Revela o token de verificação de UMA conexão — só Dono/Admin, só sob
+ * demanda e SEMPRE auditado (quem revelou, quando e qual conexão). O
+ * token NUNCA é renderizado na página (nem no HTML inicial): ele volta
+ * apenas como resposta desta ação, após a auditoria.
+ */
+export async function revealVerifyTokenAction(
+  _prevState: RevealSecretState,
+  formData: FormData,
+): Promise<RevealSecretState> {
+  const user = await getCurrentUser();
+  if (!user) return { message: 'Sessão expirada. Entre novamente.' };
+  if (user.tenant.role !== 'OWNER' && user.tenant.role !== 'ADMIN') {
+    return { message: 'Somente o dono ou um administrador pode revelar esta credencial.' };
+  }
+  const connectionId = String(formData.get('connectionId') ?? '');
+  if (!uuidSchema.safeParse(connectionId).success) {
+    return { message: 'Conexão inválida. Recarregue a página.' };
+  }
+  const connection = await prisma.whatsAppConnection.findFirst({
+    where: { id: connectionId, tenantId: user.tenant.id },
+    select: { verifyTokenEncrypted: true },
+  });
+  if (!connection?.verifyTokenEncrypted) {
+    return { message: 'Este número não tem token de verificação salvo.' };
+  }
+  const token = decryptSecret(connection.verifyTokenEncrypted, process.env.AUTH_SECRET ?? '');
+  if (token === null) {
+    return { message: 'Não foi possível recuperar a credencial. Tente novamente.' };
+  }
+  await prisma.auditLog.create({
+    data: {
+      action: 'integration.secret_revealed',
+      userId: user.id,
+      tenantId: user.tenant.id,
+      metadata: { connectionId, kind: 'verify_token' },
+    },
+  });
+  return { token };
 }
