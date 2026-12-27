@@ -19,23 +19,27 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { config as loadDotenv } from 'dotenv';
-
-// Mesmo .env walk do prisma.config.ts (para rodar localmente; no
-// container o env já vem injetado e o walk não encontra nada).
-let dir = process.cwd();
-for (let i = 0; i < 4; i++) {
-  const candidate = path.join(dir, '.env');
-  if (fs.existsSync(candidate)) {
-    loadDotenv({ path: candidate });
-    break;
-  }
-  const parent = path.dirname(dir);
-  if (parent === dir) break;
-  dir = parent;
-}
 
 async function main(): Promise<void> {
+  // Carregamento OPCIONAL do .env (o pacote dotenv não existe no
+  // container web — lá o env já vem injetado pelo docker).
+  try {
+    const { config: loadDotenv } = await import('dotenv');
+    let dir = process.cwd();
+    for (let i = 0; i < 4; i++) {
+      const candidate = path.join(dir, '.env');
+      if (fs.existsSync(candidate)) {
+        loadDotenv({ path: candidate });
+        break;
+      }
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  } catch {
+    // Sem dotenv: segue com o env do processo (container docker).
+  }
+
   const { prisma } = await import('@smartatende/database');
   const { encryptSecret, hashVerifyToken } = await import('@/lib/whatsapp/crypto');
   const { configureWebhookAutomatically } = await import('@/lib/whatsapp/meta-app');

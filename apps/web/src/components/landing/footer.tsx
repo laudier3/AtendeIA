@@ -12,12 +12,12 @@ const COLUMNS = [
     ],
   },
   {
-    title: 'Integrações',
+    title: 'Para o seu negócio',
     links: [
-      { href: '#recursos', label: 'WhatsApp' },
-      { href: '#recursos', label: 'CRM' },
-      { href: '#recursos', label: 'Relatórios' },
-      { href: '/api/ready', label: 'Status da API' },
+      { href: '/para/clinicas', label: 'Clínicas e estética' },
+      { href: '/para/saloes', label: 'Salões e barbearias' },
+      { href: '/para/pet-shops', label: 'Pet shops' },
+      { href: '/para/lojas', label: 'Lojas e e-commerce' },
     ],
   },
   {
@@ -26,6 +26,7 @@ const COLUMNS = [
       { href: '/registrar', label: 'Começar agora' },
       { href: '/termos', label: 'Termos de uso' },
       { href: '/privacidade', label: 'Privacidade' },
+      { href: '/api/ready', label: 'Status da API' },
     ],
   },
 ] as const;

@@ -96,7 +96,7 @@ export default async function Home() {
                   render={<a href="#demonstracao" />}
                 >
                   <LayoutDashboard data-icon="inline-start" aria-hidden="true" />
-                  Ver demonstração
+                  Ver como funciona
                 </Button>
               </div>
 
@@ -155,8 +155,8 @@ export default async function Home() {
                     <span>{limitLabel(plan.limits, 'whatsappNumbers', 'números de WhatsApp')}</span>
                     <span>{limitLabel(plan.limits, 'campaignsPerMonth', 'campanhas/mês')}</span>
                     <span className="border-t border-border/60 pt-2 text-xs">
-                      Inclui: IA no WhatsApp, agenda online com link público, CRM, catálogo e
-                      pedidos com Pix.
+                      Inclui: IA no WhatsApp, agenda online com link público, CRM, catálogo e loja
+                      pública — o pedido nasce na conversa do WhatsApp.
                     </span>
                     <Button
                       variant={plan.code === 'PRO' ? 'default' : 'outline'}
