@@ -33,6 +33,26 @@ const FAQ = [
     answer:
       'Não. Cada empresa vê apenas os próprios dados — o isolamento é aplicado no servidor em toda consulta, não apenas na interface.',
   },
+  {
+    question: 'Como meus clientes agendam sem falar comigo?',
+    answer:
+      'Na aba Agenda > Visão geral fica o seu link público (smartatende.com/agendar/suaempresa) com QR Code. O cliente escolhe serviço, profissional, dia e horário e confirma pelo celular. Quando não há horário, a página explica o motivo exato (grade, bloqueio, antecedência).',
+  },
+  {
+    question: 'Como funciona a loja pública?',
+    answer:
+      'Produtos cadastrados no catálogo (aba Agenda > Serviços) com foto, preço, estoque e variações aparecem em smartatende.com/loja/suaempresa. O cliente toca em "Pedir pelo WhatsApp" e o pedido nasce na conversa — carrinho e Pix chegam com o gateway de pagamento.',
+  },
+  {
+    question: 'Como configuro lembretes de agendamento?',
+    answer:
+      'Em Agenda > Configurações, seção "Lembretes pelo WhatsApp": escolha até dois avisos (ex.: na véspera e 2h antes). Eles saem pelo número conectado para agendamentos confirmados — desligados por padrão.',
+  },
+  {
+    question: 'O que o meu plano inclui e o que é cobrado à parte?',
+    answer:
+      'O plano define cotas (usuários, profissionais, mensagens/mês, números e campanhas) e libera IA, agenda com link público, CRM, catálogo e loja. O custo das mensagens do WhatsApp é cobrado pela Meta por conversa iniciada, à parte. O teste grátis dura 7 dias: cartão cadastrado sem cobrança imediata, mensalidade só após o teste.',
+  },
 ] as const;
 
 const SECTIONS = [
