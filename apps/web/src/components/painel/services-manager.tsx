@@ -222,7 +222,16 @@ export function ServicesManager({
                         ) : null}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {formatPrice(service.priceCents)}
+                        {service.promoPriceCents !== null && service.promoPriceCents > 0 ? (
+                          <>
+                            <span className="font-medium text-primary">
+                              {formatPrice(service.promoPriceCents)}
+                            </span>{' '}
+                            <span className="line-through">{formatPrice(service.priceCents)}</span>
+                          </>
+                        ) : (
+                          formatPrice(service.priceCents)
+                        )}
                         {service.durationMinutes !== null
                           ? ` — ${formatDuration(service.durationMinutes)}`
                           : ''}
@@ -231,6 +240,10 @@ export function ServicesManager({
                           : ''}
                         {service.professionalCount > 0
                           ? ` — ${service.professionalCount} profissional(is) vinculado(s)`
+                          : ''}
+                        {service.sku ? ` — SKU ${service.sku}` : ''}
+                        {service.stockQuantity !== null
+                          ? ` — ${service.stockQuantity === 0 ? 'esgotado' : `estoque ${service.stockQuantity}`}`
                           : ''}
                       </p>
                       {service.description ? (
@@ -324,12 +337,32 @@ function ServiceForm({
     return cents === null ? '' : String(cents);
   }, [priceTextTrimmed]);
 
+  // Preço promocional: mesma regra do preço (parser central).
+  const [promoText, setPromoText] = useState(
+    service?.promoPriceCents != null
+      ? (service.promoPriceCents / 100).toFixed(2).replace('.', ',')
+      : '',
+  );
+  const promoTextTrimmed = promoText.trim();
+  const promoError = useMemo(() => {
+    if (promoTextTrimmed === '') return null;
+    return parsePriceTextToCents(promoTextTrimmed) === null
+      ? 'Preço promocional inválido. Use apenas números, por exemplo 79,90'
+      : null;
+  }, [promoTextTrimmed]);
+  const promoCents = useMemo(() => {
+    if (promoTextTrimmed === '') return '';
+    const cents = parsePriceTextToCents(promoTextTrimmed);
+    return cents === null ? '' : String(cents);
+  }, [promoTextTrimmed]);
+
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
       {mode === 'edit' && service ? (
         <input type="hidden" name="serviceId" value={service.id} />
       ) : null}
       <input type="hidden" name="priceCents" value={priceCents} />
+      <input type="hidden" name="promoPriceCents" value={promoCents} />
 
       <label className={cn(LABEL_CLASS, 'sm:col-span-2')}>
         Nome *
@@ -459,8 +492,68 @@ function ServiceForm({
         />
       </label>
 
+      {/* ── Campos de produto (e-commerce) — usados quando o item é
+          vendido na loja pública; ignorados por serviço agendável puro. */}
+      <div className="sm:col-span-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Loja (para produtos)
+        </p>
+        <p className="text-[11px] text-muted-foreground">
+          Preencha quando o item for vendido pela sua loja pública.
+        </p>
+      </div>
+
+      <label className={LABEL_CLASS}>
+        SKU (código do produto)
+        <input
+          name="sku"
+          defaultValue={service?.sku ?? ''}
+          maxLength={40}
+          placeholder="ex.: CAM-P-001"
+          className={INPUT_CLASS}
+        />
+      </label>
+      <label className={LABEL_CLASS}>
+        Estoque (unidades)
+        <input
+          type="number"
+          name="stockQuantity"
+          defaultValue={service?.stockQuantity ?? ''}
+          min={0}
+          max={1000000}
+          placeholder="vazio = sem controle de estoque"
+          className={INPUT_CLASS}
+        />
+      </label>
+      <label className={cn(LABEL_CLASS, 'sm:col-span-2')}>
+        Preço promocional (R$)
+        <input
+          value={promoText}
+          onChange={(event) => setPromoText(event.target.value)}
+          inputMode="decimal"
+          placeholder="vazio = sem promoção"
+          aria-invalid={promoError ? true : undefined}
+          className={cn(INPUT_CLASS, promoError && 'border-destructive focus:ring-destructive/30')}
+        />
+        {promoError ? <span className="text-[11px] text-destructive">{promoError}</span> : null}
+      </label>
+      <label className={cn(LABEL_CLASS, 'sm:col-span-2')}>
+        Foto do produto (link https)
+        <input
+          name="imageUrl"
+          defaultValue={service?.imageUrl ?? ''}
+          maxLength={500}
+          inputMode="url"
+          placeholder="https://… (a imagem aparece na loja pública)"
+          className={INPUT_CLASS}
+        />
+      </label>
+      <div className="sm:col-span-2">
+        <VariationsField defaultValue={service?.variations} />
+      </div>
+
       <div className="flex items-center gap-2 sm:col-span-2">
-        <Button type="submit" disabled={isPending || priceError !== null}>
+        <Button type="submit" disabled={isPending || priceError !== null || promoError !== null}>
           {isPending ? (
             <>
               <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden="true" />
@@ -482,6 +575,99 @@ function ServiceForm({
         ) : null}
       </div>
     </form>
+  );
+}
+
+/** Variações de produto (ex.: Tamanho P/M/G, Cor) — builder simples em
+ * pt-BR: nome + valores separados por vírgula. Serializa para o campo
+ * oculto `variations` como JSON validado na action (nunca texto técnico). */
+type VariationDraft = { id: string; name: string; values: string };
+
+function VariationsField({ defaultValue }: { defaultValue?: unknown }) {
+  const parsed = useMemo(() => {
+    if (!Array.isArray(defaultValue)) return [];
+    return defaultValue
+      .filter(
+        (item): item is { name: string; values: string[] } =>
+          typeof item === 'object' &&
+          item !== null &&
+          typeof (item as { name?: unknown }).name === 'string' &&
+          Array.isArray((item as { values?: unknown }).values) &&
+          (item as { values: unknown[] }).values.every((value) => typeof value === 'string'),
+      )
+      .map((item, index) => ({
+        id: String(index),
+        name: item.name,
+        values: item.values.join(', '),
+      }));
+  }, [defaultValue]);
+  const [rows, setRows] = useState<VariationDraft[]>(parsed);
+
+  const serialized = useMemo(() => {
+    const cleaned = rows
+      .map((row) => ({
+        name: row.name.trim(),
+        values: row.values
+          .split(',')
+          .map((value) => value.trim())
+          .filter((value) => value !== ''),
+      }))
+      .filter((row) => row.name !== '' && row.values.length > 0);
+    return cleaned.length > 0 ? JSON.stringify(cleaned) : '';
+  }, [rows]);
+
+  function patch(id: string, patch: Partial<VariationDraft>) {
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+  }
+
+  return (
+    <div className="space-y-2">
+      <span className="text-xs font-medium text-muted-foreground">
+        Variações (opcional — ex.: tamanho, cor)
+      </span>
+      <input type="hidden" name="variations" value={serialized} />
+      {rows.map((row) => (
+        <div key={row.id} className="flex items-center gap-2">
+          <input
+            value={row.name}
+            onChange={(event) => patch(row.id, { name: event.target.value })}
+            maxLength={40}
+            placeholder="Nome (ex.: Tamanho)"
+            aria-label="Nome da variação"
+            className={cn(INPUT_CLASS, 'flex-1')}
+          />
+          <input
+            value={row.values}
+            onChange={(event) => patch(row.id, { values: event.target.value })}
+            maxLength={200}
+            placeholder="Valores separados por vírgula (ex.: P, M, G)"
+            aria-label="Valores da variação"
+            className={cn(INPUT_CLASS, 'flex-[2]')}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setRows((current) => current.filter((item) => item.id !== row.id))}
+            aria-label="Remover variação"
+          >
+            ×
+          </Button>
+        </div>
+      ))}
+      {rows.length < 3 ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            setRows((current) => [...current, { id: crypto.randomUUID(), name: '', values: '' }])
+          }
+        >
+          Adicionar variação
+        </Button>
+      ) : null}
+    </div>
   );
 }
 

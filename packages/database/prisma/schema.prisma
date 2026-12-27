@@ -1011,6 +1011,19 @@ model Service {
   /// pré-prontuário do agendamento nasce DRAFT até o CPF existir no
   /// contato (e a IA pede o documento na conversa).
   requiresDocument  Boolean               @default(false)
+  /// ── E-commerce (dez/2026) — campos de PRODUTO (ignorados por serviços
+  /// agendáveis puros; visíveis quando kind é PRODUCT ou BOTH).
+  /// Código SKU da empresa (livre, exibido na loja pública).
+  sku               String?
+  /// Estoque em unidades; null = sem controle (vende sempre).
+  stockQuantity     Int?
+  /// Preço promocional em centavos (null = sem promoção).
+  promoPriceCents   Int?
+  /// Foto do produto: URL https (validada) ou caminho /uploads.
+  imageUrl          String?
+  /// Variações de exibição (ex.: tamanho/cor): [{ name, values: [] }] —
+  /// JSON de conteúdo originado do usuário, ler SEMPRE com parser.
+  variations        Json?
   active            Boolean               @default(true)
   sortOrder         Int                   @default(0)
   appointments      Appointment[]

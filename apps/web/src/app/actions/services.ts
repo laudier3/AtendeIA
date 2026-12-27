@@ -13,6 +13,7 @@ import {
 } from '@/lib/agenda/services';
 import { canManageTenant } from '@/lib/analytics';
 import { getCurrentUser } from '@/lib/auth';
+import { validatePhotoUrl } from '@/lib/agenda/photo-url';
 
 /**
  * Server Actions do catálogo central de serviços (Fase 12). Permissão
@@ -29,6 +30,27 @@ export type ServiceActionState = {
    * hora, sem perder o que já foi preenchido. */
   service?: { id: string; name: string };
 };
+
+/** Extrai os campos de produto que NÃO passam pelo zod: variações
+ * (JSON string do client) e validação de URL da foto. O resto
+ * (sku/estoque/promo) já vem validado em parsed.data. */
+function productFields(
+  formData: FormData,
+): { ok: false; message: string } | { ok: true; variations?: unknown } {
+  let variationsRaw: unknown;
+  const variationsText = String(formData.get('variations') ?? '');
+  if (variationsText.trim() !== '') {
+    try {
+      variationsRaw = JSON.parse(variationsText);
+    } catch {
+      return { ok: false, message: 'Variações inválidas. Recarregue e tente de novo.' };
+    }
+  }
+  return {
+    ok: true,
+    ...(variationsRaw !== undefined ? { variations: variationsRaw } : {}),
+  };
+}
 
 const GENERIC_SAVE_ERROR = 'Não foi possível salvar. Tente novamente em instantes.';
 const PERMISSION_MESSAGE = 'Seu perfil não tem permissão para alterar o catálogo.';
@@ -90,8 +112,24 @@ export async function saveServiceAction(
     gapMinutes: fields.gapMinutes,
     requirements: formData.get('requirements') ?? '',
     internalNotes: formData.get('internalNotes') ?? '',
+    sku: String(formData.get('sku') ?? ''),
+    stockQuantity: String(formData.get('stockQuantity') ?? ''),
+    ...(formData.get('promoPriceCents') !== null
+      ? { promoPriceCents: numberOrNull(formData.get('promoPriceCents')) }
+      : {}),
+    imageUrl: String(formData.get('imageUrl') ?? ''),
   });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  const product = productFields(formData);
+  if (!product.ok) return { message: product.message };
+
+  // URL da foto: política de foto (só https, sem credenciais embutidas).
+  const imageText = String(formData.get('imageUrl') ?? '').trim();
+  if (imageText !== '') {
+    const photo = validatePhotoUrl(imageText);
+    if (!photo.ok) return { message: `Foto: ${photo.error}` };
+  }
 
   const input = {
     name: parsed.data.name,
@@ -105,6 +143,11 @@ export async function saveServiceAction(
     gapMinutes: parsed.data.gapMinutes ?? null,
     ...(parsed.data.requirements ? { requirements: parsed.data.requirements } : {}),
     ...(parsed.data.internalNotes ? { internalNotes: parsed.data.internalNotes } : {}),
+    ...(parsed.data.sku ? { sku: parsed.data.sku } : {}),
+    stockQuantity: parsed.data.stockQuantity ?? null,
+    promoPriceCents: parsed.data.promoPriceCents ?? null,
+    ...(parsed.data.imageUrl ? { imageUrl: parsed.data.imageUrl } : {}),
+    ...(product.variations !== undefined ? { variations: product.variations } : {}),
   };
 
   try {

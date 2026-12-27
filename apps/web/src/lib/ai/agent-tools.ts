@@ -426,6 +426,9 @@ async function runGetServices(tenantId: string): Promise<ToolResult> {
       category: true,
       modality: true,
       requirements: true,
+      sku: true,
+      stockQuantity: true,
+      promoPriceCents: true,
     },
   });
 
@@ -442,6 +445,11 @@ async function runGetServices(tenantId: string): Promise<ToolResult> {
           : {}),
         descricao: service.description ? truncateResponse(service.description) : null,
         preco: formatPrice(service.priceCents),
+        ...(service.promoPriceCents !== null
+          ? { preco_promocional: formatPrice(service.promoPriceCents) }
+          : {}),
+        ...(service.sku ? { sku: service.sku } : {}),
+        ...(service.stockQuantity !== null ? { estoque: service.stockQuantity } : {}),
         ...(service.durationMinutes !== null ? { duracao_min: service.durationMinutes } : {}),
         ...(service.gapMinutes !== null ? { intervalo_pos_min: service.gapMinutes } : {}),
         ...(service.requirements ? { requisitos: truncateResponse(service.requirements) } : {}),

@@ -34,6 +34,8 @@ export type ServiceAvgAggregateOutputType = {
   priceCents: number | null
   durationMinutes: number | null
   gapMinutes: number | null
+  stockQuantity: number | null
+  promoPriceCents: number | null
   sortOrder: number | null
 }
 
@@ -41,6 +43,8 @@ export type ServiceSumAggregateOutputType = {
   priceCents: number | null
   durationMinutes: number | null
   gapMinutes: number | null
+  stockQuantity: number | null
+  promoPriceCents: number | null
   sortOrder: number | null
 }
 
@@ -59,6 +63,10 @@ export type ServiceMinAggregateOutputType = {
   requirements: string | null
   internalNotes: string | null
   requiresDocument: boolean | null
+  sku: string | null
+  stockQuantity: number | null
+  promoPriceCents: number | null
+  imageUrl: string | null
   active: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -80,6 +88,10 @@ export type ServiceMaxAggregateOutputType = {
   requirements: string | null
   internalNotes: string | null
   requiresDocument: boolean | null
+  sku: string | null
+  stockQuantity: number | null
+  promoPriceCents: number | null
+  imageUrl: string | null
   active: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -101,6 +113,11 @@ export type ServiceCountAggregateOutputType = {
   requirements: number
   internalNotes: number
   requiresDocument: number
+  sku: number
+  stockQuantity: number
+  promoPriceCents: number
+  imageUrl: number
+  variations: number
   active: number
   sortOrder: number
   createdAt: number
@@ -113,6 +130,8 @@ export type ServiceAvgAggregateInputType = {
   priceCents?: true
   durationMinutes?: true
   gapMinutes?: true
+  stockQuantity?: true
+  promoPriceCents?: true
   sortOrder?: true
 }
 
@@ -120,6 +139,8 @@ export type ServiceSumAggregateInputType = {
   priceCents?: true
   durationMinutes?: true
   gapMinutes?: true
+  stockQuantity?: true
+  promoPriceCents?: true
   sortOrder?: true
 }
 
@@ -138,6 +159,10 @@ export type ServiceMinAggregateInputType = {
   requirements?: true
   internalNotes?: true
   requiresDocument?: true
+  sku?: true
+  stockQuantity?: true
+  promoPriceCents?: true
+  imageUrl?: true
   active?: true
   sortOrder?: true
   createdAt?: true
@@ -159,6 +184,10 @@ export type ServiceMaxAggregateInputType = {
   requirements?: true
   internalNotes?: true
   requiresDocument?: true
+  sku?: true
+  stockQuantity?: true
+  promoPriceCents?: true
+  imageUrl?: true
   active?: true
   sortOrder?: true
   createdAt?: true
@@ -180,6 +209,11 @@ export type ServiceCountAggregateInputType = {
   requirements?: true
   internalNotes?: true
   requiresDocument?: true
+  sku?: true
+  stockQuantity?: true
+  promoPriceCents?: true
+  imageUrl?: true
+  variations?: true
   active?: true
   sortOrder?: true
   createdAt?: true
@@ -288,6 +322,11 @@ export type ServiceGroupByOutputType = {
   requirements: string | null
   internalNotes: string | null
   requiresDocument: boolean
+  sku: string | null
+  stockQuantity: number | null
+  promoPriceCents: number | null
+  imageUrl: string | null
+  variations: runtime.JsonValue | null
   active: boolean
   sortOrder: number
   createdAt: Date
@@ -332,6 +371,11 @@ export type ServiceWhereInput = {
   requirements?: Prisma.StringNullableFilter<"Service"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"Service"> | string | null
   requiresDocument?: Prisma.BoolFilter<"Service"> | boolean
+  sku?: Prisma.StringNullableFilter<"Service"> | string | null
+  stockQuantity?: Prisma.IntNullableFilter<"Service"> | number | null
+  promoPriceCents?: Prisma.IntNullableFilter<"Service"> | number | null
+  imageUrl?: Prisma.StringNullableFilter<"Service"> | string | null
+  variations?: Prisma.JsonNullableFilter<"Service">
   active?: Prisma.BoolFilter<"Service"> | boolean
   sortOrder?: Prisma.IntFilter<"Service"> | number
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -360,6 +404,11 @@ export type ServiceOrderByWithRelationInput = {
   requirements?: Prisma.SortOrderInput | Prisma.SortOrder
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   requiresDocument?: Prisma.SortOrder
+  sku?: Prisma.SortOrderInput | Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrderInput | Prisma.SortOrder
+  promoPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  variations?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -391,6 +440,11 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   requirements?: Prisma.StringNullableFilter<"Service"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"Service"> | string | null
   requiresDocument?: Prisma.BoolFilter<"Service"> | boolean
+  sku?: Prisma.StringNullableFilter<"Service"> | string | null
+  stockQuantity?: Prisma.IntNullableFilter<"Service"> | number | null
+  promoPriceCents?: Prisma.IntNullableFilter<"Service"> | number | null
+  imageUrl?: Prisma.StringNullableFilter<"Service"> | string | null
+  variations?: Prisma.JsonNullableFilter<"Service">
   active?: Prisma.BoolFilter<"Service"> | boolean
   sortOrder?: Prisma.IntFilter<"Service"> | number
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -419,6 +473,11 @@ export type ServiceOrderByWithAggregationInput = {
   requirements?: Prisma.SortOrderInput | Prisma.SortOrder
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   requiresDocument?: Prisma.SortOrder
+  sku?: Prisma.SortOrderInput | Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrderInput | Prisma.SortOrder
+  promoPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  variations?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -448,6 +507,11 @@ export type ServiceScalarWhereWithAggregatesInput = {
   requirements?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
   internalNotes?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
   requiresDocument?: Prisma.BoolWithAggregatesFilter<"Service"> | boolean
+  sku?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
+  stockQuantity?: Prisma.IntNullableWithAggregatesFilter<"Service"> | number | null
+  promoPriceCents?: Prisma.IntNullableWithAggregatesFilter<"Service"> | number | null
+  imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
+  variations?: Prisma.JsonNullableWithAggregatesFilter<"Service">
   active?: Prisma.BoolWithAggregatesFilter<"Service"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Service"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Service"> | Date | string
@@ -468,6 +532,11 @@ export type ServiceCreateInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -496,6 +565,11 @@ export type ServiceUncheckedCreateInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -522,6 +596,11 @@ export type ServiceUpdateInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -550,6 +629,11 @@ export type ServiceUncheckedUpdateInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -577,6 +661,11 @@ export type ServiceCreateManyInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -597,6 +686,11 @@ export type ServiceUpdateManyMutationInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -618,6 +712,11 @@ export type ServiceUncheckedUpdateManyInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -649,6 +748,11 @@ export type ServiceCountOrderByAggregateInput = {
   requirements?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
   requiresDocument?: Prisma.SortOrder
+  sku?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
+  promoPriceCents?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
+  variations?: Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -659,6 +763,8 @@ export type ServiceAvgOrderByAggregateInput = {
   priceCents?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   gapMinutes?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
+  promoPriceCents?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -677,6 +783,10 @@ export type ServiceMaxOrderByAggregateInput = {
   requirements?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
   requiresDocument?: Prisma.SortOrder
+  sku?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
+  promoPriceCents?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -698,6 +808,10 @@ export type ServiceMinOrderByAggregateInput = {
   requirements?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
   requiresDocument?: Prisma.SortOrder
+  sku?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
+  promoPriceCents?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   active?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -708,6 +822,8 @@ export type ServiceSumOrderByAggregateInput = {
   priceCents?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   gapMinutes?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
+  promoPriceCents?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -879,6 +995,11 @@ export type ServiceCreateWithoutTenantInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -905,6 +1026,11 @@ export type ServiceUncheckedCreateWithoutTenantInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -961,6 +1087,11 @@ export type ServiceScalarWhereInput = {
   requirements?: Prisma.StringNullableFilter<"Service"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"Service"> | string | null
   requiresDocument?: Prisma.BoolFilter<"Service"> | boolean
+  sku?: Prisma.StringNullableFilter<"Service"> | string | null
+  stockQuantity?: Prisma.IntNullableFilter<"Service"> | number | null
+  promoPriceCents?: Prisma.IntNullableFilter<"Service"> | number | null
+  imageUrl?: Prisma.StringNullableFilter<"Service"> | string | null
+  variations?: Prisma.JsonNullableFilter<"Service">
   active?: Prisma.BoolFilter<"Service"> | boolean
   sortOrder?: Prisma.IntFilter<"Service"> | number
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -981,6 +1112,11 @@ export type ServiceCreateWithoutProfessionalLinksInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1008,6 +1144,11 @@ export type ServiceUncheckedCreateWithoutProfessionalLinksInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1049,6 +1190,11 @@ export type ServiceUpdateWithoutProfessionalLinksInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1076,6 +1222,11 @@ export type ServiceUncheckedUpdateWithoutProfessionalLinksInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1101,6 +1252,11 @@ export type ServiceCreateWithoutEvaluationsInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1128,6 +1284,11 @@ export type ServiceUncheckedCreateWithoutEvaluationsInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1169,6 +1330,11 @@ export type ServiceUpdateWithoutEvaluationsInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1196,6 +1362,11 @@ export type ServiceUncheckedUpdateWithoutEvaluationsInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1221,6 +1392,11 @@ export type ServiceCreateWithoutEvaluationInvitesInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1248,6 +1424,11 @@ export type ServiceUncheckedCreateWithoutEvaluationInvitesInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1289,6 +1470,11 @@ export type ServiceUpdateWithoutEvaluationInvitesInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1316,6 +1502,11 @@ export type ServiceUncheckedUpdateWithoutEvaluationInvitesInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1341,6 +1532,11 @@ export type ServiceCreateWithoutAppointmentsInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1368,6 +1564,11 @@ export type ServiceUncheckedCreateWithoutAppointmentsInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1409,6 +1610,11 @@ export type ServiceUpdateWithoutAppointmentsInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1436,6 +1642,11 @@ export type ServiceUncheckedUpdateWithoutAppointmentsInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1461,6 +1672,11 @@ export type ServiceCreateWithoutPreChartsInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1488,6 +1704,11 @@ export type ServiceUncheckedCreateWithoutPreChartsInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1529,6 +1750,11 @@ export type ServiceUpdateWithoutPreChartsInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1556,6 +1782,11 @@ export type ServiceUncheckedUpdateWithoutPreChartsInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1581,6 +1812,11 @@ export type ServiceCreateWithoutPlannedCampaignsInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1608,6 +1844,11 @@ export type ServiceUncheckedCreateWithoutPlannedCampaignsInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1649,6 +1890,11 @@ export type ServiceUpdateWithoutPlannedCampaignsInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1676,6 +1922,11 @@ export type ServiceUncheckedUpdateWithoutPlannedCampaignsInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1701,6 +1952,11 @@ export type ServiceCreateManyTenantInput = {
   requirements?: string | null
   internalNotes?: string | null
   requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1721,6 +1977,11 @@ export type ServiceUpdateWithoutTenantInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1747,6 +2008,11 @@ export type ServiceUncheckedUpdateWithoutTenantInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1773,6 +2039,11 @@ export type ServiceUncheckedUpdateManyWithoutTenantInput = {
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1870,6 +2141,11 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   requirements?: boolean
   internalNotes?: boolean
   requiresDocument?: boolean
+  sku?: boolean
+  stockQuantity?: boolean
+  promoPriceCents?: boolean
+  imageUrl?: boolean
+  variations?: boolean
   active?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1899,6 +2175,11 @@ export type ServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   requirements?: boolean
   internalNotes?: boolean
   requiresDocument?: boolean
+  sku?: boolean
+  stockQuantity?: boolean
+  promoPriceCents?: boolean
+  imageUrl?: boolean
+  variations?: boolean
   active?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1921,6 +2202,11 @@ export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   requirements?: boolean
   internalNotes?: boolean
   requiresDocument?: boolean
+  sku?: boolean
+  stockQuantity?: boolean
+  promoPriceCents?: boolean
+  imageUrl?: boolean
+  variations?: boolean
   active?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1943,13 +2229,18 @@ export type ServiceSelectScalar = {
   requirements?: boolean
   internalNotes?: boolean
   requiresDocument?: boolean
+  sku?: boolean
+  stockQuantity?: boolean
+  promoPriceCents?: boolean
+  imageUrl?: boolean
+  variations?: boolean
   active?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "description" | "category" | "segment" | "kind" | "modality" | "priceCents" | "durationMinutes" | "gapMinutes" | "requirements" | "internalNotes" | "requiresDocument" | "active" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
+export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "description" | "category" | "segment" | "kind" | "modality" | "priceCents" | "durationMinutes" | "gapMinutes" | "requirements" | "internalNotes" | "requiresDocument" | "sku" | "stockQuantity" | "promoPriceCents" | "imageUrl" | "variations" | "active" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
 export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   appointments?: boolean | Prisma.Service$appointmentsArgs<ExtArgs>
@@ -2019,6 +2310,29 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * contato (e a IA pede o documento na conversa).
      */
     requiresDocument: boolean
+    /**
+     * ── E-commerce (dez/2026) — campos de PRODUTO (ignorados por serviços
+     * agendáveis puros; visíveis quando kind é PRODUCT ou BOTH).
+     * Código SKU da empresa (livre, exibido na loja pública).
+     */
+    sku: string | null
+    /**
+     * Estoque em unidades; null = sem controle (vende sempre).
+     */
+    stockQuantity: number | null
+    /**
+     * Preço promocional em centavos (null = sem promoção).
+     */
+    promoPriceCents: number | null
+    /**
+     * Foto do produto: URL https (validada) ou caminho /uploads.
+     */
+    imageUrl: string | null
+    /**
+     * Variações de exibição (ex.: tamanho/cor): [{ name, values: [] }] —
+     * JSON de conteúdo originado do usuário, ler SEMPRE com parser.
+     */
+    variations: runtime.JsonValue | null
     active: boolean
     sortOrder: number
     createdAt: Date
@@ -2467,6 +2781,11 @@ export interface ServiceFieldRefs {
   readonly requirements: Prisma.FieldRef<"Service", 'String'>
   readonly internalNotes: Prisma.FieldRef<"Service", 'String'>
   readonly requiresDocument: Prisma.FieldRef<"Service", 'Boolean'>
+  readonly sku: Prisma.FieldRef<"Service", 'String'>
+  readonly stockQuantity: Prisma.FieldRef<"Service", 'Int'>
+  readonly promoPriceCents: Prisma.FieldRef<"Service", 'Int'>
+  readonly imageUrl: Prisma.FieldRef<"Service", 'String'>
+  readonly variations: Prisma.FieldRef<"Service", 'Json'>
   readonly active: Prisma.FieldRef<"Service", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Service", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Service", 'DateTime'>

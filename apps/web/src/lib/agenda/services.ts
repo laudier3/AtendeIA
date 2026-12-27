@@ -44,6 +44,16 @@ export type ServiceInput = {
   requirements?: string | null;
   /** Observações internas (nunca aparecem para o cliente/IA). */
   internalNotes?: string | null;
+  /** ── E-commerce — SKU da empresa (exibido na loja pública). */
+  sku?: string | null;
+  /** Estoque em unidades; null = sem controle. */
+  stockQuantity?: number | null;
+  /** Preço promocional em centavos; null = sem promoção. */
+  promoPriceCents?: number | null;
+  /** Foto do produto (URL https validada ou /uploads interno). */
+  imageUrl?: string | null;
+  /** Variações de exibição: [{ name, values: string[] }]. */
+  variations?: unknown;
 };
 
 export type ServiceView = {
@@ -59,6 +69,11 @@ export type ServiceView = {
   gapMinutes: number | null;
   requirements: string | null;
   internalNotes: string | null;
+  sku: string | null;
+  stockQuantity: number | null;
+  promoPriceCents: number | null;
+  imageUrl: string | null;
+  variations: unknown;
   active: boolean;
   sortOrder: number;
   /** Quantidade de profissionais vinculados (a UI avisa antes de
@@ -110,6 +125,31 @@ export function validateServiceInput(input: ServiceInput): string | null {
   if ((input.internalNotes ?? '').trim().length > MAX_TEXT) {
     return 'Observações internas muito longas';
   }
+  if ((input.sku ?? '').trim().length > 40) return 'SKU muito longo (máx. 40 caracteres)';
+  if (
+    input.stockQuantity != null &&
+    (!Number.isInteger(input.stockQuantity) ||
+      input.stockQuantity < 0 ||
+      input.stockQuantity > 1_000_000)
+  ) {
+    return 'Estoque inválido';
+  }
+  if (
+    input.promoPriceCents != null &&
+    (!Number.isInteger(input.promoPriceCents) ||
+      input.promoPriceCents < 0 ||
+      input.promoPriceCents > MAX_PRICE_CENTS)
+  ) {
+    return 'Preço promocional inválido';
+  }
+  if (
+    input.promoPriceCents != null &&
+    input.priceCents != null &&
+    input.promoPriceCents >= input.priceCents
+  ) {
+    return 'O preço promocional precisa ser menor que o preço normal';
+  }
+  if ((input.imageUrl ?? '').trim().length > 500) return 'Link da foto muito longo';
   return null;
 }
 
@@ -133,6 +173,11 @@ const SERVICE_VIEW_SELECT = {
   gapMinutes: true,
   requirements: true,
   internalNotes: true,
+  sku: true,
+  stockQuantity: true,
+  promoPriceCents: true,
+  imageUrl: true,
+  variations: true,
   active: true,
   sortOrder: true,
   _count: { select: { professionalLinks: true } },
@@ -154,6 +199,11 @@ function toServiceView(row: ServiceRow): ServiceView {
     gapMinutes: row.gapMinutes,
     requirements: row.requirements,
     internalNotes: row.internalNotes,
+    sku: row.sku,
+    stockQuantity: row.stockQuantity,
+    promoPriceCents: row.promoPriceCents,
+    imageUrl: row.imageUrl,
+    variations: row.variations,
     active: row.active,
     sortOrder: row.sortOrder,
     professionalCount: row._count.professionalLinks,
@@ -176,6 +226,13 @@ function serviceWriteData(tenantId: string, input: ServiceInput) {
     gapMinutes: input.gapMinutes ?? null,
     requirements: trim(input.requirements),
     internalNotes: trim(input.internalNotes),
+    sku: trim(input.sku),
+    stockQuantity: input.stockQuantity ?? null,
+    promoPriceCents: input.promoPriceCents ?? null,
+    imageUrl: trim(input.imageUrl),
+    ...(input.variations !== undefined && input.variations !== null
+      ? { variations: input.variations as Prisma.InputJsonValue }
+      : {}),
   };
 }
 

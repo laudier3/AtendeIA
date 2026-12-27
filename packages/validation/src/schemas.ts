@@ -607,6 +607,29 @@ export const serviceCatalogSchema = z.object({
     .trim()
     .max(500, 'Observações muito longas (máx. 500 caracteres)')
     .optional(),
+  // ── E-commerce (dez/2026) — campos de produto.
+  sku: z.string().trim().max(40, 'SKU muito longo (máx. 40 caracteres)').optional(),
+  stockQuantity: z
+    .union([
+      z.coerce.number().int('Estoque inteiro').min(0, 'Estoque não pode ser negativo').max(1000000),
+      z.literal(''),
+    ])
+    .transform((value) => (value === '' ? null : value))
+    .optional(),
+  promoPriceCents: optionalCentsSchema.optional(),
+  imageUrl: z.string().trim().max(500, 'Link da foto muito longo').optional(),
+  variations: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, 'Informe o nome da variação').max(40),
+        values: z
+          .array(z.string().trim().min(1).max(60))
+          .min(1, 'Informe ao menos um valor')
+          .max(30, 'Muitos valores (máx. 30)'),
+      }),
+    )
+    .max(3, 'No máximo 3 variações por produto')
+    .optional(),
 });
 
 export type ServiceCatalogInput = z.infer<typeof serviceCatalogSchema>;

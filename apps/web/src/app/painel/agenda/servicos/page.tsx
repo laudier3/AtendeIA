@@ -38,6 +38,19 @@ export default async function AgendaServicesPage() {
             O catálogo central usado pela agenda, pelos profissionais e pela IA. Desativar oculta
             dos agendamentos sem apagar o histórico.
           </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Sua loja pública:{' '}
+            <a
+              href={`https://smartatende.com/loja/${user.tenant.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              smartatende.com/loja/{user.tenant.slug}
+            </a>{' '}
+            — produtos marcados como “Produto” aparecem lá com foto, preço e botão de pedir pelo
+            WhatsApp.
+          </p>
         </div>
       </div>
 
