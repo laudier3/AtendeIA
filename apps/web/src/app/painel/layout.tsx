@@ -7,6 +7,7 @@ import { RatingPromptDialog } from '@/components/painel/rating-dialog';
 import { CompanySetupProvider } from '@/components/painel/company-setup/company-setup-provider';
 import { PainelShell } from '@/components/painel/shell';
 import { FeedbackDialog } from '@/components/shared/feedback-dialog';
+import { OfflineBanner } from '@/components/shared/offline-banner';
 import { SupportChatWidget } from '@/components/shared/support-chat-widget';
 import { getOrCreateDefaultAgent } from '@/lib/ai/agent-store';
 import { canManageTenant, getUnreadConversations, requireTenantSession } from '@/lib/analytics';
@@ -86,6 +87,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
           <PainelShell user={user} unread={unread} appNotifications={appNotifications}>
             {children}
           </PainelShell>
+          <OfflineBanner />
           {showPlansModal && plans.length > 0 && (
             <PlansModal
               plans={plans}
@@ -99,6 +101,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
           <PainelShell user={user} unread={unread} appNotifications={appNotifications}>
             {children}
           </PainelShell>
+          <OfflineBanner />
           {showPlansModal && plans.length > 0 && (
             <PlansModal
               plans={plans}

@@ -916,9 +916,25 @@ export async function explainNoSlots(
   const windows = await getAvailabilityWindows(tenantId, opts.professionalId);
   const dayWindows = windows.filter((window) => window.dayOfWeek === weekday);
   if (dayWindows.length === 0) {
-    reasons.push(
-      `a agenda não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade semanal`,
-    );
+    if (!opts.professionalId && activeProfessionals.length > 0) {
+      // Sem grade GERAL: a empresa pode atender só por grade de profissional.
+      const anyProfessionalHasDay = await prisma.availabilityWindow.count({
+        where: { tenantId, dayOfWeek: weekday, professionalId: { not: null } },
+      });
+      reasons.push(
+        anyProfessionalHasDay > 0
+          ? `escolha um profissional para ver os horários dele em ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'}`
+          : `a agenda não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade semanal`,
+      );
+    } else if (opts.professionalId) {
+      reasons.push(
+        `esse profissional não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade dele`,
+      );
+    } else {
+      reasons.push(
+        `a agenda não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade semanal`,
+      );
+    }
   }
 
   // 4. Horizonte e antecedência.

@@ -351,7 +351,7 @@ const SUPPORT_FAQ = [
   {
     question: 'Como funciona o teste grátis?',
     answer:
-      'Os planos incluem um teste grátis de 7 dias. O plano é liberado na hora e a primeira cobrança só acontece no fim do teste.',
+      'Os planos incluem um teste grátis de 7 dias: o plano é liberado na hora, o cartão é cadastrado sem cobrança imediata e a primeira cobrança só acontece no fim do teste. Cancelando dentro dos 7 dias, você não paga nada.',
   },
   {
     question: 'Quais formas de pagamento são aceitas?',
@@ -372,6 +372,46 @@ const SUPPORT_FAQ = [
     question: 'Como conecto o WhatsApp da minha empresa?',
     answer:
       'Na página Integrações do painel, você conecta o número do WhatsApp da sua empresa. Depois da verificação, a IA começa a atender os seus clientes por aquele número.',
+  },
+  {
+    question: 'Como funciona o catálogo de serviços e produtos?',
+    answer:
+      'O catálogo fica na aba Agenda > Serviços. Serviços agendáveis aparecem no link de agendamento e na IA; produtos não entram na agenda. Os preços são informados em reais e a IA responde sempre com o valor exato do catálogo.',
+  },
+  {
+    question: 'Como compartilho o link de agendamento com meus clientes?',
+    answer:
+      'Na aba Agenda > Visão geral fica o seu link público (smartatende.com/agendar/suaempresa) com QR Code pronto para imprimir. O cliente escolhe serviço, profissional, dia e horário e confirma pelo celular, sem baixar nada. Você também pode colocar o link na bio do Instagram e no Google Meu Negócio.',
+  },
+  {
+    question: 'O que o cliente vê quando não há horário disponível?',
+    answer:
+      'A página e a IA explicam o motivo exato: serviço sem profissional vinculado, profissional sem grade naquele dia, antecedência mínima, dia bloqueado (feriado) etc. Assim o cliente entende e volta em outra data.',
+  },
+  {
+    question: 'O teste grátis pede cartão?',
+    answer:
+      'Sim: o teste de 7 dias é iniciado no checkout da Stripe, onde você cadastra o cartão sem cobrança imediata. A primeira mensalidade só é cobrada após os 7 dias. Se cancelar dentro do período, você não paga nada.',
+  },
+  {
+    question: 'Quanto custam as mensagens do WhatsApp?',
+    answer:
+      'A cota de mensagens por mês faz parte do seu plano. Além dela, a Meta cobra à parte por conversa iniciada, conforme a tabela oficial de preços da Meta — esse valor não passa pelo smartatende.',
+  },
+  {
+    question: 'O smartatende aceita Pix?',
+    answer:
+      'O pagamento da assinatura é feito com cartão pela Stripe. Pix para pedidos e para o sinal do agendamento está em implantação e será anunciado quando estiver disponível — o painel nunca confirma um pagamento sem o retorno do provedor.',
+  },
+  {
+    question: 'O smartatende integra com Google Agenda?',
+    answer:
+      'A integração com Google Agenda está em implantação. Hoje a agenda do painel é a fonte única dos horários, com fuso de Brasília, e o link público já reflete os horários da sua grade.',
+  },
+  {
+    question: 'Quais outras integrações o smartatende tem?',
+    answer:
+      'Hoje: WhatsApp oficial (Meta) e conectores de WhatsApp não oficial suportados pela infraestrutura da plataforma. Integrações com Nuvemshop e Shopify estão em desenvolvimento.',
   },
 ] as const;
 

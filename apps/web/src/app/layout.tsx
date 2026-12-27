@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { CookieConsent } from '@/components/legal/cookie-consent';
+import { PwaRegister } from '@/components/shared/pwa-register';
 import { ThemeSync } from '@/components/shared/theme-sync';
 
 const geistSans = Geist({
@@ -18,6 +19,15 @@ export const metadata: Metadata = {
   title: 'smartatende — Atendimento IA no WhatsApp',
   description:
     'Atendimento automatizado por IA no WhatsApp para clínicas, salões e pequenas empresas. Agendamentos, respostas e recuperação de clientes 24 horas por dia.',
+  // PWA instalável (Seção 5): manifest + ícones; no celular o painel abre
+  // em tela cheia como aplicativo, sem loja de aplicativos.
+  manifest: '/manifest.webmanifest',
+  icons: { apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'SmartAtende',
+  },
 };
 
 export const viewport: Viewport = {
@@ -52,6 +62,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <ThemeSync />
         {children}
         <CookieConsent />
+        {/* PWA: registra o service worker só em produção (offline básico). */}
+        <PwaRegister />
       </body>
     </html>
   );

@@ -25,6 +25,7 @@ import {
 
 import { cn } from '@smartatende/ui';
 import type { SessionUser } from '@/lib/auth';
+import { PwaInstallButton } from '@/components/shared/pwa-install-button';
 import { UserAvatar } from './user-avatar';
 
 // Cada item tem sua cor fixa de ícone (mesma linha de cores do header do
@@ -271,6 +272,12 @@ export function SidebarContent({
           );
         })}
       </nav>
+
+      {/* Instalar app (PWA): só aparece quando o navegador oferece —
+          também visível no menu mobile (drawer usa o mesmo conteúdo). */}
+      <div className="shrink-0 border-t border-sidebar-border p-2">
+        <PwaInstallButton />
+      </div>
 
       <div className="shrink-0 border-t border-sidebar-border p-3">
         <Link

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { PublicBookingWizard } from '@/components/booking/public-booking-wizard';
+import { OfflineBanner } from '@/components/shared/offline-banner';
 import { getPublicBookingInfo } from '@/lib/public-booking';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,7 @@ export default async function PublicBookingPage({ params }: { params: Promise<{ 
 
   return (
     <main className="flex min-h-dvh flex-col items-center bg-background px-4 py-6">
+      <OfflineBanner />
       <div className="w-full max-w-md">
         <header className="mb-5 text-center">
           <h1 className="text-xl font-bold tracking-tight">{info.name}</h1>
