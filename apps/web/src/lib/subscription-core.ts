@@ -18,11 +18,28 @@ export const ACTIVE_SUBSCRIPTION_STATUSES: readonly SubscriptionStatus[] = [
   'TRIALING',
 ];
 
+/** Dica de upgrade para mensagens de limite: nomeia o próximo plano.
+ * Business = plano máximo → sem dica. O teste grátis (7 dias) vale para
+ * o plano escolhido no checkout e conta nas mesmas cotas. */
+export function planLimitHint(planCode: string | null | undefined): string {
+  switch (planCode) {
+    case 'STARTER':
+      return 'Faça upgrade para o Pro ou Business na aba Planos para liberar mais.';
+    case 'PRO':
+      return 'Faça upgrade para o Business na aba Planos para liberar mais.';
+    default:
+      return '';
+  }
+}
+
 /** Lançado quando uma operação exige assinatura ativa e o tenant não tem.
- * Definido no núcleo worker-safe — o worker de respostas também lança. */
+ * Definido no núcleo worker-safe — o worker de respostas também lança.
+ * Mensagem em linguagem de cliente (aparece direto no painel). */
 export class NoActiveSubscriptionError extends Error {
   constructor() {
-    super('Nenhuma assinatura ativa para este tenant');
+    super(
+      'Sua assinatura não está ativa. Acesse a aba Planos para ativar o teste grátis de 7 dias ou contratar um plano.',
+    );
     this.name = 'NoActiveSubscriptionError';
   }
 }

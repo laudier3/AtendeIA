@@ -6,7 +6,11 @@ import { prisma } from '@smartatende/database';
 
 import { encryptSecret, hashVerifyToken } from '@/lib/whatsapp/crypto';
 import { extractWabaPhonePairs } from '@/lib/whatsapp/inbound-core';
-import { ACTIVE_SUBSCRIPTION_STATUSES, NoActiveSubscriptionError } from '@/lib/subscription';
+import {
+  ACTIVE_SUBSCRIPTION_STATUSES,
+  NoActiveSubscriptionError,
+  planLimitHint,
+} from '@/lib/subscription';
 import { readPlanLimit } from '@/lib/plan-limits';
 
 /**
@@ -23,8 +27,11 @@ import { readPlanLimit } from '@/lib/plan-limits';
 
 /** Limite de números do plano atingido. */
 export class WhatsAppLimitReachedError extends Error {
-  constructor(limit: number) {
-    super(`Limite de ${limit} número(s) de WhatsApp do seu plano atingido`);
+  constructor(limit: number, planCode?: string | null) {
+    const hint = planLimitHint(planCode);
+    super(
+      `Seu plano permite no máximo ${limit} ${limit === 1 ? 'número de WhatsApp conectado' : 'números de WhatsApp conectados'}. ${hint}`.trim(),
+    );
     this.name = 'WhatsAppLimitReachedError';
   }
 }
@@ -195,7 +202,7 @@ export async function createWhatsAppConnection(
 
     const limit = readPlanLimit(subscription.plan.limits, 'whatsappNumbers');
     const count = await tx.whatsAppConnection.count({ where: { tenantId: input.tenantId } });
-    if (count >= limit) throw new WhatsAppLimitReachedError(limit);
+    if (count >= limit) throw new WhatsAppLimitReachedError(limit, subscription.plan.code);
 
     return tx.whatsAppConnection.create({
       data: {

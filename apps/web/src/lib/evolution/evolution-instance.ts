@@ -305,7 +305,8 @@ export async function connectEvolutionInstance(tenantId: string): Promise<Evolut
       const limit = readPlanLimit(subscription.plan.limits, 'whatsappNumbers');
       const metaCount = await tx.whatsAppConnection.count({ where: { tenantId } });
       const evolutionCount = await tx.evolutionInstance.count({ where: { tenantId } });
-      if (metaCount + evolutionCount >= limit) throw new WhatsAppLimitReachedError(limit);
+      if (metaCount + evolutionCount >= limit)
+        throw new WhatsAppLimitReachedError(limit, subscription.plan.code);
 
       return tx.evolutionInstance.create({
         data: {

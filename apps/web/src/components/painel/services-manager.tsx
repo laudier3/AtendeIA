@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { CirclePlus, Copy, Loader2, Pencil, Search } from 'lucide-react';
 
 import { Badge, Button, cn } from '@smartatende/ui';
@@ -12,6 +12,7 @@ import {
 } from '@/app/actions/services';
 import { Banner } from '@/components/auth/fields';
 import type { ServiceView } from '@/lib/agenda/services';
+import { parsePriceTextToCents } from '@/lib/format';
 
 const INPUT_CLASS =
   'h-10 w-full rounded-lg border border-border bg-input/40 px-3 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-3 focus:ring-ring/30';
@@ -71,6 +72,16 @@ export function ServicesManager({
   const [category, setCategory] = useState('');
   const [showInactive, setShowInactive] = useState(false);
   const [editing, setEditing] = useState<ServiceView | 'create' | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  /** Fecha o formulário; em caso de sucesso mostra a confirmação na lista. */
+  const closeForm = (message?: string) => {
+    setEditing(null);
+    if (message) {
+      setFlash(message);
+      window.setTimeout(() => setFlash(null), 6000);
+    }
+  };
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -115,11 +126,20 @@ export function ServicesManager({
         ) : null}
       </div>
 
+      {flash ? (
+        <p
+          role="status"
+          className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary"
+        >
+          {flash}
+        </p>
+      ) : null}
+
       {canEdit && editing === 'create' ? (
         <div className="rounded-xl border border-border/60 bg-background/40 p-4">
           <h4 className="text-sm font-semibold tracking-tight">Cadastrar serviço</h4>
           <div className="mt-3">
-            <ServiceForm mode="create" onDone={() => setEditing(null)} />
+            <ServiceForm mode="create" onDone={closeForm} />
           </div>
         </div>
       ) : null}
@@ -248,7 +268,7 @@ export function ServicesManager({
 
                   {canEdit && editing !== 'create' && editing?.id === service.id ? (
                     <div className="mt-4 border-t border-border/60 pt-4">
-                      <ServiceForm mode="edit" service={service} onDone={() => setEditing(null)} />
+                      <ServiceForm mode="edit" service={service} onDone={closeForm} />
                     </div>
                   ) : null}
                 </li>
@@ -270,7 +290,7 @@ function ServiceForm({
 }: {
   mode: 'create' | 'edit';
   service?: ServiceView;
-  onDone?: () => void;
+  onDone?: (message?: string) => void;
 }) {
   const [priceText, setPriceText] = useState(
     service?.priceCents != null ? (service.priceCents / 100).toFixed(2).replace('.', ',') : '',
@@ -279,14 +299,30 @@ function ServiceForm({
     saveServiceAction,
     {},
   );
+  // Salvar com sucesso fecha o formulário (a mensagem aparece na lista).
+  const doneHandledRef = useRef(false);
+  useEffect(() => {
+    if (state.ok && !doneHandledRef.current) {
+      doneHandledRef.current = true;
+      onDone?.(state.message ?? 'Salvo com sucesso.');
+    }
+  }, [state, onDone]);
 
-  // priceText → centavos ("12,34" → "1234"; vazio/ruim → '' = sob consulta).
+  // priceText → centavos. Parser central em lib/format (aceita "99,90",
+  // "99.90", "9.990,00"). Vazio = sob consulta; preenchido e inválido
+  // bloqueia o envio com mensagem clara — nunca salva errado em silêncio.
+  const priceTextTrimmed = priceText.trim();
+  const priceError = useMemo(() => {
+    if (priceTextTrimmed === '') return null;
+    return parsePriceTextToCents(priceTextTrimmed) === null
+      ? 'Preço inválido. Use apenas números, por exemplo 99,90 ou 99.90'
+      : null;
+  }, [priceTextTrimmed]);
   const priceCents = useMemo(() => {
-    const normalized = priceText.replace(/\./g, '').replace(',', '.');
-    if (normalized.trim() === '') return '';
-    const value = Number(normalized);
-    return Number.isFinite(value) ? String(Math.round(value * 100)) : '';
-  }, [priceText]);
+    if (priceTextTrimmed === '') return '';
+    const cents = parsePriceTextToCents(priceTextTrimmed);
+    return cents === null ? '' : String(cents);
+  }, [priceTextTrimmed]);
 
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
@@ -370,8 +406,10 @@ function ServiceForm({
           onChange={(event) => setPriceText(event.target.value)}
           inputMode="decimal"
           placeholder="vazio = sob consulta"
-          className={INPUT_CLASS}
+          aria-invalid={priceError ? true : undefined}
+          className={cn(INPUT_CLASS, priceError && 'border-destructive focus:ring-destructive/30')}
         />
+        {priceError ? <span className="text-[11px] text-destructive">{priceError}</span> : null}
       </label>
       <label className={LABEL_CLASS}>
         Duração (min)
@@ -422,7 +460,7 @@ function ServiceForm({
       </label>
 
       <div className="flex items-center gap-2 sm:col-span-2">
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" disabled={isPending || priceError !== null}>
           {isPending ? (
             <>
               <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden="true" />
@@ -435,7 +473,7 @@ function ServiceForm({
           )}
         </Button>
         {onDone ? (
-          <Button type="button" variant="ghost" onClick={onDone}>
+          <Button type="button" variant="ghost" onClick={() => onDone()}>
             Cancelar
           </Button>
         ) : null}

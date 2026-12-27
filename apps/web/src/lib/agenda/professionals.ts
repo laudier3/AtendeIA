@@ -13,7 +13,11 @@
 import { prisma, Prisma } from '@smartatende/database';
 
 import { readPlanLimit } from '@/lib/plan-limits';
-import { ACTIVE_SUBSCRIPTION_STATUSES, NoActiveSubscriptionError } from '@/lib/subscription-core';
+import {
+  ACTIVE_SUBSCRIPTION_STATUSES,
+  NoActiveSubscriptionError,
+  planLimitHint,
+} from '@/lib/subscription-core';
 import { deleteProfessionalPhoto } from '@/lib/agenda/professional-photos';
 import { validateBlockRange } from './scheduling-core';
 
@@ -30,9 +34,10 @@ function isP2002(error: unknown): boolean {
 /** Plano sem assinatura ativa não pode cadastrar profissional (gate de
  * acesso — mesmo padrão das conexões WhatsApp). */
 export class ProfessionalLimitReachedError extends Error {
-  constructor(limit: number) {
+  constructor(limit: number, planCode?: string | null) {
+    const hint = planLimitHint(planCode);
     super(
-      `Seu plano permite no máximo ${limit} ${limit === 1 ? 'profissional ativo' : 'profissionais ativos'}. Desative um profissional ou faça upgrade do plano.`,
+      `Seu plano permite no máximo ${limit} ${limit === 1 ? 'profissional ativo' : 'profissionais ativos'}. ${hint}`.trim(),
     );
     this.name = 'ProfessionalLimitReachedError';
   }
@@ -292,7 +297,7 @@ export async function createProfessional(
   }
   const limit = readPlanLimit(subscription.plan.limits, 'professionals');
   const activeCount = await prisma.professional.count({ where: { tenantId, active: true } });
-  if (activeCount >= limit) throw new ProfessionalLimitReachedError(limit);
+  if (activeCount >= limit) throw new ProfessionalLimitReachedError(limit, subscription.plan.code);
 
   const serviceLinks = await assertServiceLinksOfTenant(tenantId, input.serviceLinks);
   const photoUrl = input.avatarUrl?.trim() || null;
@@ -360,7 +365,8 @@ export async function updateProfessional(
     if (subscription !== null && ACTIVE_SUBSCRIPTION_STATUSES.includes(subscription.status)) {
       const limit = readPlanLimit(subscription.plan.limits, 'professionals');
       const activeCount = await prisma.professional.count({ where: { tenantId, active: true } });
-      if (activeCount >= limit) throw new ProfessionalLimitReachedError(limit);
+      if (activeCount >= limit)
+        throw new ProfessionalLimitReachedError(limit, subscription.plan.code);
     }
   }
 

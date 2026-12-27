@@ -12,6 +12,7 @@ import {
 import { quickCreateServiceAction, type ServiceActionState } from '@/app/actions/services';
 import { Banner } from '@/components/auth/fields';
 import { ProfessionalPhotoField } from '@/components/painel/agenda/professional-photo-field';
+import { parsePriceTextToCents } from '@/lib/format';
 
 const INPUT_CLASS =
   'h-10 rounded-lg border border-border bg-input/40 px-3 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-3 focus:ring-ring/30';
@@ -53,15 +54,15 @@ function centsToPriceText(cents: number | null): string {
   return (cents / 100).toFixed(2).replace('.', ',');
 }
 
-/** '12,34' → 1234 centavos; '' → null; inválido → ok:false. */
+/** '12,34' → 1234 centavos; '' → null; inválido → ok:false.
+ * Usa o parser central de lib/format (mesma regra do catálogo — o bug
+ * do 100× que aceitava "99.90" como 9990 não volta). */
 function parsePriceText(text: string): { ok: true; cents: number | null } | { ok: false } {
   const trimmed = text.trim();
   if (trimmed === '') return { ok: true, cents: null };
-  const normalized = trimmed.replace(/\./g, '').replace(',', '.');
-  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return { ok: false };
-  const value = Number(normalized);
-  if (!Number.isFinite(value) || value > 100000) return { ok: false };
-  return { ok: true, cents: Math.round(value * 100) };
+  const cents = parsePriceTextToCents(trimmed);
+  if (cents === null) return { ok: false };
+  return { ok: true, cents };
 }
 
 function rowOf(link: ProfessionalServiceLinkView): LinkRow {

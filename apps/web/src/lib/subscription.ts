@@ -19,6 +19,7 @@ import { ACTIVE_SUBSCRIPTION_STATUSES } from './subscription-core';
 export {
   ACTIVE_SUBSCRIPTION_STATUSES,
   NoActiveSubscriptionError,
+  planLimitHint,
   tenantHasActiveSubscription,
 } from './subscription-core';
 
