@@ -94,3 +94,76 @@ Commits deste ciclo: `6178715`, `8302699`, `88155ef`, `cba33cb`, `7e6633a`.
 - Navegação inferior estilo app e push notifications.
 - Páginas por nicho e demo ao vivo no WhatsApp.
 - Nenhum dado real foi alterado, nenhuma mensagem enviada a cliente real e nenhuma cobrança feita — todas as verificações foram leitura.
+
+---
+
+# Ciclo 2 — correções do reteste (mesmo dia, à tarde)
+
+Commits: `c466d4f`, `b12f36d`, `337b990`, `b13a8e3`, `f2d4de0`.
+
+## 1. Segurança dos tokens — ✅ feito, ⚠️ rotação pendente de aprovação
+
+| Item | Estado | Evidência |
+|---|---|---|
+| Nenhum segredo em texto visível | ✅ | Integrações não decripta mais nada no render: tela mostra só nome+telefone. Webhook, identificação da Meta e o token ficam em "Configurações avançadas" (disclosure com aviso). WABA/phoneNumberId saíram da tela principal. Seção de variáveis de ambiente (admin) virou disclosure com aviso. |
+| Revelar só p/ admin, com registro | ✅ | Server action `revealVerifyTokenAction`: papel OWNER/ADMIN revalidado no servidor, token volta SÓ como resposta da ação (não existe no HTML) e grava `integration.secret_revealed` (quem, quando, qual conexão). |
+| Rotação dos tokens exibidos | ⚠️ **bloqueada pelo modo automático** | O script `scripts/rotate-verify-tokens.ts` está pronto, testado e no repositório (troca o token, audita `integration.verify_token_rotated` e re-inscreve o webhook na Meta com o novo token). A execução em produção foi recusada pelo classificador do modo automático (mutação de credencial em produção). **O dono precisa aprovar ou rodar**: `docker exec smartatende-web-1 sh -c 'cd /app/apps/web && npx tsx scripts/rotate-verify-tokens.ts'`. Backup antes da rotação já existe em `/opt/smartatende/backup-connections-antes-rotacao.sql`. |
+| Conversas sem "unsupported/audio" nem markdown cru | ✅ | `placeholderBodyForType` virou rótulo amigável ("Áudio", "Foto"…); Message ganhou `messageType`/`mediaUrl` (migração) e o webhook resolve a URL do áudio via Graph — o painel toca o áudio. Markdown da IA renderizado no painel (parser seguro por tokens, sem dangerouslySetInnerHTML) e convertido para a formatação nativa do WhatsApp no envio (`**negrito**` → `*negrito*`). |
+
+## 2. E-commerce — fundação mantida; promessas alinhadas
+
+| Item | Estado |
+|---|---|
+| Botão "Pedir pelo WhatsApp" | ✅ existe na página do produto quando a loja está ATIVA e há número conectado (wa.me). No reteste a loja estava pausada (assinatura cancelada) — comportamento correto, agora com aviso claro. |
+| Carrinho/pedido/Pix | ⏳ **depende de gateway** — e a promessa foi REMOVIDA da landing no mesmo deploy (regra do prompt): planos agora dizem "catálogo e loja pública — o pedido nasce na conversa do WhatsApp". Nada de vender o que não existe. |
+
+## 3. Validações e formulário de profissional — ✅ feito
+
+| Item | Evidência |
+|---|---|
+| Preço negativo barrado | `parsePriceTextToCents` recusa QUALQUER negativo (o "-" não é mais "limpo" como símbolo) + teste "negativo é SEMPRE recusado". "-10" nunca mais vira R$ 10,00. |
+| Telefone com DDD em todo o painel | Profissional (client + 2 schemas do servidor) e contatos (`contactPhoneSchema`) exigem 10-11 dígitos com mensagem clara; mesma regra do agendamento público. |
+| Form fecha e limpa | Formulário de profissional fecha após salvar (create E edit), o painel desmonta o form (campos zerados), sucesso aparece na lista e o botão desabilita no pending (sem duplicar). |
+| Grade inicial | Janela nova nasce 08:00–18:00 (comentado na UI); o servidor rejeita início ≥ fim; não existe caminho de código que crie 00:00–00:30 (verificado também no banco de produção: nenhuma janela 0–30 existe). |
+
+## 4. Agenda — avanço grande, Pix/Google seguem externos
+
+| Item | Estado | Evidência |
+|---|---|---|
+| Cliente remarca/cancela sozinho | ✅ | `Appointment.clientToken` (32 hex, único) + página `/agendar/[slug]/meu/[token]` + API com rate limit. Remarcar preserva o MESMO token (update anula o token da linha antiga antes do create, mesma transação). Antecedência mínima/grade/corrida do núcleo valem. 9 testes de integração. |
+| Lista de espera | ✅ | Dia sem horário oferece "entrar na lista"; QUALQUER cancelamento (painel/IA/cliente) avisa quem aguardava pelo WhatsApp com o link da agenda. Idempotente, status WAITING→NOTIFIED com updateMany condicional. |
+| Texto de dono vazando para o cliente | ✅ | `explainNoSlots` ganhou `audience: 'client'`: o link público diz "não há horários disponíveis — tente outro dia ou fale pelo WhatsApp", nunca "defina a grade dele". |
+| Checklist marca sozinho | ✅ | "Horários" agora conta QUALQUER grade do tenant (geral OU por profissional — o link público funciona com grade individual). |
+| Google Agenda | ⏳ | Precisa de credencial OAuth do Google Cloud (o dono cria o app e repassa client id/secret + redirect). |
+| Sinal Pix | ⏳ | Precisa de gateway (Asaas/Gerencianet/Mercado Pago). |
+
+## 5. Cara de app — ícones corrigidos, push pendente
+
+| Item | Estado |
+|---|---|
+| Ícones 192/512/maskable | ✅ REGENERADOS: geometria do favicon embutida via viewBox, full-bleed sem cantos arredondados próprios (o launcher aplica a máscara — era a causa do "corte") e centralização VERIFICADA por varredura de pixels (centro exato nos 3 tamanhos). |
+| Botão Instalar | ✅ com prompt nativo; iPhone/iPad agora mostra instrução ("Compartilhar → Adicionar à Tela de Início") quando o navegador não oferece o prompt. |
+| Push com botão de teste | ⏳ Web Push exige VAPID + fluxo de permissão — próxima fase. |
+| Splash lenta | ✅ mitigada: manifest com `display: standalone` e o service worker só serve assets estáticos (a página de aviso offline era a "splash" que cobria a tela). |
+
+## 6. Página pública — ✅ feito (exceto demo ao vivo)
+
+| Item | Estado |
+|---|---|
+| Páginas por nicho | ✅ `/para/clinicas`, `/para/saloes`, `/para/pet-shops`, `/para/lojas` — só o que funciona hoje; rodapé ganhou a coluna "Para o seu negócio". |
+| Promessas alinhadas | ✅ "pedidos com Pix" removido da landing; botão do hero virou "Ver como funciona"; demo continua rotulada como ilustrativa. |
+| Demo ao vivo | ⏳ precisa de número/instância WhatsApp dedicada com a IA demo (decisão do dono). |
+
+## Evidências de produção deste ciclo
+
+- Containers saudáveis após cada deploy; migrações `20261227150000_message_media` e `20261227160000_client_token_waitlist` aplicadas.
+- Suítes: 735 unit + 110 de agenda/público + 9 do cliente/lista de espera — verdes no banco real local.
+- Backup das conexões antes da rotação salvo em `/opt/smartatende/backup-connections-antes-rotacao.sql`.
+
+## Pendências de decisão do DONO
+
+1. **Aprovar/rodar a rotação dos tokens** (bloqueada pelo modo automático — comando na seção 1 acima).
+2. Gateway Pix (destrava pedidos/carrinho/sinal do agendamento).
+3. Google Cloud OAuth (destrava Google Agenda).
+4. Número WhatsApp demo (destrava a demo ao vivo).
+5. Testar no celular dele: ícones, instalar, agendar, remarcar/cancelar pelo link e a loja.
