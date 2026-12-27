@@ -17,9 +17,7 @@ import { ConversationFlow } from '@/components/landing/conversation-flow';
 import { Footer } from '@/components/landing/footer';
 import { SectionHeading } from '@/components/landing/section-heading';
 import { BackgroundFx } from '@/components/shared/background-fx';
-import { ConnectionsCounter } from '@/components/landing/connections-counter';
 import { SupportChatWidget } from '@/components/shared/support-chat-widget';
-import { countActiveWhatsAppConnections } from '@/lib/active-connections';
 import { formatPrice } from '@/lib/format';
 import { listSupportFaqItems } from '@/lib/support-faq';
 
@@ -49,14 +47,12 @@ export default async function Home() {
   // Só planos ATIVOS — desativado no admin sai da landing na hora.
   // A FAQ do suporte alimenta os chips do chat da home (a mesma tabela do
   // painel; visitantes conversam com a IA sem login — rate limit por IP).
-  // O contador usa o número REAL de conexões WhatsApp ativas (nunca fictício).
-  const [plans, supportFaq, activeConnections] = await Promise.all([
+  const [plans, supportFaq] = await Promise.all([
     prisma.plan.findMany({
       where: { active: true },
       orderBy: { priceCents: 'asc' },
     }),
     listSupportFaqItems(),
-    countActiveWhatsAppConnections(),
   ]);
 
   return (
@@ -103,8 +99,6 @@ export default async function Home() {
                   Ver demonstração
                 </Button>
               </div>
-
-              <ConnectionsCounter value={activeConnections} />
 
               <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
                 {HERO_BENEFITS.map((benefit) => (
@@ -159,6 +153,11 @@ export default async function Home() {
                     <span>{limitLabel(plan.limits, 'professionals', 'profissionais')}</span>
                     <span>{limitLabel(plan.limits, 'messagesPerMonth', 'mensagens/mês')}</span>
                     <span>{limitLabel(plan.limits, 'whatsappNumbers', 'números de WhatsApp')}</span>
+                    <span>{limitLabel(plan.limits, 'campaignsPerMonth', 'campanhas/mês')}</span>
+                    <span className="border-t border-border/60 pt-2 text-xs">
+                      Inclui: IA no WhatsApp, agenda online com link público, CRM, catálogo e
+                      pedidos com Pix.
+                    </span>
                     <Button
                       variant={plan.code === 'PRO' ? 'default' : 'outline'}
                       className="mt-3 w-full"
@@ -170,9 +169,17 @@ export default async function Home() {
                 </Card>
               ))}
             </div>
-            <p className="mt-8 text-center text-sm text-muted-foreground">
-              Crie sua conta grátis e comece hoje — assine um plano quando quiser.
-            </p>
+            <div className="mt-8 space-y-2 text-center text-sm text-muted-foreground">
+              <p>
+                Teste grátis de <strong className="text-foreground">7 dias</strong>: você cadastra o
+                cartão no checkout (sem cobrança imediata) e a primeira mensalidade só é cobrada
+                após o teste — cancele quando quiser dentro dos 7 dias.
+              </p>
+              <p>
+                O custo das mensagens do WhatsApp (Meta) não está incluso: a Meta cobra por conversa
+                iniciada conforme a tabela oficial dela.
+              </p>
+            </div>
           </div>
         </section>
 

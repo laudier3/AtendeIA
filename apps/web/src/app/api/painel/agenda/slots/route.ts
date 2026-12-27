@@ -4,6 +4,7 @@ import { prisma } from '@smartatende/database';
 import { dateOnlySchema, uuidSchema } from '@smartatende/validation';
 
 import {
+  explainNoSlots,
   getAvailableSlots,
   getAvailableSlotsWithProfessionals,
 } from '@/lib/agenda/scheduling-core';
@@ -63,17 +64,28 @@ export async function GET(request: NextRequest): Promise<Response> {
       return NextResponse.json({ error: 'Profissional inválido.' }, { status: 400 });
     }
     const slots = await getAvailableSlots(user.tenant.id, date, { professionalId });
+    const reasons =
+      slots.length === 0 ? await explainNoSlots(user.tenant.id, date, { professionalId }) : [];
     return NextResponse.json({
       date,
       slots: slots.map((time) => ({
         time,
         professionals: [{ id: professional.id, name: professional.name }],
       })),
+      reasons,
     });
   }
 
   const slots = await getAvailableSlotsWithProfessionals(user.tenant.id, date, {
     ...(serviceId ? { serviceId } : {}),
   });
-  return NextResponse.json({ date, slots });
+  // "Nenhum horário" sempre explica o motivo (painel mostra na hora).
+  const reasons =
+    slots.length === 0
+      ? await explainNoSlots(user.tenant.id, date, {
+          ...(serviceId ? { serviceId } : {}),
+          ...(professionalId ? { professionalId } : {}),
+        })
+      : [];
+  return NextResponse.json({ date, slots, reasons });
 }

@@ -39,6 +39,7 @@ export const ORIGIN_LABELS: Record<string, string> = {
   AI: 'IA',
   PANEL: 'Painel',
   INTEGRATION: 'Integração',
+  PUBLIC: 'Link público',
 };
 
 export function StatusBadge({ status }: { status: AppointmentStatusKey }) {

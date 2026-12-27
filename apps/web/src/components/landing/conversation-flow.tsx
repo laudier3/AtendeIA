@@ -108,7 +108,11 @@ export function ConversationFlow() {
           description="Um fluxo contínuo: o cliente conversa, a IA atende e sua equipe fecha o negócio."
         />
 
-        <div className="mt-14 grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <p className="mt-8 text-center text-xs text-muted-foreground">
+          Exemplo ilustrativo — a conversa abaixo é fictícia, só para mostrar o fluxo.
+        </p>
+
+        <div className="mt-6 grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Etapas */}
           <ol className="space-y-8">
             {STEPS.map((step, index) => (

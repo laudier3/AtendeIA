@@ -16,6 +16,7 @@ import {
 import { Button } from '@smartatende/ui';
 import type { AgendaOverview } from '@/lib/agenda/appointments';
 import { formatBrazilDate, minutesToTimeLabel } from '@/lib/agenda/date-time';
+import { ActivationChecklist } from '@/components/painel/agenda/activation-checklist';
 import { ProfessionalAvatar } from '@/components/painel/agenda/professional-avatar';
 import { StatusBadge } from '@/components/painel/agenda/status';
 
@@ -73,9 +74,18 @@ function fetchOverview(filter: OverviewFilter, signal: AbortSignal): Promise<Age
 export function OverviewDashboard({
   professionals,
   services,
+  checklist,
 }: {
   professionals: readonly OverviewOption[];
   services: readonly OverviewOption[];
+  checklist: {
+    slug: string;
+    hasWhatsApp: boolean;
+    serviceCount: number;
+    professionalCount: number;
+    hasSchedule: boolean;
+    hasAppointments: boolean;
+  };
 }) {
   const [filter, setFilter] = useState<OverviewFilter>(EMPTY_FILTER);
   const [overview, setOverview] = useState<AgendaOverview | null>(null);
@@ -112,6 +122,8 @@ export function OverviewDashboard({
 
   return (
     <div className="space-y-4">
+      <ActivationChecklist {...checklist} />
+
       {/* Filtros */}
       <section aria-label="Filtros" className="rounded-2xl border border-border/60 bg-card/60 p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">

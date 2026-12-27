@@ -217,6 +217,7 @@ enum AppointmentOrigin {
   AI // IA de atendimento (WhatsApp ou chat do painel)
   PANEL // agendamento manual pelo painel
   INTEGRATION // integração externa (API/parceiro)
+  PUBLIC // link público de agendamento (/agendar/[slug])
 }
 
 /// Tipo de mudança registrada no histórico de um agendamento.

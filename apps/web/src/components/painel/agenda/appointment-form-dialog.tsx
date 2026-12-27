@@ -24,7 +24,7 @@ export type BookingProfessionalOption = {
 /** Resposta do endpoint de horários livres (vínculo hora→funcionário). */
 type Slot = { time: string; professionals: { id: string; name: string }[] };
 
-type SlotsResult = { key: string; slots: Slot[]; error: boolean };
+type SlotsResult = { key: string; slots: Slot[]; reasons: string[]; error: boolean };
 
 type ContactMatch = { id: string; name: string; phone: string | null };
 
@@ -93,6 +93,8 @@ export function AppointmentFormDialog({
   const requestKey = date ? slotsKey(date, serviceId, chosenProfessionalId, refreshKey) : null;
   const loadingSlots = requestKey !== null && slotsResult?.key !== requestKey;
   const slots = requestKey !== null && slotsResult?.key === requestKey ? slotsResult.slots : null;
+  const slotsReasons =
+    requestKey !== null && slotsResult?.key === requestKey ? slotsResult.reasons : [];
   const slotsError = requestKey !== null && slotsResult?.key === requestKey && slotsResult.error;
 
   // Busca de contatos com debounce simples (300ms) no CRM do tenant.
@@ -134,14 +136,19 @@ export function AppointmentFormDialog({
     fetch(`/api/painel/agenda/slots?${params}`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(`slots: ${response.status}`);
-        const json = (await response.json()) as { date: string; slots: Slot[] };
+        const json = (await response.json()) as { date: string; slots: Slot[]; reasons?: string[] };
         if (!alive) return;
-        setSlotsResult({ key: requestKey, slots: json.slots, error: false });
+        setSlotsResult({
+          key: requestKey,
+          slots: json.slots,
+          reasons: json.reasons ?? [],
+          error: false,
+        });
       })
       .catch((error: unknown) => {
         if (!alive) return;
         if (error instanceof DOMException && error.name === 'AbortError') return;
-        setSlotsResult({ key: requestKey, slots: [], error: true });
+        setSlotsResult({ key: requestKey, slots: [], reasons: [], error: true });
       });
     return () => {
       alive = false;
@@ -401,6 +408,13 @@ export function AppointmentFormDialog({
                       </option>
                     ))}
                   </select>
+                  {slotsReasons.length > 0 ? (
+                    <ul className="mt-1 space-y-0.5 text-[11px] text-muted-foreground">
+                      {slotsReasons.map((reason) => (
+                        <li key={reason}>{reason}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </label>
                 <Button
                   type="button"

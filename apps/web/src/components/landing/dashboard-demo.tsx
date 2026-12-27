@@ -360,7 +360,12 @@ export function DashboardDemo() {
           description="Acompanhe conversas, leads, vendas e receita em um painel pensado para o dia a dia da sua equipe."
         />
 
-        <div className="relative mx-auto mt-14 max-w-5xl overflow-hidden">
+        <p className="mt-8 text-center text-xs text-muted-foreground">
+          Exemplo ilustrativo — os números e nomes abaixo são fictícios, só para mostrar como o
+          painel funciona.
+        </p>
+
+        <div className="relative mx-auto mt-6 max-w-5xl overflow-hidden">
           {/* Glow atrás da janela */}
           <div
             aria-hidden="true"

@@ -240,7 +240,8 @@ export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof Appointm
 export const AppointmentOrigin = {
   AI: 'AI',
   PANEL: 'PANEL',
-  INTEGRATION: 'INTEGRATION'
+  INTEGRATION: 'INTEGRATION',
+  PUBLIC: 'PUBLIC'
 } as const
 
 export type AppointmentOrigin = (typeof AppointmentOrigin)[keyof typeof AppointmentOrigin]

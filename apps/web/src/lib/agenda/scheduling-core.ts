@@ -837,6 +837,140 @@ export async function getAvailableSlotsWithProfessionals(
     .sort((a, b) => a.time.localeCompare(b.time));
 }
 
+/**
+ * Por que uma data NÃO tem horários livres — diagnóstico em pt-BR para
+ * cliente (painel, link público e IA). Cada motivo responde o que falta
+ * fazer: vincular serviço a profissional, definir grade, antecedência
+ * mínima, dia bloqueado etc. Lista vazia = a data TEM horários (ou nada
+ * de errado a apontar — confira os slots).
+ */
+export async function explainNoSlots(
+  tenantId: string,
+  dateStr: string,
+  opts: { serviceId?: string; professionalId?: string; now?: Date } = {},
+): Promise<string[]> {
+  const reasons: string[] = [];
+  const today = getBrazilDateParts(opts.now);
+
+  if (dateStr < today.date) {
+    return ['essa data já passou — escolha uma data futura'];
+  }
+
+  const settings = await readAgendaSettings(tenantId);
+
+  // 1. Serviço: existe, ativo e é agendável (produto puro não agenda).
+  if (opts.serviceId) {
+    const service = await prisma.service.findFirst({
+      where: { id: opts.serviceId, tenantId },
+      select: { kind: true, active: true },
+    });
+    if (!service || !service.active) {
+      return ['esse serviço não está disponível para agendamento'];
+    }
+    if (service.kind === 'PRODUCT') {
+      return ['esse item é um produto e não pode ser agendado'];
+    }
+  } else {
+    const activeSchedulable = await prisma.service.count({
+      where: {
+        tenantId,
+        active: true,
+        kind: { in: ['SERVICE', 'BOTH'] },
+      },
+    });
+    if (activeSchedulable === 0) {
+      reasons.push('a empresa ainda não tem serviço ativo — cadastre um serviço no catálogo');
+    }
+  }
+
+  // 2. Profissional: existe, ativo e atende o serviço (vínculo).
+  const activeProfessionals = await prisma.professional.findMany({
+    where: { tenantId, active: true },
+    select: {
+      id: true,
+      serviceLinks: { where: { status: 'ACTIVE' }, select: SERVICE_LINK_SELECT },
+    },
+  });
+  if (opts.professionalId) {
+    const professional = activeProfessionals.find((item) => item.id === opts.professionalId);
+    if (!professional) {
+      reasons.push('esse profissional não está disponível — escolha outro');
+    } else if (!resolveServiceLink(professional.serviceLinks, opts.serviceId).eligible) {
+      reasons.push(
+        'esse profissional não atende este serviço — vincule o serviço a ele na aba Profissionais',
+      );
+    }
+  } else if (activeProfessionals.length > 0) {
+    const anyEligible = activeProfessionals.some(
+      (item) => resolveServiceLink(item.serviceLinks, opts.serviceId).eligible,
+    );
+    if (!anyEligible) {
+      reasons.push(
+        'nenhum profissional atende este serviço — vincule o serviço a um profissional na aba Profissionais',
+      );
+    }
+  }
+
+  // 3. Grade semanal do dia.
+  const weekday = weekdayOfDate(dateStr);
+  const windows = await getAvailabilityWindows(tenantId, opts.professionalId);
+  const dayWindows = windows.filter((window) => window.dayOfWeek === weekday);
+  if (dayWindows.length === 0) {
+    reasons.push(
+      `a agenda não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade semanal`,
+    );
+  }
+
+  // 4. Horizonte e antecedência.
+  if (beyondMaxDaysAhead(today.date, dateStr, settings.maxDaysAhead)) {
+    reasons.push(
+      `a empresa só recebe agendamentos com até ${settings.maxDaysAhead} dias de antecedência`,
+    );
+  }
+  if (
+    dateStr === today.date &&
+    settings.minLeadMinutes > 0 &&
+    !generateSlotsForDay(dayWindows, dateStr, opts.now).some(
+      (time) => timeLabelToMinutes(time) > today.minutes + settings.minLeadMinutes,
+    )
+  ) {
+    const hours = Math.floor(settings.minLeadMinutes / 60);
+    const minutes = settings.minLeadMinutes % 60;
+    const label =
+      hours > 0 && minutes > 0
+        ? `${hours}h${String(minutes).padStart(2, '0')}`
+        : hours > 0
+          ? `${hours}h`
+          : `${minutes} min`;
+    reasons.push(`a antecedência mínima para agendar é de ${label}`);
+  }
+
+  // 5. Bloqueios do dia (empresa ou profissional) com o motivo cadastrado.
+  const [tenantBlocks, professionalBlocks] = await Promise.all([
+    prisma.tenantBlock.findMany({
+      where: { tenantId, date: dateStr },
+      select: { startMinutes: true, endMinutes: true, reason: true },
+    }),
+    opts.professionalId
+      ? prisma.professionalBlock.findMany({
+          where: { tenantId, professionalId: opts.professionalId, date: dateStr },
+          select: { startMinutes: true, endMinutes: true, reason: true },
+        })
+      : Promise.resolve(
+          [] as { startMinutes: number | null; endMinutes: number | null; reason: string | null }[],
+        ),
+  ]);
+  for (const block of [...tenantBlocks, ...professionalBlocks]) {
+    if (block.startMinutes === null && block.endMinutes === null) {
+      reasons.push(
+        block.reason?.trim() ? `dia bloqueado: ${block.reason.trim()}` : 'dia bloqueado',
+      );
+    }
+  }
+
+  return [...new Set(reasons)];
+}
+
 // ─── Agendamento (reserva com proteção de corrida) ─────────────────
 
 export type BookAppointmentInput = {
@@ -865,7 +999,7 @@ export type BookAppointmentInput = {
   /** Observações iniciais do cliente coletadas pela IA (pré-prontuário). */
   clientObservations?: string;
   /** Origem da reserva (default PANEL). */
-  origin?: 'AI' | 'PANEL' | 'INTEGRATION';
+  origin?: 'AI' | 'PANEL' | 'INTEGRATION' | 'PUBLIC';
   /** Status inicial (default: CONFIRMED; a IA vira PENDING quando a
    * empresa exige confirmação do cliente). */
   status?: 'PENDING' | 'CONFIRMED';
@@ -1164,9 +1298,9 @@ export async function bookAppointment(
   }
 
   const origin = input.origin ?? 'PANEL';
-  const status =
-    input.status ??
-    (origin === 'AI' && settings.requireClientConfirmation ? 'PENDING' : 'CONFIRMED');
+  const requiresConfirmation =
+    (origin === 'AI' || origin === 'PUBLIC') && settings.requireClientConfirmation;
+  const status = input.status ?? (requiresConfirmation ? 'PENDING' : 'CONFIRMED');
 
   let appointmentId: string;
   try {
@@ -1206,7 +1340,8 @@ export async function bookAppointment(
               tenantId,
               kind: 'CREATED',
               toValue: `${input.date} ${input.time}`,
-              actorSource: origin === 'AI' ? 'IA' : 'Painel',
+              actorSource:
+                origin === 'AI' ? 'IA' : origin === 'PUBLIC' ? 'Página pública' : 'Painel',
               ...(input.createdById ? { actorUserId: input.createdById } : {}),
             },
           },

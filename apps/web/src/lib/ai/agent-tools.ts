@@ -11,6 +11,7 @@ import { isValidCpf, onlyDigits } from '@smartatende/validation';
 import {
   bookAppointment,
   cancelAppointment,
+  explainNoSlots,
   formatBrazilDate,
   getAvailableSlots,
   getBrazilDateParts,
@@ -32,10 +33,7 @@ import {
   getAiServiceEvaluationEligibility,
   saveEvaluationComment,
 } from '@/lib/evaluations/eval-core';
-import {
-  requestEvaluation,
-  requestBookingEvaluationForAppointment,
-} from '@/lib/evaluations/eval-request';
+import { requestBookingEvaluationForAppointment } from '@/lib/evaluations/eval-request';
 import type { ChatToolDefinition } from '@/lib/ai/provider';
 
 const MAX_FAQ_RESULTS = 10;
@@ -714,12 +712,20 @@ async function runGetAvailableSlots(
       ...(professionalId ? { professionalId } : {}),
       ...slotOpts,
     });
+    const reasons =
+      horarios.length === 0
+        ? await explainNoSlots(tenantId, date, {
+            ...(professionalId ? { professionalId } : {}),
+          })
+        : [];
     return {
       json: JSON.stringify({
         data: date,
         dia_semana: WEEKDAY_LABELS_PT[weekdayOfDate(date)] ?? '',
         horarios_disponiveis: horarios,
-        ...(horarios.length === 0 ? { mensagem: 'Nenhum horário livre nesta data.' } : {}),
+        ...(reasons.length > 0
+          ? { mensagem: `Nenhum horário livre nesta data. ${reasons.join(' ')}` }
+          : {}),
       }),
     };
   }
