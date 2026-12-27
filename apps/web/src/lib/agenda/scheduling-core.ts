@@ -167,6 +167,10 @@ export const DEFAULT_AGENDA_SETTINGS = {
   evalAfterBooking: true,
   evalAfterService: true,
   evalAllowEdit: true,
+  // Lembretes DESLIGADOS por padrão: o dono liga quando quiser (nunca
+  // enviamos mensagem de lembrete sem configuração explícita).
+  reminderBeforeMinutes1: null,
+  reminderBeforeMinutes2: null,
 } as const;
 
 export type AgendaSettingsView = {
@@ -193,6 +197,10 @@ export type AgendaSettingsView = {
   evalAfterService: boolean;
   /** Cliente pode alterar a nota depois de enviada. */
   evalAllowEdit: boolean;
+  /** Lembrete 1: minutos antes do horário (null/0 = desligado). Ex.: 1440. */
+  reminderBeforeMinutes1: number | null;
+  /** Lembrete 2: minutos antes do horário (null/0 = desligado). Ex.: 120. */
+  reminderBeforeMinutes2: number | null;
 };
 
 const SETTINGS_SELECT = {
@@ -212,6 +220,8 @@ const SETTINGS_SELECT = {
   evalAfterBooking: true,
   evalAfterService: true,
   evalAllowEdit: true,
+  reminderBeforeMinutes1: true,
+  reminderBeforeMinutes2: true,
 } as const;
 
 /** Configurações da agenda do tenant — upsert com defaults: a linha
@@ -256,6 +266,8 @@ export type AgendaSettingsPatch = Partial<
     | 'evalAfterBooking'
     | 'evalAfterService'
     | 'evalAllowEdit'
+    | 'reminderBeforeMinutes1'
+    | 'reminderBeforeMinutes2'
   >
 >;
 
@@ -298,6 +310,12 @@ export async function saveAgendaSettings(
     ...(patch.evalAfterBooking !== undefined ? { evalAfterBooking: patch.evalAfterBooking } : {}),
     ...(patch.evalAfterService !== undefined ? { evalAfterService: patch.evalAfterService } : {}),
     ...(patch.evalAllowEdit !== undefined ? { evalAllowEdit: patch.evalAllowEdit } : {}),
+    ...(patch.reminderBeforeMinutes1 !== undefined
+      ? { reminderBeforeMinutes1: patch.reminderBeforeMinutes1 }
+      : {}),
+    ...(patch.reminderBeforeMinutes2 !== undefined
+      ? { reminderBeforeMinutes2: patch.reminderBeforeMinutes2 }
+      : {}),
   };
   // Mesma corrida de primeiro uso do read: perdedor do P2002 refaz como
   // update (a linha já existe — last-write-wins continua valendo).

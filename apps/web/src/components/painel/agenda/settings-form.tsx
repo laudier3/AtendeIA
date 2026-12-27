@@ -108,6 +108,34 @@ export function SettingsForm({
           </p>
         </section>
 
+        {/* Lembretes de agendamento */}
+        <section
+          aria-label="Lembretes"
+          className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-5"
+        >
+          <h3 className="text-base font-semibold tracking-tight">Lembretes pelo WhatsApp</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            O cliente recebe um lembrete automático antes do horário, pelo número conectado. Você
+            pode configurar até dois avisos (ex.: véspera e 2h antes).
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <ReminderSelect
+              name="reminderBeforeMinutes1"
+              defaultValue={settings.reminderBeforeMinutes1}
+              label="Lembrete 1"
+            />
+            <ReminderSelect
+              name="reminderBeforeMinutes2"
+              defaultValue={settings.reminderBeforeMinutes2}
+              label="Lembrete 2"
+            />
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Desligado por padrão: os lembretes só saem quando você escolhe um horário aqui. Fora da
+            janela de conversa da Meta, o envio depende de template aprovado na conta dela.
+          </p>
+        </section>
+
         {/* Confirmação e permissões da IA */}
         <section
           aria-label="Confirmação e permissões da IA"
@@ -216,6 +244,45 @@ export function SettingsForm({
         </p>
       )}
     </form>
+  );
+}
+
+/** Presets de lembrete em minutos (value vazio = desligado). */
+const REMINDER_PRESETS = [
+  { label: 'Desligado', value: '' },
+  { label: '30 min antes', value: '30' },
+  { label: '1 hora antes', value: '60' },
+  { label: '2 horas antes', value: '120' },
+  { label: '4 horas antes', value: '240' },
+  { label: 'Na véspera (24h)', value: '1440' },
+] as const;
+
+function ReminderSelect({
+  name,
+  defaultValue,
+  label,
+}: {
+  name: string;
+  defaultValue: number | null;
+  label: string;
+}) {
+  const current = defaultValue === null ? '' : String(defaultValue);
+  const isPreset = REMINDER_PRESETS.some((preset) => preset.value === current);
+  return (
+    <label className="block">
+      <span className="mb-1 block text-xs font-medium text-muted-foreground">{label}</span>
+      <select
+        name={name}
+        defaultValue={isPreset ? current : ''}
+        className={`${INPUT_CLASS} w-full`}
+      >
+        {REMINDER_PRESETS.map((preset) => (
+          <option key={preset.label} value={preset.value}>
+            {preset.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

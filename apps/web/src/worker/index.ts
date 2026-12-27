@@ -12,6 +12,7 @@ import { createHealthPingProcessor } from './health-ping';
 import { createMarketingProcessor } from './marketing-processor';
 import { createMarketingSweepProcessor } from './marketing-sweep-processor';
 import { createPreChartProcessor, notifyPreChartFailure } from './prechart-processor';
+import { createReminderProcessor } from './reminder-processor';
 import { createWhatsAppReplyProcessor } from './whatsapp-processor';
 
 /**
@@ -155,7 +156,6 @@ const preChartWorker = new Worker(QUEUES.precharts, createPreChartProcessor(), {
   connection,
   concurrency: 2,
 });
-
 preChartWorker.on('completed', (job, result) => {
   const { preChartId, skipped } = result as { preChartId?: string; skipped?: string };
   console.log(
@@ -172,6 +172,28 @@ preChartWorker.on('failed', (job, err) => {
     err,
   );
   if (job) void notifyPreChartFailure(job);
+});
+
+const reminderQueue = new Queue(QUEUES.appointmentReminders, { connection });
+const reminderWorker = new Worker(QUEUES.appointmentReminders, createReminderProcessor(), {
+  connection,
+  concurrency: 1,
+});
+
+reminderWorker.on('completed', (job, result) => {
+  const { checked, sent, skipped, errors } = result as {
+    checked: number;
+    sent: number;
+    skipped: number;
+    errors: number;
+  };
+  console.log(
+    `[reminder-worker] varredura #${job.id ?? '?'} → ${checked} verificados, ${sent} enviados, ${skipped} pulados, ${errors} erros`,
+  );
+});
+
+reminderWorker.on('failed', (job, err) => {
+  console.error(`[reminder-worker] varredura #${job?.id ?? '?'} falhou:`, err);
 });
 
 const commercialQueue = new Queue(QUEUES.commercial, { connection });
@@ -317,6 +339,16 @@ async function start(): Promise<void> {
       removeOnFail: 100,
     },
   );
+  await reminderQueue.add(
+    'sweep',
+    {},
+    {
+      jobId: 'appointment-reminders-recurring',
+      repeat: { every: 5 * 60_000 },
+      removeOnComplete: 100,
+      removeOnFail: 100,
+    },
+  );
   console.log(`[worker] fila "${QUEUES.healthPing}" ativa — ping recorrente a cada 15s`);
   console.log(`[worker] fila "${QUEUES.emails}" ativa — envio com retry/backoff e DLQ`);
   console.log(`[worker] fila "${QUEUES.whatsappReplies}" ativa — respostas automáticas da IA`);
@@ -328,6 +360,9 @@ async function start(): Promise<void> {
   );
   console.log(`[worker] fila "${QUEUES.evaluations}" ativa — perguntas de avaliação (1–5)`);
   console.log(`[worker] fila "${QUEUES.precharts}" ativa — pré-prontuários de agendamentos da IA`);
+  console.log(
+    `[worker] fila "${QUEUES.appointmentReminders}" ativa — lembretes de agendamento a cada 5 min`,
+  );
   console.log(`[worker] fila "${QUEUES.commercialSweep}" ativa — varredura comercial a cada 15min`);
   console.log(`[worker] fila "${QUEUES.commercial}" ativa — qualificação diária de contatos`);
   console.log(`[worker] fila "${QUEUES.followUps}" ativa — envio de acompanhamentos aprovados`);

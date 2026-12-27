@@ -764,6 +764,8 @@ export const AgendaSettingsScalarFieldEnum = {
   evalAfterBooking: 'evalAfterBooking',
   evalAfterService: 'evalAfterService',
   evalAllowEdit: 'evalAllowEdit',
+  reminderBeforeMinutes1: 'reminderBeforeMinutes1',
+  reminderBeforeMinutes2: 'reminderBeforeMinutes2',
   updatedAt: 'updatedAt',
   updatedById: 'updatedById'
 } as const
@@ -784,6 +786,7 @@ export const AppointmentScalarFieldEnum = {
   status: 'status',
   origin: 'origin',
   clientPhone: 'clientPhone',
+  reminderSentMarkers: 'reminderSentMarkers',
   notes: 'notes',
   clientReason: 'clientReason',
   clientObservations: 'clientObservations',

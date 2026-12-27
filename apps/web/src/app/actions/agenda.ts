@@ -794,6 +794,22 @@ export type AgendaSettingsState = {
   ok?: boolean;
 };
 
+/** Minutos antes do horário para lembrete: vazio/0 = desligado. */
+const reminderMinutesSchema = z
+  .string()
+  .refine((value) => value.trim() === '' || /^\d+$/.test(value.trim()), {
+    message: 'Valor de lembrete inválido.',
+  })
+  .transform((value) => {
+    const trimmed = value.trim();
+    if (trimmed === '') return null;
+    const minutes = Number(trimmed);
+    return minutes === 0 ? null : minutes;
+  })
+  .refine((value) => value === null || (value >= 5 && value <= 10080), {
+    message: 'O lembrete precisa ser de 5 minutos a 7 dias antes (0 = desligado).',
+  });
+
 const agendaSettingsSchema = z.object({
   defaultDurationMinutes: durationMinutesSchema,
   defaultGapMinutes: gapMinutesSchema,
@@ -818,6 +834,8 @@ const agendaSettingsSchema = z.object({
   cancellationPolicy: optionalTextField(2000, 'Política de cancelamento'),
   confirmationMessage: optionalTextField(1000, 'Mensagem de confirmação'),
   cancellationMessage: optionalTextField(1000, 'Mensagem de cancelamento'),
+  reminderBeforeMinutes1: reminderMinutesSchema,
+  reminderBeforeMinutes2: reminderMinutesSchema,
 });
 
 /** Configurações da agenda do tenant (regras globais + permissões da IA). */
@@ -843,6 +861,8 @@ export async function saveAgendaSettingsAction(
     cancellationPolicy: formData.get('cancellationPolicy') ?? '',
     confirmationMessage: formData.get('confirmationMessage') ?? '',
     cancellationMessage: formData.get('cancellationMessage') ?? '',
+    reminderBeforeMinutes1: String(formData.get('reminderBeforeMinutes1') ?? ''),
+    reminderBeforeMinutes2: String(formData.get('reminderBeforeMinutes2') ?? ''),
   });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
 
@@ -861,6 +881,8 @@ export async function saveAgendaSettingsAction(
         cancellationPolicy: parsed.data.cancellationPolicy ?? null,
         confirmationMessage: parsed.data.confirmationMessage ?? null,
         cancellationMessage: parsed.data.cancellationMessage ?? null,
+        reminderBeforeMinutes1: parsed.data.reminderBeforeMinutes1,
+        reminderBeforeMinutes2: parsed.data.reminderBeforeMinutes2,
       },
       user.id,
     );

@@ -214,6 +214,13 @@ export default async function IntegracoesPage({
                 </p>
               )}
 
+              <p className="rounded-xl border border-border/60 bg-background/40 px-4 py-3 text-xs text-muted-foreground">
+                A conexão usa a API oficial da Meta (WhatsApp Business Platform). O custo das
+                mensagens é cobrado pela Meta por conversa iniciada, conforme a tabela oficial dela
+                — não passa pelo smartatende. A cota de mensagens/mês e o limite de números do seu
+                plano aparecem na aba Planos.
+              </p>
+
               {connections.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="text-sm font-semibold tracking-tight">Conexões</h4>{' '}

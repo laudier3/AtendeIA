@@ -17,6 +17,7 @@ export const QUEUES = {
   followUps: 'follow-ups',
   marketing: 'marketing',
   marketingSweep: 'marketing-sweep',
+  appointmentReminders: 'appointment-reminders',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

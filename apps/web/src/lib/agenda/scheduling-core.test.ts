@@ -287,6 +287,8 @@ describe('DEFAULT_AGENDA_SETTINGS (a linha nasce assim no banco)', () => {
       evalAfterBooking: true,
       evalAfterService: true,
       evalAllowEdit: true,
+      reminderBeforeMinutes1: null,
+      reminderBeforeMinutes2: null,
     });
   });
 });

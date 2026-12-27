@@ -37,11 +37,13 @@ export type AggregateAppointment = {
 export type AppointmentAvgAggregateOutputType = {
   startMinutes: number | null
   durationMinutes: number | null
+  reminderSentMarkers: number | null
 }
 
 export type AppointmentSumAggregateOutputType = {
   startMinutes: number | null
   durationMinutes: number | null
+  reminderSentMarkers: number[]
 }
 
 export type AppointmentMinAggregateOutputType = {
@@ -105,6 +107,7 @@ export type AppointmentCountAggregateOutputType = {
   status: number
   origin: number
   clientPhone: number
+  reminderSentMarkers: number
   notes: number
   clientReason: number
   clientObservations: number
@@ -121,11 +124,13 @@ export type AppointmentCountAggregateOutputType = {
 export type AppointmentAvgAggregateInputType = {
   startMinutes?: true
   durationMinutes?: true
+  reminderSentMarkers?: true
 }
 
 export type AppointmentSumAggregateInputType = {
   startMinutes?: true
   durationMinutes?: true
+  reminderSentMarkers?: true
 }
 
 export type AppointmentMinAggregateInputType = {
@@ -189,6 +194,7 @@ export type AppointmentCountAggregateInputType = {
   status?: true
   origin?: true
   clientPhone?: true
+  reminderSentMarkers?: true
   notes?: true
   clientReason?: true
   clientObservations?: true
@@ -300,6 +306,7 @@ export type AppointmentGroupByOutputType = {
   status: $Enums.AppointmentStatus
   origin: $Enums.AppointmentOrigin
   clientPhone: string | null
+  reminderSentMarkers: number[]
   notes: string | null
   clientReason: string | null
   clientObservations: string | null
@@ -347,6 +354,7 @@ export type AppointmentWhereInput = {
   status?: Prisma.EnumAppointmentStatusFilter<"Appointment"> | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFilter<"Appointment"> | $Enums.AppointmentOrigin
   clientPhone?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  reminderSentMarkers?: Prisma.IntNullableListFilter<"Appointment">
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
   clientReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
   clientObservations?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -383,6 +391,7 @@ export type AppointmentOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   origin?: Prisma.SortOrder
   clientPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderSentMarkers?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   clientReason?: Prisma.SortOrderInput | Prisma.SortOrder
   clientObservations?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -422,6 +431,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumAppointmentStatusFilter<"Appointment"> | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFilter<"Appointment"> | $Enums.AppointmentOrigin
   clientPhone?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  reminderSentMarkers?: Prisma.IntNullableListFilter<"Appointment">
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
   clientReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
   clientObservations?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -458,6 +468,7 @@ export type AppointmentOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   origin?: Prisma.SortOrder
   clientPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderSentMarkers?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   clientReason?: Prisma.SortOrderInput | Prisma.SortOrder
   clientObservations?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -490,6 +501,7 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumAppointmentStatusWithAggregatesFilter<"Appointment"> | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginWithAggregatesFilter<"Appointment"> | $Enums.AppointmentOrigin
   clientPhone?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
+  reminderSentMarkers?: Prisma.IntNullableListFilter<"Appointment">
   notes?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
   clientReason?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
   clientObservations?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
@@ -509,6 +521,7 @@ export type AppointmentCreateInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -543,6 +556,7 @@ export type AppointmentUncheckedCreateInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -567,6 +581,7 @@ export type AppointmentUpdateInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -601,6 +616,7 @@ export type AppointmentUncheckedUpdateInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -630,6 +646,7 @@ export type AppointmentCreateManyInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -649,6 +666,7 @@ export type AppointmentUpdateManyMutationInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -671,6 +689,7 @@ export type AppointmentUncheckedUpdateManyInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -702,6 +721,14 @@ export type AppointmentScalarRelationFilter = {
   isNot?: Prisma.AppointmentWhereInput
 }
 
+export type IntNullableListFilter<$PrismaModel = never> = {
+  equals?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  has?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  hasEvery?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  hasSome?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type AppointmentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
@@ -715,6 +742,7 @@ export type AppointmentCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   origin?: Prisma.SortOrder
   clientPhone?: Prisma.SortOrder
+  reminderSentMarkers?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   clientReason?: Prisma.SortOrder
   clientObservations?: Prisma.SortOrder
@@ -729,6 +757,7 @@ export type AppointmentCountOrderByAggregateInput = {
 export type AppointmentAvgOrderByAggregateInput = {
   startMinutes?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  reminderSentMarkers?: Prisma.SortOrder
 }
 
 export type AppointmentMaxOrderByAggregateInput = {
@@ -782,6 +811,7 @@ export type AppointmentMinOrderByAggregateInput = {
 export type AppointmentSumOrderByAggregateInput = {
   startMinutes?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  reminderSentMarkers?: Prisma.SortOrder
 }
 
 export type AppointmentCreateNestedManyWithoutTenantInput = {
@@ -1124,12 +1154,21 @@ export type AppointmentUpdateOneRequiredWithoutHistoryNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AppointmentUpdateToOneWithWhereWithoutHistoryInput, Prisma.AppointmentUpdateWithoutHistoryInput>, Prisma.AppointmentUncheckedUpdateWithoutHistoryInput>
 }
 
+export type AppointmentCreatereminderSentMarkersInput = {
+  set: number[]
+}
+
 export type EnumAppointmentStatusFieldUpdateOperationsInput = {
   set?: $Enums.AppointmentStatus
 }
 
 export type EnumAppointmentOriginFieldUpdateOperationsInput = {
   set?: $Enums.AppointmentOrigin
+}
+
+export type AppointmentUpdatereminderSentMarkersInput = {
+  set?: number[]
+  push?: number | number[]
 }
 
 export type AppointmentCreateNestedOneWithoutPreChartInput = {
@@ -1170,6 +1209,7 @@ export type AppointmentCreateWithoutTenantInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1202,6 +1242,7 @@ export type AppointmentUncheckedCreateWithoutTenantInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1260,6 +1301,7 @@ export type AppointmentScalarWhereInput = {
   status?: Prisma.EnumAppointmentStatusFilter<"Appointment"> | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFilter<"Appointment"> | $Enums.AppointmentOrigin
   clientPhone?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  reminderSentMarkers?: Prisma.IntNullableListFilter<"Appointment">
   notes?: Prisma.StringNullableFilter<"Appointment"> | string | null
   clientReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
   clientObservations?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -1279,6 +1321,7 @@ export type AppointmentCreateWithoutCreatedByInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1312,6 +1355,7 @@ export type AppointmentUncheckedCreateWithoutCreatedByInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1345,6 +1389,7 @@ export type AppointmentCreateWithoutCanceledByInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1378,6 +1423,7 @@ export type AppointmentUncheckedCreateWithoutCanceledByInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1443,6 +1489,7 @@ export type AppointmentCreateWithoutContactInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1475,6 +1522,7 @@ export type AppointmentUncheckedCreateWithoutContactInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1525,6 +1573,7 @@ export type AppointmentCreateWithoutConversationInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1557,6 +1606,7 @@ export type AppointmentUncheckedCreateWithoutConversationInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1607,6 +1657,7 @@ export type AppointmentCreateWithoutProfessionalInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1639,6 +1690,7 @@ export type AppointmentUncheckedCreateWithoutProfessionalInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1689,6 +1741,7 @@ export type AppointmentCreateWithoutServiceInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1721,6 +1774,7 @@ export type AppointmentUncheckedCreateWithoutServiceInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1771,6 +1825,7 @@ export type AppointmentCreateWithoutEvaluationsInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1804,6 +1859,7 @@ export type AppointmentUncheckedCreateWithoutEvaluationsInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1843,6 +1899,7 @@ export type AppointmentUpdateWithoutEvaluationsInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1876,6 +1933,7 @@ export type AppointmentUncheckedUpdateWithoutEvaluationsInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1899,6 +1957,7 @@ export type AppointmentCreateWithoutEvaluationInvitesInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1932,6 +1991,7 @@ export type AppointmentUncheckedCreateWithoutEvaluationInvitesInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -1971,6 +2031,7 @@ export type AppointmentUpdateWithoutEvaluationInvitesInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2004,6 +2065,7 @@ export type AppointmentUncheckedUpdateWithoutEvaluationInvitesInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2027,6 +2089,7 @@ export type AppointmentCreateWithoutHistoryInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2060,6 +2123,7 @@ export type AppointmentUncheckedCreateWithoutHistoryInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2099,6 +2163,7 @@ export type AppointmentUpdateWithoutHistoryInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2132,6 +2197,7 @@ export type AppointmentUncheckedUpdateWithoutHistoryInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2155,6 +2221,7 @@ export type AppointmentCreateWithoutPreChartInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2188,6 +2255,7 @@ export type AppointmentUncheckedCreateWithoutPreChartInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2227,6 +2295,7 @@ export type AppointmentUpdateWithoutPreChartInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2260,6 +2329,7 @@ export type AppointmentUncheckedUpdateWithoutPreChartInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2283,6 +2353,7 @@ export type AppointmentCreateWithoutNotificationsInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2316,6 +2387,7 @@ export type AppointmentUncheckedCreateWithoutNotificationsInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2355,6 +2427,7 @@ export type AppointmentUpdateWithoutNotificationsInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2388,6 +2461,7 @@ export type AppointmentUncheckedUpdateWithoutNotificationsInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2415,6 +2489,7 @@ export type AppointmentCreateManyTenantInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2434,6 +2509,7 @@ export type AppointmentUpdateWithoutTenantInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2466,6 +2542,7 @@ export type AppointmentUncheckedUpdateWithoutTenantInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2494,6 +2571,7 @@ export type AppointmentUncheckedUpdateManyWithoutTenantInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2518,6 +2596,7 @@ export type AppointmentCreateManyCreatedByInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2541,6 +2620,7 @@ export type AppointmentCreateManyCanceledByInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2559,6 +2639,7 @@ export type AppointmentUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2592,6 +2673,7 @@ export type AppointmentUncheckedUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2620,6 +2702,7 @@ export type AppointmentUncheckedUpdateManyWithoutCreatedByInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2638,6 +2721,7 @@ export type AppointmentUpdateWithoutCanceledByInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2671,6 +2755,7 @@ export type AppointmentUncheckedUpdateWithoutCanceledByInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2699,6 +2784,7 @@ export type AppointmentUncheckedUpdateManyWithoutCanceledByInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2721,6 +2807,7 @@ export type AppointmentCreateManyContactInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2740,6 +2827,7 @@ export type AppointmentUpdateWithoutContactInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2772,6 +2860,7 @@ export type AppointmentUncheckedUpdateWithoutContactInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2800,6 +2889,7 @@ export type AppointmentUncheckedUpdateManyWithoutContactInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2823,6 +2913,7 @@ export type AppointmentCreateManyConversationInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2842,6 +2933,7 @@ export type AppointmentUpdateWithoutConversationInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2874,6 +2966,7 @@ export type AppointmentUncheckedUpdateWithoutConversationInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2902,6 +2995,7 @@ export type AppointmentUncheckedUpdateManyWithoutConversationInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2925,6 +3019,7 @@ export type AppointmentCreateManyProfessionalInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -2944,6 +3039,7 @@ export type AppointmentUpdateWithoutProfessionalInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2976,6 +3072,7 @@ export type AppointmentUncheckedUpdateWithoutProfessionalInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3004,6 +3101,7 @@ export type AppointmentUncheckedUpdateManyWithoutProfessionalInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3027,6 +3125,7 @@ export type AppointmentCreateManyServiceInput = {
   status?: $Enums.AppointmentStatus
   origin?: $Enums.AppointmentOrigin
   clientPhone?: string | null
+  reminderSentMarkers?: Prisma.AppointmentCreatereminderSentMarkersInput | number[]
   notes?: string | null
   clientReason?: string | null
   clientObservations?: string | null
@@ -3046,6 +3145,7 @@ export type AppointmentUpdateWithoutServiceInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3078,6 +3178,7 @@ export type AppointmentUncheckedUpdateWithoutServiceInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3106,6 +3207,7 @@ export type AppointmentUncheckedUpdateManyWithoutServiceInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   origin?: Prisma.EnumAppointmentOriginFieldUpdateOperationsInput | $Enums.AppointmentOrigin
   clientPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentMarkers?: Prisma.AppointmentUpdatereminderSentMarkersInput | number[]
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientObservations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3188,6 +3290,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   status?: boolean
   origin?: boolean
   clientPhone?: boolean
+  reminderSentMarkers?: boolean
   notes?: boolean
   clientReason?: boolean
   clientObservations?: boolean
@@ -3225,6 +3328,7 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   status?: boolean
   origin?: boolean
   clientPhone?: boolean
+  reminderSentMarkers?: boolean
   notes?: boolean
   clientReason?: boolean
   clientObservations?: boolean
@@ -3256,6 +3360,7 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   status?: boolean
   origin?: boolean
   clientPhone?: boolean
+  reminderSentMarkers?: boolean
   notes?: boolean
   clientReason?: boolean
   clientObservations?: boolean
@@ -3287,6 +3392,7 @@ export type AppointmentSelectScalar = {
   status?: boolean
   origin?: boolean
   clientPhone?: boolean
+  reminderSentMarkers?: boolean
   notes?: boolean
   clientReason?: boolean
   clientObservations?: boolean
@@ -3298,7 +3404,7 @@ export type AppointmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "conversationId" | "serviceId" | "professionalId" | "date" | "startMinutes" | "durationMinutes" | "status" | "origin" | "clientPhone" | "notes" | "clientReason" | "clientObservations" | "internalNotes" | "createdById" | "canceledAt" | "canceledById" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "contactId" | "conversationId" | "serviceId" | "professionalId" | "date" | "startMinutes" | "durationMinutes" | "status" | "origin" | "clientPhone" | "reminderSentMarkers" | "notes" | "clientReason" | "clientObservations" | "internalNotes" | "createdById" | "canceledAt" | "canceledById" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.Appointment$contactArgs<ExtArgs>
@@ -3372,6 +3478,11 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * Telefone do cliente quando o agendamento não tem contato vinculado.
      */
     clientPhone: string | null
+    /**
+     * Marcadores dos lembretes JÁ enviados (cada valor = offset de
+     * minutos da configuração, ex.: 1440). Impede envio duplicado.
+     */
+    reminderSentMarkers: number[]
     /**
      * Nome do cliente/serviço em texto livre para exibição.
      */
@@ -3842,6 +3953,7 @@ export interface AppointmentFieldRefs {
   readonly status: Prisma.FieldRef<"Appointment", 'AppointmentStatus'>
   readonly origin: Prisma.FieldRef<"Appointment", 'AppointmentOrigin'>
   readonly clientPhone: Prisma.FieldRef<"Appointment", 'String'>
+  readonly reminderSentMarkers: Prisma.FieldRef<"Appointment", 'Int[]'>
   readonly notes: Prisma.FieldRef<"Appointment", 'String'>
   readonly clientReason: Prisma.FieldRef<"Appointment", 'String'>
   readonly clientObservations: Prisma.FieldRef<"Appointment", 'String'>

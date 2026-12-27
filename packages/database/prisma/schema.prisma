@@ -1471,6 +1471,11 @@ model AgendaSettings {
   evalAfterService          Boolean  @default(true)
   /// Cliente pode alterar a nota depois de enviada (update na mesma linha).
   evalAllowEdit             Boolean  @default(true)
+  /// ── Lembretes de agendamento (dez/2026) — minutos ANTES do horário.
+  /// null/0 = desligado. Ex.: 1440 = véspera, 120 = 2h antes. O worker
+  /// envia pelo WhatsApp quando o canal está conectado.
+  reminderBeforeMinutes1    Int?
+  reminderBeforeMinutes2    Int?
   updatedAt                 DateTime @updatedAt
   updatedById               String?  @db.Uuid
   updatedBy                 User?    @relation("AgendaSettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
@@ -1506,6 +1511,9 @@ model Appointment {
   origin             AppointmentOrigin    @default(PANEL)
   /// Telefone do cliente quando o agendamento não tem contato vinculado.
   clientPhone        String?
+  /// Marcadores dos lembretes JÁ enviados (cada valor = offset de
+  /// minutos da configuração, ex.: 1440). Impede envio duplicado.
+  reminderSentMarkers Int[]               @default([])
   /// Nome do cliente/serviço em texto livre para exibição.
   notes              String?
   /// Motivo do atendimento (pré-prontuário) — coletado pela IA com o

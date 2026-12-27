@@ -33,6 +33,8 @@ export type AgendaSettingsAvgAggregateOutputType = {
   defaultGapMinutes: number | null
   minLeadMinutes: number | null
   maxDaysAhead: number | null
+  reminderBeforeMinutes1: number | null
+  reminderBeforeMinutes2: number | null
 }
 
 export type AgendaSettingsSumAggregateOutputType = {
@@ -40,6 +42,8 @@ export type AgendaSettingsSumAggregateOutputType = {
   defaultGapMinutes: number | null
   minLeadMinutes: number | null
   maxDaysAhead: number | null
+  reminderBeforeMinutes1: number | null
+  reminderBeforeMinutes2: number | null
 }
 
 export type AgendaSettingsMinAggregateOutputType = {
@@ -61,6 +65,8 @@ export type AgendaSettingsMinAggregateOutputType = {
   evalAfterBooking: boolean | null
   evalAfterService: boolean | null
   evalAllowEdit: boolean | null
+  reminderBeforeMinutes1: number | null
+  reminderBeforeMinutes2: number | null
   updatedAt: Date | null
   updatedById: string | null
 }
@@ -84,6 +90,8 @@ export type AgendaSettingsMaxAggregateOutputType = {
   evalAfterBooking: boolean | null
   evalAfterService: boolean | null
   evalAllowEdit: boolean | null
+  reminderBeforeMinutes1: number | null
+  reminderBeforeMinutes2: number | null
   updatedAt: Date | null
   updatedById: string | null
 }
@@ -107,6 +115,8 @@ export type AgendaSettingsCountAggregateOutputType = {
   evalAfterBooking: number
   evalAfterService: number
   evalAllowEdit: number
+  reminderBeforeMinutes1: number
+  reminderBeforeMinutes2: number
   updatedAt: number
   updatedById: number
   _all: number
@@ -118,6 +128,8 @@ export type AgendaSettingsAvgAggregateInputType = {
   defaultGapMinutes?: true
   minLeadMinutes?: true
   maxDaysAhead?: true
+  reminderBeforeMinutes1?: true
+  reminderBeforeMinutes2?: true
 }
 
 export type AgendaSettingsSumAggregateInputType = {
@@ -125,6 +137,8 @@ export type AgendaSettingsSumAggregateInputType = {
   defaultGapMinutes?: true
   minLeadMinutes?: true
   maxDaysAhead?: true
+  reminderBeforeMinutes1?: true
+  reminderBeforeMinutes2?: true
 }
 
 export type AgendaSettingsMinAggregateInputType = {
@@ -146,6 +160,8 @@ export type AgendaSettingsMinAggregateInputType = {
   evalAfterBooking?: true
   evalAfterService?: true
   evalAllowEdit?: true
+  reminderBeforeMinutes1?: true
+  reminderBeforeMinutes2?: true
   updatedAt?: true
   updatedById?: true
 }
@@ -169,6 +185,8 @@ export type AgendaSettingsMaxAggregateInputType = {
   evalAfterBooking?: true
   evalAfterService?: true
   evalAllowEdit?: true
+  reminderBeforeMinutes1?: true
+  reminderBeforeMinutes2?: true
   updatedAt?: true
   updatedById?: true
 }
@@ -192,6 +210,8 @@ export type AgendaSettingsCountAggregateInputType = {
   evalAfterBooking?: true
   evalAfterService?: true
   evalAllowEdit?: true
+  reminderBeforeMinutes1?: true
+  reminderBeforeMinutes2?: true
   updatedAt?: true
   updatedById?: true
   _all?: true
@@ -302,6 +322,8 @@ export type AgendaSettingsGroupByOutputType = {
   evalAfterBooking: boolean
   evalAfterService: boolean
   evalAllowEdit: boolean
+  reminderBeforeMinutes1: number | null
+  reminderBeforeMinutes2: number | null
   updatedAt: Date
   updatedById: string | null
   _count: AgendaSettingsCountAggregateOutputType | null
@@ -348,6 +370,8 @@ export type AgendaSettingsWhereInput = {
   evalAfterBooking?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   evalAfterService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   evalAllowEdit?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  reminderBeforeMinutes1?: Prisma.IntNullableFilter<"AgendaSettings"> | number | null
+  reminderBeforeMinutes2?: Prisma.IntNullableFilter<"AgendaSettings"> | number | null
   updatedAt?: Prisma.DateTimeFilter<"AgendaSettings"> | Date | string
   updatedById?: Prisma.UuidNullableFilter<"AgendaSettings"> | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
@@ -373,6 +397,8 @@ export type AgendaSettingsOrderByWithRelationInput = {
   evalAfterBooking?: Prisma.SortOrder
   evalAfterService?: Prisma.SortOrder
   evalAllowEdit?: Prisma.SortOrder
+  reminderBeforeMinutes1?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderBeforeMinutes2?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
@@ -401,6 +427,8 @@ export type AgendaSettingsWhereUniqueInput = Prisma.AtLeast<{
   evalAfterBooking?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   evalAfterService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   evalAllowEdit?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  reminderBeforeMinutes1?: Prisma.IntNullableFilter<"AgendaSettings"> | number | null
+  reminderBeforeMinutes2?: Prisma.IntNullableFilter<"AgendaSettings"> | number | null
   updatedAt?: Prisma.DateTimeFilter<"AgendaSettings"> | Date | string
   updatedById?: Prisma.UuidNullableFilter<"AgendaSettings"> | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
@@ -426,6 +454,8 @@ export type AgendaSettingsOrderByWithAggregationInput = {
   evalAfterBooking?: Prisma.SortOrder
   evalAfterService?: Prisma.SortOrder
   evalAllowEdit?: Prisma.SortOrder
+  reminderBeforeMinutes1?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderBeforeMinutes2?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AgendaSettingsCountOrderByAggregateInput
@@ -457,6 +487,8 @@ export type AgendaSettingsScalarWhereWithAggregatesInput = {
   evalAfterBooking?: Prisma.BoolWithAggregatesFilter<"AgendaSettings"> | boolean
   evalAfterService?: Prisma.BoolWithAggregatesFilter<"AgendaSettings"> | boolean
   evalAllowEdit?: Prisma.BoolWithAggregatesFilter<"AgendaSettings"> | boolean
+  reminderBeforeMinutes1?: Prisma.IntNullableWithAggregatesFilter<"AgendaSettings"> | number | null
+  reminderBeforeMinutes2?: Prisma.IntNullableWithAggregatesFilter<"AgendaSettings"> | number | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AgendaSettings"> | Date | string
   updatedById?: Prisma.UuidNullableWithAggregatesFilter<"AgendaSettings"> | string | null
 }
@@ -479,6 +511,8 @@ export type AgendaSettingsCreateInput = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: number | null
+  reminderBeforeMinutes2?: number | null
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutAgendaSettingsInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutAgendaSettingsUpdatesInput
@@ -503,6 +537,8 @@ export type AgendaSettingsUncheckedCreateInput = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: number | null
+  reminderBeforeMinutes2?: number | null
   updatedAt?: Date | string
   updatedById?: string | null
 }
@@ -525,6 +561,8 @@ export type AgendaSettingsUpdateInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAgendaSettingsNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutAgendaSettingsUpdatesNestedInput
@@ -549,6 +587,8 @@ export type AgendaSettingsUncheckedUpdateInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -572,6 +612,8 @@ export type AgendaSettingsCreateManyInput = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: number | null
+  reminderBeforeMinutes2?: number | null
   updatedAt?: Date | string
   updatedById?: string | null
 }
@@ -594,6 +636,8 @@ export type AgendaSettingsUpdateManyMutationInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -616,6 +660,8 @@ export type AgendaSettingsUncheckedUpdateManyInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -654,6 +700,8 @@ export type AgendaSettingsCountOrderByAggregateInput = {
   evalAfterBooking?: Prisma.SortOrder
   evalAfterService?: Prisma.SortOrder
   evalAllowEdit?: Prisma.SortOrder
+  reminderBeforeMinutes1?: Prisma.SortOrder
+  reminderBeforeMinutes2?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
 }
@@ -663,6 +711,8 @@ export type AgendaSettingsAvgOrderByAggregateInput = {
   defaultGapMinutes?: Prisma.SortOrder
   minLeadMinutes?: Prisma.SortOrder
   maxDaysAhead?: Prisma.SortOrder
+  reminderBeforeMinutes1?: Prisma.SortOrder
+  reminderBeforeMinutes2?: Prisma.SortOrder
 }
 
 export type AgendaSettingsMaxOrderByAggregateInput = {
@@ -684,6 +734,8 @@ export type AgendaSettingsMaxOrderByAggregateInput = {
   evalAfterBooking?: Prisma.SortOrder
   evalAfterService?: Prisma.SortOrder
   evalAllowEdit?: Prisma.SortOrder
+  reminderBeforeMinutes1?: Prisma.SortOrder
+  reminderBeforeMinutes2?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
 }
@@ -707,6 +759,8 @@ export type AgendaSettingsMinOrderByAggregateInput = {
   evalAfterBooking?: Prisma.SortOrder
   evalAfterService?: Prisma.SortOrder
   evalAllowEdit?: Prisma.SortOrder
+  reminderBeforeMinutes1?: Prisma.SortOrder
+  reminderBeforeMinutes2?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
 }
@@ -716,6 +770,8 @@ export type AgendaSettingsSumOrderByAggregateInput = {
   defaultGapMinutes?: Prisma.SortOrder
   minLeadMinutes?: Prisma.SortOrder
   maxDaysAhead?: Prisma.SortOrder
+  reminderBeforeMinutes1?: Prisma.SortOrder
+  reminderBeforeMinutes2?: Prisma.SortOrder
 }
 
 export type AgendaSettingsCreateNestedOneWithoutTenantInput = {
@@ -810,6 +866,8 @@ export type AgendaSettingsCreateWithoutTenantInput = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: number | null
+  reminderBeforeMinutes2?: number | null
   updatedAt?: Date | string
   updatedBy?: Prisma.UserCreateNestedOneWithoutAgendaSettingsUpdatesInput
 }
@@ -832,6 +890,8 @@ export type AgendaSettingsUncheckedCreateWithoutTenantInput = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: number | null
+  reminderBeforeMinutes2?: number | null
   updatedAt?: Date | string
   updatedById?: string | null
 }
@@ -870,6 +930,8 @@ export type AgendaSettingsUpdateWithoutTenantInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedBy?: Prisma.UserUpdateOneWithoutAgendaSettingsUpdatesNestedInput
 }
@@ -892,6 +954,8 @@ export type AgendaSettingsUncheckedUpdateWithoutTenantInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -914,6 +978,8 @@ export type AgendaSettingsCreateWithoutUpdatedByInput = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: number | null
+  reminderBeforeMinutes2?: number | null
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutAgendaSettingsInput
 }
@@ -937,6 +1003,8 @@ export type AgendaSettingsUncheckedCreateWithoutUpdatedByInput = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: number | null
+  reminderBeforeMinutes2?: number | null
   updatedAt?: Date | string
 }
 
@@ -988,6 +1056,8 @@ export type AgendaSettingsScalarWhereInput = {
   evalAfterBooking?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   evalAfterService?: Prisma.BoolFilter<"AgendaSettings"> | boolean
   evalAllowEdit?: Prisma.BoolFilter<"AgendaSettings"> | boolean
+  reminderBeforeMinutes1?: Prisma.IntNullableFilter<"AgendaSettings"> | number | null
+  reminderBeforeMinutes2?: Prisma.IntNullableFilter<"AgendaSettings"> | number | null
   updatedAt?: Prisma.DateTimeFilter<"AgendaSettings"> | Date | string
   updatedById?: Prisma.UuidNullableFilter<"AgendaSettings"> | string | null
 }
@@ -1011,6 +1081,8 @@ export type AgendaSettingsCreateManyUpdatedByInput = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: number | null
+  reminderBeforeMinutes2?: number | null
   updatedAt?: Date | string
 }
 
@@ -1032,6 +1104,8 @@ export type AgendaSettingsUpdateWithoutUpdatedByInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAgendaSettingsNestedInput
 }
@@ -1055,6 +1129,8 @@ export type AgendaSettingsUncheckedUpdateWithoutUpdatedByInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1077,6 +1153,8 @@ export type AgendaSettingsUncheckedUpdateManyWithoutUpdatedByInput = {
   evalAfterBooking?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAfterService?: Prisma.BoolFieldUpdateOperationsInput | boolean
   evalAllowEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderBeforeMinutes1?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reminderBeforeMinutes2?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1101,6 +1179,8 @@ export type AgendaSettingsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: boolean
+  reminderBeforeMinutes2?: boolean
   updatedAt?: boolean
   updatedById?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -1126,6 +1206,8 @@ export type AgendaSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: boolean
+  reminderBeforeMinutes2?: boolean
   updatedAt?: boolean
   updatedById?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -1151,6 +1233,8 @@ export type AgendaSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: boolean
+  reminderBeforeMinutes2?: boolean
   updatedAt?: boolean
   updatedById?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -1176,11 +1260,13 @@ export type AgendaSettingsSelectScalar = {
   evalAfterBooking?: boolean
   evalAfterService?: boolean
   evalAllowEdit?: boolean
+  reminderBeforeMinutes1?: boolean
+  reminderBeforeMinutes2?: boolean
   updatedAt?: boolean
   updatedById?: boolean
 }
 
-export type AgendaSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "timezone" | "defaultDurationMinutes" | "defaultGapMinutes" | "minLeadMinutes" | "maxDaysAhead" | "requireClientConfirmation" | "aiCanCancel" | "aiCanReschedule" | "aiAutoAssignProfessional" | "cancellationPolicy" | "confirmationMessage" | "cancellationMessage" | "evalAfterAiService" | "evalAfterBooking" | "evalAfterService" | "evalAllowEdit" | "updatedAt" | "updatedById", ExtArgs["result"]["agendaSettings"]>
+export type AgendaSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "timezone" | "defaultDurationMinutes" | "defaultGapMinutes" | "minLeadMinutes" | "maxDaysAhead" | "requireClientConfirmation" | "aiCanCancel" | "aiCanReschedule" | "aiAutoAssignProfessional" | "cancellationPolicy" | "confirmationMessage" | "cancellationMessage" | "evalAfterAiService" | "evalAfterBooking" | "evalAfterService" | "evalAllowEdit" | "reminderBeforeMinutes1" | "reminderBeforeMinutes2" | "updatedAt" | "updatedById", ExtArgs["result"]["agendaSettings"]>
 export type AgendaSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.AgendaSettings$updatedByArgs<ExtArgs>
@@ -1264,6 +1350,13 @@ export type $AgendaSettingsPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * Cliente pode alterar a nota depois de enviada (update na mesma linha).
      */
     evalAllowEdit: boolean
+    /**
+     * ── Lembretes de agendamento (dez/2026) — minutos ANTES do horário.
+     * null/0 = desligado. Ex.: 1440 = véspera, 120 = 2h antes. O worker
+     * envia pelo WhatsApp quando o canal está conectado.
+     */
+    reminderBeforeMinutes1: number | null
+    reminderBeforeMinutes2: number | null
     updatedAt: Date
     updatedById: string | null
   }, ExtArgs["result"]["agendaSettings"]>
@@ -1709,6 +1802,8 @@ export interface AgendaSettingsFieldRefs {
   readonly evalAfterBooking: Prisma.FieldRef<"AgendaSettings", 'Boolean'>
   readonly evalAfterService: Prisma.FieldRef<"AgendaSettings", 'Boolean'>
   readonly evalAllowEdit: Prisma.FieldRef<"AgendaSettings", 'Boolean'>
+  readonly reminderBeforeMinutes1: Prisma.FieldRef<"AgendaSettings", 'Int'>
+  readonly reminderBeforeMinutes2: Prisma.FieldRef<"AgendaSettings", 'Int'>
   readonly updatedAt: Prisma.FieldRef<"AgendaSettings", 'DateTime'>
   readonly updatedById: Prisma.FieldRef<"AgendaSettings", 'String'>
 }
