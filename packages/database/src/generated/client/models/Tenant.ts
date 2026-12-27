@@ -234,6 +234,7 @@ export type TenantWhereInput = {
   aiUsages?: Prisma.AIUsageListRelationFilter
   availabilityWindows?: Prisma.AvailabilityWindowListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  waitlistEntries?: Prisma.WaitlistEntryListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   emailLogs?: Prisma.EmailLogListRelationFilter
   campaigns?: Prisma.CampaignListRelationFilter
@@ -291,6 +292,7 @@ export type TenantOrderByWithRelationInput = {
   aiUsages?: Prisma.AIUsageOrderByRelationAggregateInput
   availabilityWindows?: Prisma.AvailabilityWindowOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  waitlistEntries?: Prisma.WaitlistEntryOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   emailLogs?: Prisma.EmailLogOrderByRelationAggregateInput
   campaigns?: Prisma.CampaignOrderByRelationAggregateInput
@@ -351,6 +353,7 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   aiUsages?: Prisma.AIUsageListRelationFilter
   availabilityWindows?: Prisma.AvailabilityWindowListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  waitlistEntries?: Prisma.WaitlistEntryListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   emailLogs?: Prisma.EmailLogListRelationFilter
   campaigns?: Prisma.CampaignListRelationFilter
@@ -435,6 +438,7 @@ export type TenantCreateInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -491,6 +495,7 @@ export type TenantUncheckedCreateInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -547,6 +552,7 @@ export type TenantUpdateInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -603,6 +609,7 @@ export type TenantUncheckedUpdateInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -655,6 +662,11 @@ export type TenantUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type TenantScalarRelationFilter = {
+  is?: Prisma.TenantWhereInput
+  isNot?: Prisma.TenantWhereInput
+}
+
 export type TenantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
@@ -698,26 +710,23 @@ export type TenantOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type TenantScalarRelationFilter = {
-  is?: Prisma.TenantWhereInput
-  isNot?: Prisma.TenantWhereInput
-}
-
 export type TenantNullableScalarRelationFilter = {
   is?: Prisma.TenantWhereInput | null
   isNot?: Prisma.TenantWhereInput | null
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
+export type TenantCreateNestedOneWithoutWaitlistEntriesInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutWaitlistEntriesInput, Prisma.TenantUncheckedCreateWithoutWaitlistEntriesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutWaitlistEntriesInput
+  connect?: Prisma.TenantWhereUniqueInput
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
+export type TenantUpdateOneRequiredWithoutWaitlistEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutWaitlistEntriesInput, Prisma.TenantUncheckedCreateWithoutWaitlistEntriesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutWaitlistEntriesInput
+  upsert?: Prisma.TenantUpsertWithoutWaitlistEntriesInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutWaitlistEntriesInput, Prisma.TenantUpdateWithoutWaitlistEntriesInput>, Prisma.TenantUncheckedUpdateWithoutWaitlistEntriesInput>
 }
 
 export type TenantCreateNestedManyWithoutPlanInput = {
@@ -1400,6 +1409,246 @@ export type TenantUpdateOneRequiredWithoutAutonomySettingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAutonomySettingsInput, Prisma.TenantUpdateWithoutAutonomySettingsInput>, Prisma.TenantUncheckedUpdateWithoutAutonomySettingsInput>
 }
 
+export type TenantCreateWithoutWaitlistEntriesInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutTenantsInput
+  users?: Prisma.UserTenantCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutWaitlistEntriesInput = {
+  id?: string
+  slug: string
+  name: string
+  whatsappNumber?: string | null
+  workingHours?: string | null
+  planId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserTenantUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTenantInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutTenantInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedCreateNestedManyWithoutTenantInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedCreateNestedManyWithoutTenantInput
+  aiAgents?: Prisma.AIAgentUncheckedCreateNestedManyWithoutTenantInput
+  agentCommands?: Prisma.AgentCommandUncheckedCreateNestedManyWithoutTenantInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutTenantInput
+  professionals?: Prisma.ProfessionalUncheckedCreateNestedManyWithoutTenantInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedCreateNestedManyWithoutTenantInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutTenantInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedCreateNestedManyWithoutTenantInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedCreateNestedManyWithoutTenantInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutTenantInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutTenantInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedCreateNestedOneWithoutTenantInput
+  faqItems?: Prisma.FaqItemUncheckedCreateNestedManyWithoutTenantInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedCreateNestedManyWithoutTenantInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
+  aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
+  emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
+  emailUsages?: Prisma.EmailUsageUncheckedCreateNestedManyWithoutTenantInput
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutTenantInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutTenantInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutTenantInput
+  companyConfig?: Prisma.CompanyConfigUncheckedCreateNestedOneWithoutTenantInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutTenantInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutTenantInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutTenantInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutTenantInput
+  aiDecisions?: Prisma.AiDecisionUncheckedCreateNestedManyWithoutTenantInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedCreateNestedManyWithoutTenantInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedCreateNestedManyWithoutTenantInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutTenantInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutWaitlistEntriesInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutWaitlistEntriesInput, Prisma.TenantUncheckedCreateWithoutWaitlistEntriesInput>
+}
+
+export type TenantUpsertWithoutWaitlistEntriesInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutWaitlistEntriesInput, Prisma.TenantUncheckedUpdateWithoutWaitlistEntriesInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutWaitlistEntriesInput, Prisma.TenantUncheckedCreateWithoutWaitlistEntriesInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutWaitlistEntriesInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutWaitlistEntriesInput, Prisma.TenantUncheckedUpdateWithoutWaitlistEntriesInput>
+}
+
+export type TenantUpdateWithoutWaitlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutTenantsNestedInput
+  users?: Prisma.UserTenantUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutWaitlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserTenantUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutTenantNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  whatsappConnections?: Prisma.WhatsAppConnectionUncheckedUpdateManyWithoutTenantNestedInput
+  evolutionInstances?: Prisma.EvolutionInstanceUncheckedUpdateManyWithoutTenantNestedInput
+  aiAgents?: Prisma.AIAgentUncheckedUpdateManyWithoutTenantNestedInput
+  agentCommands?: Prisma.AgentCommandUncheckedUpdateManyWithoutTenantNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutTenantNestedInput
+  professionals?: Prisma.ProfessionalUncheckedUpdateManyWithoutTenantNestedInput
+  professionalAccesses?: Prisma.ProfessionalAccessUncheckedUpdateManyWithoutTenantNestedInput
+  professionalBlocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutTenantNestedInput
+  tenantBlocks?: Prisma.TenantBlockUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentHistory?: Prisma.AppointmentHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutTenantNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutTenantNestedInput
+  agendaSettings?: Prisma.AgendaSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  faqItems?: Prisma.FaqItemUncheckedUpdateManyWithoutTenantNestedInput
+  agentKnowledgeItems?: Prisma.AgentKnowledgeItemUncheckedUpdateManyWithoutTenantNestedInput
+  aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
+  aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
+  emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
+  marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
+  emailUsages?: Prisma.EmailUsageUncheckedUpdateManyWithoutTenantNestedInput
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutTenantNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutTenantNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutTenantNestedInput
+  companyConfig?: Prisma.CompanyConfigUncheckedUpdateOneWithoutTenantNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutTenantNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutTenantNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutTenantNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutTenantNestedInput
+  aiDecisions?: Prisma.AiDecisionUncheckedUpdateManyWithoutTenantNestedInput
+  audienceSegments?: Prisma.AudienceSegmentUncheckedUpdateManyWithoutTenantNestedInput
+  campaignPlans?: Prisma.CampaignPlanUncheckedUpdateManyWithoutTenantNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutTenantNestedInput
+  autonomySettings?: Prisma.AutonomySettingsUncheckedUpdateOneWithoutTenantNestedInput
+}
+
 export type TenantCreateWithoutPlanInput = {
   id?: string
   slug: string
@@ -1435,6 +1684,7 @@ export type TenantCreateWithoutPlanInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -1490,6 +1740,7 @@ export type TenantUncheckedCreateWithoutPlanInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -1585,6 +1836,7 @@ export type TenantCreateWithoutUsersInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -1640,6 +1892,7 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -1711,6 +1964,7 @@ export type TenantUpdateWithoutUsersInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -1766,6 +2020,7 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -1821,6 +2076,7 @@ export type TenantCreateWithoutAuditLogsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -1876,6 +2132,7 @@ export type TenantUncheckedCreateWithoutAuditLogsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -1947,6 +2204,7 @@ export type TenantUpdateWithoutAuditLogsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -2002,6 +2260,7 @@ export type TenantUncheckedUpdateWithoutAuditLogsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -2057,6 +2316,7 @@ export type TenantCreateWithoutContactsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -2112,6 +2372,7 @@ export type TenantUncheckedCreateWithoutContactsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -2183,6 +2444,7 @@ export type TenantUpdateWithoutContactsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -2238,6 +2500,7 @@ export type TenantUncheckedUpdateWithoutContactsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -2293,6 +2556,7 @@ export type TenantCreateWithoutConversationsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -2348,6 +2612,7 @@ export type TenantUncheckedCreateWithoutConversationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -2419,6 +2684,7 @@ export type TenantUpdateWithoutConversationsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -2474,6 +2740,7 @@ export type TenantUncheckedUpdateWithoutConversationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -2529,6 +2796,7 @@ export type TenantCreateWithoutPaymentsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -2584,6 +2852,7 @@ export type TenantUncheckedCreateWithoutPaymentsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -2655,6 +2924,7 @@ export type TenantUpdateWithoutPaymentsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -2710,6 +2980,7 @@ export type TenantUncheckedUpdateWithoutPaymentsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -2765,6 +3036,7 @@ export type TenantCreateWithoutBillingInvoicesInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -2820,6 +3092,7 @@ export type TenantUncheckedCreateWithoutBillingInvoicesInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -2891,6 +3164,7 @@ export type TenantUpdateWithoutBillingInvoicesInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -2946,6 +3220,7 @@ export type TenantUncheckedUpdateWithoutBillingInvoicesInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -3001,6 +3276,7 @@ export type TenantCreateWithoutSubscriptionInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -3056,6 +3332,7 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -3127,6 +3404,7 @@ export type TenantUpdateWithoutSubscriptionInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -3182,6 +3460,7 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -3237,6 +3516,7 @@ export type TenantCreateWithoutWhatsappConnectionsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -3292,6 +3572,7 @@ export type TenantUncheckedCreateWithoutWhatsappConnectionsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -3363,6 +3644,7 @@ export type TenantUpdateWithoutWhatsappConnectionsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -3418,6 +3700,7 @@ export type TenantUncheckedUpdateWithoutWhatsappConnectionsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -3473,6 +3756,7 @@ export type TenantCreateWithoutEvolutionInstancesInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -3528,6 +3812,7 @@ export type TenantUncheckedCreateWithoutEvolutionInstancesInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -3599,6 +3884,7 @@ export type TenantUpdateWithoutEvolutionInstancesInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -3654,6 +3940,7 @@ export type TenantUncheckedUpdateWithoutEvolutionInstancesInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -3709,6 +3996,7 @@ export type TenantCreateWithoutAiAgentsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -3764,6 +4052,7 @@ export type TenantUncheckedCreateWithoutAiAgentsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -3835,6 +4124,7 @@ export type TenantUpdateWithoutAiAgentsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -3890,6 +4180,7 @@ export type TenantUncheckedUpdateWithoutAiAgentsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -3945,6 +4236,7 @@ export type TenantCreateWithoutAgentCommandsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -4000,6 +4292,7 @@ export type TenantUncheckedCreateWithoutAgentCommandsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -4071,6 +4364,7 @@ export type TenantUpdateWithoutAgentCommandsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -4126,6 +4420,7 @@ export type TenantUncheckedUpdateWithoutAgentCommandsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -4181,6 +4476,7 @@ export type TenantCreateWithoutProfessionalsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -4236,6 +4532,7 @@ export type TenantUncheckedCreateWithoutProfessionalsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -4307,6 +4604,7 @@ export type TenantUpdateWithoutProfessionalsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -4362,6 +4660,7 @@ export type TenantUncheckedUpdateWithoutProfessionalsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -4417,6 +4716,7 @@ export type TenantCreateWithoutServicesInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -4472,6 +4772,7 @@ export type TenantUncheckedCreateWithoutServicesInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -4543,6 +4844,7 @@ export type TenantUpdateWithoutServicesInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -4598,6 +4900,7 @@ export type TenantUncheckedUpdateWithoutServicesInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -4653,6 +4956,7 @@ export type TenantCreateWithoutProfessionalLinksInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -4708,6 +5012,7 @@ export type TenantUncheckedCreateWithoutProfessionalLinksInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -4779,6 +5084,7 @@ export type TenantUpdateWithoutProfessionalLinksInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -4834,6 +5140,7 @@ export type TenantUncheckedUpdateWithoutProfessionalLinksInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -4889,6 +5196,7 @@ export type TenantCreateWithoutProfessionalAccessesInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -4944,6 +5252,7 @@ export type TenantUncheckedCreateWithoutProfessionalAccessesInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -5015,6 +5324,7 @@ export type TenantUpdateWithoutProfessionalAccessesInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -5070,6 +5380,7 @@ export type TenantUncheckedUpdateWithoutProfessionalAccessesInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -5125,6 +5436,7 @@ export type TenantCreateWithoutEvaluationsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -5180,6 +5492,7 @@ export type TenantUncheckedCreateWithoutEvaluationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -5251,6 +5564,7 @@ export type TenantUpdateWithoutEvaluationsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -5306,6 +5620,7 @@ export type TenantUncheckedUpdateWithoutEvaluationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -5361,6 +5676,7 @@ export type TenantCreateWithoutEvaluationInvitesInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -5416,6 +5732,7 @@ export type TenantUncheckedCreateWithoutEvaluationInvitesInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -5487,6 +5804,7 @@ export type TenantUpdateWithoutEvaluationInvitesInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -5542,6 +5860,7 @@ export type TenantUncheckedUpdateWithoutEvaluationInvitesInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -5597,6 +5916,7 @@ export type TenantCreateWithoutFaqItemsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -5652,6 +5972,7 @@ export type TenantUncheckedCreateWithoutFaqItemsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -5723,6 +6044,7 @@ export type TenantUpdateWithoutFaqItemsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -5778,6 +6100,7 @@ export type TenantUncheckedUpdateWithoutFaqItemsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -5834,6 +6157,7 @@ export type TenantCreateWithoutCompanyConfigInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -5889,6 +6213,7 @@ export type TenantUncheckedCreateWithoutCompanyConfigInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -5960,6 +6285,7 @@ export type TenantUpdateWithoutCompanyConfigInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -6015,6 +6341,7 @@ export type TenantUncheckedUpdateWithoutCompanyConfigInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -6070,6 +6397,7 @@ export type TenantCreateWithoutFeedbacksInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -6125,6 +6453,7 @@ export type TenantUncheckedCreateWithoutFeedbacksInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -6196,6 +6525,7 @@ export type TenantUpdateWithoutFeedbacksInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -6251,6 +6581,7 @@ export type TenantUncheckedUpdateWithoutFeedbacksInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -6305,6 +6636,7 @@ export type TenantCreateWithoutAgentKnowledgeItemsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -6360,6 +6692,7 @@ export type TenantUncheckedCreateWithoutAgentKnowledgeItemsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -6431,6 +6764,7 @@ export type TenantUpdateWithoutAgentKnowledgeItemsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -6486,6 +6820,7 @@ export type TenantUncheckedUpdateWithoutAgentKnowledgeItemsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -6541,6 +6876,7 @@ export type TenantCreateWithoutAiChatConversationsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -6596,6 +6932,7 @@ export type TenantUncheckedCreateWithoutAiChatConversationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -6667,6 +7004,7 @@ export type TenantUpdateWithoutAiChatConversationsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -6722,6 +7060,7 @@ export type TenantUncheckedUpdateWithoutAiChatConversationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -6777,6 +7116,7 @@ export type TenantCreateWithoutAiUsagesInput = {
   aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -6832,6 +7172,7 @@ export type TenantUncheckedCreateWithoutAiUsagesInput = {
   aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -6903,6 +7244,7 @@ export type TenantUpdateWithoutAiUsagesInput = {
   aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -6958,6 +7300,7 @@ export type TenantUncheckedUpdateWithoutAiUsagesInput = {
   aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -7013,6 +7356,7 @@ export type TenantCreateWithoutAvailabilityWindowsInput = {
   aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -7068,6 +7412,7 @@ export type TenantUncheckedCreateWithoutAvailabilityWindowsInput = {
   aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -7139,6 +7484,7 @@ export type TenantUpdateWithoutAvailabilityWindowsInput = {
   aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -7194,6 +7540,7 @@ export type TenantUncheckedUpdateWithoutAvailabilityWindowsInput = {
   aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -7249,6 +7596,7 @@ export type TenantCreateWithoutProfessionalBlocksInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -7304,6 +7652,7 @@ export type TenantUncheckedCreateWithoutProfessionalBlocksInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -7375,6 +7724,7 @@ export type TenantUpdateWithoutProfessionalBlocksInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -7430,6 +7780,7 @@ export type TenantUncheckedUpdateWithoutProfessionalBlocksInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -7485,6 +7836,7 @@ export type TenantCreateWithoutTenantBlocksInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -7540,6 +7892,7 @@ export type TenantUncheckedCreateWithoutTenantBlocksInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -7611,6 +7964,7 @@ export type TenantUpdateWithoutTenantBlocksInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -7666,6 +8020,7 @@ export type TenantUncheckedUpdateWithoutTenantBlocksInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -7721,6 +8076,7 @@ export type TenantCreateWithoutAppointmentHistoryInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -7776,6 +8132,7 @@ export type TenantUncheckedCreateWithoutAppointmentHistoryInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -7847,6 +8204,7 @@ export type TenantUpdateWithoutAppointmentHistoryInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -7902,6 +8260,7 @@ export type TenantUncheckedUpdateWithoutAppointmentHistoryInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -7957,6 +8316,7 @@ export type TenantCreateWithoutAgendaSettingsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -8012,6 +8372,7 @@ export type TenantUncheckedCreateWithoutAgendaSettingsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -8083,6 +8444,7 @@ export type TenantUpdateWithoutAgendaSettingsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -8138,6 +8500,7 @@ export type TenantUncheckedUpdateWithoutAgendaSettingsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -8193,6 +8556,7 @@ export type TenantCreateWithoutAppointmentsInput = {
   aiChatConversations?: Prisma.AiChatConversationCreateNestedManyWithoutTenantInput
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -8248,6 +8612,7 @@ export type TenantUncheckedCreateWithoutAppointmentsInput = {
   aiChatConversations?: Prisma.AiChatConversationUncheckedCreateNestedManyWithoutTenantInput
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -8319,6 +8684,7 @@ export type TenantUpdateWithoutAppointmentsInput = {
   aiChatConversations?: Prisma.AiChatConversationUpdateManyWithoutTenantNestedInput
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -8374,6 +8740,7 @@ export type TenantUncheckedUpdateWithoutAppointmentsInput = {
   aiChatConversations?: Prisma.AiChatConversationUncheckedUpdateManyWithoutTenantNestedInput
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -8430,6 +8797,7 @@ export type TenantCreateWithoutPreChartsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -8485,6 +8853,7 @@ export type TenantUncheckedCreateWithoutPreChartsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -8556,6 +8925,7 @@ export type TenantUpdateWithoutPreChartsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -8611,6 +8981,7 @@ export type TenantUncheckedUpdateWithoutPreChartsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -8666,6 +9037,7 @@ export type TenantCreateWithoutNotificationsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
   marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
@@ -8721,6 +9093,7 @@ export type TenantUncheckedCreateWithoutNotificationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
@@ -8792,6 +9165,7 @@ export type TenantUpdateWithoutNotificationsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
   marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
@@ -8847,6 +9221,7 @@ export type TenantUncheckedUpdateWithoutNotificationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
@@ -8902,6 +9277,7 @@ export type TenantCreateWithoutEmailLogsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
   marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
@@ -8957,6 +9333,7 @@ export type TenantUncheckedCreateWithoutEmailLogsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
@@ -9028,6 +9405,7 @@ export type TenantUpdateWithoutEmailLogsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
   marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
@@ -9083,6 +9461,7 @@ export type TenantUncheckedUpdateWithoutEmailLogsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
@@ -9138,6 +9517,7 @@ export type TenantCreateWithoutCampaignsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   marketingOptOuts?: Prisma.MarketingOptOutCreateNestedManyWithoutTenantInput
@@ -9193,6 +9573,7 @@ export type TenantUncheckedCreateWithoutCampaignsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedCreateNestedManyWithoutTenantInput
@@ -9264,6 +9645,7 @@ export type TenantUpdateWithoutCampaignsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   marketingOptOuts?: Prisma.MarketingOptOutUpdateManyWithoutTenantNestedInput
@@ -9319,6 +9701,7 @@ export type TenantUncheckedUpdateWithoutCampaignsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   marketingOptOuts?: Prisma.MarketingOptOutUncheckedUpdateManyWithoutTenantNestedInput
@@ -9374,6 +9757,7 @@ export type TenantCreateWithoutMarketingOptOutsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -9429,6 +9813,7 @@ export type TenantUncheckedCreateWithoutMarketingOptOutsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -9500,6 +9885,7 @@ export type TenantUpdateWithoutMarketingOptOutsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -9555,6 +9941,7 @@ export type TenantUncheckedUpdateWithoutMarketingOptOutsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -9610,6 +9997,7 @@ export type TenantCreateWithoutEmailUsagesInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -9665,6 +10053,7 @@ export type TenantUncheckedCreateWithoutEmailUsagesInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -9736,6 +10125,7 @@ export type TenantUpdateWithoutEmailUsagesInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -9791,6 +10181,7 @@ export type TenantUncheckedUpdateWithoutEmailUsagesInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -9846,6 +10237,7 @@ export type TenantCreateWithoutSitesInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -9901,6 +10293,7 @@ export type TenantUncheckedCreateWithoutSitesInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -9972,6 +10365,7 @@ export type TenantUpdateWithoutSitesInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -10027,6 +10421,7 @@ export type TenantUncheckedUpdateWithoutSitesInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -10082,6 +10477,7 @@ export type TenantCreateWithoutReferralsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -10137,6 +10533,7 @@ export type TenantUncheckedCreateWithoutReferralsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -10208,6 +10605,7 @@ export type TenantUpdateWithoutReferralsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -10263,6 +10661,7 @@ export type TenantUncheckedUpdateWithoutReferralsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -10318,6 +10717,7 @@ export type TenantCreateWithoutQualificationsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -10373,6 +10773,7 @@ export type TenantUncheckedCreateWithoutQualificationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -10444,6 +10845,7 @@ export type TenantUpdateWithoutQualificationsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -10499,6 +10901,7 @@ export type TenantUncheckedUpdateWithoutQualificationsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -10554,6 +10957,7 @@ export type TenantCreateWithoutStageEventsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -10609,6 +11013,7 @@ export type TenantUncheckedCreateWithoutStageEventsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -10680,6 +11085,7 @@ export type TenantUpdateWithoutStageEventsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -10735,6 +11141,7 @@ export type TenantUncheckedUpdateWithoutStageEventsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -10790,6 +11197,7 @@ export type TenantCreateWithoutFollowUpsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -10845,6 +11253,7 @@ export type TenantUncheckedCreateWithoutFollowUpsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -10916,6 +11325,7 @@ export type TenantUpdateWithoutFollowUpsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -10971,6 +11381,7 @@ export type TenantUncheckedUpdateWithoutFollowUpsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -11026,6 +11437,7 @@ export type TenantCreateWithoutAiDecisionsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -11081,6 +11493,7 @@ export type TenantUncheckedCreateWithoutAiDecisionsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -11152,6 +11565,7 @@ export type TenantUpdateWithoutAiDecisionsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -11207,6 +11621,7 @@ export type TenantUncheckedUpdateWithoutAiDecisionsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -11262,6 +11677,7 @@ export type TenantCreateWithoutAudienceSegmentsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -11317,6 +11733,7 @@ export type TenantUncheckedCreateWithoutAudienceSegmentsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -11388,6 +11805,7 @@ export type TenantUpdateWithoutAudienceSegmentsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -11443,6 +11861,7 @@ export type TenantUncheckedUpdateWithoutAudienceSegmentsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -11498,6 +11917,7 @@ export type TenantCreateWithoutCampaignPlansInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -11553,6 +11973,7 @@ export type TenantUncheckedCreateWithoutCampaignPlansInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -11624,6 +12045,7 @@ export type TenantUpdateWithoutCampaignPlansInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -11679,6 +12101,7 @@ export type TenantUncheckedUpdateWithoutCampaignPlansInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -11734,6 +12157,7 @@ export type TenantCreateWithoutPlannedCampaignsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -11789,6 +12213,7 @@ export type TenantUncheckedCreateWithoutPlannedCampaignsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -11860,6 +12285,7 @@ export type TenantUpdateWithoutPlannedCampaignsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -11915,6 +12341,7 @@ export type TenantUncheckedUpdateWithoutPlannedCampaignsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -11970,6 +12397,7 @@ export type TenantCreateWithoutAutonomySettingsInput = {
   aiUsages?: Prisma.AIUsageCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutTenantInput
@@ -12025,6 +12453,7 @@ export type TenantUncheckedCreateWithoutAutonomySettingsInput = {
   aiUsages?: Prisma.AIUsageUncheckedCreateNestedManyWithoutTenantInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutTenantInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutTenantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTenantInput
   emailLogs?: Prisma.EmailLogUncheckedCreateNestedManyWithoutTenantInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutTenantInput
@@ -12096,6 +12525,7 @@ export type TenantUpdateWithoutAutonomySettingsInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -12151,6 +12581,7 @@ export type TenantUncheckedUpdateWithoutAutonomySettingsInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -12215,6 +12646,7 @@ export type TenantUpdateWithoutPlanInput = {
   aiUsages?: Prisma.AIUsageUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutTenantNestedInput
@@ -12270,6 +12702,7 @@ export type TenantUncheckedUpdateWithoutPlanInput = {
   aiUsages?: Prisma.AIUsageUncheckedUpdateManyWithoutTenantNestedInput
   availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutTenantNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutTenantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTenantNestedInput
   emailLogs?: Prisma.EmailLogUncheckedUpdateManyWithoutTenantNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutTenantNestedInput
@@ -12331,6 +12764,7 @@ export type TenantCountOutputType = {
   aiUsages: number
   availabilityWindows: number
   appointments: number
+  waitlistEntries: number
   notifications: number
   emailLogs: number
   campaigns: number
@@ -12375,6 +12809,7 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   aiUsages?: boolean | TenantCountOutputTypeCountAiUsagesArgs
   availabilityWindows?: boolean | TenantCountOutputTypeCountAvailabilityWindowsArgs
   appointments?: boolean | TenantCountOutputTypeCountAppointmentsArgs
+  waitlistEntries?: boolean | TenantCountOutputTypeCountWaitlistEntriesArgs
   notifications?: boolean | TenantCountOutputTypeCountNotificationsArgs
   emailLogs?: boolean | TenantCountOutputTypeCountEmailLogsArgs
   campaigns?: boolean | TenantCountOutputTypeCountCampaignsArgs
@@ -12581,6 +13016,13 @@ export type TenantCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.T
 /**
  * TenantCountOutputType without action
  */
+export type TenantCountOutputTypeCountWaitlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WaitlistEntryWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
 export type TenantCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.NotificationWhereInput
 }
@@ -12728,6 +13170,7 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   aiUsages?: boolean | Prisma.Tenant$aiUsagesArgs<ExtArgs>
   availabilityWindows?: boolean | Prisma.Tenant$availabilityWindowsArgs<ExtArgs>
   appointments?: boolean | Prisma.Tenant$appointmentsArgs<ExtArgs>
+  waitlistEntries?: boolean | Prisma.Tenant$waitlistEntriesArgs<ExtArgs>
   notifications?: boolean | Prisma.Tenant$notificationsArgs<ExtArgs>
   emailLogs?: boolean | Prisma.Tenant$emailLogsArgs<ExtArgs>
   campaigns?: boolean | Prisma.Tenant$campaignsArgs<ExtArgs>
@@ -12814,6 +13257,7 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   aiUsages?: boolean | Prisma.Tenant$aiUsagesArgs<ExtArgs>
   availabilityWindows?: boolean | Prisma.Tenant$availabilityWindowsArgs<ExtArgs>
   appointments?: boolean | Prisma.Tenant$appointmentsArgs<ExtArgs>
+  waitlistEntries?: boolean | Prisma.Tenant$waitlistEntriesArgs<ExtArgs>
   notifications?: boolean | Prisma.Tenant$notificationsArgs<ExtArgs>
   emailLogs?: boolean | Prisma.Tenant$emailLogsArgs<ExtArgs>
   campaigns?: boolean | Prisma.Tenant$campaignsArgs<ExtArgs>
@@ -12872,6 +13316,7 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     aiUsages: Prisma.$AIUsagePayload<ExtArgs>[]
     availabilityWindows: Prisma.$AvailabilityWindowPayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    waitlistEntries: Prisma.$WaitlistEntryPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     emailLogs: Prisma.$EmailLogPayload<ExtArgs>[]
     campaigns: Prisma.$CampaignPayload<ExtArgs>[]
@@ -13330,6 +13775,7 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   aiUsages<T extends Prisma.Tenant$aiUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$aiUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AIUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   availabilityWindows<T extends Prisma.Tenant$availabilityWindowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$availabilityWindowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AvailabilityWindowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.Tenant$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  waitlistEntries<T extends Prisma.Tenant$waitlistEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$waitlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WaitlistEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Tenant$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   emailLogs<T extends Prisma.Tenant$emailLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$emailLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaigns<T extends Prisma.Tenant$campaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -14421,6 +14867,30 @@ export type Tenant$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * Tenant.waitlistEntries
+ */
+export type Tenant$waitlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WaitlistEntry
+   */
+  select?: Prisma.WaitlistEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WaitlistEntry
+   */
+  omit?: Prisma.WaitlistEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WaitlistEntryInclude<ExtArgs> | null
+  where?: Prisma.WaitlistEntryWhereInput
+  orderBy?: Prisma.WaitlistEntryOrderByWithRelationInput | Prisma.WaitlistEntryOrderByWithRelationInput[]
+  cursor?: Prisma.WaitlistEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WaitlistEntryScalarFieldEnum | Prisma.WaitlistEntryScalarFieldEnum[]
 }
 
 /**

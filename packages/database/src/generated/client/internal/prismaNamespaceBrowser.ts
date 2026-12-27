@@ -51,6 +51,7 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  WaitlistEntry: 'WaitlistEntry',
   Tenant: 'Tenant',
   Plan: 'Plan',
   User: 'User',
@@ -131,6 +132,22 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const WaitlistEntryScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  date: 'date',
+  serviceId: 'serviceId',
+  professionalId: 'professionalId',
+  contactId: 'contactId',
+  status: 'status',
+  notifiedAt: 'notifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
 
 
 export const TenantScalarFieldEnum = {
@@ -794,6 +811,7 @@ export const AppointmentScalarFieldEnum = {
   origin: 'origin',
   clientPhone: 'clientPhone',
   reminderSentMarkers: 'reminderSentMarkers',
+  clientToken: 'clientToken',
   notes: 'notes',
   clientReason: 'clientReason',
   clientObservations: 'clientObservations',

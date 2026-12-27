@@ -54,8 +54,9 @@ const REMINDER_SELECT = {
   tenant: { select: { name: true } },
 } as const;
 
-/** Canais ativos do tenant (Meta primeiro, Evolution depois). */
-async function loadTenantChannels(tenantId: string): Promise<ReplyChannel[]> {
+/** Canais ativos do tenant (Meta primeiro, Evolution depois) — usado
+ * pelos lembretes e pela lista de espera. */
+export async function loadTenantChannels(tenantId: string): Promise<ReplyChannel[]> {
   const channels: ReplyChannel[] = [];
   const [connections, instances] = await Promise.all([
     prisma.whatsAppConnection.findMany({

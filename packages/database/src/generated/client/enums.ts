@@ -247,6 +247,15 @@ export const AppointmentOrigin = {
 export type AppointmentOrigin = (typeof AppointmentOrigin)[keyof typeof AppointmentOrigin]
 
 
+export const WaitlistStatus = {
+  WAITING: 'WAITING',
+  NOTIFIED: 'NOTIFIED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type WaitlistStatus = (typeof WaitlistStatus)[keyof typeof WaitlistStatus]
+
+
 export const AppointmentHistoryKind = {
   CREATED: 'CREATED',
   EDITED: 'EDITED',

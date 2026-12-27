@@ -15,6 +15,8 @@
 // únicos parciais (raw SQL na migração, excluindo CANCELLED) + transação
 // Serializable com pré-checagem e retry de P2034.
 
+import { randomBytes } from 'node:crypto';
+
 import { prisma, Prisma } from '@smartatende/database';
 
 import { requestBookingEvaluationForAppointment } from '@/lib/evaluations/eval-request';
@@ -865,10 +867,18 @@ export async function getAvailableSlotsWithProfessionals(
 export async function explainNoSlots(
   tenantId: string,
   dateStr: string,
-  opts: { serviceId?: string; professionalId?: string; now?: Date } = {},
+  opts: {
+    serviceId?: string;
+    professionalId?: string;
+    now?: Date;
+    /** 'owner' (painel: instrução do que falta fazer) | 'client' (link
+     * público: linguagem de cliente, nunca instrução para o dono). */
+    audience?: 'owner' | 'client';
+  } = {},
 ): Promise<string[]> {
   const reasons: string[] = [];
   const today = getBrazilDateParts(opts.now);
+  const forClient = opts.audience === 'client';
 
   if (dateStr < today.date) {
     return ['essa data já passou — escolha uma data futura'];
@@ -883,7 +893,11 @@ export async function explainNoSlots(
       select: { kind: true, active: true },
     });
     if (!service || !service.active) {
-      return ['esse serviço não está disponível para agendamento'];
+      return [
+        forClient
+          ? 'esse serviço não está mais disponível'
+          : 'esse serviço não está disponível para agendamento',
+      ];
     }
     if (service.kind === 'PRODUCT') {
       return ['esse item é um produto e não pode ser agendado'];
@@ -897,7 +911,11 @@ export async function explainNoSlots(
       },
     });
     if (activeSchedulable === 0) {
-      reasons.push('a empresa ainda não tem serviço ativo — cadastre um serviço no catálogo');
+      reasons.push(
+        forClient
+          ? 'a agenda desta empresa ainda está em preparação — tente de novo em breve'
+          : 'a empresa ainda não tem serviço ativo — cadastre um serviço no catálogo',
+      );
     }
   }
 
@@ -915,7 +933,9 @@ export async function explainNoSlots(
       reasons.push('esse profissional não está disponível — escolha outro');
     } else if (!resolveServiceLink(professional.serviceLinks, opts.serviceId).eligible) {
       reasons.push(
-        'esse profissional não atende este serviço — vincule o serviço a ele na aba Profissionais',
+        forClient
+          ? 'esse profissional não atende este serviço — escolha outro profissional'
+          : 'esse profissional não atende este serviço — vincule o serviço a ele na aba Profissionais',
       );
     }
   } else if (activeProfessionals.length > 0) {
@@ -924,7 +944,9 @@ export async function explainNoSlots(
     );
     if (!anyEligible) {
       reasons.push(
-        'nenhum profissional atende este serviço — vincule o serviço a um profissional na aba Profissionais',
+        forClient
+          ? 'este serviço ainda não tem profissional disponível — tente outro serviço ou fale direto pelo WhatsApp'
+          : 'nenhum profissional atende este serviço — vincule o serviço a um profissional na aba Profissionais',
       );
     }
   }
@@ -939,18 +961,28 @@ export async function explainNoSlots(
       const anyProfessionalHasDay = await prisma.availabilityWindow.count({
         where: { tenantId, dayOfWeek: weekday, professionalId: { not: null } },
       });
-      reasons.push(
-        anyProfessionalHasDay > 0
-          ? `escolha um profissional para ver os horários dele em ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'}`
-          : `a agenda não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade semanal`,
-      );
+      if (forClient) {
+        reasons.push(
+          `não há horários disponíveis em ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — tente outro dia ou fale direto pelo WhatsApp`,
+        );
+      } else {
+        reasons.push(
+          anyProfessionalHasDay > 0
+            ? `escolha um profissional para ver os horários dele em ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'}`
+            : `a agenda não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade semanal`,
+        );
+      }
     } else if (opts.professionalId) {
       reasons.push(
-        `esse profissional não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade dele`,
+        forClient
+          ? `não há horários com este profissional em ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — tente outro dia ou outro profissional`
+          : `esse profissional não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade dele`,
       );
     } else {
       reasons.push(
-        `a agenda não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade semanal`,
+        forClient
+          ? `não há horários disponíveis em ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — tente outro dia`
+          : `a agenda não tem horários de atendimento definidos para ${WEEKDAY_LABELS_PT[weekday] ?? 'este dia'} — defina a grade semanal`,
       );
     }
   }
@@ -958,7 +990,7 @@ export async function explainNoSlots(
   // 4. Horizonte e antecedência.
   if (beyondMaxDaysAhead(today.date, dateStr, settings.maxDaysAhead)) {
     reasons.push(
-      `a empresa só recebe agendamentos com até ${settings.maxDaysAhead} dias de antecedência`,
+      `a empresa recebe agendamentos com até ${settings.maxDaysAhead} dias de antecedência`,
     );
   }
   if (
@@ -1354,6 +1386,9 @@ export async function bookAppointment(
           startMinutes,
           durationMinutes,
           status,
+          // Link "meu agendamento" (remarcar/cancelar sozinho) — token
+          // aleatório não derivado do id (não é adivinhável).
+          clientToken: randomBytes(16).toString('hex'),
           origin,
           ...(input.contactId ? { contactId: input.contactId } : {}),
           ...(input.conversationId ? { conversationId: input.conversationId } : {}),
@@ -1473,6 +1508,21 @@ export async function cancelAppointment(
   } catch (error) {
     console.warn('[agenda] falha ao auditar cancelamento:', error);
   }
+  // Lista de espera: avisa quem aguardava a data do slot liberado.
+  // Import dinâmico evita o ciclo reminders→scheduling-core (a lib de
+  // lembretes importa este módulo) e a falha NUNCA desfaz o cancelamento.
+  try {
+    const { notifyWaitlist } = await import('@/lib/agenda/client-booking');
+    const existing = await prisma.appointment.findUnique({
+      where: { id: appointmentId },
+      select: { date: true, serviceId: true },
+    });
+    if (existing) {
+      await notifyWaitlist(tenantId, existing.date, existing.serviceId ?? undefined);
+    }
+  } catch (error) {
+    console.warn('[agenda] falha ao avisar lista de espera:', error);
+  }
   return true;
 }
 
@@ -1527,6 +1577,7 @@ export async function rescheduleAppointment(
         durationMinutes: true,
         origin: true,
         internalNotes: true,
+        clientToken: true,
         professional: { select: { name: true, gapMinutes: true } },
       },
     });
@@ -1545,15 +1596,43 @@ export async function rescheduleAppointment(
     });
     if (recheck) throw new SlotTakenError();
 
+    // O antigo vira CANCELLED PRIMEIRO (com o clientToken ANULADO — o
+    // índice único não colide quando o novo nasce com o MESMO token) e
+    // ganha o histórico RESCHEDULED apontando o novo horário. Tudo na
+    // MESMA transação: falha no create desfaz este update também.
+    await tx.appointment.update({
+      where: { id: existing.id },
+      data: {
+        status: 'CANCELLED',
+        canceledAt: new Date(),
+        // O link "meu agendamento" passa para o NOVO registro.
+        clientToken: null,
+        ...(actor.actorUserId ? { canceledById: actor.actorUserId } : {}),
+        history: {
+          create: {
+            tenantId,
+            kind: 'RESCHEDULED',
+            fromValue: `${existing.startMinutes}`,
+            toValue: `${newDate} ${newTime}`,
+            actorSource: actor.actorSource ?? (existing.origin === 'AI' ? 'IA' : 'Painel'),
+            ...(actor.actorUserId ? { actorUserId: actor.actorUserId } : {}),
+          },
+        },
+      },
+    });
+
+    // O NOVO nasce depois (o token já foi liberado pelo update acima):
+    // preserva status/origem/contato/serviço/profissional/duração e o
+    // MESMO clientToken — o link "meu agendamento" continua valendo.
     const created = await tx.appointment.create({
       data: {
         tenantId,
         date: newDate,
         startMinutes,
         durationMinutes,
-        // Remarcar preserva o status (PENDING continua aguardando).
         status: existing.status,
         origin: existing.origin,
+        ...(existing.clientToken ? { clientToken: existing.clientToken } : {}),
         ...(existing.contactId ? { contactId: existing.contactId } : {}),
         ...(existing.conversationId ? { conversationId: existing.conversationId } : {}),
         ...(existing.serviceId ? { serviceId: existing.serviceId } : {}),
@@ -1573,27 +1652,6 @@ export async function rescheduleAppointment(
         },
       },
       select: { id: true },
-    });
-
-    // O antigo vira CANCELLED com histórico RESCHEDULED apontando o novo
-    // horário (fromValue = horário antigo) — na MESMA transação.
-    await tx.appointment.update({
-      where: { id: existing.id },
-      data: {
-        status: 'CANCELLED',
-        canceledAt: new Date(),
-        ...(actor.actorUserId ? { canceledById: actor.actorUserId } : {}),
-        history: {
-          create: {
-            tenantId,
-            kind: 'RESCHEDULED',
-            fromValue: `${existing.startMinutes}`,
-            toValue: `${newDate} ${newTime}`,
-            actorSource: actor.actorSource ?? (existing.origin === 'AI' ? 'IA' : 'Painel'),
-            ...(actor.actorUserId ? { actorUserId: actor.actorUserId } : {}),
-          },
-        },
-      },
     });
 
     return {

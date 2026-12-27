@@ -387,6 +387,7 @@ export type ServiceWhereInput = {
   evaluations?: Prisma.EvaluationListRelationFilter
   evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   plannedCampaigns?: Prisma.PlannedCampaignListRelationFilter
+  waitlistEntries?: Prisma.WaitlistEntryListRelationFilter
 }
 
 export type ServiceOrderByWithRelationInput = {
@@ -420,6 +421,7 @@ export type ServiceOrderByWithRelationInput = {
   evaluations?: Prisma.EvaluationOrderByRelationAggregateInput
   evaluationInvites?: Prisma.EvaluationInviteOrderByRelationAggregateInput
   plannedCampaigns?: Prisma.PlannedCampaignOrderByRelationAggregateInput
+  waitlistEntries?: Prisma.WaitlistEntryOrderByRelationAggregateInput
 }
 
 export type ServiceWhereUniqueInput = Prisma.AtLeast<{
@@ -456,6 +458,7 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   evaluations?: Prisma.EvaluationListRelationFilter
   evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   plannedCampaigns?: Prisma.PlannedCampaignListRelationFilter
+  waitlistEntries?: Prisma.WaitlistEntryListRelationFilter
 }, "id">
 
 export type ServiceOrderByWithAggregationInput = {
@@ -548,6 +551,7 @@ export type ServiceCreateInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateInput = {
@@ -580,6 +584,7 @@ export type ServiceUncheckedCreateInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUpdateInput = {
@@ -612,6 +617,7 @@ export type ServiceUpdateInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateInput = {
@@ -644,6 +650,7 @@ export type ServiceUncheckedUpdateInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateManyInput = {
@@ -721,6 +728,11 @@ export type ServiceUncheckedUpdateManyInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ServiceNullableScalarRelationFilter = {
+  is?: Prisma.ServiceWhereInput | null
+  isNot?: Prisma.ServiceWhereInput | null
 }
 
 export type ServiceListRelationFilter = {
@@ -832,9 +844,20 @@ export type ServiceScalarRelationFilter = {
   isNot?: Prisma.ServiceWhereInput
 }
 
-export type ServiceNullableScalarRelationFilter = {
-  is?: Prisma.ServiceWhereInput | null
-  isNot?: Prisma.ServiceWhereInput | null
+export type ServiceCreateNestedOneWithoutWaitlistEntriesInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutWaitlistEntriesInput, Prisma.ServiceUncheckedCreateWithoutWaitlistEntriesInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutWaitlistEntriesInput
+  connect?: Prisma.ServiceWhereUniqueInput
+}
+
+export type ServiceUpdateOneWithoutWaitlistEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutWaitlistEntriesInput, Prisma.ServiceUncheckedCreateWithoutWaitlistEntriesInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutWaitlistEntriesInput
+  upsert?: Prisma.ServiceUpsertWithoutWaitlistEntriesInput
+  disconnect?: Prisma.ServiceWhereInput | boolean
+  delete?: Prisma.ServiceWhereInput | boolean
+  connect?: Prisma.ServiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutWaitlistEntriesInput, Prisma.ServiceUpdateWithoutWaitlistEntriesInput>, Prisma.ServiceUncheckedUpdateWithoutWaitlistEntriesInput>
 }
 
 export type ServiceCreateNestedManyWithoutTenantInput = {
@@ -981,6 +1004,150 @@ export type ServiceUpdateOneWithoutPlannedCampaignsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutPlannedCampaignsInput, Prisma.ServiceUpdateWithoutPlannedCampaignsInput>, Prisma.ServiceUncheckedUpdateWithoutPlannedCampaignsInput>
 }
 
+export type ServiceCreateWithoutWaitlistEntriesInput = {
+  id?: string
+  name: string
+  description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
+  priceCents?: number | null
+  durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
+  requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutServicesInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutServiceInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutServiceInput
+  professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
+  plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutOfferServiceInput
+}
+
+export type ServiceUncheckedCreateWithoutWaitlistEntriesInput = {
+  id?: string
+  tenantId: string
+  name: string
+  description?: string | null
+  category?: string | null
+  segment?: string | null
+  kind?: $Enums.ServiceKind
+  modality?: $Enums.ServiceModality
+  priceCents?: number | null
+  durationMinutes?: number | null
+  gapMinutes?: number | null
+  requirements?: string | null
+  internalNotes?: string | null
+  requiresDocument?: boolean
+  sku?: string | null
+  stockQuantity?: number | null
+  promoPriceCents?: number | null
+  imageUrl?: string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  active?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutServiceInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutServiceInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutOfferServiceInput
+}
+
+export type ServiceCreateOrConnectWithoutWaitlistEntriesInput = {
+  where: Prisma.ServiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutWaitlistEntriesInput, Prisma.ServiceUncheckedCreateWithoutWaitlistEntriesInput>
+}
+
+export type ServiceUpsertWithoutWaitlistEntriesInput = {
+  update: Prisma.XOR<Prisma.ServiceUpdateWithoutWaitlistEntriesInput, Prisma.ServiceUncheckedUpdateWithoutWaitlistEntriesInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutWaitlistEntriesInput, Prisma.ServiceUncheckedCreateWithoutWaitlistEntriesInput>
+  where?: Prisma.ServiceWhereInput
+}
+
+export type ServiceUpdateToOneWithWhereWithoutWaitlistEntriesInput = {
+  where?: Prisma.ServiceWhereInput
+  data: Prisma.XOR<Prisma.ServiceUpdateWithoutWaitlistEntriesInput, Prisma.ServiceUncheckedUpdateWithoutWaitlistEntriesInput>
+}
+
+export type ServiceUpdateWithoutWaitlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
+  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutServicesNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutServiceNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutServiceNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutOfferServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateWithoutWaitlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  segment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumServiceKindFieldUpdateOperationsInput | $Enums.ServiceKind
+  modality?: Prisma.EnumServiceModalityFieldUpdateOperationsInput | $Enums.ServiceModality
+  priceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutServiceNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutServiceNestedInput
+  professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
+  plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutOfferServiceNestedInput
+}
+
 export type ServiceCreateWithoutTenantInput = {
   id?: string
   name: string
@@ -1010,6 +1177,7 @@ export type ServiceCreateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutTenantInput = {
@@ -1041,6 +1209,7 @@ export type ServiceUncheckedCreateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutTenantInput = {
@@ -1127,6 +1296,7 @@ export type ServiceCreateWithoutProfessionalLinksInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutProfessionalLinksInput = {
@@ -1158,6 +1328,7 @@ export type ServiceUncheckedCreateWithoutProfessionalLinksInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutProfessionalLinksInput = {
@@ -1205,6 +1376,7 @@ export type ServiceUpdateWithoutProfessionalLinksInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutProfessionalLinksInput = {
@@ -1236,6 +1408,7 @@ export type ServiceUncheckedUpdateWithoutProfessionalLinksInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutEvaluationsInput = {
@@ -1267,6 +1440,7 @@ export type ServiceCreateWithoutEvaluationsInput = {
   professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutEvaluationsInput = {
@@ -1298,6 +1472,7 @@ export type ServiceUncheckedCreateWithoutEvaluationsInput = {
   professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutEvaluationsInput = {
@@ -1345,6 +1520,7 @@ export type ServiceUpdateWithoutEvaluationsInput = {
   professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutEvaluationsInput = {
@@ -1376,6 +1552,7 @@ export type ServiceUncheckedUpdateWithoutEvaluationsInput = {
   professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutEvaluationInvitesInput = {
@@ -1407,6 +1584,7 @@ export type ServiceCreateWithoutEvaluationInvitesInput = {
   professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutEvaluationInvitesInput = {
@@ -1438,6 +1616,7 @@ export type ServiceUncheckedCreateWithoutEvaluationInvitesInput = {
   professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutEvaluationInvitesInput = {
@@ -1485,6 +1664,7 @@ export type ServiceUpdateWithoutEvaluationInvitesInput = {
   professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutEvaluationInvitesInput = {
@@ -1516,6 +1696,7 @@ export type ServiceUncheckedUpdateWithoutEvaluationInvitesInput = {
   professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutAppointmentsInput = {
@@ -1547,6 +1728,7 @@ export type ServiceCreateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutAppointmentsInput = {
@@ -1578,6 +1760,7 @@ export type ServiceUncheckedCreateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutAppointmentsInput = {
@@ -1625,6 +1808,7 @@ export type ServiceUpdateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutAppointmentsInput = {
@@ -1656,6 +1840,7 @@ export type ServiceUncheckedUpdateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutPreChartsInput = {
@@ -1687,6 +1872,7 @@ export type ServiceCreateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutPreChartsInput = {
@@ -1718,6 +1904,7 @@ export type ServiceUncheckedCreateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedCreateNestedManyWithoutOfferServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutPreChartsInput = {
@@ -1765,6 +1952,7 @@ export type ServiceUpdateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutPreChartsInput = {
@@ -1796,6 +1984,7 @@ export type ServiceUncheckedUpdateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutPlannedCampaignsInput = {
@@ -1827,6 +2016,7 @@ export type ServiceCreateWithoutPlannedCampaignsInput = {
   professionalLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutServiceInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutPlannedCampaignsInput = {
@@ -1858,6 +2048,7 @@ export type ServiceUncheckedCreateWithoutPlannedCampaignsInput = {
   professionalLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutServiceInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutServiceInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutServiceInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutPlannedCampaignsInput = {
@@ -1905,6 +2096,7 @@ export type ServiceUpdateWithoutPlannedCampaignsInput = {
   professionalLinks?: Prisma.ProfessionalServiceUpdateManyWithoutServiceNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutPlannedCampaignsInput = {
@@ -1936,6 +2128,7 @@ export type ServiceUncheckedUpdateWithoutPlannedCampaignsInput = {
   professionalLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutServiceNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateManyTenantInput = {
@@ -1992,6 +2185,7 @@ export type ServiceUpdateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutTenantInput = {
@@ -2023,6 +2217,7 @@ export type ServiceUncheckedUpdateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutServiceNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutServiceNestedInput
   plannedCampaigns?: Prisma.PlannedCampaignUncheckedUpdateManyWithoutOfferServiceNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateManyWithoutTenantInput = {
@@ -2062,6 +2257,7 @@ export type ServiceCountOutputType = {
   evaluations: number
   evaluationInvites: number
   plannedCampaigns: number
+  waitlistEntries: number
 }
 
 export type ServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2071,6 +2267,7 @@ export type ServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   evaluations?: boolean | ServiceCountOutputTypeCountEvaluationsArgs
   evaluationInvites?: boolean | ServiceCountOutputTypeCountEvaluationInvitesArgs
   plannedCampaigns?: boolean | ServiceCountOutputTypeCountPlannedCampaignsArgs
+  waitlistEntries?: boolean | ServiceCountOutputTypeCountWaitlistEntriesArgs
 }
 
 /**
@@ -2125,6 +2322,13 @@ export type ServiceCountOutputTypeCountPlannedCampaignsArgs<ExtArgs extends runt
   where?: Prisma.PlannedCampaignWhereInput
 }
 
+/**
+ * ServiceCountOutputType without action
+ */
+export type ServiceCountOutputTypeCountWaitlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WaitlistEntryWhereInput
+}
+
 
 export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2157,6 +2361,7 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   evaluations?: boolean | Prisma.Service$evaluationsArgs<ExtArgs>
   evaluationInvites?: boolean | Prisma.Service$evaluationInvitesArgs<ExtArgs>
   plannedCampaigns?: boolean | Prisma.Service$plannedCampaignsArgs<ExtArgs>
+  waitlistEntries?: boolean | Prisma.Service$waitlistEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["service"]>
 
@@ -2249,6 +2454,7 @@ export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   evaluations?: boolean | Prisma.Service$evaluationsArgs<ExtArgs>
   evaluationInvites?: boolean | Prisma.Service$evaluationInvitesArgs<ExtArgs>
   plannedCampaigns?: boolean | Prisma.Service$plannedCampaignsArgs<ExtArgs>
+  waitlistEntries?: boolean | Prisma.Service$waitlistEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2268,6 +2474,7 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     evaluations: Prisma.$EvaluationPayload<ExtArgs>[]
     evaluationInvites: Prisma.$EvaluationInvitePayload<ExtArgs>[]
     plannedCampaigns: Prisma.$PlannedCampaignPayload<ExtArgs>[]
+    waitlistEntries: Prisma.$WaitlistEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2738,6 +2945,7 @@ export interface Prisma__ServiceClient<T, Null = never, ExtArgs extends runtime.
   evaluations<T extends Prisma.Service$evaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$evaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   evaluationInvites<T extends Prisma.Service$evaluationInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$evaluationInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   plannedCampaigns<T extends Prisma.Service$plannedCampaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$plannedCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlannedCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  waitlistEntries<T extends Prisma.Service$waitlistEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$waitlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WaitlistEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3332,6 +3540,30 @@ export type Service$plannedCampaignsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PlannedCampaignScalarFieldEnum | Prisma.PlannedCampaignScalarFieldEnum[]
+}
+
+/**
+ * Service.waitlistEntries
+ */
+export type Service$waitlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WaitlistEntry
+   */
+  select?: Prisma.WaitlistEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WaitlistEntry
+   */
+  omit?: Prisma.WaitlistEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WaitlistEntryInclude<ExtArgs> | null
+  where?: Prisma.WaitlistEntryWhereInput
+  orderBy?: Prisma.WaitlistEntryOrderByWithRelationInput | Prisma.WaitlistEntryOrderByWithRelationInput[]
+  cursor?: Prisma.WaitlistEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WaitlistEntryScalarFieldEnum | Prisma.WaitlistEntryScalarFieldEnum[]
 }
 
 /**

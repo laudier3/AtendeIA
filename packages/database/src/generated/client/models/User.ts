@@ -908,10 +908,6 @@ export type UserNullableScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput | null
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type NullableEnumDocumentTypeFieldUpdateOperationsInput = {
   set?: $Enums.DocumentType | null
 }

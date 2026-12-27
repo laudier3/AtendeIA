@@ -14,6 +14,8 @@ type ConfirmedBooking = {
   time: string;
   serviceName: string;
   professionalName: string | null;
+  /** Token do link "meu agendamento" (remarcar/cancelar sozinho). */
+  clientToken: string;
 };
 
 const CARD_CLASS =
@@ -195,8 +197,15 @@ export function PublicBookingWizard({ info }: { info: PublicBookingInfo }) {
             <dd className="font-medium">{done.time}</dd>
           </div>
         </dl>
+        <div className="mt-4 rounded-xl border border-border/60 bg-card p-4 text-left text-xs text-muted-foreground">
+          <p className="font-medium text-foreground">Precisa remarcar ou cancelar?</p>
+          <p className="mt-1">Use o seu link seguro (pode guardar ou compartilhar):</p>
+          <p className="mt-1.5 break-all font-mono text-[11px] text-primary">
+            https://smartatende.com/agendar/{info.slug}/meu/{done.clientToken}
+          </p>
+        </div>
         <p className="mt-4 text-xs text-muted-foreground">
-          Guarde este horário — se precisar remarcar ou cancelar, fale com a empresa pelo WhatsApp.
+          Guarde este horário — se precisar de ajuda, fale com a empresa pelo WhatsApp.
         </p>
       </div>
     );
@@ -361,6 +370,12 @@ export function PublicBookingWizard({ info }: { info: PublicBookingInfo }) {
                   ))}
                 </ul>
               ) : null}
+              <WaitlistForm
+                slug={info.slug}
+                date={date}
+                serviceId={serviceId}
+                professionalId={professionalId}
+              />
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-2">
@@ -500,5 +515,103 @@ function BottomAction({
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Lista de espera: nome + WhatsApp; quando um horário da data é
+ * cancelado, o cliente é avisado pelo WhatsApp da empresa. */
+function WaitlistForm({
+  slug,
+  date,
+  serviceId,
+  professionalId,
+}: {
+  slug: string;
+  date: string;
+  serviceId: string;
+  professionalId: string;
+}) {
+  const [name, setName] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [joined, setJoined] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/public/agendar/${slug}/waitlist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          serviceId: serviceId || undefined,
+          professionalId: professionalId || undefined,
+          date,
+          name,
+          whatsapp,
+          website: '', // honeypot anti-bot
+        }),
+      });
+      const json = (await response.json()) as { ok?: boolean; message?: string; error?: string };
+      if (!response.ok || !json.ok) {
+        setError(json.error ?? 'Não foi possível entrar na lista. Tente de novo.');
+        return;
+      }
+      setJoined(true);
+    } catch {
+      setError('Não foi possível entrar na lista. Verifique sua internet.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (joined) {
+    return (
+      <p
+        role="status"
+        className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm text-primary"
+      >
+        Você entrou na lista de espera! Se surgir um horário neste dia, avisamos pelo WhatsApp.
+      </p>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2 rounded-xl border border-border/60 bg-card p-4">
+      <p className="text-sm font-medium">Quer ser avisado se surgir horário neste dia?</p>
+      <input
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        required
+        minLength={2}
+        maxLength={80}
+        placeholder="Seu nome"
+        aria-label="Seu nome"
+        className="h-11 w-full rounded-lg border border-border bg-input/40 px-3 text-sm text-foreground outline-none focus:border-ring focus:ring-3 focus:ring-ring/30"
+      />
+      <input
+        value={whatsapp}
+        onChange={(event) => setWhatsapp(event.target.value)}
+        required
+        inputMode="tel"
+        placeholder="Seu WhatsApp com DDD"
+        aria-label="Seu WhatsApp com DDD"
+        className="h-11 w-full rounded-lg border border-border bg-input/40 px-3 text-sm text-foreground outline-none focus:border-ring focus:ring-3 focus:ring-ring/30"
+      />
+      {error ? (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <Button type="submit" size="sm" variant="outline" className="w-full" disabled={submitting}>
+        {submitting ? (
+          <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden="true" />
+        ) : null}
+        Entrar na lista de espera
+      </Button>
+    </form>
   );
 }

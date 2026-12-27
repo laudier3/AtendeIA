@@ -220,6 +220,35 @@ enum AppointmentOrigin {
   PUBLIC // link público de agendamento (/agendar/[slug])
 }
 
+/// Lista de espera: cliente aguarda vaga num dia sem horários. Quando um
+/// agendamento daquele dia é cancelado, o sistema avisa quem aguardava.
+model WaitlistEntry {
+  id             String                @id @default(uuid()) @db.Uuid
+  tenantId       String                @db.Uuid
+  tenant         Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  date           String // 'YYYY-MM-DD' (Brasília)
+  serviceId      String?               @db.Uuid
+  service        Service?              @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  professionalId String?               @db.Uuid
+  professional   Professional?         @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+  contactId      String?               @db.Uuid
+  contact        Contact?              @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  status         WaitlistStatus        @default(WAITING)
+  /// Quando o aviso de vaga foi enviado (status NOTIFIED).
+  notifiedAt     DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([contactId, date, serviceId])
+  @@index([tenantId, date, status])
+}
+
+enum WaitlistStatus {
+  WAITING // aguardando vaga
+  NOTIFIED // avisado que surgiu horário
+  EXPIRED // data passou sem aviso
+}
+
 /// Tipo de mudança registrada no histórico de um agendamento.
 enum AppointmentHistoryKind {
   CREATED // criação do agendamento
@@ -352,6 +381,7 @@ model Tenant {
   aiUsages             AIUsage[]
   availabilityWindows  AvailabilityWindow[]
   appointments         Appointment[]
+  waitlistEntries      WaitlistEntry[]
   notifications        Notification[]
   emailLogs            EmailLog[]
   campaigns            Campaign[]
@@ -550,6 +580,7 @@ model Contact {
   evaluations        Evaluation[]
   evaluationInvites  EvaluationInvite[]
   campaignRecipients CampaignRecipient[]
+  waitlistEntries    WaitlistEntry[]
   segmentMemberships AudienceSegmentContact[]
   qualifications     ContactQualification[]
   stageEvents        ContactStageEvent[]
@@ -975,6 +1006,7 @@ model Professional {
   access                 ProfessionalAccess?
   windows                AvailabilityWindow[]
   blocks                 ProfessionalBlock[]
+  waitlistEntries        WaitlistEntry[]
   appointments           Appointment[]
   preCharts              PreChart[]
   evaluations            Evaluation[]
@@ -1038,6 +1070,7 @@ model Service {
   evaluations       Evaluation[]
   evaluationInvites EvaluationInvite[]
   plannedCampaigns  PlannedCampaign[]
+  waitlistEntries   WaitlistEntry[]
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
 
@@ -1533,6 +1566,9 @@ model Appointment {
   /// Marcadores dos lembretes JÁ enviados (cada valor = offset de
   /// minutos da configuração, ex.: 1440). Impede envio duplicado.
   reminderSentMarkers Int[]               @default([])
+  /// Token público do cliente (link "meu agendamento" para remarcar/
+  /// cancelar sozinho). Aleatório de 32 hex — não derivado do id.
+  clientToken        String?              @unique
   /// Nome do cliente/serviço em texto livre para exibição.
   notes              String?
   /// Motivo do atendimento (pré-prontuário) — coletado pela IA com o

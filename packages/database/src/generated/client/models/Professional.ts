@@ -305,6 +305,7 @@ export type ProfessionalWhereInput = {
   access?: Prisma.XOR<Prisma.ProfessionalAccessNullableScalarRelationFilter, Prisma.ProfessionalAccessWhereInput> | null
   windows?: Prisma.AvailabilityWindowListRelationFilter
   blocks?: Prisma.ProfessionalBlockListRelationFilter
+  waitlistEntries?: Prisma.WaitlistEntryListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
   preCharts?: Prisma.PreChartListRelationFilter
   evaluations?: Prisma.EvaluationListRelationFilter
@@ -332,6 +333,7 @@ export type ProfessionalOrderByWithRelationInput = {
   access?: Prisma.ProfessionalAccessOrderByWithRelationInput
   windows?: Prisma.AvailabilityWindowOrderByRelationAggregateInput
   blocks?: Prisma.ProfessionalBlockOrderByRelationAggregateInput
+  waitlistEntries?: Prisma.WaitlistEntryOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
   preCharts?: Prisma.PreChartOrderByRelationAggregateInput
   evaluations?: Prisma.EvaluationOrderByRelationAggregateInput
@@ -363,6 +365,7 @@ export type ProfessionalWhereUniqueInput = Prisma.AtLeast<{
   access?: Prisma.XOR<Prisma.ProfessionalAccessNullableScalarRelationFilter, Prisma.ProfessionalAccessWhereInput> | null
   windows?: Prisma.AvailabilityWindowListRelationFilter
   blocks?: Prisma.ProfessionalBlockListRelationFilter
+  waitlistEntries?: Prisma.WaitlistEntryListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
   preCharts?: Prisma.PreChartListRelationFilter
   evaluations?: Prisma.EvaluationListRelationFilter
@@ -433,6 +436,7 @@ export type ProfessionalCreateInput = {
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
@@ -459,6 +463,7 @@ export type ProfessionalUncheckedCreateInput = {
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
@@ -485,6 +490,7 @@ export type ProfessionalUpdateInput = {
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
@@ -511,6 +517,7 @@ export type ProfessionalUncheckedUpdateInput = {
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -568,6 +575,11 @@ export type ProfessionalUncheckedUpdateManyInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ProfessionalNullableScalarRelationFilter = {
+  is?: Prisma.ProfessionalWhereInput | null
+  isNot?: Prisma.ProfessionalWhereInput | null
 }
 
 export type ProfessionalListRelationFilter = {
@@ -654,9 +666,20 @@ export type ProfessionalScalarRelationFilter = {
   isNot?: Prisma.ProfessionalWhereInput
 }
 
-export type ProfessionalNullableScalarRelationFilter = {
-  is?: Prisma.ProfessionalWhereInput | null
-  isNot?: Prisma.ProfessionalWhereInput | null
+export type ProfessionalCreateNestedOneWithoutWaitlistEntriesInput = {
+  create?: Prisma.XOR<Prisma.ProfessionalCreateWithoutWaitlistEntriesInput, Prisma.ProfessionalUncheckedCreateWithoutWaitlistEntriesInput>
+  connectOrCreate?: Prisma.ProfessionalCreateOrConnectWithoutWaitlistEntriesInput
+  connect?: Prisma.ProfessionalWhereUniqueInput
+}
+
+export type ProfessionalUpdateOneWithoutWaitlistEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfessionalCreateWithoutWaitlistEntriesInput, Prisma.ProfessionalUncheckedCreateWithoutWaitlistEntriesInput>
+  connectOrCreate?: Prisma.ProfessionalCreateOrConnectWithoutWaitlistEntriesInput
+  upsert?: Prisma.ProfessionalUpsertWithoutWaitlistEntriesInput
+  disconnect?: Prisma.ProfessionalWhereInput | boolean
+  delete?: Prisma.ProfessionalWhereInput | boolean
+  connect?: Prisma.ProfessionalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfessionalUpdateToOneWithWhereWithoutWaitlistEntriesInput, Prisma.ProfessionalUpdateWithoutWaitlistEntriesInput>, Prisma.ProfessionalUncheckedUpdateWithoutWaitlistEntriesInput>
 }
 
 export type ProfessionalCreateNestedManyWithoutTenantInput = {
@@ -827,6 +850,126 @@ export type ProfessionalUpdateOneWithoutPreChartsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfessionalUpdateToOneWithWhereWithoutPreChartsInput, Prisma.ProfessionalUpdateWithoutPreChartsInput>, Prisma.ProfessionalUncheckedUpdateWithoutPreChartsInput>
 }
 
+export type ProfessionalCreateWithoutWaitlistEntriesInput = {
+  id?: string
+  name: string
+  role?: string | null
+  avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutProfessionalsInput
+  serviceLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutProfessionalInput
+  access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
+  windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
+  blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutProfessionalInput
+}
+
+export type ProfessionalUncheckedCreateWithoutWaitlistEntriesInput = {
+  id?: string
+  tenantId: string
+  name: string
+  role?: string | null
+  avatarUrl?: string | null
+  avatarType?: $Enums.AvatarType | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  defaultDurationMinutes?: number | null
+  gapMinutes?: number | null
+  internalNotes?: string | null
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  serviceLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutProfessionalInput
+  access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
+  windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
+  blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutProfessionalInput
+}
+
+export type ProfessionalCreateOrConnectWithoutWaitlistEntriesInput = {
+  where: Prisma.ProfessionalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfessionalCreateWithoutWaitlistEntriesInput, Prisma.ProfessionalUncheckedCreateWithoutWaitlistEntriesInput>
+}
+
+export type ProfessionalUpsertWithoutWaitlistEntriesInput = {
+  update: Prisma.XOR<Prisma.ProfessionalUpdateWithoutWaitlistEntriesInput, Prisma.ProfessionalUncheckedUpdateWithoutWaitlistEntriesInput>
+  create: Prisma.XOR<Prisma.ProfessionalCreateWithoutWaitlistEntriesInput, Prisma.ProfessionalUncheckedCreateWithoutWaitlistEntriesInput>
+  where?: Prisma.ProfessionalWhereInput
+}
+
+export type ProfessionalUpdateToOneWithWhereWithoutWaitlistEntriesInput = {
+  where?: Prisma.ProfessionalWhereInput
+  data: Prisma.XOR<Prisma.ProfessionalUpdateWithoutWaitlistEntriesInput, Prisma.ProfessionalUncheckedUpdateWithoutWaitlistEntriesInput>
+}
+
+export type ProfessionalUpdateWithoutWaitlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutProfessionalsNestedInput
+  serviceLinks?: Prisma.ProfessionalServiceUpdateManyWithoutProfessionalNestedInput
+  access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
+  windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
+  blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutProfessionalNestedInput
+}
+
+export type ProfessionalUncheckedUpdateWithoutWaitlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarType?: Prisma.NullableEnumAvatarTypeFieldUpdateOperationsInput | $Enums.AvatarType | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gapMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutProfessionalNestedInput
+  access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
+  windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
+  blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutProfessionalNestedInput
+}
+
 export type ProfessionalCreateWithoutTenantInput = {
   id?: string
   name: string
@@ -846,6 +989,7 @@ export type ProfessionalCreateWithoutTenantInput = {
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
@@ -871,6 +1015,7 @@ export type ProfessionalUncheckedCreateWithoutTenantInput = {
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
@@ -943,6 +1088,7 @@ export type ProfessionalCreateWithoutServiceLinksInput = {
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
@@ -968,6 +1114,7 @@ export type ProfessionalUncheckedCreateWithoutServiceLinksInput = {
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
@@ -1009,6 +1156,7 @@ export type ProfessionalUpdateWithoutServiceLinksInput = {
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
@@ -1034,6 +1182,7 @@ export type ProfessionalUncheckedUpdateWithoutServiceLinksInput = {
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1059,6 +1208,7 @@ export type ProfessionalCreateWithoutAccessInput = {
   serviceLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
@@ -1084,6 +1234,7 @@ export type ProfessionalUncheckedCreateWithoutAccessInput = {
   serviceLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
@@ -1125,6 +1276,7 @@ export type ProfessionalUpdateWithoutAccessInput = {
   serviceLinks?: Prisma.ProfessionalServiceUpdateManyWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
@@ -1150,6 +1302,7 @@ export type ProfessionalUncheckedUpdateWithoutAccessInput = {
   serviceLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1176,6 +1329,7 @@ export type ProfessionalCreateWithoutEvaluationsInput = {
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutProfessionalInput
@@ -1201,6 +1355,7 @@ export type ProfessionalUncheckedCreateWithoutEvaluationsInput = {
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutProfessionalInput
@@ -1242,6 +1397,7 @@ export type ProfessionalUpdateWithoutEvaluationsInput = {
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutProfessionalNestedInput
@@ -1267,6 +1423,7 @@ export type ProfessionalUncheckedUpdateWithoutEvaluationsInput = {
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1292,6 +1449,7 @@ export type ProfessionalCreateWithoutEvaluationInvitesInput = {
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
@@ -1317,6 +1475,7 @@ export type ProfessionalUncheckedCreateWithoutEvaluationInvitesInput = {
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
@@ -1358,6 +1517,7 @@ export type ProfessionalUpdateWithoutEvaluationInvitesInput = {
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
@@ -1383,6 +1543,7 @@ export type ProfessionalUncheckedUpdateWithoutEvaluationInvitesInput = {
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1407,6 +1568,7 @@ export type ProfessionalCreateWithoutWindowsInput = {
   serviceLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutProfessionalInput
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
@@ -1432,6 +1594,7 @@ export type ProfessionalUncheckedCreateWithoutWindowsInput = {
   serviceLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutProfessionalInput
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
@@ -1473,6 +1636,7 @@ export type ProfessionalUpdateWithoutWindowsInput = {
   serviceLinks?: Prisma.ProfessionalServiceUpdateManyWithoutProfessionalNestedInput
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
@@ -1498,6 +1662,7 @@ export type ProfessionalUncheckedUpdateWithoutWindowsInput = {
   serviceLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutProfessionalNestedInput
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1523,6 +1688,7 @@ export type ProfessionalCreateWithoutBlocksInput = {
   serviceLinks?: Prisma.ProfessionalServiceCreateNestedManyWithoutProfessionalInput
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
@@ -1548,6 +1714,7 @@ export type ProfessionalUncheckedCreateWithoutBlocksInput = {
   serviceLinks?: Prisma.ProfessionalServiceUncheckedCreateNestedManyWithoutProfessionalInput
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
@@ -1589,6 +1756,7 @@ export type ProfessionalUpdateWithoutBlocksInput = {
   serviceLinks?: Prisma.ProfessionalServiceUpdateManyWithoutProfessionalNestedInput
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
@@ -1614,6 +1782,7 @@ export type ProfessionalUncheckedUpdateWithoutBlocksInput = {
   serviceLinks?: Prisma.ProfessionalServiceUncheckedUpdateManyWithoutProfessionalNestedInput
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1640,6 +1809,7 @@ export type ProfessionalCreateWithoutAppointmentsInput = {
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutProfessionalInput
@@ -1665,6 +1835,7 @@ export type ProfessionalUncheckedCreateWithoutAppointmentsInput = {
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutProfessionalInput
@@ -1706,6 +1877,7 @@ export type ProfessionalUpdateWithoutAppointmentsInput = {
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutProfessionalNestedInput
@@ -1731,6 +1903,7 @@ export type ProfessionalUncheckedUpdateWithoutAppointmentsInput = {
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1756,6 +1929,7 @@ export type ProfessionalCreateWithoutPreChartsInput = {
   access?: Prisma.ProfessionalAccessCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutProfessionalInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutProfessionalInput
@@ -1781,6 +1955,7 @@ export type ProfessionalUncheckedCreateWithoutPreChartsInput = {
   access?: Prisma.ProfessionalAccessUncheckedCreateNestedOneWithoutProfessionalInput
   windows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutProfessionalInput
   blocks?: Prisma.ProfessionalBlockUncheckedCreateNestedManyWithoutProfessionalInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutProfessionalInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutProfessionalInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutProfessionalInput
@@ -1822,6 +1997,7 @@ export type ProfessionalUpdateWithoutPreChartsInput = {
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutProfessionalNestedInput
@@ -1847,6 +2023,7 @@ export type ProfessionalUncheckedUpdateWithoutPreChartsInput = {
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1888,6 +2065,7 @@ export type ProfessionalUpdateWithoutTenantInput = {
   access?: Prisma.ProfessionalAccessUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutProfessionalNestedInput
@@ -1913,6 +2091,7 @@ export type ProfessionalUncheckedUpdateWithoutTenantInput = {
   access?: Prisma.ProfessionalAccessUncheckedUpdateOneWithoutProfessionalNestedInput
   windows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutProfessionalNestedInput
   blocks?: Prisma.ProfessionalBlockUncheckedUpdateManyWithoutProfessionalNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutProfessionalNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutProfessionalNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -1945,6 +2124,7 @@ export type ProfessionalCountOutputType = {
   serviceLinks: number
   windows: number
   blocks: number
+  waitlistEntries: number
   appointments: number
   preCharts: number
   evaluations: number
@@ -1955,6 +2135,7 @@ export type ProfessionalCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   serviceLinks?: boolean | ProfessionalCountOutputTypeCountServiceLinksArgs
   windows?: boolean | ProfessionalCountOutputTypeCountWindowsArgs
   blocks?: boolean | ProfessionalCountOutputTypeCountBlocksArgs
+  waitlistEntries?: boolean | ProfessionalCountOutputTypeCountWaitlistEntriesArgs
   appointments?: boolean | ProfessionalCountOutputTypeCountAppointmentsArgs
   preCharts?: boolean | ProfessionalCountOutputTypeCountPreChartsArgs
   evaluations?: boolean | ProfessionalCountOutputTypeCountEvaluationsArgs
@@ -1990,6 +2171,13 @@ export type ProfessionalCountOutputTypeCountWindowsArgs<ExtArgs extends runtime.
  */
 export type ProfessionalCountOutputTypeCountBlocksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ProfessionalBlockWhereInput
+}
+
+/**
+ * ProfessionalCountOutputType without action
+ */
+export type ProfessionalCountOutputTypeCountWaitlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WaitlistEntryWhereInput
 }
 
 /**
@@ -2042,6 +2230,7 @@ export type ProfessionalSelect<ExtArgs extends runtime.Types.Extensions.Internal
   access?: boolean | Prisma.Professional$accessArgs<ExtArgs>
   windows?: boolean | Prisma.Professional$windowsArgs<ExtArgs>
   blocks?: boolean | Prisma.Professional$blocksArgs<ExtArgs>
+  waitlistEntries?: boolean | Prisma.Professional$waitlistEntriesArgs<ExtArgs>
   appointments?: boolean | Prisma.Professional$appointmentsArgs<ExtArgs>
   preCharts?: boolean | Prisma.Professional$preChartsArgs<ExtArgs>
   evaluations?: boolean | Prisma.Professional$evaluationsArgs<ExtArgs>
@@ -2112,6 +2301,7 @@ export type ProfessionalInclude<ExtArgs extends runtime.Types.Extensions.Interna
   access?: boolean | Prisma.Professional$accessArgs<ExtArgs>
   windows?: boolean | Prisma.Professional$windowsArgs<ExtArgs>
   blocks?: boolean | Prisma.Professional$blocksArgs<ExtArgs>
+  waitlistEntries?: boolean | Prisma.Professional$waitlistEntriesArgs<ExtArgs>
   appointments?: boolean | Prisma.Professional$appointmentsArgs<ExtArgs>
   preCharts?: boolean | Prisma.Professional$preChartsArgs<ExtArgs>
   evaluations?: boolean | Prisma.Professional$evaluationsArgs<ExtArgs>
@@ -2133,6 +2323,7 @@ export type $ProfessionalPayload<ExtArgs extends runtime.Types.Extensions.Intern
     access: Prisma.$ProfessionalAccessPayload<ExtArgs> | null
     windows: Prisma.$AvailabilityWindowPayload<ExtArgs>[]
     blocks: Prisma.$ProfessionalBlockPayload<ExtArgs>[]
+    waitlistEntries: Prisma.$WaitlistEntryPayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
     preCharts: Prisma.$PreChartPayload<ExtArgs>[]
     evaluations: Prisma.$EvaluationPayload<ExtArgs>[]
@@ -2576,6 +2767,7 @@ export interface Prisma__ProfessionalClient<T, Null = never, ExtArgs extends run
   access<T extends Prisma.Professional$accessArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Professional$accessArgs<ExtArgs>>): Prisma.Prisma__ProfessionalAccessClient<runtime.Types.Result.GetResult<Prisma.$ProfessionalAccessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   windows<T extends Prisma.Professional$windowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Professional$windowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AvailabilityWindowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   blocks<T extends Prisma.Professional$blocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Professional$blocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfessionalBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  waitlistEntries<T extends Prisma.Professional$waitlistEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Professional$waitlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WaitlistEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.Professional$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Professional$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   preCharts<T extends Prisma.Professional$preChartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Professional$preChartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreChartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   evaluations<T extends Prisma.Professional$evaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Professional$evaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3113,6 +3305,30 @@ export type Professional$blocksArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ProfessionalBlockScalarFieldEnum | Prisma.ProfessionalBlockScalarFieldEnum[]
+}
+
+/**
+ * Professional.waitlistEntries
+ */
+export type Professional$waitlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WaitlistEntry
+   */
+  select?: Prisma.WaitlistEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WaitlistEntry
+   */
+  omit?: Prisma.WaitlistEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WaitlistEntryInclude<ExtArgs> | null
+  where?: Prisma.WaitlistEntryWhereInput
+  orderBy?: Prisma.WaitlistEntryOrderByWithRelationInput | Prisma.WaitlistEntryOrderByWithRelationInput[]
+  cursor?: Prisma.WaitlistEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WaitlistEntryScalarFieldEnum | Prisma.WaitlistEntryScalarFieldEnum[]
 }
 
 /**

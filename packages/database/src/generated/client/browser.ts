@@ -18,6 +18,12 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
+ * Model WaitlistEntry
+ * Lista de espera: cliente aguarda vaga num dia sem horários. Quando um
+ * agendamento daquele dia é cancelado, o sistema avisa quem aguardava.
+ */
+export type WaitlistEntry = Prisma.WaitlistEntryModel
+/**
  * Model Tenant
  * Empresa (tenant). Todo dado de negócio referencia um tenant.
  */

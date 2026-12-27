@@ -8,6 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/WaitlistEntry'
 export type * from './models/Tenant'
 export type * from './models/Plan'
 export type * from './models/User'

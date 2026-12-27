@@ -25,7 +25,9 @@ export default async function AgendaOverviewPage() {
       select: { id: true, name: true, kind: true },
     }),
     Promise.all([
-      prisma.availabilityWindow.count({ where: { tenantId, professionalId: null } }),
+      // "Horários definidos" vale para QUALQUER grade do tenant: geral OU
+      // por profissional (o link público funciona com grade individual).
+      prisma.availabilityWindow.count({ where: { tenantId } }),
       prisma.whatsAppConnection.count({ where: { tenantId } }),
       prisma.evolutionInstance.count({ where: { tenantId } }),
       prisma.appointment.count({ where: { tenantId } }),

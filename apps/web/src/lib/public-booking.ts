@@ -154,6 +154,8 @@ export type PublicBookingOutcome =
         time: string;
         serviceName: string;
         professionalName: string | null;
+        /** Token do link "meu agendamento" (remarcar/cancelar sozinho). */
+        clientToken: string;
       };
     }
   | { ok: false; error: string }
@@ -247,6 +249,18 @@ export async function createPublicAppointment(
   );
   if (!result.ok) return { ok: false, error: result.error };
 
+  const clientToken = (
+    await prisma.appointment.findUnique({
+      where: { id: result.appointmentId },
+      select: { clientToken: true },
+    })
+  )?.clientToken;
+  if (!clientToken) {
+    // Nunca deveria acontecer (o núcleo sempre gera) — falha-fechada:
+    // devolve erro genérico em vez de confirmar sem o link do cliente.
+    return { ok: false, error: 'Não foi possível concluir. Tente de novo em instantes.' };
+  }
+
   const professionalName = input.professionalId
     ? ((
         await prisma.professional.findFirst({
@@ -263,6 +277,7 @@ export async function createPublicAppointment(
       time: input.time,
       serviceName: service.name,
       professionalName,
+      clientToken,
     },
   };
 }

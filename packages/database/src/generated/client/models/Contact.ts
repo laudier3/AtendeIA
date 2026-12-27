@@ -320,6 +320,7 @@ export type ContactWhereInput = {
   evaluations?: Prisma.EvaluationListRelationFilter
   evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   campaignRecipients?: Prisma.CampaignRecipientListRelationFilter
+  waitlistEntries?: Prisma.WaitlistEntryListRelationFilter
   segmentMemberships?: Prisma.AudienceSegmentContactListRelationFilter
   qualifications?: Prisma.ContactQualificationListRelationFilter
   stageEvents?: Prisma.ContactStageEventListRelationFilter
@@ -353,6 +354,7 @@ export type ContactOrderByWithRelationInput = {
   evaluations?: Prisma.EvaluationOrderByRelationAggregateInput
   evaluationInvites?: Prisma.EvaluationInviteOrderByRelationAggregateInput
   campaignRecipients?: Prisma.CampaignRecipientOrderByRelationAggregateInput
+  waitlistEntries?: Prisma.WaitlistEntryOrderByRelationAggregateInput
   segmentMemberships?: Prisma.AudienceSegmentContactOrderByRelationAggregateInput
   qualifications?: Prisma.ContactQualificationOrderByRelationAggregateInput
   stageEvents?: Prisma.ContactStageEventOrderByRelationAggregateInput
@@ -390,6 +392,7 @@ export type ContactWhereUniqueInput = Prisma.AtLeast<{
   evaluations?: Prisma.EvaluationListRelationFilter
   evaluationInvites?: Prisma.EvaluationInviteListRelationFilter
   campaignRecipients?: Prisma.CampaignRecipientListRelationFilter
+  waitlistEntries?: Prisma.WaitlistEntryListRelationFilter
   segmentMemberships?: Prisma.AudienceSegmentContactListRelationFilter
   qualifications?: Prisma.ContactQualificationListRelationFilter
   stageEvents?: Prisma.ContactStageEventListRelationFilter
@@ -472,6 +475,7 @@ export type ContactCreateInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -504,6 +508,7 @@ export type ContactUncheckedCreateInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -536,6 +541,7 @@ export type ContactUpdateInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -568,6 +574,7 @@ export type ContactUncheckedUpdateInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -634,6 +641,11 @@ export type ContactUncheckedUpdateManyInput = {
   lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ContactNullableScalarRelationFilter = {
+  is?: Prisma.ContactWhereInput | null
+  isNot?: Prisma.ContactWhereInput | null
 }
 
 export type ContactListRelationFilter = {
@@ -723,9 +735,20 @@ export type ContactScalarRelationFilter = {
   isNot?: Prisma.ContactWhereInput
 }
 
-export type ContactNullableScalarRelationFilter = {
-  is?: Prisma.ContactWhereInput | null
-  isNot?: Prisma.ContactWhereInput | null
+export type ContactCreateNestedOneWithoutWaitlistEntriesInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutWaitlistEntriesInput, Prisma.ContactUncheckedCreateWithoutWaitlistEntriesInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutWaitlistEntriesInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneWithoutWaitlistEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutWaitlistEntriesInput, Prisma.ContactUncheckedCreateWithoutWaitlistEntriesInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutWaitlistEntriesInput
+  upsert?: Prisma.ContactUpsertWithoutWaitlistEntriesInput
+  disconnect?: Prisma.ContactWhereInput | boolean
+  delete?: Prisma.ContactWhereInput | boolean
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutWaitlistEntriesInput, Prisma.ContactUpdateWithoutWaitlistEntriesInput>, Prisma.ContactUncheckedUpdateWithoutWaitlistEntriesInput>
 }
 
 export type ContactCreateNestedManyWithoutTenantInput = {
@@ -960,6 +983,150 @@ export type ContactUpdateOneRequiredWithoutSegmentMembershipsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutSegmentMembershipsInput, Prisma.ContactUpdateWithoutSegmentMembershipsInput>, Prisma.ContactUncheckedUpdateWithoutSegmentMembershipsInput>
 }
 
+export type ContactCreateWithoutWaitlistEntriesInput = {
+  id?: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutContactsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutWaitlistEntriesInput = {
+  id?: string
+  tenantId: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  type?: $Enums.ContactType
+  source?: $Enums.ContactSource
+  notes?: string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: string | null
+  birthDate?: Date | string | null
+  commercialStage?: $Enums.ContactStage
+  temperature?: $Enums.CommercialTemperature | null
+  conversionScore?: number | null
+  lastQualifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutContactInput
+  preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
+  evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
+  qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
+  stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutWaitlistEntriesInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutWaitlistEntriesInput, Prisma.ContactUncheckedCreateWithoutWaitlistEntriesInput>
+}
+
+export type ContactUpsertWithoutWaitlistEntriesInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutWaitlistEntriesInput, Prisma.ContactUncheckedUpdateWithoutWaitlistEntriesInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutWaitlistEntriesInput, Prisma.ContactUncheckedCreateWithoutWaitlistEntriesInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutWaitlistEntriesInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutWaitlistEntriesInput, Prisma.ContactUncheckedUpdateWithoutWaitlistEntriesInput>
+}
+
+export type ContactUpdateWithoutWaitlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutContactsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutWaitlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumContactTypeFieldUpdateOperationsInput | $Enums.ContactType
+  source?: Prisma.EnumContactSourceFieldUpdateOperationsInput | $Enums.ContactSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  preferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commercialStage?: Prisma.EnumContactStageFieldUpdateOperationsInput | $Enums.ContactStage
+  temperature?: Prisma.NullableEnumCommercialTemperatureFieldUpdateOperationsInput | $Enums.CommercialTemperature | null
+  conversionScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastQualifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutContactNestedInput
+  preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
+  evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
+  evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
+  qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
+  stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
+}
+
 export type ContactCreateWithoutTenantInput = {
   id?: string
   name: string
@@ -985,6 +1152,7 @@ export type ContactCreateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -1016,6 +1184,7 @@ export type ContactUncheckedCreateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -1097,6 +1266,7 @@ export type ContactCreateWithoutConversationsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -1128,6 +1298,7 @@ export type ContactUncheckedCreateWithoutConversationsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -1175,6 +1346,7 @@ export type ContactUpdateWithoutConversationsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -1206,6 +1378,7 @@ export type ContactUncheckedUpdateWithoutConversationsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -1237,6 +1410,7 @@ export type ContactCreateWithoutPaymentsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -1268,6 +1442,7 @@ export type ContactUncheckedCreateWithoutPaymentsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -1315,6 +1490,7 @@ export type ContactUpdateWithoutPaymentsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -1346,6 +1522,7 @@ export type ContactUncheckedUpdateWithoutPaymentsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -1377,6 +1554,7 @@ export type ContactCreateWithoutEvaluationsInput = {
   preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -1408,6 +1586,7 @@ export type ContactUncheckedCreateWithoutEvaluationsInput = {
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -1455,6 +1634,7 @@ export type ContactUpdateWithoutEvaluationsInput = {
   preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -1486,6 +1666,7 @@ export type ContactUncheckedUpdateWithoutEvaluationsInput = {
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -1517,6 +1698,7 @@ export type ContactCreateWithoutEvaluationInvitesInput = {
   preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -1548,6 +1730,7 @@ export type ContactUncheckedCreateWithoutEvaluationInvitesInput = {
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -1595,6 +1778,7 @@ export type ContactUpdateWithoutEvaluationInvitesInput = {
   preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -1626,6 +1810,7 @@ export type ContactUncheckedUpdateWithoutEvaluationInvitesInput = {
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -1657,6 +1842,7 @@ export type ContactCreateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -1688,6 +1874,7 @@ export type ContactUncheckedCreateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -1735,6 +1922,7 @@ export type ContactUpdateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -1766,6 +1954,7 @@ export type ContactUncheckedUpdateWithoutAppointmentsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -1797,6 +1986,7 @@ export type ContactCreateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -1828,6 +2018,7 @@ export type ContactUncheckedCreateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -1875,6 +2066,7 @@ export type ContactUpdateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -1906,6 +2098,7 @@ export type ContactUncheckedUpdateWithoutPreChartsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -1937,6 +2130,7 @@ export type ContactCreateWithoutCampaignRecipientsInput = {
   preCharts?: Prisma.PreChartCreateNestedManyWithoutContactInput
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -1968,6 +2162,7 @@ export type ContactUncheckedCreateWithoutCampaignRecipientsInput = {
   preCharts?: Prisma.PreChartUncheckedCreateNestedManyWithoutContactInput
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -2015,6 +2210,7 @@ export type ContactUpdateWithoutCampaignRecipientsInput = {
   preCharts?: Prisma.PreChartUpdateManyWithoutContactNestedInput
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -2046,6 +2242,7 @@ export type ContactUncheckedUpdateWithoutCampaignRecipientsInput = {
   preCharts?: Prisma.PreChartUncheckedUpdateManyWithoutContactNestedInput
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -2078,6 +2275,7 @@ export type ContactCreateWithoutQualificationsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
   followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
@@ -2109,6 +2307,7 @@ export type ContactUncheckedCreateWithoutQualificationsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
   followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
@@ -2156,6 +2355,7 @@ export type ContactUpdateWithoutQualificationsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
   followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
@@ -2187,6 +2387,7 @@ export type ContactUncheckedUpdateWithoutQualificationsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
   followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
@@ -2218,6 +2419,7 @@ export type ContactCreateWithoutStageEventsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
@@ -2249,6 +2451,7 @@ export type ContactUncheckedCreateWithoutStageEventsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
@@ -2296,6 +2499,7 @@ export type ContactUpdateWithoutStageEventsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
@@ -2327,6 +2531,7 @@ export type ContactUncheckedUpdateWithoutStageEventsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
@@ -2358,6 +2563,7 @@ export type ContactCreateWithoutFollowUpsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
@@ -2389,6 +2595,7 @@ export type ContactUncheckedCreateWithoutFollowUpsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
@@ -2436,6 +2643,7 @@ export type ContactUpdateWithoutFollowUpsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -2467,6 +2675,7 @@ export type ContactUncheckedUpdateWithoutFollowUpsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -2498,6 +2707,7 @@ export type ContactCreateWithoutSegmentMembershipsInput = {
   evaluations?: Prisma.EvaluationCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventCreateNestedManyWithoutContactInput
   followUps?: Prisma.FollowUpCreateNestedManyWithoutContactInput
@@ -2529,6 +2739,7 @@ export type ContactUncheckedCreateWithoutSegmentMembershipsInput = {
   evaluations?: Prisma.EvaluationUncheckedCreateNestedManyWithoutContactInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutContactInput
   qualifications?: Prisma.ContactQualificationUncheckedCreateNestedManyWithoutContactInput
   stageEvents?: Prisma.ContactStageEventUncheckedCreateNestedManyWithoutContactInput
   followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutContactInput
@@ -2576,6 +2787,7 @@ export type ContactUpdateWithoutSegmentMembershipsInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
   followUps?: Prisma.FollowUpUpdateManyWithoutContactNestedInput
@@ -2607,6 +2819,7 @@ export type ContactUncheckedUpdateWithoutSegmentMembershipsInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
   followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutContactNestedInput
@@ -2657,6 +2870,7 @@ export type ContactUpdateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUpdateManyWithoutContactNestedInput
@@ -2688,6 +2902,7 @@ export type ContactUncheckedUpdateWithoutTenantInput = {
   evaluations?: Prisma.EvaluationUncheckedUpdateManyWithoutContactNestedInput
   evaluationInvites?: Prisma.EvaluationInviteUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutContactNestedInput
   segmentMemberships?: Prisma.AudienceSegmentContactUncheckedUpdateManyWithoutContactNestedInput
   qualifications?: Prisma.ContactQualificationUncheckedUpdateManyWithoutContactNestedInput
   stageEvents?: Prisma.ContactStageEventUncheckedUpdateManyWithoutContactNestedInput
@@ -2727,6 +2942,7 @@ export type ContactCountOutputType = {
   evaluations: number
   evaluationInvites: number
   campaignRecipients: number
+  waitlistEntries: number
   segmentMemberships: number
   qualifications: number
   stageEvents: number
@@ -2741,6 +2957,7 @@ export type ContactCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   evaluations?: boolean | ContactCountOutputTypeCountEvaluationsArgs
   evaluationInvites?: boolean | ContactCountOutputTypeCountEvaluationInvitesArgs
   campaignRecipients?: boolean | ContactCountOutputTypeCountCampaignRecipientsArgs
+  waitlistEntries?: boolean | ContactCountOutputTypeCountWaitlistEntriesArgs
   segmentMemberships?: boolean | ContactCountOutputTypeCountSegmentMembershipsArgs
   qualifications?: boolean | ContactCountOutputTypeCountQualificationsArgs
   stageEvents?: boolean | ContactCountOutputTypeCountStageEventsArgs
@@ -2809,6 +3026,13 @@ export type ContactCountOutputTypeCountCampaignRecipientsArgs<ExtArgs extends ru
 /**
  * ContactCountOutputType without action
  */
+export type ContactCountOutputTypeCountWaitlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WaitlistEntryWhereInput
+}
+
+/**
+ * ContactCountOutputType without action
+ */
 export type ContactCountOutputTypeCountSegmentMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AudienceSegmentContactWhereInput
 }
@@ -2862,6 +3086,7 @@ export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   evaluations?: boolean | Prisma.Contact$evaluationsArgs<ExtArgs>
   evaluationInvites?: boolean | Prisma.Contact$evaluationInvitesArgs<ExtArgs>
   campaignRecipients?: boolean | Prisma.Contact$campaignRecipientsArgs<ExtArgs>
+  waitlistEntries?: boolean | Prisma.Contact$waitlistEntriesArgs<ExtArgs>
   segmentMemberships?: boolean | Prisma.Contact$segmentMembershipsArgs<ExtArgs>
   qualifications?: boolean | Prisma.Contact$qualificationsArgs<ExtArgs>
   stageEvents?: boolean | Prisma.Contact$stageEventsArgs<ExtArgs>
@@ -2944,6 +3169,7 @@ export type ContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   evaluations?: boolean | Prisma.Contact$evaluationsArgs<ExtArgs>
   evaluationInvites?: boolean | Prisma.Contact$evaluationInvitesArgs<ExtArgs>
   campaignRecipients?: boolean | Prisma.Contact$campaignRecipientsArgs<ExtArgs>
+  waitlistEntries?: boolean | Prisma.Contact$waitlistEntriesArgs<ExtArgs>
   segmentMemberships?: boolean | Prisma.Contact$segmentMembershipsArgs<ExtArgs>
   qualifications?: boolean | Prisma.Contact$qualificationsArgs<ExtArgs>
   stageEvents?: boolean | Prisma.Contact$stageEventsArgs<ExtArgs>
@@ -2968,6 +3194,7 @@ export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     evaluations: Prisma.$EvaluationPayload<ExtArgs>[]
     evaluationInvites: Prisma.$EvaluationInvitePayload<ExtArgs>[]
     campaignRecipients: Prisma.$CampaignRecipientPayload<ExtArgs>[]
+    waitlistEntries: Prisma.$WaitlistEntryPayload<ExtArgs>[]
     segmentMemberships: Prisma.$AudienceSegmentContactPayload<ExtArgs>[]
     qualifications: Prisma.$ContactQualificationPayload<ExtArgs>[]
     stageEvents: Prisma.$ContactStageEventPayload<ExtArgs>[]
@@ -3422,6 +3649,7 @@ export interface Prisma__ContactClient<T, Null = never, ExtArgs extends runtime.
   evaluations<T extends Prisma.Contact$evaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$evaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   evaluationInvites<T extends Prisma.Contact$evaluationInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$evaluationInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaignRecipients<T extends Prisma.Contact$campaignRecipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$campaignRecipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  waitlistEntries<T extends Prisma.Contact$waitlistEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$waitlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WaitlistEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   segmentMemberships<T extends Prisma.Contact$segmentMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$segmentMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AudienceSegmentContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   qualifications<T extends Prisma.Contact$qualificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$qualificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactQualificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stageEvents<T extends Prisma.Contact$stageEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$stageEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactStageEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4039,6 +4267,30 @@ export type Contact$campaignRecipientsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.CampaignRecipientScalarFieldEnum | Prisma.CampaignRecipientScalarFieldEnum[]
+}
+
+/**
+ * Contact.waitlistEntries
+ */
+export type Contact$waitlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WaitlistEntry
+   */
+  select?: Prisma.WaitlistEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WaitlistEntry
+   */
+  omit?: Prisma.WaitlistEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WaitlistEntryInclude<ExtArgs> | null
+  where?: Prisma.WaitlistEntryWhereInput
+  orderBy?: Prisma.WaitlistEntryOrderByWithRelationInput | Prisma.WaitlistEntryOrderByWithRelationInput[]
+  cursor?: Prisma.WaitlistEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WaitlistEntryScalarFieldEnum | Prisma.WaitlistEntryScalarFieldEnum[]
 }
 
 /**
