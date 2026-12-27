@@ -20,11 +20,27 @@ function isStandalone(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches;
 }
 
+/** iPhone/iPad Safari não dispara beforeinstallprompt — mostra a
+ * instrução manual (Compartilhar → Adicionar à Tela de Início). */
+function isIosSafari(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  return (
+    /iPhone|iPad|iPod/.test(ua) &&
+    /Safari/.test(ua) &&
+    !/CriOS|FxiOS|EdgiOS/.test(ua) &&
+    !window.matchMedia('(display-mode: standalone)').matches
+  );
+}
+
 export function PwaInstallButton({ className }: { className?: string }) {
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   // Inicializador lazy (roda no render, não no efeito): app já instalado
   // (display-mode standalone) nunca mostra o botão.
   const [installed, setInstalled] = useState(() => isStandalone());
+  // iOS Safari: o navegador não oferece o prompt — mostramos o passo a
+  // passo simples depois de um instante (sem prompt por perto).
+  const [iosHint, setIosHint] = useState(false);
 
   useEffect(() => {
     const onPrompt = (event: Event) => {
@@ -37,6 +53,14 @@ export function PwaInstallButton({ className }: { className?: string }) {
     };
     window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener('appinstalled', onInstalled);
+    if (isIosSafari()) {
+      const timer = window.setTimeout(() => setIosHint(true), 2500);
+      return () => {
+        window.clearTimeout(timer);
+        window.removeEventListener('beforeinstallprompt', onPrompt);
+        window.removeEventListener('appinstalled', onInstalled);
+      };
+    }
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt);
       window.removeEventListener('appinstalled', onInstalled);
@@ -44,6 +68,17 @@ export function PwaInstallButton({ className }: { className?: string }) {
   }, []);
 
   if (installed) return null;
+
+  // iPhone/iPad: sem prompt nativo — instrução simples e honesta.
+  if (!promptEvent && iosHint) {
+    return (
+      <p className="px-3 py-2 text-xs leading-relaxed text-sidebar-foreground/60">
+        <Smartphone className="mb-0.5 mr-1 inline size-4" aria-hidden="true" />
+        Instale o app: toque em <strong>Compartilhar</strong> no Safari e escolha{' '}
+        <strong>Adicionar à Tela de Início</strong>.
+      </p>
+    );
+  }
   if (!promptEvent) return null;
 
   return (
